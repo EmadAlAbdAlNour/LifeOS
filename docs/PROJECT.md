@@ -51,10 +51,10 @@ LifeOS/
 │   ├── ADR/
 │   └── PHASES/
 └── .agents/                    # Agent instructions and workspace configurations
-    └── skills/                 # Evaluated agent skills (Deferred to Phase 2)
+    └── skills/                 # Evaluated agent skills (Installed in Phase 0.5)
 ```
 
-> **Note on Proposed Structure**: The directory structure above is an architectural proposal for Phase 1. In Phase 0, only documentation files exist. No packages or applications have been initialized.
+> **Note on Monorepo Structure**: The directory structure above is implemented via pnpm workspaces and Turborepo. Shared contracts and validation were established in Phase 2; design tokens and UI prototypes are active in Phase 3.
 
 ### 2.1 Sharing Strategy: Shared vs. Platform-Specific Code
 
@@ -65,7 +65,7 @@ LifeOS/
 | **Design Tokens** | `packages/design-tokens`: Color palettes (light/dark), spacing scale, typography values | CSS custom properties / CSS Modules | React Native StyleSheet token constants |
 | **Database** | `packages/database`: `schema.prisma`, migrations, and Prisma client | Consumed by Next.js Route Handlers via connection pooler | *No direct connection* (isolated via API) |
 | **Localization** | Translation key definitions, Arabic/English translation dictionaries | Web i18n provider, LTR/RTL CSS direction, HTML `<bdi>` | React Native I18nManager / Expo localization |
-| **UI Components** | *None shared directly* (evaluated in Phase 2) | Semantic HTML5, CSS Grid/Flexbox, web gestures | React Native primitives (`View`, `Text`, `Pressable`, FlashList) |
+| **UI Components** | *None shared directly* (evaluated in Phase 0.5, implemented in Phase 3) | Semantic HTML5, CSS Grid/Flexbox, web gestures | React Native primitives (`View`, `Text`, `Pressable`, FlashList) |
 | **Storage / State** | Query keys, data fetching hooks patterns | Browser LocalStorage / IndexedDB / Cookies | Expo SecureStore / MMKV / AsyncStorage |
 
 ---
@@ -214,9 +214,8 @@ The visual and interactive design of Life OS is guided by key Apple Human Interf
 
 ### 5.2 Emil Kowalski Agent Skills Integration Strategy
 The repository includes `.agents/skills/` designed to house design instructions from [Emil Kowalski's skills repository](https://github.com/emilkowalski/skills).
-- **Nature of Skills**: Behavioral instructions and interaction heuristics, *not* a downloadable UI component library.
-- **Phase 0 Rule**: No skills are installed, modified, or executed during Phase 0.
-- **Phase 2 Plan**: In Phase 2, the skills repository will be formally inspected to assess Antigravity compatibility, licenses, and applicability to React DOM (Web) vs. React Native (Mobile).
+- **Evaluation & Installation**: In Phase 0.5, the skills repository was formally inspected, verified for Antigravity compatibility and MIT licensing, and 12 relevant skills were installed into `.agents/skills/` (documented in `docs/UI_SKILLS.md`).
+- **Phase 3 Implementation**: In Phase 3, shared design tokens (`packages/design-tokens`) and static UI prototypes apply these skills within strict platform boundaries (DOM/CSS for web; native components for mobile).
 - **Platform Separation**: Shared design tokens (`packages/design-tokens`) guide visual consistency, while web and mobile use their respective native component implementations.
 
 ---

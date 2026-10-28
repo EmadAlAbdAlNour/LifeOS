@@ -1,8 +1,10 @@
 # Life OS — Phased Implementation Roadmap (docs/PHASES/ROADMAP.md)
 
-> **Important Operational Notice**:  
-> Implementation of Life OS proceeds strictly in sequential, incremental phases.  
-> **No phase has been completed yet.** Phase 0 is currently in progress (pending formal review).  
+> **Important Operational Notice**:
+> Implementation of Life OS proceeds strictly in sequential, incremental phases.
+> Following owner ratification, phases have been formally reconciled to align with the authoritative commit history:
+> **Phase 0, Phase 0.5, Phase 1, and Phase 2 are complete and committed.**
+> **Phase 3 (Shared Design System and UI Prototypes) is currently active.**
 > Advancing to any subsequent phase requires that all prerequisites, verification tests, and explicit exit criteria of preceding phases have been fully satisfied, executed, and documented.
 
 ---
@@ -11,22 +13,27 @@
 
 ```mermaid
 graph TD
-    P0["Phase 0: Requirements & Documentation (Current / In Review)"] --> P1["Phase 1: Repository, Toolchain & Monorepo Foundation"]
-    P1 --> P2["Phase 2: Design System, Agent Skills Evaluation & UI Prototypes"]
-    P2 --> P3["Phase 3: API Contracts & Next.js Serverless Route Handlers"]
-    P3 --> P4["Phase 4: Database Schema (Prisma), Auth & Connection Pooling"]
+    P0["Phase 0: Requirements & Documentation (Complete)"] --> P0_5["Phase 0.5: UI Agent Skills Setup (Complete)"]
+    P0_5 --> P1["Phase 1: Repository, Toolchain & Monorepo Foundation (Complete)"]
+    P1 --> P2["Phase 2: Domain Model, Shared Contracts & Input Validation (Complete)"]
+    P2 --> P3["Phase 3: Shared Design System & UI Prototypes (Current)"]
+    P2 --> P4["Phase 4: Database Schema (Prisma), Auth, Connection Pooling & Serverless API Foundation"]
     P4 --> P5["Phase 5: Core Backend Modules (DECIMAL Precision, Multi-Currency, Habits)"]
-    P5 --> P6["Phase 6: Web Dashboard Implementation (Primary Desktop Reference)"]
-    P5 -.->|Parallel Track after P5| P7["Phase 7: Expo Mobile Implementation (Android Focus)"]
+    P3 --> P6["Phase 6: Web Dashboard Implementation (Primary Desktop Reference)"]
+    P5 --> P6
+    P3 -.-> P7["Phase 7: Expo Mobile Implementation (Android Focus)"]
+    P5 -.->|Parallel Track after P5| P7
     P6 --> P8["Phase 8: Synchronization, Caching & Offline Behavior"]
     P7 --> P8
     P8 --> P9["Phase 9: Comprehensive Integration, A11y, RTL, Theming & Security Audits"]
     P9 --> P10["Phase 10: Vercel Hobby Deployment, Managed DB, Backups & Release"]
 
+    classDef complete fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
     classDef current fill:#fff3e0,stroke:#e65100,stroke-width:3px;
     classDef pending fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px;
-    class P0 current;
-    class P1,P2,P3,P4,P5,P6,P7,P8,P9,P10 pending;
+    class P0,P0_5,P1,P2 complete;
+    class P3 current;
+    class P4,P5,P6,P7,P8,P9,P10 pending;
 ```
 
 ---
@@ -36,7 +43,7 @@ graph TD
 ---
 
 ### Phase 0: Requirements and Documentation
-- **Status**: **In Progress / Ready for Review**
+- **Status**: **Complete** (Committed in `6a62b43`)
 - **Objective**: Establish complete, unambiguous, implementation-ready architectural specifications, requirements, agent rules, and roadmaps without generating application code or installing packages.
 - **Scope**:
   - Author foundational repository documentation: `README.md`, `AGENTS.md`, `docs/PROJECT.md`, `docs/REQUIREMENTS.md`, `docs/PHASES/ROADMAP.md`, `docs/ADR/0001-initial-architecture.md`, `docs/DEVELOPMENT_LOG.md`.
@@ -47,132 +54,141 @@ graph TD
 - **Deliverables**:
   - Complete, reviewed documentation set in `docs/` and repository root.
 - **Dependencies**: None.
-- **Verification Requirements**:
-  - Full document inspection for internal consistency and absence of contradictions.
-  - Verification that all functional domains (Home, Tasks, Projects, Goals, Habits, Finances, Notes, Settings) are thoroughly specified.
-  - Confirmation that zero application code, build dependencies, or framework projects were introduced.
 - **Exit Criteria**:
   - All 7 core documentation files exist and pass verification review.
-  - The human owner formally approves Phase 0 documentation.
+  - The human owner formally approved Phase 0 documentation baseline.
+
+---
+
+### Phase 0.5: UI Skills Evaluation and Setup
+- **Status**: **Complete** (Committed in `6a62b43`, documented in `docs/UI_SKILLS.md`)
+- **Objective**: Formally evaluate agent UI and motion skills from the official upstream repository (`https://github.com/emilkowalski/skills`), select skills strictly compatible with Life OS platform boundaries and minimal dependency rules, and install them into `.agents/skills/`.
+- **Scope**:
+  - Evaluated 15 skills; installed 12 self-contained skill packages into `.agents/skills/`.
+  - Established platform boundaries: `animate` (web DOM/CSS), `animate-expo` (React Native), `apple-design` (fluid principles, web code not copied to RN).
+  - Preserved upstream MIT license and bit-for-bit SHA256 parity at commit `2d228630ba1446365f614a108cb8252f1feda202`.
+- **Deliverables**:
+  - `docs/UI_SKILLS.md` and `.agents/skills/*`.
+- **Dependencies**: Phase 0 completed.
+- **Exit Criteria**:
+  - Zero application code, zero third-party UI runtime dependencies installed during evaluation.
 
 ---
 
 ### Phase 1: Repository, Toolchain, Monorepo, and Engineering Foundation
-- **Status**: **Not Started / Proposed**
+- **Status**: **Complete** (Committed in `d2f234b`)
 - **Objective**: Initialize the repository monorepo structure, toolchain, type checking, linting, formatting, and CI automation on Windows.
 - **Scope**:
-  - Initialize monorepo tooling using `pnpm` workspaces + `Turborepo`.
-  - Establish directory structure:
-    - `apps/web`: Next.js App Router (frontend pages and `/api/*` route handler scaffolding).
-    - `apps/mobile`: React Native + Expo Managed Workflow.
-    - `packages/contracts`: Shared TypeScript DTOs and API interfaces.
-    - `packages/validation`: Shared Zod validation schemas.
-    - `packages/design-tokens`: Shared color, typography, and spacing tokens.
-    - `packages/database`: Prisma schema and client workspace package.
-    - `packages/config`: Shared ESLint, Prettier, and TypeScript configurations.
-  - Configure shared TypeScript configurations (`tsconfig.base.json`).
-  - Configure shared ESLint, Prettier, and lint-staged git hooks.
-  - Configure GitHub Actions CI workflow for automated linting and type-checking on pull requests.
+  - Initialize monorepo tooling using `pnpm` workspaces (`pnpm@11.22.0`) + `Turborepo` (v2.11.10).
+  - Scaffold workspace packages:
+    - `apps/web`: Next.js 16.4.3 App Router, React 19.3.0, TypeScript, ESLint 9.
+    - `apps/mobile`: React Native 0.88.0, Expo SDK 58.0.20, Expo Router 58.0.27.
+    - `packages/contracts`, `packages/validation`, `packages/design-tokens`, `packages/database`, `packages/config`.
+  - Configure isolated pnpm virtual store and narrowly scoped build permissions (`unrs-resolver`).
+  - Verify Expo Doctor (20/20 checks passed) and Metro bundling smoke tests across Web, iOS, and Android.
 - **Deliverables**:
   - Working monorepo workspace configuration files (`pnpm-workspace.yaml`, `turbo.json`, `package.json`).
   - Shared configuration packages in `packages/config`.
-  - Baseline GitHub Actions CI pipeline (`.github/workflows/ci.yml`).
-- **Dependencies**: Phase 0 approved.
-- **Verification Requirements**:
-  - Run `pnpm install` without errors on Windows.
-  - Run `pnpm lint` and `pnpm typecheck` successfully across all packages.
-  - Verify CI workflow executes and passes in GitHub Actions.
+- **Dependencies**: Phase 0 and Phase 0.5 completed.
 - **Exit Criteria**:
-  - Monorepo builds, lints, and typechecks cleanly with zero warnings or errors.
-  - Pre-commit hooks enforce formatting and type checking.
+  - Monorepo builds, lints, and typechecks cleanly with zero warnings or errors. Verified in commit `d2f234b`.
 
 ---
 
-### Phase 2: Design System, Agent Skills Evaluation, and Web/Mobile UI Prototypes
-- **Status**: **Not Started / Proposed**
-- **Objective**: Establish the shared design token system, evaluate Emil Kowalski agent skills for design heuristics, and construct interactive static UI prototypes for web and mobile.
+### Phase 2: Domain Model, Shared Contracts, and Input Validation
+- **Status**: **Complete** (Committed in `2993b8a`)
+- **Objective**: Implement shared TypeScript domain contracts, DTOs, exact monetary arithmetic, and Zod input-validation schemas across all Life OS functional domains.
 - **Scope**:
-  - Inspect [Emil Kowalski's skills repository](https://github.com/emilkowalski/skills) for animation, gesture, and micro-interaction guidance; verify compatibility with Antigravity and licenses.
-  - Create `packages/design-tokens` defining semantic light and dark palettes, typography scales, spacing, border radii, and elevation tokens.
-  - Build static web UI prototype in `apps/web` demonstrating:
-    - Apple-inspired minimalist aesthetic.
-    - Day-one Light and Dark theme toggle.
-    - Day-one English (LTR) and Arabic (RTL) structural layout mirroring.
-    - Multi-currency display formatting for `USD`, `EGP`, and `SYP`.
-  - Build static mobile UI prototype in `apps/mobile` (Expo Android) demonstrating:
-    - Native navigation patterns, bottom tab bar, quick check-in modal.
-    - Arabic RTL layout mirroring and theme switching.
+  - Create `packages/contracts`:
+    - Common primitives: `Locale`, `ThemeMode`, `SupportedCurrency` (`USD`, `EGP`, `SYP` — New Syrian Pound only), `Money`.
+    - Exact BigInt cents arithmetic (`addMoney`, `subtractMoney`, `compareMoney`, $0.10 + 0.20 = 0.30$ float immunity, capacity limit up to $999,999,999,999.99$, strict currency isolation throwing `CurrencyMismatchError`).
+    - Unified API response envelopes (`ApiResponse<T>`, `ApiErrorResponse`, `ApiErrorDetail`).
+    - Domain DTOs: Tasks (schedule-anchored recurrence), Projects (dynamic progress formula), Goals (deterministic numeric clamping formula), Habits (discrete 3-model non-punitive replacement architecture, neutral slip logging, medical disclaimers), Finances (strictly currency-segregated budgets and cash flow), Notes (relational foreign keys with detachment audit metadata), User Preferences, Home Snapshot.
+  - Create `packages/validation`:
+    - Zod schemas with `.strip()` mass-assignment protection and structured localized validation error formatting (`NFR-VAL-002`, `NFR-VAL-003`).
+    - Single-parent note validation (`validateNoteParentRelationships`).
+    - Numeric goal span validation (`targetValue !== initialValue`).
 - **Deliverables**:
-  - Documented evaluation of agent design skills in `docs/ADR/` or `docs/DEVELOPMENT_LOG.md`.
-  - `packages/design-tokens` package exporting CSS variables and TypeScript constants.
-  - Working static UI prototypes in `apps/web` and `apps/mobile`.
+  - `@lifeos/contracts` and `@lifeos/validation` workspace packages.
+  - Vitest automated test suite: 14 test files, 117 passing tests, 0 failures.
 - **Dependencies**: Phase 1 completed.
-- **Verification Requirements**:
-  - Axe-core accessibility scan confirms zero contrast violations in Light and Dark themes (WCAG AA).
-  - Visual inspection confirms complete RTL mirroring (sidebars, forms, directional icons) in Arabic mode on both web and mobile.
-  - Test verifying zero hard-coded text literals; all mock strings utilize translation dictionaries.
 - **Exit Criteria**:
-  - Both web and mobile prototypes render cleanly in Light/Dark and English/Arabic.
-  - Shared design tokens are adopted by both clients.
+  - All contracts and validation schemas pass typecheck and automated tests cleanly across web and mobile. Verified in commit `2993b8a`.
 
 ---
 
-### Phase 3: API Contracts, Serverless Route Handlers, and Client-Server Integration
-- **Status**: **Not Started / Proposed**
-- **Objective**: Implement shared API contracts, Next.js serverless route handlers in `apps/web/src/app/api`, and establish end-to-end typed client-server communication.
+### Phase 3: Shared Design System and UI Prototypes
+- **Status**: **Current / In Progress**
+- **Objective**: Establish the shared design-token foundation in `packages/design-tokens`, verify WCAG 2.1 AA accessibility contrast, integrate tokens with Next.js web (CSS custom properties) and Expo mobile (TypeScript constants), and construct interactive static UI prototypes demonstrating visual direction, dual localization, and theme switching.
 - **Scope**:
-  - Create `packages/contracts` defining TypeScript request/response interfaces, route constants, and unified error envelopes.
-  - Create `packages/validation` exporting Zod schemas for all request payloads.
-  - Implement Next.js App Router Route Handlers in `apps/web/src/app/api` compatible with Vercel Hobby serverless runtime.
-  - Implement shared typed API client consumed by both web frontend and Expo mobile app.
-  - Implement server health check endpoint (`GET /api/health`).
+  - Implement `packages/design-tokens`:
+    - Semantic light and dark palettes (background, surface, text, border, action, feedback states).
+    - Platform-neutral tokens: spacing scale, typography scale & font weights, border radii, elevation/shadows, motion durations & easing.
+    - Direction-neutral tokens (bilingual LTR/RTL readiness without directional naming).
+  - Accessibility & Contrast Verification:
+    - WCAG 2.1 AA compliance verification (minimum 4.5:1 normal text, 3:1 large text and UI components).
+    - Deterministic contrast tests in Vitest.
+  - Web Integration (`apps/web`):
+    - Export and map shared tokens as semantic CSS custom properties in `index.css` / layout.
+    - Support Light, Dark, and System theme switching.
+    - Static web prototype page demonstrating Apple-inspired minimalist aesthetic, theme toggle, and LTR/RTL layout mirroring.
+  - Mobile Integration (`apps/mobile`):
+    - Consume native-compatible TypeScript token constants without web DOM/CSS dependencies.
+    - Support Light, Dark, and System theme switching.
+    - Static mobile prototype screen demonstrating typography, color hierarchy, and RTL mirroring.
+  - Skills Compliance: Apply `emil-design-eng`, `apple-design` (web only), and `break-ui` (worst-case stress testing) without unauthorized dependencies.
 - **Deliverables**:
-  - `packages/contracts` and `packages/validation` packages.
-  - Operational Next.js route handlers with health and version endpoints.
-  - Typed client fetch abstraction in web and mobile apps.
+  - `packages/design-tokens` package exporting tokens and theme definitions.
+  - Web CSS custom properties and theme provider in `apps/web`.
+  - Native theme adapter in `apps/mobile`.
+  - Static non-production UI prototypes in web and mobile.
+  - Automated unit and contrast test suites.
 - **Dependencies**: Phase 2 completed.
 - **Verification Requirements**:
-  - Unit tests verify all Zod schemas reject invalid payloads and strip unexpected fields.
-  - Integration test verifies typed client successfully communicates with `/api/health` from both web and mobile environments.
-  - Verification that standard route handlers execute within the $<200$ms non-guaranteed engineering target under local testing.
+  - Deterministic contrast tests confirm zero WCAG AA violations in Light and Dark themes.
+  - Visual and DOM inspection confirms complete LTR/RTL structural mirroring.
+  - Existing web and mobile apps build and bundle cleanly (`next build`, `npx expo-doctor`, `npx expo export`).
 - **Exit Criteria**:
-  - Web and mobile clients can reliably invoke backend endpoints with full TypeScript type safety.
-  - Shared validation is enforced across client and server.
+  - Shared design tokens adopted by both clients without cross-platform leakage.
+  - Static prototypes render cleanly in Light/Dark and English/Arabic.
 
 ---
 
-### Phase 4: Database Schema, Authentication, Connection Pooling, and Security Foundation
+### Phase 4: Database Schema, Authentication, Connection Pooling, and Serverless API Foundation
 - **Status**: **Not Started / Proposed**
-- **Objective**: Implement PostgreSQL schema via Prisma in `packages/database`, configure connection pooling for serverless execution, and implement secure authentication.
+- **Objective**: Implement PostgreSQL schema via Prisma in `packages/database`, configure connection pooling for serverless execution, implement secure authentication, establish Next.js App Router Route Handlers foundation, and create shared typed API client.
 - **Scope**:
-  - Define core relational schema in `packages/database/prisma/schema.prisma`:
-    - Users and Sessions.
-    - Tasks with schedule-anchored recurrence fields and compound unique index `(parentTaskId, dueDate)`.
-    - Projects and Milestones.
-    - Goals with metric types (`NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`).
-    - HabitDefinition, HabitSchedule, and HabitRecord.
-    - Financial Transactions, Budgets, and Savings Targets using `DECIMAL(14, 2)` and Currency enum (`USD`, `EGP`, `SYP` — New Syrian Pound only).
-    - Notes with explicit foreign keys (`taskId`, `projectId`, `goalId`, `habitDefinitionId` with `ON DELETE SET NULL`) preserving historical context.
-  - Evaluate managed PostgreSQL provider candidates against portability and connection pooling requirements, and select provider based on empirical free-tier verification.
-  - Configure connection pooler URL (for serverless runtime) and direct connection URL (for migrations).
-  - Create production-identical `docker-compose.yml` for local PostgreSQL fallback.
-  - Implement user registration, login, logout, and token refresh endpoints.
-  - Enforce password hashing using Argon2id (or bcrypt $\ge 12$).
-  - Configure HttpOnly, Secure, SameSite cookies for web; SecureStore token management for mobile.
-  - Implement authentication middleware and user data isolation on all routes (scoping every query by `userId`).
+  - **Database & Persistence**:
+    - Define core relational schema in `packages/database/prisma/schema.prisma` matching Phase 2 contracts.
+    - Enforce PostgreSQL single-parent constraint on notes: `CHECK (num_nonnulls(task_id, project_id, goal_id, habit_definition_id) <= 1)`.
+    - Enforce compound unique constraint on recurring tasks: `(parentTaskId, dueDate)`.
+    - Evaluate managed PostgreSQL provider candidates against six portability criteria and connection pooling requirements; select provider on empirical verification.
+    - Configure transaction connection pooler URL (serverless runtime) and direct URL (migrations).
+    - Maintain production-identical `docker-compose.yml` for local fallback.
+  - **Serverless API Foundation & Route Handlers**:
+    - Next.js App Router Route Handlers in `apps/web/src/app/api` compatible with Vercel Hobby serverless runtime (<200ms target).
+    - Unified error handling envelope (`NFR-ERR-001`) and shared Zod request validation middleware (`NFR-VAL-002`).
+    - Health check endpoint (`GET /api/health`) and version endpoint.
+    - Shared typed API client fetch abstraction consumed by web frontend and Expo mobile app.
+  - **Authentication & Security**:
+    - User registration, login, logout, and token refresh endpoints.
+    - Enforce password hashing using Argon2id (or bcrypt $\ge 12$).
+    - HttpOnly, Secure, SameSite cookies for web; SecureStore token management for mobile.
+    - Authentication middleware and user data isolation on all routes (scoping every query by `userId`).
 - **Deliverables**:
   - Prisma schema file and initial version-controlled migration script.
-  - Connection pooling configuration for Vercel serverless deployment.
-  - `docker-compose.yml` local database fallback.
-  - Authentication handlers and isolation middleware.
-- **Dependencies**: Phase 3 completed.
+  - Operational Next.js route handlers with `/api/health` and authentication endpoints.
+  - Shared typed API client abstraction.
+  - Connection pooling configuration and `docker-compose.yml` fallback.
+- **Dependencies**: Phase 2 and Phase 3 completed.
 - **Verification Requirements**:
   - Automated integration tests verify registration, login with valid credentials, and rejection of invalid passwords.
   - Security integration test validates that User A cannot access User B's records under any circumstance.
+  - Integration test verifies typed client successfully communicates with `/api/health` from web and mobile.
   - Database migrates cleanly from scratch via `prisma migrate deploy` on local Docker instance.
 - **Exit Criteria**:
   - Database migrates cleanly and connection pooling functions without exhausting connections.
-  - End-to-end authentication works seamlessly on both web and mobile clients.
+  - Typed client and serverless route handler foundation operate with end-to-end type safety.
 
 ---
 

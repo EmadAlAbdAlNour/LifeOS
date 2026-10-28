@@ -221,8 +221,8 @@ Life OS natively supports three currencies from the first usable release:
 - **Evaluation**:
   - These skills represent **agent behavioral instructions and interaction heuristics**, *not* a reusable UI component library or npm package.
   - They provide guidance on animation physics, tactile micro-interactions, layout craft, and visual polish inspired by Apple's design principles.
-- **Phase 0 Rule**: No skills will be installed or modified in `.agents/skills/` during Phase 0.
-- **Phase 2 Plan**: In Phase 2, the skills repository will be formally inspected to assess compatibility with Antigravity, licensing terms, and applicability to React DOM (Web) vs. React Native (Mobile).
+- **Evaluation & Installation (Phase 0.5)**: Evaluated 15 upstream skills; installed 12 into `.agents/skills/` under MIT license with verified SHA256 parity and clear web vs. mobile platform boundaries (see `docs/UI_SKILLS.md`).
+- **Implementation (Phase 3)**: Shared design tokens (`packages/design-tokens`) and static UI prototypes apply these skills within strict platform boundaries (DOM/CSS for web; native components for mobile).
 - **Separation Rule**: UI components will be implemented using native primitives for each platform, styled consistently via `packages/design-tokens`.
 
 ---
