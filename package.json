@@ -10,11 +10,13 @@
     "build:web": "pnpm --filter @lifeos/web build",
     "lint": "turbo run lint",
     "lint:web": "pnpm --filter @lifeos/web lint",
-    "typecheck": "turbo run typecheck"
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
     "turbo": "^2.11.10",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
   }
 }

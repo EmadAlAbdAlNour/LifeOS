@@ -1,0 +1,60 @@
+// Life OS — Goal Data Transfer Objects (DTOs)
+// Standards: FR-GOAL-001 through FR-GOAL-007
+
+import type { PaginationParams } from '../common/pagination';
+import type { ISODateString } from '../common/types';
+import type { Goal, GoalMetricType, GoalMilestone, GoalStatus, GoalVelocityStatus } from './types';
+
+export interface CreateGoalMilestoneInput {
+  readonly title: string;
+  readonly targetDate?: ISODateString | null;
+  readonly targetValue?: number | null;
+  readonly isCompleted?: boolean;
+}
+
+export interface UpdateGoalMilestoneInput {
+  readonly title?: string;
+  readonly targetDate?: ISODateString | null;
+  readonly targetValue?: number | null;
+  readonly isCompleted?: boolean;
+}
+
+export interface CreateGoalInput {
+  readonly title: string;
+  readonly description?: string | null;
+  readonly category?: string | null;
+  readonly targetDate?: ISODateString | null;
+  readonly metricType: GoalMetricType;
+  readonly initialValue?: number | null;
+  readonly currentValue?: number | null;
+  readonly targetValue?: number | null;
+  readonly unit?: string | null;
+  readonly status?: GoalStatus;
+  readonly milestones?: readonly CreateGoalMilestoneInput[];
+}
+
+export interface UpdateGoalInput {
+  readonly title?: string;
+  readonly description?: string | null;
+  readonly category?: string | null;
+  readonly targetDate?: ISODateString | null;
+  readonly initialValue?: number | null;
+  readonly currentValue?: number | null;
+  readonly targetValue?: number | null;
+  readonly unit?: string | null;
+  readonly status?: GoalStatus;
+}
+
+export interface GoalQueryFilter extends PaginationParams {
+  readonly status?: GoalStatus | readonly GoalStatus[];
+  readonly metricType?: GoalMetricType;
+  readonly category?: string;
+  readonly includeArchived?: boolean;
+}
+
+export interface GoalDto extends Goal {
+  readonly progressPercentage: number;
+  readonly velocityStatus?: GoalVelocityStatus;
+}
+
+export type GoalMilestoneDto = GoalMilestone;

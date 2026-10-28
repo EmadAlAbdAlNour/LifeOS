@@ -5,10 +5,15 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@lifeos/config": "workspace:*",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@lifeos/contracts": "workspace:*",
+    "zod": "^3.25.76"
   }
 }

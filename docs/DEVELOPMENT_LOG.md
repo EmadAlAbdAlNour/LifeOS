@@ -317,9 +317,283 @@ Perform a targeted configuration audit of the Phase 1 scaffold:
    - `turbo run build/lint/typecheck`: Replayed from Turborepo local task cache (`FULL TURBO` cache hits in <450ms).
 
 ### Current Repository State
-- **Phase**: Phase 1 — Repository Scaffold (Audit & Revalidation Complete, Pending Review).
-- **Git Working Tree State**: Baseline commit `6a62b43` established. All Phase 1 scaffold changes are uncommitted and ready for review.
+- **Phase**: Phase 1 — Repository Scaffold (Committed as `d2f234b`).
+- **Git Working Tree State**: Working tree was clean after Phase 1 commit `d2f234b`.
 
+---
 
+## 2026-10-28: Phase 2 — Domain Model & Core Contracts
 
+### Objective
+Define and implement the foundational domain model, shared data contracts (`packages/contracts`), and input-validation foundations (`packages/validation`) assigned to Phase 2:
+1. Establish a single source of truth for both the Next.js web application and the Expo React Native mobile application.
+2. Implement domain entities: Tasks (with schedule-anchored recurrence), Projects, Goals, Habits (discrete non-punitive models), Notes (with explicit relational foreign keys and detachment audit metadata), Personal Finances (with strict currency isolation, `NUMERIC(14, 2)` decimal precision, New SYP only, and display formatting separation), and User Preferences.
+3. Implement shared Zod validation schemas with strict payload stripping (`NFR-VAL-002`) and structured localized validation error formatting (`NFR-VAL-003`, `NFR-ERR-001`).
+4. Validate exact decimal arithmetic (`0.10 + 0.20 = 0.30`) using BigInt cents, avoiding JavaScript binary floating-point drift.
+5. Create comprehensive automated test suite and verify cross-client package resolution across web (Next.js Turbopack) and mobile (Expo Metro).
+6. Preserve uncommitted working tree for human review.
 
+### Domain Models and Contracts Implemented (`packages/contracts`)
+1. **Common Primitives & API Response Standards (`src/common/`)**:
+   - `Locale`: `'en' | 'ar'`.
+   - `ThemeMode`: `'LIGHT' | 'DARK' | 'SYSTEM'`.
+   - `UUID`, `ISODateString` (`YYYY-MM-DD`), `ISODateTimeString` (ISO 8601).
+   - `SupportedCurrency`: Whitelist strictly limited to `'USD' | 'EGP' | 'SYP'` (New Syrian Pound only).
+   - `CurrencyMetadata`: Names in English and Arabic, currency symbols, database storage decimals (2), default display decimals (USD: 2, EGP: 2, SYP: 0 whole cash / 2 fractional).
+   - `Money`: Exact `{ amount: string; currency: SupportedCurrency }` representation.
+   - Exact Arithmetic Functions: `parseToCents`, `formatCentsToDecimal`, `addMoney`, `subtractMoney`, `compareMoney`, `isZeroMoney`, `isPositiveMoney`, `isNegativeMoney`, `formatMoneyDisplay`.
+   - Strict Currency Isolation: Any arithmetic or comparison across differing currencies throws `CurrencyMismatchError` (`CURRENCY_MISMATCH`).
+   - Unified API Response Envelope (`NFR-ERR-001`, `NFR-VAL-003`): `ApiResponse<T>`, `ApiSuccessResponse<T>`, `ApiErrorResponse`, `ApiError`, `ApiErrorDetail` (`{ field, code, messageKey, params }`), `API_ERROR_CODES`.
+   - Pagination Contracts: `PaginationParams`, `PaginatedResult<T>`.
+
+2. **Tasks & Recurring Tasks (`src/tasks/`)**:
+   - `TaskPriority`: `'P1_URGENT' | 'P2_HIGH' | 'P3_MEDIUM' | 'P4_LOW'`.
+   - `TaskStatus`: `'TODO' | 'IN_PROGRESS' | 'BLOCKED' | 'DONE' | 'CANCELLED'`.
+   - `RecurrenceFrequency`: `'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'`.
+   - `TaskRecurrenceRule`: Schedule-anchored recurrence rule (`frequency`, `interval`, `daysOfWeek`, `dayOfMonth`, `monthOfYear`, `endDate`, `count`).
+   - `ChecklistItem`: `{ id, title, isCompleted, order }`.
+   - `Task`: Full entity interface including `parentTaskId` and `(parentTaskId, dueDate)` duplicate-prevention semantics (`FR-TASK-006`, `FR-TASK-007`).
+   - DTOs: `CreateTaskInput`, `UpdateTaskInput`, `TaskQueryFilter`, `TaskDto`.
+
+3. **Projects & Milestones (`src/projects/`)**:
+   - `ProjectStatus`: `'PLANNING' | 'ACTIVE' | 'ON_HOLD' | 'COMPLETED' | 'ARCHIVED'`.
+   - `ProjectMilestone`: `{ id, projectId, title, targetDate, isCompleted, order }`.
+   - `Project`: Entity interface with optional `goalId` alignment.
+   - Dynamic Progress Formula: `calculateProjectProgress(completedTasks, totalTasks, milestones)` implementing `(completed / total) * 100` with milestone fallback (`FR-PROJ-005`).
+   - DTOs: `CreateProjectInput`, `UpdateProjectInput`, `CreateMilestoneInput`, `UpdateMilestoneInput`, `ProjectQueryFilter`, `ProjectDto`.
+
+4. **Goals (`src/goals/`)**:
+   - `GoalMetricType`: `'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY'`.
+   - `GoalStatus`: `'ACTIVE' | 'COMPLETED' | 'ARCHIVED'`.
+   - `GoalVelocityStatus`: `'ON_TRACK' | 'AT_RISK' | 'BEHIND' | 'EXPIRED'`.
+   - `GoalMilestone`: `{ id, goalId, title, targetDate, targetValue, isCompleted }`.
+   - Deterministic Progress Formula: `calculateNumericGoalProgress(current, initial, target)` implementing $\min(100, \max(0, \frac{\text{current} - \text{initial}}{\text{target} - \text{initial}} \times 100))$ (`FR-GOAL-003`).
+   - DTOs: `CreateGoalInput`, `UpdateGoalInput`, `CreateGoalMilestoneInput`, `UpdateGoalMilestoneInput`, `GoalQueryFilter`, `GoalDto`.
+
+5. **Habit Management — Non-Punitive Replacement Architecture (`src/habits/`)**:
+   - Three Discrete Relational Models (`FR-HABIT-013`): `HabitDefinition`, `HabitSchedule`, `HabitRecord`.
+   - `HabitType`: `'POSITIVE' | 'UNWANTED'`.
+   - Positive Replacement Association: `replacementHabitId` linking unwanted habit to a positive habit.
+   - `HabitFrequency`: `'DAILY' | 'SPECIFIC_DAYS' | 'TARGET_COUNT_PER_WEEK'`.
+   - `TimeOfDay`: `'ANY_TIME' | 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT'`.
+   - Non-Punitive Record Types: `'REGULAR_COMPLETION' | 'RESISTED_TRIGGER' | 'COMPLETED_REPLACEMENT' | 'SLIP'`.
+   - Constructive Slip Logging: Captures `emotionalState`, `contextNote`, and `recoveryAction` ("What replacement behavior can be used next time?") without shame-based resets or punitive streaks (`FR-HABIT-007`, `FR-HABIT-008`).
+   - Medical Disclaimers: `HABIT_MEDICAL_DISCLAIMER_EN` and `HABIT_MEDICAL_DISCLAIMER_AR` (`FR-HABIT-015`).
+   - Rolling Trends: `HabitRollingTrends` (7, 30, 90 days consistency percentages and trigger resilience).
+   - DTOs: `CreateHabitDefinitionInput`, `UpdateHabitDefinitionInput`, `SetHabitScheduleInput`, `CreateHabitRecordInput`, `HabitDefinitionDto`, `HabitScheduleDto`, `HabitRecordDto`, `HabitWithScheduleDto`.
+
+6. **Personal Finances (`src/finances/`)**:
+   - Supported Currencies: `USD`, `EGP`, `SYP` (New Syrian Pound only; no old denomination handling).
+   - Exact Decimal Precision: `NUMERIC(14, 2)` capacity (up to `999,999,999,999.99`, or just under one trillion currency units). Floating-point binary representation strictly prohibited.
+   - `TransactionType`: `'INCOME' | 'EXPENSE'`.
+   - `FinanceCategory`: Hierarchical two-tier category (`parentCategoryId`).
+   - `Budget`: Category budgets strictly segregated by currency.
+   - `SavingsTarget`: Savings goals per currency.
+   - `MonthlyCashFlowSummary`: Income, expenses, net cash flow, and savings rate segregated strictly by currency (`FR-FIN-008`, `FR-FIN-011`).
+   - DTOs: `CreateTransactionInput`, `UpdateTransactionInput`, `CreateCategoryInput`, `UpdateCategoryInput`, `SetBudgetInput`, `CreateSavingsTargetInput`, `UpdateSavingsTargetInput`, `TransactionQueryFilter`, `TransactionDto`, `BudgetDto`, `SavingsTargetDto`, `MonthlyCashFlowSummaryDto`.
+
+7. **Notes (`src/notes/`)**:
+   - Markdown storage (`FR-NOTE-001`).
+   - Explicit Relational Foreign Keys (`FR-NOTE-002`): `taskId`, `projectId`, `goalId`, `habitDefinitionId` with `ON DELETE SET NULL`.
+   - Detachment Audit Metadata: `detachedParentTitle`, `detachedAt`, `detachedParentType` to prevent silent orphaning.
+   - DTOs: `CreateNoteInput`, `UpdateNoteInput`, `NoteQueryFilter`, `NoteDto`.
+
+8. **User Preferences (`src/user/`)**:
+   - `locale` (`'en' | 'ar'`), `theme` (`'LIGHT' | 'DARK' | 'SYSTEM'`), `defaultCurrency` (`'USD' | 'EGP' | 'SYP'`), `weekStartsOn` (`0 | 1 | 6`), `timezone` (IANA string).
+   - DTOs: `UpdateUserPreferencesInput`, `UserPreferencesDto`.
+
+9. **Home Snapshot (`src/home/`)**:
+   - `DailyPlanningSnapshotDto`: Priorities (up to 5), overdue tasks, pending habits, scheduled counts, and daily completion percentage (`FR-HOME-001` - `FR-HOME-005`).
+
+### Validation Foundation Implemented (`packages/validation`)
+1. **Common Validation Schemas (`src/common/`)**:
+   - `uuidSchema`, `isoDateSchema`, `isoDateTimeSchema`, `paginationParamsSchema`, `booleanQuerySchema` (handles booleans and `'true' | 'false'` strings safely).
+   - `supportedCurrencySchema`: Whitelist strictly matching `['USD', 'EGP', 'SYP']`.
+   - `positiveDecimalAmountSchema`: Exact decimal string matching `/^\d{1,12}(\.\d{1,2})?$/`, strictly positive (> 0.00), scale $\le 2$, integer digits $\le 12$.
+   - `nonNegativeDecimalAmountSchema`: Non-negative decimal string ($\ge 0.00$).
+   - `signedDecimalAmountSchema`: Signed decimal string matching `/^[+-]?\d{1,12}(\.\d{1,2})?$/`.
+   - `moneySchema`: Composite `{ amount, currency }` schema with `.strip()`.
+   - `localeSchema`, `themeModeSchema`, `weekStartsOnSchema`.
+   - `formatZodError`: Transforms Zod issues into structured `ApiErrorDetail[]` (`field`, `code`, `messageKey`, `params`) per `NFR-VAL-003`.
+   - `createValidationErrorResponse`: Standardized `ApiErrorResponse` envelope per `NFR-ERR-001`.
+
+2. **Domain Input Schemas (`src/*/schemas.ts`)**:
+   - All input schemas enforce `.strip()` to discard unrecognized properties from parsed output, ensuring downstream consumers that use the parsed result are protected from mass assignment vulnerabilities (`NFR-VAL-002`).
+   - `createTaskSchema`, `updateTaskSchema`, `taskRecurrenceRuleSchema`, `taskQueryFilterSchema`.
+   - `createProjectSchema`, `updateProjectSchema`, `createMilestoneSchema`, `projectQueryFilterSchema`.
+   - `createGoalSchema` (refines NUMERIC goals to require valid `targetValue`), `updateGoalSchema`, `goalQueryFilterSchema`.
+   - `createHabitDefinitionSchema`, `updateHabitDefinitionSchema`, `setHabitScheduleSchema` (refines `SPECIFIC_DAYS` to require `targetDaysOfWeek` and `TARGET_COUNT_PER_WEEK` to require `targetCountPerPeriod`), `createHabitRecordSchema`.
+   - `createTransactionSchema`, `updateTransactionSchema`, `createCategorySchema`, `setBudgetSchema`, `createSavingsTargetSchema`, `transactionQueryFilterSchema`.
+   - `createNoteSchema`, `updateNoteSchema`, `noteQueryFilterSchema`.
+   - `updateUserPreferencesSchema`.
+
+### Dependencies Added
+1. **`zod@^3.25.76`** in `packages/validation`:
+   - *Rationale*: Mandatory shared validation library specified in `docs/REQUIREMENTS.md` (`NFR-VAL-001`). Compatible with Next.js App Router, React Native/Expo, and TypeScript 6.
+2. **`vitest@^5.0.5`** in workspace root devDependencies:
+   - *Rationale*: Modern unit test runner specified in `docs/REQUIREMENTS.md` (`NFR-TEST-001`) for deterministic business logic testing without browser/DOM overhead. Configured via `vitest.config.mts`.
+
+### Automated Verification Results
+1. **Vitest Unit & Contract Test Suite**:
+   - Command: `pnpm test`
+   - Results: **13 test files passed, 89 tests passed, 0 failures** in 1.36s.
+     - `packages/contracts/test/money.test.ts`: 18 tests (exact BigInt cents, scale limit, capacity limit, $0.10 + 0.20 = 0.30$ float check, exact subtraction, comparison, strict currency isolation, USD/EGP/SYP display formatting separation).
+     - `packages/contracts/test/formulas.test.ts`: 4 tests (project progress calculation, 0 tasks edge cases, milestone fallback, numeric goal progress clamping and zero-division handling).
+     - `packages/contracts/test/habits.test.ts`: 4 tests (medical disclaimers in EN and AR, discrete 3-model integrity, non-punitive record types).
+     - `packages/validation/test/money.test.ts`: 11 tests (currency whitelist, positive decimal strings, scale boundaries, signed decimals, payload stripping).
+     - `packages/validation/test/tasks.test.ts`: 10 tests (task creation, recurrence rules, payload stripping, invalid status/priority rejection).
+     - `packages/validation/test/projects.test.ts`: 8 tests (project creation, milestone defaults, partial updates, query filters).
+     - `packages/validation/test/goals.test.ts`: 6 tests (NUMERIC required target value, TASK_AGGREGATE/HABIT_CONSISTENCY, invalid metric types).
+     - `packages/validation/test/habits.test.ts`: 9 tests (positive vs unwanted definitions, schedule requirements, non-punitive slip logging with recovery actions).
+     - `packages/validation/test/finances.test.ts`: 9 tests (USD/EGP/SYP transactions, budget thresholds, savings targets, non-positive amount rejections).
+     - `packages/validation/test/notes.test.ts`: 5 tests (markdown notes, explicit FK linkages, query filters).
+     - `packages/validation/test/user.test.ts`: 2 tests (locale, theme, currency, week start validation).
+     - `packages/validation/test/errors.test.ts`: 2 tests (structured ApiErrorDetail formatting with messageKey, unified error response envelope).
+     - `packages/validation/test/cross-package.test.ts`: 1 test (type and constant parity between `@lifeos/contracts` and `@lifeos/validation`).
+2. **Turborepo Test Task**:
+   - Command: `pnpm exec turbo run test`
+   - Results: Passed across `@lifeos/contracts` and `@lifeos/validation`.
+3. **Workspace Typechecking**:
+   - Command: `pnpm -r run typecheck`
+   - Results: **Passed cleanly across all 7 workspace projects** (`packages/contracts`, `packages/database`, `packages/design-tokens`, `packages/validation`, `apps/mobile`, `apps/web`) with 0 errors.
+4. **Web Production Build**:
+   - Command: `pnpm --filter @lifeos/web build` (`next build`)
+   - Results: Compiled in 547ms with static page generation (3/3 routes).
+5. **Web Linting**:
+   - Command: `pnpm --filter @lifeos/web lint` (`eslint .`)
+   - Results: Passed with 0 errors and 0 warnings.
+6. **Expo Doctor Compatibility**:
+   - Command: `npx expo-doctor` in `apps/mobile`
+   - Results: Passed 20 of 20 checks with 0 issues detected.
+7. **Expo Metro Bundling Smoke Test**:
+   - Command: `npx expo export` in `apps/mobile`
+   - Results: Bundled Web (813 modules), iOS (1,180 modules), and Android (1,173 modules), confirming Metro resolves workspace packages.
+8. **Git Working Tree State**:
+   - Command: `git status`
+   - Results: Phase 2 changes remain uncommitted on branch `main` for human review.
+
+### Requirements & Decisions Deferred to Later Phases
+1. **Prisma Relational Database Schema & Migrations**: Deferred to Phase 4 in `packages/database`.
+2. **Managed PostgreSQL Provider Selection**: Deferred to Phase 4 based on empirical free-tier verification.
+3. **Interactive Note Deletion UX Prompt**: Deferred to Phase 4/7 (Option A interactive prompt vs Option B auto-detach).
+4. **Offline Mobile Sync Engine**: Deferred to Phase 8 (TanStack Query + MMKV vs WatermelonDB).
+
+### Current Repository State
+- **Phase**: Phase 2 — Domain Model & Core Contracts (Complete and Audited).
+- **Git Working Tree State**: All Phase 2 contracts, validation schemas, tests, and configurations reside uncommitted on branch `main` for human review.
+
+---
+
+## [Phase 2 Contract Integrity Audit] — 2026-10-28
+
+### Context and Objectives
+Following initial Phase 2 implementation, performed a contract integrity audit focused on four critical boundaries:
+1. Money representation, exact arithmetic, and JSON serialization.
+2. Zod unknown-field behavior, `.strip()` semantics, and mass-assignment protection.
+3. Note parent relationships, mutual exclusion, and database constraints.
+4. Numeric goal formula boundaries, division-by-zero prevention, and progress clamping.
+
+### Key Audit Findings and Adjustments
+
+#### 1. Money Representation & JSON Serialization
+- **Boundary Verification**:
+  - `parseToCents` accepts exact decimal strings and explicitly rejects JavaScript `number` primitives with `MonetaryPrecisionError` to prevent binary floating-point rounding errors (e.g. `0.1 + 0.2 = 0.30000000000000004`).
+  - Public contracts (`Money`, `TransactionDto`, `BudgetDto`, `SavingsTargetDto`, `MonthlyCashFlowSummaryDto`) strictly expose decimal strings (`amount: string`), never exposing raw `BigInt`. This guarantees predictable, error-free native JSON serialization (`JSON.stringify` / `JSON.parse`).
+  - Exact internal arithmetic uses `BigInt` cents, strictly bounded by the `NUMERIC(14, 2)` capacity (up to 12 integer digits + 2 decimals, max `999999999999.99`). Amounts exceeding this threshold (`1000000000000.00`) are rejected.
+  - Strict currency isolation (`AGENTS.md` §5.2, `FR-FIN-011`) is preserved: cross-currency arithmetic (`USD + EGP`) throws `CurrencyMismatchError`. Supported currencies remain strictly `USD`, `EGP`, and new `SYP` only (no old-denomination logic or conversions).
+- **Validation Refinement**:
+  - `positiveDecimalAmountSchema`, `nonNegativeDecimalAmountSchema`, and `signedDecimalAmountSchema` in `packages/validation/src/common/money.ts` were hardened to use `parseToCents` for range and scale verification instead of `parseFloat`.
+  - Input schemas reject JavaScript numeric types (`typeof val !== 'string'`).
+
+#### 2. Zod Unknown-Field Behavior & Mass Assignment (`NFR-VAL-002`)
+- **Semantic Clarification**:
+  - Corrected documentation notes that incorrectly claimed `.strip()` "rejects" requests. Zod's `.strip()` discards unrecognized fields from the parsed output object without raising an error.
+  - Downstream application code (Route Handlers, Service Layer) must consume the validated parsed result (`schema.parse(data)` or `result.data`) rather than the raw request payload to ensure stripped fields never reach internal services or database operations.
+  - Updated `moneySchema` from `.strict()` to `.strip()` for consistency across input contracts.
+- **Verification Tests**:
+  - Added dedicated test suite `packages/validation/test/mass-assignment.test.ts` testing `createTaskSchema`, `updateTaskSchema`, `createProjectSchema`, `updateProjectSchema`, `createGoalSchema`, `updateGoalSchema`, `createHabitDefinitionSchema`, `createTransactionSchema`, `updateTransactionSchema`, `createNoteSchema`, `updateNoteSchema`, and `updateUserPreferencesSchema`.
+  - Proved that injected privileged fields (`isAdmin`, `userId`, `role`, `isSuperuser`, `permissions`, spoofed `id`) are completely stripped and do not survive schema parsing.
+
+#### 3. Note Parent Relationships (`FR-NOTE-002`)
+- **Contract & Validation Rules**:
+  - A note may be completely unlinked (parent fields omitted or explicitly `null`).
+  - A note cannot simultaneously link to multiple parent entities. Supplying more than one active parent ID (`taskId`, `projectId`, `goalId`, `habitDefinitionId`) triggers `VALIDATION_NOTE_MULTIPLE_PARENTS`.
+  - When `parentType` is provided, it must agree with the supplied parent ID. Mismatches (e.g., `parentType: 'TASK'` with `projectId`, or `parentType: 'GOAL'` with no `goalId`) trigger `VALIDATION_NOTE_PARENT_TYPE_MISMATCH`.
+  - Updated `createNoteSchema` and `updateNoteSchema` to enforce these constraints identically via `validateNoteParentRelationships`.
+  - Unexpected parent IDs in payloads are discarded via `.strip()`.
+- **Database Constraint for Phase 4**:
+  - Recorded mandatory PostgreSQL constraint to be included in Phase 4 Prisma schema:
+    ```sql
+    CONSTRAINT check_note_single_parent
+      CHECK (num_nonnulls(task_id, project_id, goal_id, habit_definition_id) <= 1)
+    ```
+
+#### 4. Numeric Goal Formula Boundaries (`FR-GOAL-003`)
+- **Division-by-Zero Prevention**:
+  - Added `superRefine` rule to `createGoalSchema` and `updateGoalSchema` rejecting `targetValue === initialValue` with `VALIDATION_TARGET_CANNOT_EQUAL_INITIAL`.
+- **Progress Clamping & Decreasing Goals**:
+  - Verified `calculateNumericGoalProgress` across:
+    - Normal increasing goals (e.g. 0 to 100).
+    - Decreasing goals (e.g. weight loss from 100 to 60).
+    - Values below start (clamped to 0%).
+    - Values at target (100%).
+    - Values surpassing target (clamped to 100%).
+    - Fallback boundary behavior if `span === 0`.
+
+### Updated Automated Verification Results
+1. **Vitest Unit & Validation Test Suite**:
+### Updated Automated Verification Results (Post-Audit)
+1. **Vitest Unit & Validation Test Suite**:
+   - Command: `pnpm test`
+   - Results: **14 test files passed, 117 tests passed, 0 failures** in 1.78s.
+     - `packages/validation/test/notes.test.ts`: 15 tests (expanded with 6 partial update semantics cases: title-only update, detachment, parent switch, missing parent ID for parentType, multiple parent rejection, inconsistent parentType rejection).
+     - `packages/validation/test/goals.test.ts`: 12 tests (expanded with partial numeric goal update tests: targetValue only, initialValue only, valid non-conflicting partial update, and simultaneous targetValue === initialValue rejection).
+     - All other 12 test suites passing (money, habits, tasks, projects, finances, user, errors, mass-assignment, cross-package, formulas).
+2. **Workspace Typecheck**:
+   - Command: `pnpm -r run typecheck`
+   - Results: Passed cleanly across all 7 projects with 0 errors.
+3. **Web Production Build**:
+   - Command: `pnpm --filter @lifeos/web build`
+   - Results: Succeeded with static page generation.
+4. **Web Linter**:
+   - Command: `pnpm --filter @lifeos/web lint`
+   - Results: Clean pass (0 errors, 0 warnings).
+5. **Mobile Expo Doctor**:
+   - Command: `npx expo-doctor` in `apps/mobile`
+   - Results: 20/20 checks passed with no issues detected.
+6. **Mobile Metro Bundling Smoke Test**:
+   - Command: `npx expo export --output-dir dist` in `apps/mobile`
+   - Results: Bundled Web, iOS, and Android cleanly.
+
+---
+
+## [Phase 2 Final Review] — Partial-Update Integrity Review (2026-10-28)
+
+### 1. Note Parent Relationships & Boundaries
+- **Schema-Only Capability**:
+  - `updateNoteSchema` validates internal consistency of the partial request payload:
+    - Title-only update (`{ title }`) retains undefined parent fields, leaving stored associations untouched.
+    - Detachment (`{ parentType: null, taskId: null }`) is accepted.
+    - Providing `parentType` without its corresponding parent ID (e.g., `{ parentType: 'TASK' }`) is rejected (`VALIDATION_NOTE_PARENT_TYPE_MISMATCH`).
+    - Providing multiple parent IDs simultaneously (e.g., `{ taskId, projectId }`) is rejected (`VALIDATION_NOTE_MULTIPLE_PARENTS`).
+    - Providing conflicting `parentType` and parent ID (e.g., `{ parentType: 'TASK', projectId }`) is rejected (`VALIDATION_NOTE_PARENT_TYPE_MISMATCH`).
+- **Future Service & Database Layer Responsibility**:
+  - A partial update cannot know the existing stored state of the note. When switching parent entities (e.g., from Task to Project via `{ parentType: 'PROJECT', projectId }`), the future service layer (Phase 4 Route Handler / Service) must explicitly nullify the previous parent foreign key (`task_id = null`, `goal_id = null`, `habit_definition_id = null`) in the ORM update.
+  - The database-level constraint `CHECK (num_nonnulls(task_id, project_id, goal_id, habit_definition_id) <= 1)` ensures that any race condition or improper update will be rejected at the PostgreSQL level.
+  - When detaching, the service layer captures detachment audit context (`detachedParentTitle`, `detachedParentType`, `detachedAt`) before clearing the foreign key per `FR-NOTE-002`.
+
+### 2. Numeric Goal Partial Updates & Boundaries
+- **Schema-Only Capability**:
+  - `updateGoalSchema` validates that when *both* `initialValue` and `targetValue` are provided in the payload, `targetValue !== initialValue` (`VALIDATION_TARGET_CANNOT_EQUAL_INITIAL`).
+  - When only `targetValue` or only `initialValue` is provided in a partial update, the schema permits it because it is stateless and cannot inspect database records.
+  - Partial updates altering only `currentValue`, `title`, `unit`, etc. pass validation without affecting the metric span.
+- **Future Service Layer Responsibility**:
+  - In Phase 4, the service layer handling `PATCH /api/goals/:id` must fetch the stored `Goal` record and perform merged-state validation:
+    ```ts
+    const mergedInitial = input.initialValue ?? existingGoal.initialValue;
+    const mergedTarget = input.targetValue ?? existingGoal.targetValue;
+    if (existingGoal.metricType === 'NUMERIC' && mergedTarget === mergedInitial) {
+      throw new ValidationError('VALIDATION_TARGET_CANNOT_EQUAL_INITIAL');
+    }
+    ```
+  - Progress recalculation via `calculateNumericGoalProgress(mergedCurrent, mergedInitial, mergedTarget)` is executed with the merged values.
