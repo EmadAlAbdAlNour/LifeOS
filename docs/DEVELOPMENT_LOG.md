@@ -694,5 +694,180 @@ Implement the cross-platform design token foundation in `packages/design-tokens`
    - Outcome: Changes remain uncommitted on branch `main` for human review.
 
 ### Current Repository State
-- **Phase**: Phase 3 — Shared Design System and UI Prototypes (Complete and Verified).
-- **Git Status**: Working tree contains modified documentation, new design tokens package, and web/mobile prototype files uncommitted on branch `main`.
+- **Phase**: Phase 3 — Shared Design System and UI Prototypes (Complete and Committed — `c869a2f`).
+- **Git Status**: Working tree transitioned to Phase 4.
+
+---
+
+## 2026-10-28: Phase 4 — Database, Authentication, and API Foundation
+
+### Objective
+Implement the complete PostgreSQL database schema, version-controlled Prisma 7 migration baseline, server-side authentication engine with bcrypt (work factor $\ge 12$) and signed JWT access tokens, persistent refresh-token lifecycle with rotation and family reuse detection, persistent PostgreSQL rate limiting, unified API response envelopes and Zod validation middleware, foundational Next.js App Router route handlers (`/api/health`, `/api/version`, `/api/auth/*`), and a dedicated typed API client package (`packages/api-client`) shared across web and mobile clients, while preserving strict Phase 5 domain CRUD boundaries and uncommitted working tree hygiene on `main`.
+
+### Deliverables Implemented
+
+1. **Documentation Reconciliation**:
+   - `docs/ADR/0001-initial-architecture.md`: Updated to record Neon PostgreSQL as the managed database provider, Prisma 7 configuration strategy (`prisma.config.ts`), bcrypt cost $\ge 12$, JWT access tokens + refresh token family rotation, `packages/api-client` package boundary, and strict deferral of domain CRUD services to Phase 5.
+   - `docs/PHASES/ROADMAP.md`: Marked Phase 3 as Complete (`c869a2f`), marked Phase 4 as Active / Complete in progress; updated Mermaid dependency graph (`P3 --> P4["Phase 4... (Current)"] --> P5`); documented Neon, Prisma 7, bcrypt, and `packages/api-client`.
+   - `README.md`: Updated architecture diagram to reflect `packages/api-client` and Neon PostgreSQL connection architecture, updated technology direction table, and set Phase 4 status.
+   - `docs/PROJECT.md`: Updated Section 3.4 monorepo layout and sharing strategy table to include `packages/api-client`; updated Section 6 to record Neon PostgreSQL and Prisma 7.
+   - `docs/REQUIREMENTS.md`: Clarified `NFR-SEC-001` (bcrypt work factor $\ge 12$, 72-byte limit enforcement), `NFR-SEC-002` (stateless JWT verification vs. persisted refresh token lifecycle with rotation/revocation), `NFR-SEC-005` (atomic PostgreSQL rate limiting), and `NFR-COST-001` (Neon).
+
+2. **Domain Contracts and Validation Expansion (`packages/contracts`, `packages/validation`)**:
+   - `packages/contracts/src/auth/`: Defined `User`, `UserPreferences`, `AuthTokens` (with optional `refreshToken` for native client transport), `AuthSession`, `HealthStatus`, `VersionInfo`, and DTOs (`RegisterInput`, `LoginInput`, `UserDto`, `AuthTokensDto`, `AuthResponseDto`, `HealthStatusDto`, `VersionInfoDto`).
+   - `packages/validation/src/auth/`: Implemented `registerSchema` and `loginSchema` with `.strip()`, email normalization, and `isWithinBcryptByteLimit` (rejection of passwords exceeding 72 UTF-8 bytes).
+   - `packages/validation/test/auth.test.ts`: Added unit tests verifying validation, email normalization, short password rejection, bcrypt 72-byte limit rejection (both ASCII and multi-byte UTF-8 Arabic), and mass-assignment stripping.
+
+3. **Dedicated Typed API Client Package (`packages/api-client`)**:
+   - `src/types.ts`: Defined `TokenProvider` interface for native mobile (SecureStore) and web credentials abstraction without importing platform storage; defined `ClientConfig`, `RequestOptions`, `ClientResponse<T>`, and `LifeOsApiError` class with structured status, code, details, and raw payload.
+   - `src/client.ts`: Implemented `LifeOsApiClient` featuring typed request methods (`get`, `post`, `put`, `patch`, `delete`), query parameter serialization, JSON/non-JSON error decoding, automatic Bearer token injection, `onAuthenticationFailed` 401 callback, and auth operation helpers (`register`, `login`, `logout`, `refresh`, `me`, `health`, `version`).
+   - `test/client.test.ts` (8 tests): Added comprehensive mock fetch tests verifying response unwrapping, query string serialization, Bearer token injection, skipAuth handling, structured error decoding, 401 callback dispatch, 502 text error handling, and `onTokensRefreshed` token rotation notifications.
+
+4. **PostgreSQL Database Schema & Prisma 7 Foundation (`packages/database`)**:
+   - Pinned Prisma 7 stable dependencies: `@prisma/client@7.10.1`, `prisma@7.10.1`, `@prisma/adapter-neon@7.10.1`, `@prisma/adapter-pg@7.10.1`, `@neondatabase/serverless@^1.2.0`, `pg@^8.23.1`.
+   - `prisma.config.ts`: Configured Prisma 7 CLI connection configuration supporting `DIRECT_URL`, `DATABASE_URL_UNPOOLED` (Neon Vercel integration), and `DATABASE_URL` fallback.
+   - `prisma/schema.prisma`: Fully modeled domain entities matching Phase 2 contracts:
+     - `User` and `UserPreferences` (`locale`, `theme: SYSTEM`, `defaultCurrency`, `weekStartsOn`, `timezone`)
+     - `RefreshToken` (`tokenHash` unique, `familyId`, `expiresAt`, `revokedAt`, `replacedByTokenHash`)
+     - `RateLimit` (`keyHash` unique, `points`, `expiresAt`, `updatedAt`)
+     - `Task` (with compound unique `@@unique([parentTaskId, dueDate])` for recurring task duplicate prevention, `priority`, `status`, `dueDate` DATE, `recurrenceRule` JSONB)
+     - `ChecklistItem` (`taskId`, `title`, `isCompleted`, `order`)
+     - `Project` and `ProjectMilestone` (`targetDate` DATE, `isCompleted`, `order`)
+     - `Goal` and `GoalMilestone` (`metricType`, `initialValue`, `currentValue`, `targetValue` DECIMAL(14,2))
+     - `HabitDefinition` (`type`, `replacementHabitId`, `desiredOutcome`, `cues`, `consequences`)
+     - `HabitSchedule` (`frequency`, `targetDaysOfWeek`, `targetCountPerPeriod`, `preferredTimeOfDay`)
+     - `HabitRecord` (`recordType`, `timestamp`, `emotionalState`, `contextNote`, `recoveryAction`)
+     - `FinanceCategory` (`type`, `parentCategoryId` self-relation hierarchy)
+     - `Transaction` (`amount` DECIMAL(14,2), `currency`, `date` DATE, `categoryId`)
+     - `Budget` (`amount` DECIMAL(14,2), `month` YYYY-MM, compound unique `@@unique([userId, categoryId, month, currency])`)
+     - `SavingsTarget` (`targetAmount` DECIMAL(14,2), `currentAmount` DECIMAL(14,2), `targetDate` DATE)
+     - `Note` (with nullable foreign keys `taskId`, `projectId`, `goalId`, `habitDefinitionId`, `onDelete: SetNull`, detachment metadata `detachedParentTitle`, `detachedParentType`, `detachedAt`)
+   - `prisma/migrations/0_init/migration.sql`: Generated complete PostgreSQL DDL including tables, foreign keys, and custom PostgreSQL CHECK constraints:
+     - `check_note_single_parent`: `CHECK (num_nonnulls("task_id", "project_id", "goal_id", "habit_definition_id") <= 1)`
+     - `check_transaction_currency`, `check_budget_currency`, `check_savings_target_currency`: `CHECK ("currency" IN ('USD', 'EGP', 'SYP'))`
+     - `check_transaction_amount_positive`, `check_budget_amount_positive`: `CHECK ("amount" >= 0)`
+     - `check_savings_target_amounts_positive`: `CHECK ("target_amount" >= 0 AND "current_amount" >= 0)`
+   - `src/client.ts`: Implemented serverless-safe global singleton `db` supporting `@prisma/adapter-neon` for pooled Neon connections (`neon.tech` / `-pooler`) and `@prisma/adapter-pg` for local PostgreSQL.
+   - `test/migration-sql.test.ts` (9 tests): Validated migration SQL syntax, table schemas, compound unique indexes, and all custom PostgreSQL CHECK constraints.
+
+5. **Local Docker Environment and Environment Templates**:
+   - `docker-compose.yml`: Created local development PostgreSQL 16 container (`postgres:16-alpine`), persistent volume `lifeos_postgres_dev_data`, healthcheck (`pg_isready`), and development-only credentials (`lifeos_dev`).
+   - `.env.example`: Created sanitized environment template documenting `DATABASE_URL` (pooled runtime), `DIRECT_URL` / `DATABASE_URL_UNPOOLED` (unpooled migrations), `JWT_SECRET` (256-bit requirement), `RATE_LIMIT_HASH_SECRET` (256-bit requirement), and application variables.
+
+6. **Authentication & Security Engine (`apps/web/src/lib/auth/`)**:
+   - `password.ts`: Implemented `hashPassword` and `verifyPassword` using asynchronous bcrypt with work factor 12 and `assertPasswordByteLimit` rejecting inputs $> 72$ UTF-8 bytes.
+   - `jwt.ts`: Implemented `createAccessToken` (15m expiration, claims: `sub`, `iss: 'lifeos-api'`, `aud: 'lifeos-app'`, `iat`, `exp`) and `verifyAccessToken` using `jose` with strict 32-character secret validation.
+   - `refresh-token.ts`: Implemented cryptographically secure 256-bit token generation, SHA-256 token hashing, `createRefreshTokenSession`, atomic `rotateRefreshToken` inside database transactions using conditional row updates (`revokedAt = null`, `replacedByTokenHash = null`, `expiresAt > now`) and affected-row count gating to eliminate concurrent rotation races, reuse detection (revoking the entire token family upon detecting reuse of an old/revoked token), `revokeRefreshToken` on logout, and `cleanupStaleTokens`.
+   - `cookies.ts`: Implemented `setAuthCookies` (`HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` in production) and `clearAuthCookies` (`maxAge: 0`).
+   - `rate-limit.ts`: Implemented atomic PostgreSQL-backed rate limiting on `rate_limits` table with keyed HMAC-SHA-256 identifier key hashing using `RATE_LIMIT_HASH_SECRET` (preventing rainbow table attacks against hashed IPs and emails).
+   - `session.ts`: Implemented `getAuthenticatedUser`, `requireAuthenticatedUser`, token extraction from Bearer headers and cookies, and `validateCsrfOrigin` CSRF protection on mutating cookie requests.
+
+7. **API Error & Validation Infrastructure (`apps/web/src/lib/api/`)**:
+   - `response.ts`: Implemented `successResponse<T>` and `errorResponse` helpers producing standardized `ApiSuccessResponse<T>` and `ApiErrorResponse` envelopes (`NFR-ERR-001`).
+   - `validate.ts`: Implemented `validateJson` validating request bodies against Zod schemas, returning stripped parsed data or formatting granular `ApiErrorDetail[]` with field paths, error codes, and translation message keys (`NFR-VAL-002`, `NFR-VAL-003`).
+
+8. **Foundational Next.js Route Handlers (`apps/web/src/app/api/`)**:
+   - `GET /api/health`: Database connectivity ping returning sanitized `HealthStatusDto` (200 on connected, 503 on unavailable).
+   - `GET /api/version`: Safe build metadata returning `VersionInfoDto` without environment secrets.
+   - `POST /api/auth/register`: Validates payload, normalizes email, checks uniqueness (409 on duplicate), hashes password with bcrypt cost 12, persists user + preferences in transaction, creates refresh session, issues access token, sets cookies, and returns 201 `AuthResponseDto`.
+   - `POST /api/auth/login`: Rate limits by IP and email, verifies bcrypt password hash, rejects invalid credentials with generic 401, issues rotated tokens, sets cookies, and returns 200 `AuthResponseDto`.
+   - `POST /api/auth/logout`: Validates CSRF origin, revokes refresh token session in database, clears auth cookies, and returns 200.
+   - `POST /api/auth/refresh`: Validates CSRF origin, rotates refresh token with reuse detection (revoking family on breach), issues new access JWT, updates cookies, and returns 200 `AuthTokensDto`.
+   - `GET /api/auth/me`: Authenticates via Bearer header or cookie, enforces identity anti-spoofing derived exclusively from verified JWT `sub`, loads user + preferences, and returns 200 `UserDto` without password hashes.
+
+9. **Automated Test Suites Added in Phase 4**:
+   - `packages/api-client/test/client.test.ts` (8 tests)
+   - `packages/database/test/migration-sql.test.ts` (9 tests)
+   - `apps/web/test/auth/password.test.ts` (4 tests)
+   - `apps/web/test/auth/jwt.test.ts` (6 tests)
+   - `apps/web/test/auth/refresh-token.test.ts` (6 tests)
+   - `apps/web/test/auth/rate-limit.test.ts` (3 tests)
+   - `apps/web/test/auth/session-cookies.test.ts` (7 tests)
+   - `apps/web/test/api/health-version.test.ts` (3 tests)
+   - `apps/web/test/api/auth-routes.test.ts` (11 tests)
+   - `packages/validation/test/auth.test.ts` (8 tests)
+
+### Automated Verification Results
+
+1. **Frozen Lockfile Installation**:
+   - Command: `pnpm install --frozen-lockfile`
+   - Outcome: **Passed with 0 errors** (all 9 workspace packages resolved and up-to-date in 567ms).
+2. **Prisma Schema Validation**:
+   - Command: `pnpm --filter @lifeos/database exec prisma validate`
+   - Outcome: **Passed**. Loaded config from `prisma.config.ts`, verified schema at `prisma/schema.prisma`.
+3. **Prisma Client Generation**:
+   - Command: `pnpm --filter @lifeos/database generate`
+   - Outcome: **Passed**. Generated Prisma Client 7.10.1 to `./src/generated/prisma` in 271ms.
+4. **PostgreSQL Migration Application**:
+   - Check: Docker CLI / daemon availability.
+   - Outcome: Docker CLI not installed/running in PATH on this Windows host (`CommandNotFoundException`). Per AGENTS.md §6.1, live migration execution was not performed against a running database; full SQL integrity was verified via `packages/database/test/migration-sql.test.ts` against the initial migration script.
+5. **Vitest Unit and Integration Test Suite**:
+   - Command: `pnpm test`
+   - Outcome: **27 test files passed, 228 tests passed, 0 failures** in 5.79s (100% green).
+6. **Workspace TypeScript Checks**:
+   - Command: `pnpm -r run typecheck`
+   - Outcome: **Passed with 0 errors** across all 8 workspace projects (`@lifeos/contracts`, `@lifeos/database`, `@lifeos/design-tokens`, `@lifeos/api-client`, `@lifeos/validation`, `@lifeos/web`, `@lifeos/mobile`).
+7. **Web Linter**:
+   - Command: `pnpm --filter @lifeos/web lint`
+   - Outcome: **Passed with 0 errors, 0 warnings** (ESLint 9).
+8. **Web Production Build**:
+   - Command: `pnpm --filter @lifeos/web build` (`next build`)
+   - Outcome: **Compiled successfully** with Turbopack; 7 dynamic serverless API route handlers generated:
+     - `ƒ /api/auth/login`
+     - `ƒ /api/auth/logout`
+     - `ƒ /api/auth/me`
+     - `ƒ /api/auth/refresh`
+     - `ƒ /api/auth/register`
+     - `ƒ /api/health`
+     - `ƒ /api/version`
+9. **Expo Doctor Compatibility**:
+   - Command: `pnpm --filter @lifeos/mobile exec npx expo-doctor`
+   - Outcome: **20 of 20 checks passed**. No issues detected.
+10. **Metro Bundling Smoke Test**:
+    - Command: `pnpm --filter @lifeos/mobile exec npx expo export`
+    - Outcome: **Bundled successfully** for Web (832 modules), iOS (1,199 modules), and Android (1,192 modules).
+11. **Git Diff Hygiene**:
+    - Command: `git diff --check`
+    - Outcome: **Passed**. Zero whitespace or line-break conflicts.
+
+### Current Repository State
+- **Phase**: Phase 4 — Database, Authentication, and API Foundation (Security Hardened).
+- **Git Status**: Working tree contains all Phase 4 code, security fixes, tests, and documentation updates uncommitted on branch `main` ready for human review before Phase 5.
+
+---
+
+## 2026-10-28 — Phase 4 Security Hardening: Atomic Token Rotation and HMAC Key Protection
+
+### Objectives
+Address two security audit findings identified in Phase 4 verification without altering database schemas or introducing external dependencies:
+1. **Refresh Token Concurrency**: Prevent race conditions where simultaneous requests presenting the same refresh token could each create a valid successor token.
+2. **Rate Limit Identifier Protection**: Replace unkeyed SHA-256 hashing of IP addresses and email addresses in the `rate_limits` table with keyed HMAC-SHA-256 using a dedicated `RATE_LIMIT_HASH_SECRET`.
+
+### Changes Implemented
+1. **Atomic Refresh Token Rotation (`apps/web/src/lib/auth/refresh-token.ts`)**:
+   - Encapsulated lookup, checks, conditional replacement, and successor creation inside a single `prismaClient.$transaction`.
+   - Replaced unconditional row update with conditional `updateMany`:
+     `where: { id: existingToken.id, revokedAt: null, replacedByTokenHash: null, expiresAt: { gt: now } }`.
+   - Gated successor token creation on `updateResult.count === 1`.
+   - If `updateResult.count === 0` (losing transaction under contention), no successor is created; the token state is re-evaluated to distinguish between expiration and reuse, and family revocation is executed on reuse.
+   - Wrapped `revokeRefreshToken` in `$transaction` for consistency.
+
+2. **Keyed HMAC-SHA-256 Rate Limiting (`apps/web/src/lib/auth/rate-limit.ts`)**:
+   - Implemented `getRateLimitHashSecret()` with strict presence and $\ge 32$-character (256-bit) validation.
+   - Replaced `crypto.createHash('sha256')` with `crypto.createHmac('sha256', secret)` in `hashRateLimitKey(prefix, identifier)`.
+   - Updated `.env.example` with `RATE_LIMIT_HASH_SECRET` template and generation instructions.
+   - Updated comments removing misleading unkeyed hash descriptions.
+
+3. **Test Suite Enhancements**:
+   - `apps/web/test/auth/refresh-token.test.ts`: Added concurrency contention simulation (`Promise.all`), zero-successor verification on failed conditional update, expired token preservation without false reuse reporting, and unknown token handling (10 tests total).
+   - `apps/web/test/auth/rate-limit.test.ts`: Added tests for HMAC key isolation, normalization, secret variance, missing secret error, and short secret error (9 tests total).
+   - `apps/web/test/api/auth-routes.test.ts`: Updated environment setup and mocked transaction behavior to support atomic rotation and keyed HMAC rate limiting.
+   - `vitest.config.mts`: Configured default test environment variables for `RATE_LIMIT_HASH_SECRET` and `JWT_SECRET`.
+
+### Verification Evidence
+- `pnpm test`: **27 test files passed, 238 tests passed, 0 failures** (100% green).
+- `pnpm -r run typecheck`: **0 errors** across all 8 workspace projects.
+- `pnpm --filter @lifeos/web lint`: **0 errors, 0 warnings**.
+- `pnpm --filter @lifeos/web build`: **Compiled successfully** with 7 dynamic API routes.
+- `git status`: Working tree uncommitted on branch `main`; no commits created; Phase 5 not started.
+- Live database migration and constraint validation against PostgreSQL remain outstanding until a live database instance is connected.

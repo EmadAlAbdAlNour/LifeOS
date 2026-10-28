@@ -1,0 +1,396 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { POST as registerHandler } from '../../src/app/api/auth/register/route';
+import { POST as loginHandler } from '../../src/app/api/auth/login/route';
+import { POST as logoutHandler } from '../../src/app/api/auth/logout/route';
+import { POST as refreshHandler } from '../../src/app/api/auth/refresh/route';
+import { GET as meHandler } from '../../src/app/api/auth/me/route';
+import { db } from '@lifeos/database';
+import { hashPassword } from '../../src/lib/auth/password';
+import { createAccessToken } from '../../src/lib/auth/jwt';
+import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from '../../src/lib/auth/cookies';
+
+vi.mock('@lifeos/database', () => {
+  return {
+    db: {
+      user: {
+        findUnique: vi.fn(),
+        create: vi.fn(),
+      },
+      userPreferences: {
+        create: vi.fn(),
+      },
+      refreshToken: {
+        create: vi.fn(),
+        findUnique: vi.fn(),
+        update: vi.fn(),
+        updateMany: vi.fn(),
+      },
+      rateLimit: {
+        findUnique: vi.fn(),
+        upsert: vi.fn(),
+        update: vi.fn(),
+      },
+      $transaction: vi.fn(),
+    },
+  };
+});
+
+describe('Authentication Route Handlers Integration', () => {
+  const ORIGINAL_ENV = process.env;
+  const TEST_SECRET = 'a-super-secret-key-that-is-at-least-32-characters-long!';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env = {
+      ...ORIGINAL_ENV,
+      JWT_SECRET: TEST_SECRET,
+      RATE_LIMIT_HASH_SECRET: TEST_SECRET,
+    };
+    vi.mocked(db.$transaction).mockImplementation(async (cb: any) => {
+      if (typeof cb === 'function') {
+        return cb(db);
+      }
+      return cb;
+    });
+  });
+
+  afterEach(() => {
+    process.env = ORIGINAL_ENV;
+  });
+
+  describe('POST /api/auth/register', () => {
+    it('successfully registers user with hashed password and sets HttpOnly cookies', async () => {
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce(null);
+
+      const createdUser = {
+        id: 'usr-new-1',
+        email: 'newuser@example.com',
+        passwordHash: 'mock-hash',
+        name: 'New User',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      const createdPrefs = {
+        id: 'pref-1',
+        userId: createdUser.id,
+        locale: 'en',
+        theme: 'SYSTEM',
+        defaultCurrency: 'USD',
+        weekStartsOn: 1,
+        timezone: 'UTC',
+        updatedAt: new Date(),
+      };
+
+      vi.mocked(db.$transaction).mockImplementation(async () => {
+        return { ...createdUser, preferences: createdPrefs };
+      });
+      vi.mocked(db.refreshToken.create).mockResolvedValueOnce({} as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'NewUser@example.com', // test email normalization
+          password: 'Password123!',
+          name: 'New User',
+        }),
+      });
+
+      const res = await registerHandler(req);
+      expect(res.status).toBe(201);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.user.email).toBe('newuser@example.com');
+      expect(json.data.user.passwordHash).toBeUndefined(); // never expose password hash!
+      expect(json.data.tokens.accessToken).toBeDefined();
+      expect(json.data.tokens.refreshToken).toBeDefined();
+
+      // Check cookie headers
+      const accessCookie = res.cookies.get(ACCESS_COOKIE_NAME);
+      expect(accessCookie?.value).toBe(json.data.tokens.accessToken);
+      expect(accessCookie?.httpOnly).toBe(true);
+
+      const refreshCookie = res.cookies.get(REFRESH_COOKIE_NAME);
+      expect(refreshCookie?.value).toBe(json.data.tokens.refreshToken);
+      expect(refreshCookie?.httpOnly).toBe(true);
+    });
+
+    it('rejects duplicate email with 409 Conflict', async () => {
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: 'existing-id',
+        email: 'existing@example.com',
+      } as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'existing@example.com',
+          password: 'Password123!',
+        }),
+      });
+
+      const res = await registerHandler(req);
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('CONFLICT');
+    });
+
+    it('rejects passwords exceeding 72 bytes with 400 Validation Error', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'valid@example.com',
+          password: 'A'.repeat(73),
+        }),
+      });
+
+      const res = await registerHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('POST /api/auth/login', () => {
+    it('authenticates valid credentials and returns safe user profile', async () => {
+      const plainPassword = 'CorrectPassword123!';
+      const hash = await hashPassword(plainPassword);
+
+      // Rate limit allowed
+      vi.mocked(db.$transaction).mockResolvedValue({
+        allowed: true,
+        points: 1,
+        remaining: 4,
+        resetAt: new Date(Date.now() + 900000),
+      });
+
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: 'usr-login-1',
+        email: 'user@example.com',
+        passwordHash: hash,
+        name: 'Login User',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        preferences: {
+          userId: 'usr-login-1',
+          locale: 'en',
+          theme: 'SYSTEM',
+          defaultCurrency: 'USD',
+          weekStartsOn: 1,
+          timezone: 'UTC',
+          updatedAt: new Date(),
+        },
+      } as any);
+
+      vi.mocked(db.refreshToken.create).mockResolvedValueOnce({} as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'user@example.com',
+          password: plainPassword,
+        }),
+      });
+
+      const res = await loginHandler(req);
+      expect(res.status).toBe(200);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.user.email).toBe('user@example.com');
+      expect(json.data.user.passwordHash).toBeUndefined();
+      expect(json.data.tokens.accessToken).toBeDefined();
+    });
+
+    it('rejects invalid password without revealing user existence (401)', async () => {
+      const hash = await hashPassword('CorrectPassword123!');
+
+      vi.mocked(db.$transaction).mockResolvedValue({
+        allowed: true,
+        points: 1,
+        remaining: 4,
+        resetAt: new Date(),
+      });
+
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: 'usr-login-1',
+        email: 'user@example.com',
+        passwordHash: hash,
+      } as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'user@example.com',
+          password: 'WrongPassword!',
+        }),
+      });
+
+      const res = await loginHandler(req);
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.error.message).toBe('Invalid email or password');
+    });
+
+    it('rejects non-existent email with identical 401 error', async () => {
+      vi.mocked(db.$transaction).mockResolvedValue({
+        allowed: true,
+        points: 1,
+        remaining: 4,
+        resetAt: new Date(),
+      });
+
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce(null);
+
+      const req = new Request('https://lifeos.internal/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'nonexistent@example.com',
+          password: 'Password123!',
+        }),
+      });
+
+      const res = await loginHandler(req);
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.error.message).toBe('Invalid email or password');
+    });
+  });
+
+  describe('POST /api/auth/logout', () => {
+    it('revokes refresh token and clears auth cookies', async () => {
+      vi.mocked(db.refreshToken.findUnique).mockResolvedValueOnce({
+        id: 'rt-1',
+        familyId: 'fam-1',
+        tokenHash: 'some-hash',
+      } as any);
+      vi.mocked(db.refreshToken.updateMany).mockResolvedValueOnce({ count: 1 });
+
+      const req = new Request('https://lifeos.internal/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          origin: 'https://lifeos.internal',
+          cookie: `${REFRESH_COOKIE_NAME}=some-raw-token`,
+        },
+      });
+
+      const res = await logoutHandler(req);
+      expect(res.status).toBe(200);
+
+      // Verify cookies cleared
+      expect(res.cookies.get(ACCESS_COOKIE_NAME)?.value).toBe('');
+      expect(res.cookies.get(REFRESH_COOKIE_NAME)?.value).toBe('');
+    });
+  });
+
+  describe('POST /api/auth/refresh', () => {
+    it('successfully rotates refresh token and returns new tokens', async () => {
+      const oldRawToken = 'valid-refresh-token-xyz';
+      const existingRecord = {
+        id: 'rt-1',
+        userId: 'usr-refresh-1',
+        tokenHash: 'old-hash',
+        familyId: 'fam-refresh-1',
+        expiresAt: new Date(Date.now() + 1000000),
+        revokedAt: null,
+        replacedByTokenHash: null,
+      };
+
+      vi.mocked(db.refreshToken.findUnique).mockResolvedValueOnce(existingRecord as any);
+      vi.mocked(db.$transaction).mockImplementation(async (cb: any) => {
+        return cb(db);
+      });
+      vi.mocked(db.refreshToken.updateMany).mockResolvedValueOnce({ count: 1 });
+      vi.mocked(db.refreshToken.create).mockResolvedValueOnce({} as any);
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: 'usr-refresh-1',
+        email: 'refresh@example.com',
+      } as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          origin: 'https://lifeos.internal',
+        },
+        body: JSON.stringify({ refreshToken: oldRawToken }),
+      });
+
+      const res = await refreshHandler(req);
+      expect(res.status).toBe(200);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.accessToken).toBeDefined();
+      expect(json.data.refreshToken).toBeDefined();
+      expect(json.data.refreshToken).not.toBe(oldRawToken);
+    });
+
+    it('rejects request when refresh token is missing', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          origin: 'https://lifeos.internal',
+        },
+        body: JSON.stringify({}),
+      });
+
+      const res = await refreshHandler(req);
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('UNAUTHORIZED');
+    });
+  });
+
+  describe('GET /api/auth/me', () => {
+    it('returns current user profile for authenticated Bearer request', async () => {
+      const user = { id: 'usr-me-1', email: 'me@example.com' };
+      const { token } = await createAccessToken(user);
+
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: user.id,
+        email: user.email,
+        name: 'Me User',
+        passwordHash: 'secret-hash',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        preferences: null,
+      } as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
+      });
+
+      const res = await meHandler(req);
+      expect(res.status).toBe(200);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.id).toBe(user.id);
+      expect(json.data.email).toBe(user.email);
+      expect(json.data.passwordHash).toBeUndefined();
+    });
+
+    it('rejects unauthenticated request with 401', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/me');
+      const res = await meHandler(req);
+      expect(res.status).toBe(401);
+    });
+  });
+});

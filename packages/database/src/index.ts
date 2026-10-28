@@ -1,4 +1,4 @@
-// Life OS — Database & Prisma Client Package (Scaffold)
-// Implementation scheduled for Phase 4 per docs/PHASES/ROADMAP.md
+// Life OS — Database Package Entry Point
+// Standards: AGENTS.md §2.2, §2.4, §2.6
 
-export const DATABASE_SCAFFOLD = true;
+export * from './client';

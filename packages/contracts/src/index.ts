@@ -10,6 +10,7 @@ export * from './finances';
 export * from './notes';
 export * from './user';
 export * from './home';
+export * from './auth';
 
 // Backwards-compatibility export for Phase 1 scaffold placeholders
 export const CONTRACTS_SCAFFOLD = true;

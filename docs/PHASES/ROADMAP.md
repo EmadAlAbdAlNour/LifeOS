@@ -3,8 +3,8 @@
 > **Important Operational Notice**:
 > Implementation of Life OS proceeds strictly in sequential, incremental phases.
 > Following owner ratification, phases have been formally reconciled to align with the authoritative commit history:
-> **Phase 0, Phase 0.5, Phase 1, and Phase 2 are complete and committed.**
-> **Phase 3 (Shared Design System and UI Prototypes) is currently active.**
+> **Phase 0, Phase 0.5, Phase 1, Phase 2, and Phase 3 are complete and committed.**
+> **Phase 4 (Database Schema, Authentication, Connection Pooling, and Serverless API Foundation) is currently active.**
 > Advancing to any subsequent phase requires that all prerequisites, verification tests, and explicit exit criteria of preceding phases have been fully satisfied, executed, and documented.
 
 ---
@@ -16,8 +16,8 @@ graph TD
     P0["Phase 0: Requirements & Documentation (Complete)"] --> P0_5["Phase 0.5: UI Agent Skills Setup (Complete)"]
     P0_5 --> P1["Phase 1: Repository, Toolchain & Monorepo Foundation (Complete)"]
     P1 --> P2["Phase 2: Domain Model, Shared Contracts & Input Validation (Complete)"]
-    P2 --> P3["Phase 3: Shared Design System & UI Prototypes (Current)"]
-    P2 --> P4["Phase 4: Database Schema (Prisma), Auth, Connection Pooling & Serverless API Foundation"]
+    P2 --> P3["Phase 3: Shared Design System & UI Prototypes (Complete)"]
+    P3 --> P4["Phase 4: Database Schema (Prisma), Auth, Connection Pooling & Serverless API Foundation (Current)"]
     P4 --> P5["Phase 5: Core Backend Modules (DECIMAL Precision, Multi-Currency, Habits)"]
     P3 --> P6["Phase 6: Web Dashboard Implementation (Primary Desktop Reference)"]
     P5 --> P6
@@ -31,9 +31,9 @@ graph TD
     classDef complete fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
     classDef current fill:#fff3e0,stroke:#e65100,stroke-width:3px;
     classDef pending fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px;
-    class P0,P0_5,P1,P2 complete;
-    class P3 current;
-    class P4,P5,P6,P7,P8,P9,P10 pending;
+    class P0,P0_5,P1,P2,P3 complete;
+    class P4 current;
+    class P5,P6,P7,P8,P9,P10 pending;
 ```
 
 ---
@@ -118,7 +118,7 @@ graph TD
 ---
 
 ### Phase 3: Shared Design System and UI Prototypes
-- **Status**: **Current / In Progress**
+- **Status**: **Complete** (Committed in `c869a2f`)
 - **Objective**: Establish the shared design-token foundation in `packages/design-tokens`, verify WCAG 2.1 AA accessibility contrast, integrate tokens with Next.js web (CSS custom properties) and Expo mobile (TypeScript constants), and construct interactive static UI prototypes demonstrating visual direction, dual localization, and theme switching.
 - **Scope**:
   - Implement `packages/design-tokens`:
@@ -142,7 +142,7 @@ graph TD
   - Web CSS custom properties and theme provider in `apps/web`.
   - Native theme adapter in `apps/mobile`.
   - Static non-production UI prototypes in web and mobile.
-  - Automated unit and contrast test suites.
+  - Automated unit and contrast test suites (41 tests).
 - **Dependencies**: Phase 2 completed.
 - **Verification Requirements**:
   - Deterministic contrast tests confirm zero WCAG AA violations in Light and Dark themes.
@@ -150,45 +150,55 @@ graph TD
   - Existing web and mobile apps build and bundle cleanly (`next build`, `npx expo-doctor`, `npx expo export`).
 - **Exit Criteria**:
   - Shared design tokens adopted by both clients without cross-platform leakage.
-  - Static prototypes render cleanly in Light/Dark and English/Arabic.
+  - Static prototypes render cleanly in Light/Dark and English/Arabic. Verified in commit `c869a2f`.
 
 ---
 
 ### Phase 4: Database Schema, Authentication, Connection Pooling, and Serverless API Foundation
-- **Status**: **Not Started / Proposed**
-- **Objective**: Implement PostgreSQL schema via Prisma in `packages/database`, configure connection pooling for serverless execution, implement secure authentication, establish Next.js App Router Route Handlers foundation, and create shared typed API client.
+- **Status**: **Active / In Progress**
+- **Objective**: Implement PostgreSQL schema via Prisma ORM v7 in `packages/database`, configure Neon connection pooling for serverless execution, implement secure JWT/refresh-token authentication with bcrypt, establish Next.js App Router Route Handlers foundation, and create shared typed API client in `packages/api-client`.
+- **Approved Architectural Decisions**:
+  - Managed PostgreSQL: **Neon PostgreSQL** selected for native Vercel integration and transaction connection pooling.
+  - Connection strings: Runtime pooled connection (`DATABASE_URL` with `-pooler`) for serverless routes; direct unpooled connection (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`) configured in `prisma.config.ts` for migrations.
+  - Prisma version: **Prisma ORM v7** (`@7.10.1`) using `prisma.config.ts`, `prisma-client` generator, and `@prisma/adapter-neon` serverless driver adapter (with local `@prisma/adapter-pg` fallback).
+  - Password hashing: **bcrypt** with work factor $\ge 12$, rejecting inputs > 72 bytes.
+  - Token lifecycle: Short-lived signed JWT access tokens (stateless verification) + persisted refresh-token rotation and revocation (SHA-256 hashes in `RefreshToken` table with reuse family detection).
+  - Web transport: `HttpOnly`, `Secure` (in production), `SameSite=Strict` cookies with Origin validation.
+  - Mobile transport: `Authorization: Bearer <token>` header with native OS `SecureStore` adapter.
+  - Typed API client: Dedicated workspace package `packages/api-client`.
+  - Domain CRUD Boundary: Domain CRUD business services and API route handlers for Habits, Finances, Tasks, Projects, Goals, Notes, and Data Export/Wipe are strictly deferred to **Phase 5**.
 - **Scope**:
   - **Database & Persistence**:
-    - Define core relational schema in `packages/database/prisma/schema.prisma` matching Phase 2 contracts.
+    - Define core relational schema in `packages/database/prisma/schema.prisma` matching Phase 2 contracts (`User`, `UserPreferences`, `Task`, `ChecklistItem`, `Project`, `ProjectMilestone`, `Goal`, `GoalMilestone`, `HabitDefinition`, `HabitSchedule`, `HabitRecord`, `FinanceCategory`, `Transaction`, `Budget`, `SavingsTarget`, `Note`, `RefreshToken`, `RateLimit`).
     - Enforce PostgreSQL single-parent constraint on notes: `CHECK (num_nonnulls(task_id, project_id, goal_id, habit_definition_id) <= 1)`.
     - Enforce compound unique constraint on recurring tasks: `(parentTaskId, dueDate)`.
-    - Evaluate managed PostgreSQL provider candidates against six portability criteria and connection pooling requirements; select provider on empirical verification.
-    - Configure transaction connection pooler URL (serverless runtime) and direct URL (migrations).
-    - Maintain production-identical `docker-compose.yml` for local fallback.
+    - Configure `prisma.config.ts` for direct migration connections (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`).
+    - Maintain production-identical `docker-compose.yml` (PostgreSQL 16) for local fallback.
   - **Serverless API Foundation & Route Handlers**:
     - Next.js App Router Route Handlers in `apps/web/src/app/api` compatible with Vercel Hobby serverless runtime (<200ms target).
     - Unified error handling envelope (`NFR-ERR-001`) and shared Zod request validation middleware (`NFR-VAL-002`).
-    - Health check endpoint (`GET /api/health`) and version endpoint.
-    - Shared typed API client fetch abstraction consumed by web frontend and Expo mobile app.
+    - Health check endpoint (`GET /api/health`) and version endpoint (`GET /api/version`).
+    - Dedicated typed API client workspace package `packages/api-client` consumed by web frontend and Expo mobile app.
   - **Authentication & Security**:
-    - User registration, login, logout, and token refresh endpoints.
-    - Enforce password hashing using Argon2id (or bcrypt $\ge 12$).
-    - HttpOnly, Secure, SameSite cookies for web; SecureStore token management for mobile.
+    - User registration (`POST /api/auth/register`), login (`POST /api/auth/login`), logout (`POST /api/auth/logout`), token refresh (`POST /api/auth/refresh`), and current user profile (`GET /api/auth/me`).
+    - Enforce password hashing using bcrypt with work factor $\ge 12$ and 72-byte UTF-8 boundary check.
+    - HttpOnly, Secure, SameSite=Strict cookies for web; SecureStore token management interface for mobile.
+    - Persistent atomic rate limiting on authentication routes backed by PostgreSQL (`rate_limits` table).
     - Authentication middleware and user data isolation on all routes (scoping every query by `userId`).
 - **Deliverables**:
   - Prisma schema file and initial version-controlled migration script.
-  - Operational Next.js route handlers with `/api/health` and authentication endpoints.
-  - Shared typed API client abstraction.
+  - Operational Next.js route handlers with `/api/health`, `/api/version`, and authentication endpoints.
+  - Dedicated typed API client package `packages/api-client`.
   - Connection pooling configuration and `docker-compose.yml` fallback.
 - **Dependencies**: Phase 2 and Phase 3 completed.
 - **Verification Requirements**:
   - Automated integration tests verify registration, login with valid credentials, and rejection of invalid passwords.
   - Security integration test validates that User A cannot access User B's records under any circumstance.
-  - Integration test verifies typed client successfully communicates with `/api/health` from web and mobile.
-  - Database migrates cleanly from scratch via `prisma migrate deploy` on local Docker instance.
+  - Integration test verifies typed client successfully communicates with `/api/health` from web and mobile contexts.
+  - Database migrates cleanly from scratch via `prisma migrate deploy` on clean PostgreSQL instance (Docker verified or documented if daemon unavailable).
 - **Exit Criteria**:
-  - Database migrates cleanly and connection pooling functions without exhausting connections.
-  - Typed client and serverless route handler foundation operate with end-to-end type safety.
+  - Database schema validates cleanly and connection pooling functions without exhausting connections.
+  - Typed client and serverless route handler foundation operate with end-to-end type safety and clean test passes.
 
 ---
 

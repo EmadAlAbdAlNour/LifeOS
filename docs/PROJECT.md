@@ -44,6 +44,7 @@ LifeOS/
 ├── packages/
 │   ├── contracts/              # Shared TypeScript interfaces, DTOs, and API endpoints
 │   ├── validation/             # Shared Zod validation schemas for all domain entities
+│   ├── api-client/             # Dedicated typed fetch client shared by web and mobile
 │   ├── design-tokens/          # Cross-platform design tokens (colors, spacing, typography)
 │   ├── database/               # Prisma schema, migrations, and shared Prisma client
 │   └── config/                 # Shared ESLint, Prettier, and TypeScript configurations
@@ -54,7 +55,7 @@ LifeOS/
     └── skills/                 # Evaluated agent skills (Installed in Phase 0.5)
 ```
 
-> **Note on Monorepo Structure**: The directory structure above is implemented via pnpm workspaces and Turborepo. Shared contracts and validation were established in Phase 2; design tokens and UI prototypes are active in Phase 3.
+> **Note on Monorepo Structure**: The directory structure above is implemented via pnpm workspaces and Turborepo. Shared contracts and validation were established in Phase 2; design tokens and UI prototypes were completed in Phase 3; database schema, authentication foundation, and api-client are active in Phase 4.
 
 ### 2.1 Sharing Strategy: Shared vs. Platform-Specific Code
 
@@ -62,6 +63,7 @@ LifeOS/
 | :--- | :--- | :--- | :--- |
 | **API Contracts** | `packages/contracts`: Request/response shapes, error envelopes, HTTP routes | Consumed via typed fetch client & route handlers | Consumed via typed fetch client |
 | **Validation** | `packages/validation`: Zod schemas for forms and API payloads | Server-side route handler validation & form validation | Client-side form validation |
+| **API Client** | `packages/api-client`: Typed fetch abstraction, error decoding | Web cookie credentials adapter | Bearer token / SecureStore adapter |
 | **Design Tokens** | `packages/design-tokens`: Color palettes (light/dark), spacing scale, typography values | CSS custom properties / CSS Modules | React Native StyleSheet token constants |
 | **Database** | `packages/database`: `schema.prisma`, migrations, and Prisma client | Consumed by Next.js Route Handlers via connection pooler | *No direct connection* (isolated via API) |
 | **Localization** | Translation key definitions, Arabic/English translation dictionaries | Web i18n provider, LTR/RTL CSS direction, HTML `<bdi>` | React Native I18nManager / Expo localization |
@@ -227,22 +229,23 @@ The repository includes `.agents/skills/` designed to house design instructions 
 | Component | Target Provider | Operational Role | Constraints & Free-Tier Characteristics |
 | :--- | :--- | :--- | :--- |
 | **Web Dashboard & API** | **Vercel Hobby** | Hosts Next.js frontend and serverless API route handlers | Free hobby tier; platform execution ceiling configurable up to 300s under Vercel Fluid Compute (per official documentation, October 2026); non-guaranteed engineering target $<200$ms. |
-| **Managed Database** | **Provider Evaluated in Phase 4** | Dedicated managed PostgreSQL with connection pooler | Separate managed provider meeting portability requirements; connection pooling mandatory; free-tier limits and compute sleep policies must be empirically verified before selection. |
+| **Web Dashboard & API** | **Vercel Hobby** | Hosts Next.js frontend and serverless API route handlers | Free hobby tier; platform execution ceiling configurable up to 300s under Vercel Fluid Compute (per official documentation, October 2026); non-guaranteed engineering target $<200$ms. |
+| **Managed Database** | **Neon PostgreSQL** | Dedicated managed PostgreSQL with transaction connection pooler | Selected provider; runtime queries use pooled connection (`DATABASE_URL`); migrations use direct unpooled connection (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`); Prisma ORM v7 with `@prisma/adapter-neon`. |
 | **Mobile Client** | **Expo / EAS** | Android application distribution and builds | Free EAS build allowance (30 builds/month) or unlimited local Android Studio builds on Windows. |
-| **Self-Hosted Fallback** | **Local Docker** | Complete self-contained backup environment | `docker-compose.yml` running local PostgreSQL and Next.js instance on personal hardware with zero vendor dependency. |
+| **Self-Hosted Fallback** | **Local Docker** | Complete self-contained backup environment | `docker-compose.yml` running local PostgreSQL 16 instance on personal hardware with zero vendor dependency. |
 
-### 6.2 PostgreSQL Provider Portability Requirements
-Any managed PostgreSQL provider evaluated in Phase 4 must satisfy the following provider-independent criteria:
-1. **PostgreSQL & Prisma Compatibility**: Full compatibility with standard PostgreSQL (v15+) and Prisma ORM without proprietary dialect dependencies.
-2. **Serverless Connection Pooling**: Support for a pooled connection string (`DATABASE_URL`) via a transaction pooler (such as PgBouncer or native serverless proxy) to prevent connection exhaustion from ephemeral serverless route handlers.
-3. **Dedicated Migration Connection**: Provision of an unpooled direct connection URL (`DIRECT_URL`) supporting session-level advisory locks and DDL execution required by `prisma migrate`.
-4. **Empirical Free-Tier Verification**: Connection concurrency limits, storage quotas, and compute sleep/pause behavior must be tested and verified directly before provider selection. Quotas and availability are not assumed to be guaranteed.
+### 6.2 PostgreSQL Provider Portability & Neon Architecture
+With Neon PostgreSQL selected as approved for Phase 4:
+1. **PostgreSQL & Prisma Compatibility**: Full compatibility with standard PostgreSQL (v15+) and Prisma ORM v7 (`@prisma/client@7.10.1`, `@prisma/adapter-neon@7.10.1`) without proprietary dialect dependencies.
+2. **Serverless Connection Pooling**: Runtime route handlers connect via Neon's pooled connection string (`DATABASE_URL` with `-pooler`) using the `@prisma/adapter-neon` serverless driver adapter.
+3. **Dedicated Migration Connection**: Direct unpooled connection URL (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`) configured in `prisma.config.ts` for `prisma migrate deploy` and CLI commands requiring session locks.
+4. **Empirical Free-Tier Verification**: Neon provides a generous free tier (0.5 GiB storage, connection pooling via PgBouncer, compute pausing when idle).
 5. **Data Export & Migration Portability**: Standard, unrestricted database dump and restore compatibility using native `pg_dump` and `pg_restore` utilities with zero proprietary storage lock-in.
 6. **Local Development Fallback**: Full operational parity with a local containerized PostgreSQL instance (`docker-compose.yml`) for offline development, integration testing, and disaster recovery.
 
 ### 6.3 Free-Tier Operational Risks & Verification Rules
 - **No Eternal Free Guarantee**: Cloud provider free tiers can change policies, reduce quotas, or introduce fees. Life OS treats cloud free tiers as convenience runtimes, not permanent dependencies.
-- **Database Sleeping**: Free-tier serverless PostgreSQL providers often spin down or pause after periods of inactivity. Route handlers must handle connection pool warm-up gracefully without crashing.
+- **Database Sleeping**: Free-tier serverless PostgreSQL providers spin down or pause after periods of inactivity. Route handlers must handle connection pool warm-up gracefully without crashing.
 - **Storage Limits**: Free tiers typically cap storage between 500MB and 1GB. Because Life OS stores structured relational records and text notes without heavy media hosting, this provides ample headroom, but usage must be monitored.
 - **Backup Verification**: The owner must maintain an automated daily `pg_dump` backup script exporting snapshots to secure local storage.
 

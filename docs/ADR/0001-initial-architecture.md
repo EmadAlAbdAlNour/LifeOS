@@ -138,24 +138,26 @@ LifeOS/
 
 ---
 
-## 6. PostgreSQL Database Dependency & Connection Pooling
+### 6.1 Selected Managed Provider: Neon PostgreSQL
+- **Provider Selection**: As approved for Phase 4, **Neon PostgreSQL** is selected as the managed database provider for Life OS. Neon provides native Vercel integration, zero-configuration branching, and integrated PgBouncer-based transaction connection pooling on its free tier.
+- **Connection Architecture**:
+  - **Runtime Pooled Connection (`DATABASE_URL`)**: Ephemeral Next.js serverless route handlers connect via Neon's pooled endpoint (`-pooler` in hostname) using the `@prisma/adapter-neon` serverless driver adapter (or WebSocket transport). This prevents connection exhaustion under concurrent serverless invocations.
+  - **Direct Migration Connection (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`)**: Prisma CLI commands (`prisma migrate deploy`, `prisma db push`) require a direct, unpooled connection supporting session-level advisory locks and DDL execution. In Prisma 7, this direct connection is configured in `prisma.config.ts`.
+  - **Vercel Integration Mapping**: Neon's Vercel integration automatically exposes `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (unpooled direct). In the Life OS configuration, `prisma.config.ts` maps `DIRECT_URL` (or `DATABASE_URL_UNPOOLED`) for migrations, while runtime clients consume `DATABASE_URL`.
+- **Prisma ORM v7 Configuration**:
+  - The repository standardizes on Prisma ORM v7 (`@prisma/client@7.10.1`, `prisma@7.10.1`, `@prisma/adapter-neon@7.10.1`).
+  - In Prisma 7, `url` and `directUrl` are removed from the `datasource` block in `schema.prisma`. Instead, `schema.prisma` specifies `provider = "postgresql"` and `output = "../src/generated/prisma"` with `provider = "prisma-client"`.
+  - Prisma CLI connection parameters are declared in `prisma.config.ts` using `defineConfig`.
+  - Runtime PrismaClient is instantiated using the `@prisma/adapter-neon` driver adapter (with `@prisma/adapter-pg` fallback for local Docker development).
 
-### 6.1 Vercel Hobby Database Reality
-- **No Built-In Database**: Vercel Hobby does not include an unlimited built-in PostgreSQL database. Any PostgreSQL database must be provisioned through a separate managed database provider offering a free tier, even if provisioned via a Vercel Marketplace integration.
-- **Provider-Independent Evaluation**: Specific providers (such as Neon or Supabase) must not be selected prematurely. The database provider will be evaluated and selected during Phase 4 against six provider-independent requirements.
-
-### 6.2 Provider-Independent PostgreSQL Requirements
-Any managed PostgreSQL provider evaluated for Life OS must satisfy the following provider-independent criteria:
-1. **PostgreSQL and Prisma Compatibility**: Must run PostgreSQL v15+ and maintain 100% compatibility with standard Prisma Client operations, standard relational data types, foreign key constraints, and index definitions without requiring proprietary SQL extensions.
-2. **Serverless Connection Management and Pooling**: Must provide an integrated or compatible transaction connection pooler (e.g., PgBouncer or managed transaction pooler) accessible via a pooled connection string (`DATABASE_URL`) to support stateless serverless route handlers scaling across concurrent invocations without exhausting database connections.
-3. **Migration Connection Requirements**: Must supply a dedicated direct, unpooled connection string (`DIRECT_URL`) that supports session-level DDL commands, advisory locks, and transactional schema modifications required by `prisma migrate deploy`.
-4. **Empirical Verification of Free-Tier Limits**: Connection concurrency limits, monthly active compute hours, storage quotas (e.g., 500MB caps), and compute pause/sleep policies must be empirically verified against current provider documentation and operational tests prior to selection. Quotas and availability must not be assumed or invented.
-5. **Data Export and Migration Portability**: Must support standard database backup and export utilities (`pg_dump` and `pg_restore`) without vendor lock-in or proprietary table storage formats, ensuring the user can export and migrate their data at any time.
-6. **Local PostgreSQL Development Fallback**: A production-identical local PostgreSQL container configuration via `docker-compose.yml` must always be maintained for local development, offline workflows, integration testing, and operational self-hosting.
-
-### 6.3 No Guarantee of Eternal Free Tiers
-- Cloud providers adjust free-tier terms, enforce compute sleep after periods of inactivity (e.g., pausing after 7 days of inactivity), or alter storage quotas.
-- Life OS maintains strict provider independence: by standardizing on vanilla PostgreSQL features and maintaining `docker-compose.yml`, the application can be repointed to any PostgreSQL instance or local hardware by modifying environment variables.
+### 6.2 Provider-Independent PostgreSQL Requirements & Local Fallback
+Even with Neon selected, Life OS strictly maintains provider independence:
+1. **PostgreSQL and Prisma Compatibility**: 100% standard PostgreSQL 15+ relational schema, data types, constraints, and index definitions.
+2. **Serverless Connection Management and Pooling**: Pooled connection (`DATABASE_URL`) for serverless operations.
+3. **Migration Connection Requirements**: Direct unpooled connection (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`) for CLI migrations.
+4. **Empirical Verification of Free-Tier Limits**: Monitored within free-tier storage and active compute boundaries.
+5. **Data Export and Migration Portability**: Native `pg_dump` and `pg_restore` compatibility with zero proprietary vendor lock-in.
+6. **Local PostgreSQL Development Fallback**: Production-identical local PostgreSQL container configuration via `docker-compose.yml` (PostgreSQL 16) is maintained for offline development, local integration testing, and disaster recovery.
 
 ---
 
@@ -192,11 +194,35 @@ Life OS natively supports three currencies from the first usable release:
 - **Explicit Foreign Keys**: Notes link to domain entities via explicit nullable foreign keys in the `Note` table (`taskId`, `projectId`, `goalId`, `habitDefinitionId`).
 - **Non-Destructive Referential Integrity**: Foreign keys are configured with `ON DELETE SET NULL`. Deleting an associated parent entity (task, project, goal, or habit definition) will never cascade to delete notes.
 - **Avoiding Silent Orphaning**: To prevent notes from becoming invisibly lost or confusing when their parent entity is deleted, the application layer captures detachment metadata (recording previous parent entity title and detachment timestamp) and transitions the note into the user's General Notes / Inbox collection with an informative status.
-- **Unresolved Product Decision**: Whether deleting a parent entity should trigger an interactive UI confirmation prompt (allowing the owner to choose between deleting associated notes or detaching them to Inbox) or whether automatic detachment to Inbox should always occur seamlessly is documented as an open design decision to be resolved before Phase 7.
+- **Service Layer Responsibility**: The future service layer (Phase 5) must capture detachment audit metadata transactionally before a parent entity is deleted or a note is unlinked. A raw database `SET NULL` operation alone cannot infer the former parent's title.
 
 ### 8.2 Schedule-Anchored Recurring Tasks
 - **Recurrence Engine**: When a recurring task is marked `DONE`, the next instance is calculated based on its **schedule anchor** (e.g., an overdue weekly task scheduled for Monday that is completed on Wednesday generates the next instance for the following scheduled Monday).
 - **Duplicate Prevention**: If an overdue task is completed, it advances to the next upcoming scheduled date, preventing a cascade of backlogged duplicate tasks for past intervals. A unique compound index on `(parentTaskId, dueDate)` prevents duplicate pending instances for the same schedule slot.
+
+### 8.3 Authentication, Token Lifecycle, and Security Architecture
+As approved for Phase 4:
+1. **Password Hashing**: User passwords are encrypted using `bcrypt` with a work factor $\ge 12$. Inputs exceeding bcrypt's effective 72-byte UTF-8 limit are rejected before hashing to prevent silent truncation. Plaintext passwords are never logged or persisted.
+2. **Short-Lived Access Tokens (JWT)**: Authenticated API calls require a cryptographically signed JWT access token (15-minute lifespan). The token is verified statelessly by route handlers on each request, validating `sub` (userId), `iss`, `aud`, `iat`, and `exp` claims.
+3. **Persisted Refresh-Token Lifecycle**: Refresh tokens are high-entropy cryptographic random strings (32 bytes). Their cryptographic hashes (SHA-256), family identifiers, and expiry dates are persisted in PostgreSQL (`RefreshToken` table).
+   - **Rotation**: Every successful refresh rotates the token, revoking the old refresh token and issuing a new access/refresh pair.
+   - **Reuse Detection**: Presenting an already-revoked refresh token triggers automatic revocation of the entire token family, mitigating replay attacks.
+   - **Revocation**: Logging out revokes active refresh credentials.
+4. **Client Transport Differences**:
+   - **Web Client**: Consumes access and refresh tokens via `HttpOnly`, `Secure` (production), `SameSite=Strict` cookies. Protected by Origin header validation on state-modifying requests.
+   - **Mobile Client**: Transmits access token via `Authorization: Bearer <token>` header. Manages refresh tokens via native OS-backed secure storage (`expo-secure-store`) through an abstract token provider interface.
+5. **Persistent Atomic Rate Limiting**: Authentication endpoints enforce persistent, atomic rate limiting backed by PostgreSQL (`rate_limits` table with key hashes and expiry timestamps) to prevent brute-force attacks across serverless instances without paid external cache services (Redis).
+
+### 8.4 Dedicated Typed API Client Package (`packages/api-client`)
+To guarantee end-to-end type safety between backend Route Handlers, web dashboard, and mobile client without duplicating HTTP client logic:
+- A dedicated workspace package `packages/api-client` is established.
+- Provides a lightweight, typed fetch abstraction that wraps `@lifeos/contracts` and `@lifeos/validation`.
+- Accepts platform-specific authentication adapters (cookie-based for web, Bearer token provider for mobile).
+- Handles standardized API error envelope parsing (`NFR-ERR-001`), network timeouts, and non-JSON server errors cleanly.
+
+### 8.5 Domain CRUD Service Boundary (Strict Phase 5 Rule)
+Phase 4 implements the complete relational schema, initial migration, database pooling, auth endpoints, health/version endpoints, and the API client.
+All domain business logic, service layers, and CRUD route handlers for Habits, Finances, Tasks, Projects, Goals, Notes, and Data Export/Wipe are strictly deferred to **Phase 5**.
 
 ---
 
@@ -218,12 +244,9 @@ Life OS natively supports three currencies from the first usable release:
 ## 10. Agent Design Skills vs. UI Component Libraries
 
 - **Context**: The project references design skills from [https://github.com/emilkowalski/skills](https://github.com/emilkowalski/skills).
-- **Evaluation**:
-  - These skills represent **agent behavioral instructions and interaction heuristics**, *not* a reusable UI component library or npm package.
-  - They provide guidance on animation physics, tactile micro-interactions, layout craft, and visual polish inspired by Apple's design principles.
 - **Evaluation & Installation (Phase 0.5)**: Evaluated 15 upstream skills; installed 12 into `.agents/skills/` under MIT license with verified SHA256 parity and clear web vs. mobile platform boundaries (see `docs/UI_SKILLS.md`).
-- **Implementation (Phase 3)**: Shared design tokens (`packages/design-tokens`) and static UI prototypes apply these skills within strict platform boundaries (DOM/CSS for web; native components for mobile).
-- **Separation Rule**: UI components will be implemented using native primitives for each platform, styled consistently via `packages/design-tokens`.
+- **Implementation (Phase 3)**: Shared design tokens (`packages/design-tokens`) and static UI prototypes applied these skills within strict platform boundaries (DOM/CSS for web; native components for mobile). Phase 3 is completed and verified.
+- **Separation Rule**: UI components are implemented using native primitives for each platform, styled consistently via `packages/design-tokens`.
 
 ---
 
@@ -231,14 +254,19 @@ Life OS natively supports three currencies from the first usable release:
 
 | Decision | Status | Resolution Details |
 | :--- | :--- | :--- |
-| **Hosting Target** | **Decided** | Vercel Hobby for Web & API; Separate Managed PostgreSQL (provider-independent); Local Docker fallback. |
+| **Hosting Target** | **Decided** | Vercel Hobby for Web & API; Neon PostgreSQL for managed DB; Local Docker fallback. |
 | **API Topology** | **Decided** | Integrated Next.js App Router API Route Handlers in `apps/web/src/app/api`. |
+| **Managed DB Provider** | **Decided** | **Neon PostgreSQL** with connection pooler (`DATABASE_URL`) and direct CLI connection (`DIRECT_URL`). |
+| **Database ORM & Version**| **Decided** | **Prisma ORM v7** with `@prisma/adapter-neon` and `prisma.config.ts`. |
+| **Authentication Strategy**| **Decided** | Short-lived signed JWT access tokens + rotated/revoked refresh token hashes in DB; `bcrypt` (cost $\ge 12$). |
+| **Client Auth Transport** | **Decided** | Web: `HttpOnly`, `Secure`, `SameSite=Strict` cookies. Mobile: `Bearer` headers + `SecureStore`. |
+| **API Client Boundary** | **Decided** | Dedicated workspace package `packages/api-client`. |
+| **Domain Services Scope** | **Decided** | Relational schema in Phase 4; domain CRUD services and endpoints strictly in Phase 5. |
 | **Supported Currencies** | **Decided** | `USD`, `EGP`, `SYP` (New Syrian Pound only) with strict isolation; no exchange-rate conversion. |
 | **Monetary Precision** | **Decided** | PostgreSQL `DECIMAL(14, 2)` mapped to `Prisma.Decimal`; `ROUND_HALF_UP`; storage separated from display format. |
 | **Note Relational Links** | **Decided** | Explicit nullable foreign keys (`taskId`, etc.) with `ON DELETE SET NULL`; parent context retention on detachment. |
 | **Recurring Task Engine** | **Decided** | Schedule-anchored recurrence with `(parentTaskId, dueDate)` duplicate prevention. |
-| **Monorepo Package Manager** | **Decided** | `pnpm` workspaces + `Turborepo`. |
-| **Managed DB Provider** | **Pending Phase 4** | Provider-independent evaluation against 6 portability criteria (Prisma compatibility, pooler, direct migration URL, free limits, export, Docker). |
+| **Monorepo Package Manager**| **Decided** | `pnpm` workspaces + `Turborepo`. |
 
 ---
 
@@ -248,6 +276,7 @@ Life OS natively supports three currencies from the first usable release:
 - **Maximum Operational Simplicity**: Deploying Next.js Web and API together on Vercel Hobby requires zero secondary container services and eliminates cross-origin CORS overhead.
 - **High Financial Integrity**: Exact `DECIMAL(14, 2)` precision and strict currency isolation prevent rounding drift and invalid cross-currency arithmetic across `USD`, `EGP`, and `SYP`.
 - **True Cross-Platform Parity**: A single shared API and database ensures instant synchronization and uniform business rules between web and mobile.
+- **Robust Security Baseline**: Stateless JWT speed paired with database-backed refresh revocation, atomic brute-force protection, and strict HttpOnly cookies.
 - **Zero Cost with Independence**: Fully functional within verified cloud free tiers, with a zero-cost local Docker fallback if provider terms change.
 
 ### Negative Consequences / Trade-offs

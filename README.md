@@ -40,14 +40,15 @@ graph TD
     subgraph SharedPackages ["Shared Monorepo Packages"]
         Contracts["packages/contracts (API DTOs & Types)"]
         Validation["packages/validation (Zod Schemas)"]
+        ApiClient["packages/api-client (Typed Fetch Client)"]
         Tokens["packages/design-tokens (Color, Space, Typography)"]
         Database["packages/database (Prisma Schema & Client)"]
         Config["packages/config (Shared Lint & TS Configs)"]
     end
 
-    subgraph DataTier ["Data Tier (Separate Dependency)"]
-        Pooler["Connection Pooler (Transaction Pooler)"]
-        ManagedDB[("Managed PostgreSQL (Evaluated in Phase 4)")]
+    subgraph DataTier ["Data Tier (Neon PostgreSQL & Local Fallback)"]
+        Pooler["Neon Connection Pooler (PgBouncer)"]
+        ManagedDB[("Neon Managed PostgreSQL")]
         DockerDB[("Local Docker PostgreSQL Fallback")]
         Pooler --> ManagedDB
     end
@@ -55,9 +56,11 @@ graph TD
     Mobile -->|HTTPS / REST| API
     Web -.->|Imports| Contracts
     Web -.->|Imports| Validation
+    Web -.->|Imports| ApiClient
     Web -.->|Imports| Tokens
     Mobile -.->|Imports| Contracts
     Mobile -.->|Imports| Validation
+    Mobile -.->|Imports| ApiClient
     Mobile -.->|Imports| Tokens
     API -.->|Imports| Contracts
     API -.->|Imports| Validation
@@ -71,7 +74,7 @@ graph TD
     classDef db fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
     class Hosting,Web,API host;
     class Mobile client;
-    class Contracts,Validation,Tokens,Database,Config shared;
+    class Contracts,Validation,ApiClient,Tokens,Database,Config shared;
     class Pooler,ManagedDB,DockerDB db;
 ```
 
@@ -85,20 +88,23 @@ graph TD
 | **Backend API** | Next.js Route Handlers (`/api/*`) | Co-located in `apps/web`, deployable to Vercel Hobby serverless runtime |
 | **Mobile Client** | React Native + Expo + TypeScript | Android-primary target, cross-platform capable (iOS ready) |
 | **Hosting Target** | Vercel Hobby (Free Plan) | Deploys web frontend and backend API under a single unified project |
-| **Database** | PostgreSQL | Separate managed provider (evaluated in Phase 4) or local Docker fallback |
-| **ORM** | Prisma | Schema, migrations, and `Prisma.Decimal` exact arithmetic |
+| **Database** | Neon PostgreSQL | Managed provider with serverless transaction pooler and local Docker fallback |
+| **ORM** | Prisma ORM v7 | Declarative schema, migrations, `prisma.config.ts`, and `@prisma/adapter-neon` |
+| **Authentication**| JWT + Refresh Tokens | Stateless JWT access tokens + rotated/revoked refresh tokens in DB; `bcrypt` $\ge 12$ |
+| **API Client** | `packages/api-client` | Dedicated typed fetch abstraction shared across web and mobile |
 | **Monorepo** | pnpm + Turborepo | Shared validation (Zod), DTO contracts, design tokens, and database package |
 | **Currencies** | USD, EGP, SYP | Day-one support (New Syrian Pound only) with `DECIMAL(14, 2)` precision & strict isolation |
-| **Design System** | Apple-inspired Minimalist Design | Guided by [Emil Kowalski agent skills](https://github.com/emilkowalski/skills) (evaluated in Phase 0.5, implemented in Phase 3) |
+| **Design System** | Apple-inspired Minimalist Design | Guided by [Emil Kowalski agent skills](https://github.com/emilkowalski/skills) (implemented in Phase 3) |
 | **Development OS**| Windows 11 | Local development environment |
 
 ---
 
-## 4. Current Status: Phase 3
+## 4. Current Status: Phase 4
 
-> **Current Phase: Phase 3 — Shared Design System and UI Prototypes (Active)**
-> - **Completed Phases**: Phase 0 (Requirements & Architecture), Phase 0.5 (UI Skills Evaluation), Phase 1 (Monorepo Scaffold), and Phase 2 (Domain Contracts & Input Validation).
-> - **Active Scope**: Implementing cross-platform design tokens (`packages/design-tokens`), WCAG 2.1 AA contrast verification, web/mobile token integration, and interactive static UI prototypes.
+> **Current Phase: Phase 4 — Database Schema, Authentication, Connection Pooling, and Serverless API Foundation (Active)**
+> - **Completed Phases**: Phase 0 (Requirements & Architecture), Phase 0.5 (UI Skills Evaluation), Phase 1 (Monorepo Scaffold), Phase 2 (Domain Contracts & Input Validation), and Phase 3 (Shared Design System and UI Prototypes).
+> - **Active Scope**: Implementing Neon PostgreSQL schema in `packages/database` via Prisma ORM v7, serverless connection pooling, bcrypt authentication, short-lived JWT + refresh token rotation/revocation, Next.js serverless route handlers (`/api/health`, `/api/version`, `/api/auth/*`), and dedicated typed client `packages/api-client`.
+> - **Strict Boundary**: Domain CRUD service implementations (Habits, Finances, Tasks, Projects, Goals, Notes) belong strictly to Phase 5.
 
 Implementation proceeds sequentially through the phases defined in the [Roadmap](file:///c:/Users/Emad/Desktop/LifeOS/docs/PHASES/ROADMAP.md).
 
