@@ -242,7 +242,83 @@ Perform a minimal final verification of Phase 0 and Phase 0.5 work:
 
 ### Current Repository State
 - **Phase**: Pre-Phase 1 (Phase 0 and Phase 0.5 verified and closed).
-- **Git Working Tree State**: No initial commit yet on branch `main`. All project documentation, specifications, guidelines, license notice, and skill files reside as untracked files (`.agents/`, `AGENTS.md`, `README.md`, `docs/`). Zero application code, zero application dependencies installed, zero git commits created. Ready for human review before initiating Phase 1.
+- **Git Working Tree State**: Baseline commit `6a62b43` established.
+
+---
+
+## 2026-10-28: Phase 1 — Repository Scaffold and Monorepo Foundation
+
+### Objective
+Establish a clean, minimal monorepo scaffold for Life OS on Windows:
+1. Preserve reviewed Phase 0/0.5 documentation baseline with initial root commit (`6a62b43dcf0cd009a81dea13e7b44cfd1faaba11`).
+2. Configure pnpm workspace with pinned package-manager version (`pnpm@11.22.0`) and hoisted node linker (`.npmrc`) for Expo/Metro compatibility.
+3. Scaffold `apps/web` (Next.js 16.4.3 App Router, React 19.3.0, TypeScript, ESLint 9 flat config, minimal placeholder).
+4. Scaffold `apps/mobile` (Expo SDK 58, React Native 0.88.0, Expo Router 58.0.27, react-native-web 0.21.4, minimal placeholder).
+5. Scaffold shared packages (`packages/contracts`, `packages/validation`, `packages/design-tokens`, `packages/database`, `packages/config`).
+6. Configure Turborepo task runner (v2.11.10) for local-only builds, linting, and typechecking with telemetry disabled.
+7. Execute all required validation checks and leave Phase 1 changes uncommitted for review.
+
+### Tooling Decisions & Versions Selected
+- **Node.js**: v24.12.0
+- **Package Manager**: pnpm v11.22.0 (pinned via `packageManager: "pnpm@11.22.0"`)
+- **Dependency Installation Mode**: Standard pnpm **isolated** virtual store (`node_modules/.pnpm`). Removed ineffective `.npmrc` entry (`node-linker=hoisted`). Confirmed Expo SDK 58 natively supports pnpm isolated virtual store and workspace symlinks.
+- **Build Permissions**: Narrowly scoped `allowBuilds: { unrs-resolver: true }` in `pnpm-workspace.yaml` (native binary resolver required by `eslint-import-resolver-typescript`).
+- **Task Runner**: Turborepo v2.11.10 retained for local orchestration (`turbo run build`, `turbo run lint`, `turbo run typecheck`), zero remote cache, anonymous telemetry explicitly disabled.
+- **Next.js**: 16.4.3 (Turbopack bundler)
+- **React / React-DOM**: 19.3.0 (exact version parity across `apps/web` and `apps/mobile` to prevent duplicate React runtime instances).
+- **React Native**: 0.88.0
+- **Expo SDK**: 58.0.20 (`expo-router`: 58.0.27, `react-native-web`: 0.21.4, `expo-constants`: 58.0.13, `expo-status-bar`: 58.0.4).
+- **TypeScript**: 6.0.3 across all packages.
+
+### Verification Results
+1. **Workspace Validation**: `pnpm list -r --depth -1` successfully resolved all 8 workspace projects.
+2. **Lockfile Generation**: `pnpm-lock.yaml` created with 845 supply-chain verified dependencies.
+3. **TypeScript Checking**:
+   - `pnpm -r run typecheck`: Passed cleanly across all 7 packages and applications with 0 errors.
+   - `turbo run typecheck`: Passed across 6 task packages in 7.6s.
+4. **Web Linting**: `pnpm --filter @lifeos/web lint` passed with ESLint 9 and `eslint-config-next/core-web-vitals` with 0 warnings and 0 errors.
+5. **Web Production Build**: `next build` compiled successfully in 8.7s with static page generation (3/3 routes).
+6. **Expo Config Validation**: `npx expo config --type public` executed cleanly, resolving app metadata and plugins.
+7. **Expo Doctor Compatibility**: `npx expo-doctor` passed 20 of 20 checks with no issues detected.
+8. **Expo Metro Bundling Smoke Test**: `npx expo export` bundled 783 web modules, 1,142 Android modules, and 1,150 iOS modules, confirming Metro resolves workspace packages (`@lifeos/contracts`).
+9. **Undeclared Dependencies Check**: Verified all package imports map strictly to declared package.json dependencies.
+10. **Git Cleanliness & Privacy**: Confirmed no secrets or credentials exist, Turborepo telemetry disabled, and Phase 1 working tree remains uncommitted on branch `main` for human review.
+
+---
+
+## 2026-10-28: Phase 1 — pnpm Configuration & Build Permissions Audit
+
+### Objective
+Perform a targeted configuration audit of the Phase 1 scaffold:
+1. Verify effective pnpm linker configuration using official pnpm CLI commands.
+2. Remove ineffective `node-linker=hoisted` entry and remove redundant `.npmrc`.
+3. Audit dependency build permissions in `pnpm-workspace.yaml`, ensuring approvals are strictly minimal and non-broad.
+4. Re-execute full verification suite (frozen-lockfile install, web typecheck/lint/build, Expo Doctor, Expo Metro export smoke test).
+
+### Audit Findings & Actions Taken
+1. **Linker Configuration**:
+   - Inspected effective configuration via `pnpm config list` and `pnpm config get node-linker`.
+   - Both returned `undefined`. In pnpm v11, non-registry/auth settings in `.npmrc` are ignored (generating npm CLI warnings), and configuration belongs in `pnpm-workspace.yaml`.
+   - The effective installation strategy was already pnpm's default **isolated** structure (`node_modules/.pnpm`).
+   - Expo SDK 58 has native support for symlinks and virtual store resolutions without hoisting.
+   - Removed `.npmrc` entirely as it contained no registry/auth settings, eliminating npm warnings.
+2. **Build Permissions Audit**:
+   - Inspected `allowBuilds` in `pnpm-workspace.yaml`.
+   - Audited all 845 packages in `node_modules\.pnpm`; only `unrs-resolver@1.12.2` executes an active install script (`napi-postinstall`).
+   - Confirmed `allowBuilds: { unrs-resolver: true }` is strictly required for `eslint-import-resolver-typescript` (under `eslint-config-next`).
+   - No broad approvals or wildcards exist.
+3. **Revalidation**:
+   - `pnpm install --frozen-lockfile`: Freshly executed; passed cleanly in 543ms.
+   - `pnpm --filter @lifeos/web typecheck`: Freshly executed; passed cleanly with 0 errors.
+   - `pnpm --filter @lifeos/web lint`: Freshly executed; passed cleanly with 0 errors and 0 warnings.
+   - `pnpm --filter @lifeos/web build`: Freshly executed; passed, compiling 3/3 static routes in 1,214ms.
+   - `npx expo-doctor`: Freshly executed; passed 20 of 20 checks with 0 issues detected.
+   - `npx expo export`: Freshly executed; bundled Web (774 modules), iOS (1,143 modules), and Android (1,143 modules) via Metro, resolving `@lifeos/contracts`.
+   - `turbo run build/lint/typecheck`: Replayed from Turborepo local task cache (`FULL TURBO` cache hits in <450ms).
+
+### Current Repository State
+- **Phase**: Phase 1 — Repository Scaffold (Audit & Revalidation Complete, Pending Review).
+- **Git Working Tree State**: Baseline commit `6a62b43` established. All Phase 1 scaffold changes are uncommitted and ready for review.
 
 
 

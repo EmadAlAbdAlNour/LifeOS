@@ -1,0 +1,29 @@
+{
+  "name": "@lifeos/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.4.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@lifeos/config": "workspace:*",
+    "@lifeos/contracts": "workspace:*",
+    "@lifeos/design-tokens": "workspace:*",
+    "@lifeos/validation": "workspace:*",
+    "@types/node": "^22.14.0",
+    "@types/react": "~19.3.0",
+    "@types/react-dom": "~19.3.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.4.3",
+    "typescript": "~6.0.3"
+  }
+}

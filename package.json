@@ -1,0 +1,20 @@
+{
+  "name": "life-os",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "dev:web": "pnpm --filter @lifeos/web dev",
+    "dev:mobile": "pnpm --filter @lifeos/mobile start",
+    "build": "turbo run build",
+    "build:web": "pnpm --filter @lifeos/web build",
+    "lint": "turbo run lint",
+    "lint:web": "pnpm --filter @lifeos/web lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "turbo": "^2.11.10",
+    "typescript": "~6.0.3"
+  }
+}
