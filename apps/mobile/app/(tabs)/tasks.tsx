@@ -16,6 +16,7 @@ import type {
   TaskStatus,
   RecurrenceFrequency,
 } from '@lifeos/contracts';
+import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
@@ -28,6 +29,7 @@ import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
 
 export default function TasksScreen() {
+  const router = useRouter();
   const { colors, spacing, radii } = useTheme();
   const { t, textAlign, rowDirection } = useTranslation();
 
@@ -145,6 +147,26 @@ export default function TasksScreen() {
             accessibilityLabel={t('tasks.newTask')}
           >
             ＋ {t('tasks.newTask')}
+          </Button>
+        </View>
+
+        {/* Work Hub Switcher (Tasks, Projects, Goals) */}
+        <View style={[{ flexDirection: rowDirection, gap: 8, marginBottom: spacing[3] }]}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => router.push('/projects')}
+            style={{ flex: 1 }}
+          >
+            📁 {t('projects.title')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => router.push('/goals')}
+            style={{ flex: 1 }}
+          >
+            🎯 {t('goals.title')}
           </Button>
         </View>
 

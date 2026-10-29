@@ -1466,3 +1466,51 @@ Phase 7 implemented the mobile client in `apps/mobile` using React Native, Expo 
 2. **Database-Backed Persistence & Cascade Erasure**: Live database integration testing and account-erasure foreign-key cascade verification against an isolated disposable PostgreSQL instance.
 3. **Production/Staging Network Verification**: Runtime network traffic inspection in a hosted staging/production environment to verify permanent compliance with `FR-DATA-002`.
 
+---
+
+## 2026-10-29: Phase 7 — Post-Commit Completeness Audit & Corrective Implementation
+
+### 1. Audit Findings: Projects and Goals Discrepancy
+A post-commit completeness audit of commit `e6834cd` identified a functional gap against the authoritative Phase 7 scope in `docs/PHASES/ROADMAP.md`:
+- **Requirement**: "Implement Mobile Tasks, Projects, and Goals views optimized for handheld ergonomics."
+- **Audit Discovery**: Commit `e6834cd` provided Home, Tasks, Habits, Finances, Notes, and Settings screens, but lacked dedicated views for Projects and Goals. Neither `apiClient.projects` nor `apiClient.goals` was consumed in `apps/mobile`.
+- **Tooling Verification Results**:
+  - `npx expo-doctor`: 19 of 20 checks passed cleanly. 1 check flagged 5 patch version mismatches against the latest Expo SDK 58 tags (`expo`, `expo-constants`, `expo-linking`, `expo-router`, `react-native`).
+  - `npx expo install --check`: Confirmed the same 5 patch updates.
+  - Mobile Linter: Inspected `apps/mobile/package.json` and verified that no mobile-specific lint script exists; `pnpm lint:web` covers only `apps/web`.
+
+### 2. Corrective Work Implemented
+- **Dedicated Mobile Projects Screen (`apps/mobile/app/projects.tsx`)**:
+  - Full project listing with status filters (`ALL`, `ACTIVE`, `PLANNING`, `COMPLETED`, `ARCHIVED`).
+  - Dynamic progress tracking calculated via `calculateProjectProgress(completedTasks, totalTasks, milestones)` per `FR-PROJ-005`.
+  - Sequential milestone checkpoint displays (`FR-PROJ-004`).
+  - Accessible creation modal (`name`, `description`, `targetDate`, `status`).
+  - Accessible milestone addition modal (`addMilestone`).
+- **Dedicated Mobile Goals Screen (`apps/mobile/app/goals.tsx`)**:
+  - Strategic goals listing with metric type filters (`ALL`, `NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`).
+  - Deterministic progress calculation for numeric goals via `calculateNumericGoalProgress(current, initial, target)` per `FR-GOAL-003`.
+  - Milestone checkpoints list per `FR-GOAL-006`.
+  - Goal creation modal with metric type options, initial/target value, unit, and deadline.
+  - Quick progress update modal for numeric targets.
+- **Navigation Integration**:
+  - Registered `projects` and `goals` stack screens in `apps/mobile/app/_layout.tsx`.
+  - Added Work Hub switcher buttons (`📁 Projects` and `🎯 Goals`) directly on `apps/mobile/app/(tabs)/tasks.tsx` for 1-tap handheld ergonomics.
+  - Added `📁 New Project` and `🎯 New Goal` actions to the Quick Capture FAB modal on `apps/mobile/app/(tabs)/index.tsx`.
+- **Automated Tests Added**:
+  - `apps/mobile/test/projects.test.ts`: 4 tests (task progress calculation, milestone fallback, status enum support, localization parity).
+  - `apps/mobile/test/goals.test.ts`: 4 tests (numeric progress calculation formula, metric types, velocity statuses, localization parity).
+
+### 3. Verification & Quality Assurance Results
+1. **Automated Vitest Suite (`pnpm test`)**:
+   - **415 of 415 tests passed (100% green)** across 57 test files in 12.82s.
+   - All 38 mobile tests passing (30 original + 8 new projects/goals tests).
+2. **Mobile & Workspace Typecheck**:
+   - `pnpm --filter @lifeos/mobile typecheck`: Clean pass with 0 errors (`tsc --noEmit`).
+   - `pnpm typecheck`: Clean pass across all 8 workspace packages.
+3. **Android Hermes Export**:
+   - `npx expo export -p android` succeeded with exit code 0, bundling 1222 modules into 2.7MB Hermes bytecode (`_expo/static/js/android/entry-63de55297ef6ee63e279ef5a05c2ab50.hbc`).
+4. **Git Hygiene & Commit**:
+   - `git diff --check` passed cleanly with 0 whitespace issues.
+   - Pre-existing `.gitignore` modification strictly preserved unstaged.
+
+

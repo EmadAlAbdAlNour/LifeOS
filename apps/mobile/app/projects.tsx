@@ -1,0 +1,424 @@
+// Life OS Mobile — Projects View
+// Standards: FR-PROJ-001..007, apple-design, animate-expo
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import {
+  calculateProjectProgress,
+  type ProjectDto,
+  type ProjectStatus,
+  type TaskDto,
+} from '@lifeos/contracts';
+import { useTheme } from '../src/theme';
+import { useTranslation } from '../src/lib/i18n';
+import { apiClient } from '../src/services/api';
+import { Card } from '../src/components/ui/Card';
+import { Badge } from '../src/components/ui/Badge';
+import { Button } from '../src/components/ui/Button';
+import { Input } from '../src/components/ui/Input';
+import { SegmentedControl } from '../src/components/ui/SegmentedControl';
+import { ProgressBar } from '../src/components/ui/ProgressBar';
+import { EmptyState } from '../src/components/ui/EmptyState';
+import { Modal } from '../src/components/ui/Modal';
+
+export default function ProjectsScreen() {
+  const router = useRouter();
+  const { colors, spacing, radii } = useTheme();
+  const { t, textAlign, rowDirection, isRTL } = useTranslation();
+
+  const [projects, setProjects] = useState<ProjectDto[]>([]);
+  const [tasks, setTasks] = useState<TaskDto[]>([]);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED'>('ALL');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // New Project modal state
+  const [createModalVisible, setCreateModalVisible] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newTargetDate, setNewTargetDate] = useState('');
+  const [newStatus, setNewStatus] = useState<ProjectStatus>('PLANNING');
+  const [formError, setFormError] = useState('');
+
+  // Milestone modal state
+  const [milestoneModalVisible, setMilestoneModalVisible] = useState(false);
+  const [selectedProjectForMilestone, setSelectedProjectForMilestone] = useState<ProjectDto | null>(null);
+  const [milestoneTitle, setMilestoneTitle] = useState('');
+
+  const loadData = useCallback(async () => {
+    try {
+      const [projRes, tasksRes] = await Promise.all([
+        apiClient.projects.list().catch(() => []),
+        apiClient.tasks.list().catch(() => []),
+      ]);
+      setProjects(projRes);
+      setTasks(tasksRes);
+    } catch {
+      // Offline fallback
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    loadData();
+  };
+
+  const handleCreateProject = async () => {
+    if (!newName.trim()) {
+      setFormError(t('common.required'));
+      return;
+    }
+    setFormError('');
+
+    try {
+      await apiClient.projects.create({
+        name: newName.trim(),
+        description: newDescription.trim() || undefined,
+        targetDate: newTargetDate.trim() || undefined,
+        status: newStatus,
+      });
+      setNewName('');
+      setNewDescription('');
+      setNewTargetDate('');
+      setCreateModalVisible(false);
+      loadData();
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : 'Error creating project');
+    }
+  };
+
+  const handleAddMilestone = async () => {
+    if (!selectedProjectForMilestone || !milestoneTitle.trim()) return;
+
+    try {
+      await apiClient.projects.addMilestone(selectedProjectForMilestone.id, {
+        title: milestoneTitle.trim(),
+      });
+      setMilestoneTitle('');
+      setMilestoneModalVisible(false);
+      setSelectedProjectForMilestone(null);
+      loadData();
+    } catch {
+      // Handled
+    }
+  };
+
+  const filteredProjects = projects.filter((project) => {
+    if (statusFilter === 'ALL') return project.status !== 'ARCHIVED';
+    return project.status === statusFilter;
+  });
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      {/* Top Bar with Back Button */}
+      <View style={[styles.topBar, { flexDirection: rowDirection, borderBottomColor: colors.border.subtle }]}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={() => router.back()}
+          accessibilityLabel={t('common.back')}
+        >
+          {isRTL ? '→' : '←'} {t('common.back')}
+        </Button>
+        <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
+          {t('projects.title')}
+        </Text>
+        <Button
+          variant="primary"
+          size="sm"
+          onPress={() => setCreateModalVisible(true)}
+          accessibilityLabel={t('projects.newProject')}
+        >
+          ＋ {t('common.add')}
+        </Button>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.action.primary}
+          />
+        }
+      >
+        {/* Status Filter */}
+        <SegmentedControl
+          options={[
+            { value: 'ALL', label: t('projects.allStatuses') },
+            { value: 'ACTIVE', label: t('status.active') },
+            { value: 'PLANNING', label: t('status.planning') },
+            { value: 'COMPLETED', label: t('status.completed') },
+          ]}
+          value={statusFilter}
+          onChange={(val) => setStatusFilter(val as typeof statusFilter)}
+          style={{ marginBottom: spacing[4] }}
+        />
+
+        {/* Project List */}
+        {filteredProjects.length === 0 ? (
+          <EmptyState
+            icon="📁"
+            title={t('projects.emptyTitle')}
+            description={t('projects.emptyDescription')}
+            actionLabel={t('projects.newProject')}
+            onAction={() => setCreateModalVisible(true)}
+          />
+        ) : (
+          filteredProjects.map((project) => {
+            const linkedTasks = tasks.filter((task) => task.projectId === project.id);
+            const completedTasks = linkedTasks.filter((task) => task.status === 'DONE').length;
+            const progressPct = calculateProjectProgress(
+              completedTasks,
+              linkedTasks.length,
+              project.milestones
+            );
+
+            return (
+              <Card key={project.id} style={styles.projectCard}>
+                <View style={[styles.projectHeader, { flexDirection: rowDirection }]}>
+                  <View style={{ flex: 1, marginEnd: spacing[2] }}>
+                    <Text
+                      style={[
+                        styles.projectTitle,
+                        { color: colors.text.primary, textAlign, fontWeight: '700' },
+                      ]}
+                    >
+                      {project.name}
+                    </Text>
+                    {project.description ? (
+                      <Text
+                        style={[
+                          styles.projectDesc,
+                          { color: colors.text.secondary, textAlign, marginTop: 2 },
+                        ]}
+                        numberOfLines={2}
+                      >
+                        {project.description}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Badge
+                    label={project.status}
+                    variant={
+                      project.status === 'ACTIVE'
+                        ? 'success'
+                        : project.status === 'COMPLETED'
+                        ? 'default'
+                        : 'warning'
+                    }
+                  />
+                </View>
+
+                {/* Progress Bar (FR-PROJ-005) */}
+                <View style={styles.progressSection}>
+                  <View style={[styles.progressHeader, { flexDirection: rowDirection }]}>
+                    <Text style={[styles.progressLabel, { color: colors.text.secondary }]}>
+                      {t('projects.progress')}
+                    </Text>
+                    <Text style={[styles.progressValue, { color: colors.action.primary }]}>
+                      {progressPct}% ({completedTasks}/{linkedTasks.length} {t('projects.tasks').toLowerCase()})
+                    </Text>
+                  </View>
+                  <ProgressBar progress={progressPct} style={{ marginTop: spacing[1] }} />
+                </View>
+
+                {/* Milestones list (FR-PROJ-004) */}
+                {project.milestones && project.milestones.length > 0 ? (
+                  <View style={styles.milestonesSection}>
+                    <Text style={[styles.milestonesTitle, { color: colors.text.secondary, textAlign }]}>
+                      🏁 {t('projects.milestones')} ({project.milestones.length})
+                    </Text>
+                    {project.milestones.map((m) => (
+                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection }]}>
+                        <Text style={{ color: m.isCompleted ? colors.feedback.success : colors.text.tertiary, marginEnd: 6 }}>
+                          {m.isCompleted ? '✓' : '○'}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.milestoneText,
+                            {
+                              color: m.isCompleted ? colors.text.tertiary : colors.text.primary,
+                              textDecorationLine: m.isCompleted ? 'line-through' : 'none',
+                              textAlign,
+                              flex: 1,
+                            },
+                          ]}
+                        >
+                          {m.title}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+
+                {/* Action Footer */}
+                <View style={[styles.cardFooter, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => {
+                      setSelectedProjectForMilestone(project);
+                      setMilestoneModalVisible(true);
+                    }}
+                  >
+                    ＋ {t('projects.addMilestone')}
+                  </Button>
+                </View>
+              </Card>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* Create Project Modal */}
+      <Modal
+        visible={createModalVisible}
+        onClose={() => setCreateModalVisible(false)}
+        title={t('projects.newProject')}
+      >
+        <Input
+          label={t('projects.projectName')}
+          value={newName}
+          onChangeText={setNewName}
+          placeholder="e.g. Website Overhaul"
+          error={formError}
+          containerStyle={{ marginBottom: spacing[3] }}
+        />
+        <Input
+          label={t('projects.description')}
+          value={newDescription}
+          onChangeText={setNewDescription}
+          placeholder="Project goals and scope"
+          multiline
+          containerStyle={{ marginBottom: spacing[3] }}
+        />
+        <Input
+          label={t('projects.targetDate')}
+          value={newTargetDate}
+          onChangeText={setNewTargetDate}
+          placeholder="YYYY-MM-DD"
+          containerStyle={{ marginBottom: spacing[3] }}
+        />
+        <SegmentedControl
+          options={[
+            { value: 'PLANNING', label: t('status.planning') },
+            { value: 'ACTIVE', label: t('status.active') },
+            { value: 'ON_HOLD', label: t('status.onHold') },
+          ]}
+          value={newStatus}
+          onChange={(val) => setNewStatus(val as ProjectStatus)}
+          style={{ marginBottom: spacing[4] }}
+        />
+        <Button variant="primary" size="lg" onPress={handleCreateProject}>
+          {t('common.save')}
+        </Button>
+      </Modal>
+
+      {/* Add Milestone Modal */}
+      <Modal
+        visible={milestoneModalVisible}
+        onClose={() => setMilestoneModalVisible(false)}
+        title={t('projects.addMilestone')}
+      >
+        <Input
+          label={t('projects.milestoneTitle')}
+          value={milestoneTitle}
+          onChangeText={setMilestoneTitle}
+          placeholder="e.g. Core Architecture Approved"
+          containerStyle={{ marginBottom: spacing[4] }}
+        />
+        <Button variant="primary" size="lg" onPress={handleAddMilestone}>
+          {t('common.save')}
+        </Button>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  topBar: {
+    paddingHorizontal: 16,
+    paddingTop: 48,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  screenTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  content: {
+    flexGrow: 1,
+  },
+  projectCard: {
+    marginBottom: 16,
+  },
+  projectHeader: {
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  projectTitle: {
+    fontSize: 16,
+  },
+  projectDesc: {
+    fontSize: 13,
+  },
+  progressSection: {
+    marginTop: 12,
+  },
+  progressHeader: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  progressLabel: {
+    fontSize: 12,
+  },
+  progressValue: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  milestonesSection: {
+    marginTop: 12,
+    paddingTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E2E8F0',
+  },
+  milestonesTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  milestoneItem: {
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  milestoneText: {
+    fontSize: 13,
+  },
+  cardFooter: {
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+});

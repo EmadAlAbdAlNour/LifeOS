@@ -1,0 +1,452 @@
+// Life OS Mobile — Strategic Goals View
+// Standards: FR-GOAL-001..007, apple-design, animate-expo
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import {
+  calculateNumericGoalProgress,
+  type GoalDto,
+  type GoalMetricType,
+  type GoalStatus,
+} from '@lifeos/contracts';
+import { useTheme } from '../src/theme';
+import { useTranslation } from '../src/lib/i18n';
+import { apiClient } from '../src/services/api';
+import { Card } from '../src/components/ui/Card';
+import { Badge } from '../src/components/ui/Badge';
+import { Button } from '../src/components/ui/Button';
+import { Input } from '../src/components/ui/Input';
+import { SegmentedControl } from '../src/components/ui/SegmentedControl';
+import { ProgressBar } from '../src/components/ui/ProgressBar';
+import { EmptyState } from '../src/components/ui/EmptyState';
+import { Modal } from '../src/components/ui/Modal';
+
+export default function GoalsScreen() {
+  const router = useRouter();
+  const { colors, spacing, radii } = useTheme();
+  const { t, textAlign, rowDirection, isRTL } = useTranslation();
+
+  const [goals, setGoals] = useState<GoalDto[]>([]);
+  const [metricFilter, setMetricFilter] = useState<'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY'>('ALL');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // New Goal modal state
+  const [createModalVisible, setCreateModalVisible] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newCategory, setNewCategory] = useState('');
+  const [newMetricType, setNewMetricType] = useState<GoalMetricType>('NUMERIC');
+  const [newInitialValue, setNewInitialValue] = useState('0');
+  const [newTargetValue, setNewTargetValue] = useState('100');
+  const [newUnit, setNewUnit] = useState('');
+  const [newTargetDate, setNewTargetDate] = useState('');
+  const [formError, setFormError] = useState('');
+
+  // Update progress modal state
+  const [updateModalVisible, setUpdateModalVisible] = useState(false);
+  const [selectedGoalForUpdate, setSelectedGoalForUpdate] = useState<GoalDto | null>(null);
+  const [updatedValue, setUpdatedValue] = useState('');
+
+  const loadGoals = useCallback(async () => {
+    try {
+      const res = await apiClient.goals.list();
+      setGoals(res);
+    } catch {
+      // Offline fallback
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGoals();
+  }, [loadGoals]);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    loadGoals();
+  };
+
+  const handleCreateGoal = async () => {
+    if (!newTitle.trim()) {
+      setFormError(t('common.required'));
+      return;
+    }
+    setFormError('');
+
+    try {
+      await apiClient.goals.create({
+        title: newTitle.trim(),
+        description: newDescription.trim() || undefined,
+        category: newCategory.trim() || undefined,
+        metricType: newMetricType,
+        initialValue: newMetricType === 'NUMERIC' ? parseFloat(newInitialValue) || 0 : undefined,
+        currentValue: newMetricType === 'NUMERIC' ? parseFloat(newInitialValue) || 0 : undefined,
+        targetValue: newMetricType === 'NUMERIC' ? parseFloat(newTargetValue) || 100 : undefined,
+        unit: newUnit.trim() || undefined,
+        targetDate: newTargetDate.trim() || undefined,
+      });
+      setNewTitle('');
+      setNewDescription('');
+      setNewCategory('');
+      setNewUnit('');
+      setNewTargetDate('');
+      setCreateModalVisible(false);
+      loadGoals();
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : 'Error creating goal');
+    }
+  };
+
+  const handleUpdateProgress = async () => {
+    if (!selectedGoalForUpdate) return;
+    const val = parseFloat(updatedValue);
+    if (isNaN(val)) return;
+
+    try {
+      await apiClient.goals.update(selectedGoalForUpdate.id, {
+        currentValue: val,
+      });
+      setUpdateModalVisible(false);
+      setSelectedGoalForUpdate(null);
+      setUpdatedValue('');
+      loadGoals();
+    } catch {
+      // Handled
+    }
+  };
+
+  const filteredGoals = goals.filter((g) => {
+    if (metricFilter === 'ALL') return g.status !== 'ARCHIVED';
+    return g.metricType === metricFilter;
+  });
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      {/* Top Bar with Back Button */}
+      <View style={[styles.topBar, { flexDirection: rowDirection, borderBottomColor: colors.border.subtle }]}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onPress={() => router.back()}
+          accessibilityLabel={t('common.back')}
+        >
+          {isRTL ? '→' : '←'} {t('common.back')}
+        </Button>
+        <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
+          {t('goals.title')}
+        </Text>
+        <Button
+          variant="primary"
+          size="sm"
+          onPress={() => setCreateModalVisible(true)}
+          accessibilityLabel={t('goals.newGoal')}
+        >
+          ＋ {t('common.add')}
+        </Button>
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.action.primary}
+          />
+        }
+      >
+        {/* Metric Filter */}
+        <SegmentedControl
+          options={[
+            { value: 'ALL', label: t('common.all') },
+            { value: 'NUMERIC', label: t('goals.metricNumeric') },
+            { value: 'TASK_AGGREGATE', label: t('projects.tasks') },
+            { value: 'HABIT_CONSISTENCY', label: t('habits.title') },
+          ]}
+          value={metricFilter}
+          onChange={(val) => setMetricFilter(val as typeof metricFilter)}
+          style={{ marginBottom: spacing[4] }}
+        />
+
+        {/* Goals List */}
+        {filteredGoals.length === 0 ? (
+          <EmptyState
+            icon="🎯"
+            title={t('goals.title')}
+            description={t('goals.subtitle')}
+            actionLabel={t('goals.newGoal')}
+            onAction={() => setCreateModalVisible(true)}
+          />
+        ) : (
+          filteredGoals.map((goal) => {
+            const current = goal.currentValue ?? 0;
+            const initial = goal.initialValue ?? 0;
+            const target = goal.targetValue ?? 100;
+            const progressPct =
+              goal.metricType === 'NUMERIC'
+                ? calculateNumericGoalProgress(current, initial, target)
+                : current;
+
+            return (
+              <Card key={goal.id} style={styles.goalCard}>
+                <View style={[styles.goalHeader, { flexDirection: rowDirection }]}>
+                  <View style={{ flex: 1, marginEnd: spacing[2] }}>
+                    <Text
+                      style={[
+                        styles.goalTitle,
+                        { color: colors.text.primary, textAlign, fontWeight: '700' },
+                      ]}
+                    >
+                      {goal.title}
+                    </Text>
+                    {goal.category ? (
+                      <Text
+                        style={[
+                          styles.categoryText,
+                          { color: colors.text.secondary, textAlign, marginTop: 2 },
+                        ]}
+                      >
+                        🏷️ {goal.category}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Badge
+                    label={
+                      goal.metricType === 'NUMERIC'
+                        ? 'NUMERIC'
+                        : goal.metricType === 'TASK_AGGREGATE'
+                        ? 'TASKS'
+                        : 'HABITS'
+                    }
+                    variant="info"
+                  />
+                </View>
+
+                {/* Progress calculation (FR-GOAL-003) */}
+                <View style={styles.progressSection}>
+                  <View style={[styles.progressHeader, { flexDirection: rowDirection }]}>
+                    <Text style={[styles.progressLabel, { color: colors.text.secondary }]}>
+                      {goal.metricType === 'NUMERIC'
+                        ? `${current} / ${target} ${goal.unit || ''}`
+                        : `${progressPct}%`}
+                    </Text>
+                    <Text style={[styles.progressValue, { color: colors.action.primary }]}>
+                      {progressPct}%
+                    </Text>
+                  </View>
+                  <ProgressBar progress={progressPct} style={{ marginTop: spacing[1] }} />
+                </View>
+
+                {/* Milestones list (FR-GOAL-006) */}
+                {goal.milestones && goal.milestones.length > 0 ? (
+                  <View style={styles.milestonesSection}>
+                    <Text style={[styles.milestonesTitle, { color: colors.text.secondary, textAlign }]}>
+                      🚩 {t('projects.milestones')} ({goal.milestones.length})
+                    </Text>
+                    {goal.milestones.map((m) => (
+                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection }]}>
+                        <Text style={{ color: m.isCompleted ? colors.feedback.success : colors.text.tertiary, marginEnd: 6 }}>
+                          {m.isCompleted ? '✓' : '○'}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.milestoneText,
+                            {
+                              color: m.isCompleted ? colors.text.tertiary : colors.text.primary,
+                              textAlign,
+                              flex: 1,
+                            },
+                          ]}
+                        >
+                          {m.title}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
+
+                {/* Quick Progress Update button for numeric goals */}
+                {goal.metricType === 'NUMERIC' ? (
+                  <View style={[styles.cardFooter, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onPress={() => {
+                        setSelectedGoalForUpdate(goal);
+                        setUpdatedValue(String(current));
+                        setUpdateModalVisible(true);
+                      }}
+                    >
+                      ✏️ {t('goals.editGoal')}
+                    </Button>
+                  </View>
+                ) : null}
+              </Card>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* Create Goal Modal */}
+      <Modal
+        visible={createModalVisible}
+        onClose={() => setCreateModalVisible(false)}
+        title={t('goals.newGoal')}
+      >
+        <Input
+          label={t('goals.goalTitle')}
+          value={newTitle}
+          onChangeText={setNewTitle}
+          placeholder="e.g. Read 24 Books"
+          error={formError}
+          containerStyle={{ marginBottom: spacing[3] }}
+        />
+        <Input
+          label={t('goals.category')}
+          value={newCategory}
+          onChangeText={setNewCategory}
+          placeholder="e.g. Personal Growth"
+          containerStyle={{ marginBottom: spacing[3] }}
+        />
+        <SegmentedControl
+          options={[
+            { value: 'NUMERIC', label: t('goals.metricNumeric') },
+            { value: 'TASK_AGGREGATE', label: t('projects.tasks') },
+            { value: 'HABIT_CONSISTENCY', label: t('habits.title') },
+          ]}
+          value={newMetricType}
+          onChange={(val) => setNewMetricType(val as GoalMetricType)}
+          style={{ marginBottom: spacing[3] }}
+        />
+        {newMetricType === 'NUMERIC' ? (
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: spacing[3] }}>
+            <Input
+              label={t('goals.targetValue')}
+              value={newTargetValue}
+              onChangeText={setNewTargetValue}
+              keyboardType="numeric"
+              containerStyle={{ flex: 1 }}
+            />
+            <Input
+              label={t('goals.unit')}
+              value={newUnit}
+              onChangeText={setNewUnit}
+              placeholder="e.g. books"
+              containerStyle={{ flex: 1 }}
+            />
+          </View>
+        ) : null}
+        <Input
+          label={t('goals.targetDate')}
+          value={newTargetDate}
+          onChangeText={setNewTargetDate}
+          placeholder="YYYY-MM-DD"
+          containerStyle={{ marginBottom: spacing[4] }}
+        />
+        <Button variant="primary" size="lg" onPress={handleCreateGoal}>
+          {t('common.save')}
+        </Button>
+      </Modal>
+
+      {/* Update Progress Modal */}
+      <Modal
+        visible={updateModalVisible}
+        onClose={() => setUpdateModalVisible(false)}
+        title={t('goals.editGoal')}
+      >
+        <Input
+          label={t('goals.currentValue')}
+          value={updatedValue}
+          onChangeText={setUpdatedValue}
+          keyboardType="numeric"
+          containerStyle={{ marginBottom: spacing[4] }}
+        />
+        <Button variant="primary" size="lg" onPress={handleUpdateProgress}>
+          {t('common.save')}
+        </Button>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  topBar: {
+    paddingHorizontal: 16,
+    paddingTop: 48,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  screenTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  content: {
+    flexGrow: 1,
+  },
+  goalCard: {
+    marginBottom: 16,
+  },
+  goalHeader: {
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  goalTitle: {
+    fontSize: 16,
+  },
+  categoryText: {
+    fontSize: 13,
+  },
+  progressSection: {
+    marginTop: 12,
+  },
+  progressHeader: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  progressLabel: {
+    fontSize: 12,
+  },
+  progressValue: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  milestonesSection: {
+    marginTop: 12,
+    paddingTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#E2E8F0',
+  },
+  milestonesTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+  },
+  milestoneItem: {
+    alignItems: 'center',
+    marginTop: 2,
+  },
+  milestoneText: {
+    fontSize: 13,
+  },
+  cardFooter: {
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+});

@@ -392,6 +392,30 @@ export default function HomeScreen() {
             size="lg"
             onPress={() => {
               setQuickCaptureVisible(false);
+              router.push('/projects');
+            }}
+            style={{ marginBottom: spacing[3] }}
+          >
+            📁 {t('projects.newProject')}
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="lg"
+            onPress={() => {
+              setQuickCaptureVisible(false);
+              router.push('/goals');
+            }}
+            style={{ marginBottom: spacing[3] }}
+          >
+            🎯 {t('goals.newGoal')}
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="lg"
+            onPress={() => {
+              setQuickCaptureVisible(false);
               router.push('/(tabs)/finances');
             }}
             style={{ marginBottom: spacing[3] }}

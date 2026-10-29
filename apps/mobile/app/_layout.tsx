@@ -25,6 +25,8 @@ function NavigationStack() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
+        <Stack.Screen name="projects" options={{ headerShown: false }} />
+        <Stack.Screen name="goals" options={{ headerShown: false }} />
       </Stack>
     </>
   );
