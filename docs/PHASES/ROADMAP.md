@@ -4,7 +4,8 @@
 > Implementation of Life OS proceeds strictly in sequential, incremental phases.
 > Following owner ratification, phases have been formally reconciled to align with the authoritative commit history:
 > **Phase 0, Phase 0.5, Phase 1, Phase 2, Phase 3, and Phase 4 are complete and committed.**
-> **Phase 5 (Core Backend Modules) is implemented and verified (pre-deployment staging pending).**
+> **Phase 5 (Core Backend Modules) is implemented with explicit verification gates pending.**
+> **Phase 6 (Web Dashboard Implementation) is implemented with explicit verification gates pending.**
 > Advancing to any subsequent phase requires that all prerequisites, verification tests, and explicit exit criteria of preceding phases have been fully satisfied, executed, and documented.
 
 ---
@@ -17,9 +18,10 @@ graph TD
     P0_5 --> P1["Phase 1: Repository, Toolchain & Monorepo Foundation (Complete)"]
     P1 --> P2["Phase 2: Domain Model, Shared Contracts & Input Validation (Complete)"]
     P2 --> P3["Phase 3: Shared Design System & UI Prototypes (Complete)"]
-    P3 --> P4["Phase 4: Database Schema (Prisma), Auth, Connection Pooling & Serverless API Foundation (Complete)"]
-    P4 --> P5["Phase 5: Core Backend Modules (DECIMAL Precision, Multi-Currency, Habits)"]
-    P3 --> P6["Phase 6: Web Dashboard Implementation (Primary Desktop Reference)"]
+    P4["Phase 4: Database Schema (Prisma), Auth, Connection Pooling & Serverless API Foundation (Complete)"]
+    P3 --> P4
+    P4 --> P5["Phase 5: Core Backend Modules (Implemented / Verification Pending)"]
+    P3 --> P6["Phase 6: Web Dashboard Implementation (Implemented / Verification Pending)"]
     P5 --> P6
     P3 -.-> P7["Phase 7: Expo Mobile Implementation (Android Focus)"]
     P5 -.->|Parallel Track after P5| P7
@@ -32,7 +34,8 @@ graph TD
     classDef current fill:#fff3e0,stroke:#e65100,stroke-width:3px;
     classDef pending fill:#f5f5f5,stroke:#9e9e9e,stroke-width:2px;
     class P0,P0_5,P1,P2,P3,P4 complete;
-    class P5,P6,P7,P8,P9,P10 pending;
+    class P5,P6 current;
+    class P7,P8,P9,P10 pending;
 ```
 
 ---
@@ -243,28 +246,37 @@ graph TD
 ---
 
 ### Phase 6: Web Dashboard Implementation (Primary Desktop Reference)
-- **Status**: **Not Started / Proposed**
+- **Status**: **Implemented with Explicit Verification Gates Pending**
 - **Objective**: Build the complete, interactive Next.js web dashboard connecting to the backend API, serving as the primary desktop and tablet reference implementation.
 - **Scope**:
-  - Implement Home dashboard: today's priorities, overdue alerts, daily progress bar, habit check-in strip.
-  - Implement Tasks view: list, filter by status/priority, recurring task management, project grouping.
-  - Implement Projects view: milestone tracker, progress bars, task associations, project archiving.
-  - Implement Goals view: goal cards, progress dials, linked project lists.
-  - Implement Habit Management view: dual positive/unwanted habit cards, low-friction daily check-in modal, neutral slip log dialog, rolling consistency charts.
-  - Implement Finances view: multi-currency cash flow overview (`USD`, `EGP`, `SYP` — New Syrian Pound), budget progress bars, transaction ledger, CSV import modal.
-  - Implement Notes view: Markdown editor, tag filters, cross-entity linking, full-text search.
-  - Implement Settings: language selector (English/Arabic), theme selector (Light/Dark/System), data export button.
+  - Implement Home dashboard: today's priorities, overdue alerts, daily progress snapshot, habit check-in quick actions.
+  - Implement Tasks view: list, filter by status/priority, schedule-anchored recurring task management, project/goal linking, checklist management.
+  - Implement Projects view: milestone management, dynamic progress calculations (`FR-PROJ-005`), task associations, project archiving.
+  - Implement Goals view: goal cards, metric tracking (`NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`), velocity indicators, milestone management.
+  - Implement Habit Management view: dual positive/unwanted habit cards, low-friction daily check-in modal, neutral slip log dialog, rolling consistency trends (7/30/90 days), bilingual medical disclaimer banner.
+  - Implement Finances view: multi-currency cash flow overview (`USD`, `EGP`, `SYP` — New Syrian Pound only), budget progress bars with 80%/100% threshold alerts, transaction ledger, CSV import/export modals, strict currency isolation.
+  - Implement Notes view: safe Markdown editor/preview with XSS sanitization, tag filters, cross-entity linking, full-text search, Markdown export.
+  - Implement Settings: language selector (English/Arabic), theme selector (Light/Dark/System), default currency, full data export button (`FR-DATA-001`), irreversible account wipe confirmation dialog (`DELETE_ACCOUNT`, `FR-DATA-003`).
+  - Next.js 16 request interceptor (`apps/web/src/proxy.ts`), HttpOnly/SameSite cookie session handling, and persisted preferences (`PATCH /api/auth/me`).
 - **Deliverables**:
-  - Production-ready web client in `apps/web`.
-  - Comprehensive Playwright E2E test suite covering primary user journeys.
+  - Web client in `apps/web` (29 static and dynamic routes compiled via Turbopack).
+  - Extended semantic design tokens and 12 reusable accessible UI primitives.
+  - Shared English/Arabic translation dictionaries with 100% key parity and true LTR/RTL layout mirroring.
+  - Comprehensive Playwright test suite covering primary user journeys, themes, i18n, and runtime privacy inspection against mocked API fixtures.
 - **Dependencies**: Phase 5 completed.
-- **Verification Requirements**:
-  - Playwright E2E tests validate completing tasks, logging habit check-ins, creating transactions in `USD`/`EGP`/`SYP`, and switching themes/languages.
-  - Keyboard accessibility audit confirms full tab navigation across all screens.
-  - Visual verification confirms complete RTL layout mirroring in Arabic mode.
+- **Verification Requirements & Test Distinctions**:
+  - **API Route Handlers**: Verified inventory of 37 route handlers and supported HTTP methods compile cleanly and map statically to `@lifeos/api-client`; route handler tests executed with mocked Prisma. True database-backed integration testing remains pending.
+  - **Vitest Suite**: 377 unit and route-handler tests passing across 48 test files using in-memory fixtures and mocked Prisma (`vi.mocked(db)`).
+  - **Playwright E2E Suite**: 35 automated browser tests passing across 5 spec files via mocked API route interception (`page.route()`).
+  - **Accessibility (A11y)**: Automated Axe-core WCAG 2.1 AA scans verified zero critical and zero serious violations across all 8 authenticated domain views (`/`, `/tasks`, `/projects`, `/goals`, `/habits`, `/finances`, `/notes`, `/settings`) and `/login` in both Light and Dark appearance themes (18 route/theme combinations), plus Arabic RTL mode (`/`, Light), active modal dialog accessibility, and interactive keyboard navigation.
+  - **Privacy (`FR-DATA-002`)**: Static audit confirms zero tracking SDKs; local Playwright inspection observed zero external or tracking requests during tested local browser journeys. Universal production/staging network verification remains pending.
+  - **Core Mathematical Branch Coverage**: 95.86% achieved across the six canonical calculation modules (`NFR-TEST-001` $\ge 90\%$).
+  - **Git State**: Implementation files and untracked directories reside in the working tree awaiting commit; `git diff --check` passed cleanly with zero whitespace errors; pre-existing `.gitignore` preserved.
 - **Exit Criteria**:
-  - All web dashboard functional requirements (`FR-HOME`, `FR-TASK`, `FR-PROJ`, `FR-GOAL`, `FR-HABIT`, `FR-FIN`, `FR-NOTE`, `FR-I18N`, `FR-THEME`, `FR-DATA`) pass verification.
-  - Web dashboard serves as the verified reference implementation for mobile parity.
+  - Web dashboard functional requirements implemented in local codebase and verified under mocked test suites: **Implemented with Explicit Verification Gates Pending (377 Vitest tests passing with mocked Prisma, 35 Playwright tests passing with mocked browser routes, Next.js build clean with 29 routes, monorepo typecheck and lint clean)**.
+  - **Outstanding Verification Gates Prior to Full Sign-Off**:
+    1. Database-backed persistence and account-erasure cascade verification against an isolated disposable PostgreSQL instance.
+    2. Staging/production network traffic inspection verifying zero telemetry/tracking requests.
 
 ---
 

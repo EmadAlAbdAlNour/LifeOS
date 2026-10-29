@@ -231,4 +231,45 @@ describe('LifeOsApiClient', () => {
       expiresIn: 900,
     });
   });
+
+  it('sends PATCH request for auth.updatePreferences and returns user profile', async () => {
+    const client = createClient();
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({
+        success: true,
+        data: {
+          id: 'usr-1',
+          email: 'test@example.com',
+          preferences: {
+            locale: 'ar',
+            theme: 'DARK',
+            defaultCurrency: 'SYP',
+          },
+        },
+      }),
+    });
+
+    const res = await client.auth.updatePreferences({
+      locale: 'ar',
+      theme: 'DARK',
+      defaultCurrency: 'SYP',
+    });
+
+    expect(res.preferences?.locale).toBe('ar');
+    expect(res.preferences?.theme).toBe('DARK');
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://api.lifeos.internal/api/auth/me',
+      expect.objectContaining({
+        method: 'PATCH',
+        body: JSON.stringify({
+          locale: 'ar',
+          theme: 'DARK',
+          defaultCurrency: 'SYP',
+        }),
+      })
+    );
+  });
 });

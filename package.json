@@ -11,7 +11,8 @@
     "lint": "turbo run lint",
     "lint:web": "pnpm --filter @lifeos/web lint",
     "typecheck": "turbo run typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @lifeos/web test:e2e"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

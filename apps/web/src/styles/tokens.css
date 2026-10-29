@@ -106,6 +106,15 @@
   --color-interactive-active: rgba(17, 24, 39, 0.08);
   --color-interactive-disabled: #E5E7EB;
   --color-interactive-disabled-text: #9CA3AF;
+
+  /* Form & Layer Utilities */
+  --color-input-bg: var(--color-bg-surface);
+  --color-input-border: var(--color-border-default);
+  --color-input-placeholder: var(--color-text-muted);
+  --z-sticky: 100;
+  --z-dropdown: 500;
+  --z-modal: 1000;
+  --z-toast: 1100;
 }
 
 /* Explicit Dark Theme */
@@ -161,6 +170,11 @@
   --color-interactive-active: rgba(249, 250, 251, 0.12);
   --color-interactive-disabled: #27354A;
   --color-interactive-disabled-text: #5A6B85;
+
+  /* Form Utilities (Dark) */
+  --color-input-bg: var(--color-bg-surface-inset);
+  --color-input-border: var(--color-border-default);
+  --color-input-placeholder: var(--color-text-muted);
 }
 
 /* System preference dark mode fallback when data-theme is not explicitly overridden */
@@ -217,5 +231,10 @@
     --color-interactive-active: rgba(249, 250, 251, 0.12);
     --color-interactive-disabled: #27354A;
     --color-interactive-disabled-text: #5A6B85;
+
+    /* Form Utilities (Dark) */
+    --color-input-bg: var(--color-bg-surface-inset);
+    --color-input-border: var(--color-border-default);
+    --color-input-placeholder: var(--color-text-muted);
   }
 }

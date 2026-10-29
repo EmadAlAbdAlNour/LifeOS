@@ -11,6 +11,7 @@ import {
   type AuthResponseDto,
   type AuthTokensDto,
   type UserDto,
+  type UpdateUserPreferencesInput,
   type HealthStatusDto,
   type VersionInfoDto,
   type FinanceCategoryDto,
@@ -335,6 +336,10 @@ export class LifeOsApiClient {
 
     me: async (): Promise<UserDto> => {
       return this.get<UserDto>('/api/auth/me');
+    },
+
+    updatePreferences: async (input: UpdateUserPreferencesInput): Promise<UserDto> => {
+      return this.patch<UserDto>('/api/auth/me', input);
     },
   };
 

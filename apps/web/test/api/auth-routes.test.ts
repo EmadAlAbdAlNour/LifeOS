@@ -3,7 +3,7 @@ import { POST as registerHandler } from '../../src/app/api/auth/register/route';
 import { POST as loginHandler } from '../../src/app/api/auth/login/route';
 import { POST as logoutHandler } from '../../src/app/api/auth/logout/route';
 import { POST as refreshHandler } from '../../src/app/api/auth/refresh/route';
-import { GET as meHandler } from '../../src/app/api/auth/me/route';
+import { GET as meHandler, PATCH as patchMeHandler } from '../../src/app/api/auth/me/route';
 import { db } from '@lifeos/database';
 import { hashPassword } from '../../src/lib/auth/password';
 import { createAccessToken } from '../../src/lib/auth/jwt';
@@ -18,6 +18,7 @@ vi.mock('@lifeos/database', () => {
       },
       userPreferences: {
         create: vi.fn(),
+        upsert: vi.fn(),
       },
       refreshToken: {
         create: vi.fn(),
@@ -390,6 +391,206 @@ describe('Authentication Route Handlers Integration', () => {
     it('rejects unauthenticated request with 401', async () => {
       const req = new Request('https://lifeos.internal/api/auth/me');
       const res = await meHandler(req);
+      expect(res.status).toBe(401);
+    });
+  });
+
+  describe('PATCH /api/auth/me', () => {
+    it('successfully updates user preferences and returns updated profile', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      vi.mocked(db.userPreferences.upsert).mockResolvedValueOnce({
+        id: 'pref-1',
+        userId: user.id,
+        locale: 'ar',
+        theme: 'DARK',
+        defaultCurrency: 'SYP',
+        weekStartsOn: 6,
+        timezone: 'Asia/Damascus',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any);
+
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: user.id,
+        email: user.email,
+        name: 'Prefs User',
+        passwordHash: 'secret-hash',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        preferences: {
+          id: 'pref-1',
+          userId: user.id,
+          locale: 'ar',
+          theme: 'DARK',
+          defaultCurrency: 'SYP',
+          weekStartsOn: 6,
+          timezone: 'Asia/Damascus',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      } as any);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          locale: 'ar',
+          theme: 'DARK',
+          defaultCurrency: 'SYP',
+          weekStartsOn: 6,
+          timezone: 'Asia/Damascus',
+        }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(200);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.preferences.locale).toBe('ar');
+      expect(json.data.preferences.theme).toBe('DARK');
+      expect(json.data.preferences.defaultCurrency).toBe('SYP');
+      expect(json.data.preferences.weekStartsOn).toBe(6);
+      expect(json.data.preferences.timezone).toBe('Asia/Damascus');
+      expect(db.userPreferences.upsert).toHaveBeenCalledWith({
+        where: { userId: user.id },
+        create: {
+          userId: user.id,
+          locale: 'ar',
+          theme: 'DARK',
+          defaultCurrency: 'SYP',
+          weekStartsOn: 6,
+          timezone: 'Asia/Damascus',
+        },
+        update: {
+          locale: 'ar',
+          theme: 'DARK',
+          defaultCurrency: 'SYP',
+          weekStartsOn: 6,
+          timezone: 'Asia/Damascus',
+        },
+      });
+    });
+
+    it('rejects invalid currency in preferences update with 400', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          defaultCurrency: 'EUR', // Unsupported currency
+        }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('rejects invalid locale in preferences update with 400', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ locale: 'fr' }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('rejects invalid theme in preferences update with 400', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ theme: 'NEON' }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('rejects invalid weekStartsOn in preferences update with 400', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ weekStartsOn: 3 }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('handles database upsert failure gracefully with 500 error', async () => {
+      const user = { id: 'usr-prefs-1', email: 'prefs@example.com' };
+      const { token } = await createAccessToken(user);
+
+      vi.mocked(db.userPreferences.upsert).mockRejectedValueOnce(new Error('DB Connection Timeout'));
+
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ locale: 'ar' }),
+      });
+
+      const res = await patchMeHandler(req);
+      expect(res.status).toBe(500);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('INTERNAL_ERROR');
+    });
+
+    it('rejects unauthenticated PATCH request with 401', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/me', {
+        method: 'PATCH',
+        headers: {
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ locale: 'ar' }),
+      });
+
+      const res = await patchMeHandler(req);
       expect(res.status).toBe(401);
     });
   });
