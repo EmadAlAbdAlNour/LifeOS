@@ -37,6 +37,10 @@ export interface ApiResponseMeta {
   readonly total?: number;
   readonly hasMore?: boolean;
   readonly timestamp?: string;
+  readonly disclaimers?: {
+    readonly en: string;
+    readonly ar: string;
+  };
 }
 
 export interface ApiSuccessResponse<T> {

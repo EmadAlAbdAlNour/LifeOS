@@ -205,9 +205,35 @@ classDiagram
 | ID | Title | Specification | Verification Criteria |
 | :--- | :--- | :--- | :--- |
 | **FR-DATA-001** | Complete Data Export | The user can trigger a full data export generating a single standardized ZIP/JSON file containing all user records across all domains (tasks, projects, goals, habits, finances, notes). | Integration test verifies export endpoint returns valid JSON with all domain tables represented. |
-| **FR-DATA-002** | Local Storage Sovereignty | The application must function without requiring persistent third-party cloud analytics, telemetry, or external trackers. | Network inspection confirms no telemetry or tracking requests are dispatched during usage. |
+| **FR-DATA-002** | Telemetry, Analytics & Tracking Prohibition | Cloud-hosted application data storage using the approved Vercel + Neon PostgreSQL architecture (per ADR 0001) is permitted to support convenient multi-client access. The application must function without requiring persistent third-party cloud analytics, telemetry, or external trackers. Furthermore, Life OS source code, client applications, and product features are strictly prohibited from integrating third-party analytics, behavioral tracking, advertising tracking, session-replay, or external telemetry/crash-reporting SDKs or services. This is a permanent project constraint applying across all current and future phases. All outbound application requests must be attributable to an approved, documented purpose (Life OS API, authentication, approved infrastructure, or necessary static resources); transmitting user behavior, analytics identifiers, or telemetry to external tracking services is strictly prohibited. | Static code audit confirms zero tracking SDKs. Web and mobile QA must inspect actual runtime network traffic, document unexpected destinations, and verify that prohibited tracking requests are absent. |
 | **FR-DATA-003** | Account & Data Erasure | The user can execute a complete data purge that irreversibly deletes all associated records from the PostgreSQL database. | Integration test verifies executing account wipe deletes all user foreign keys via cascading delete. |
 | **FR-DATA-004** | Backup and Recovery Scripting | The project documentation must provide ready-to-run backup (`pg_dump`) and restore (`pg_restore`) scripts for the PostgreSQL database. | Manual execution test validates successful dump and restore into a fresh PostgreSQL test instance. |
+
+#### 2.10.1 Authoritative Scope Definition for Tracking, Telemetry, and Infrastructure Storage (FR-DATA-002)
+
+Following the project owner's authoritative product and architectural decision:
+1. **Cloud-Hosted Persistence**: Life OS utilizes cloud-hosted persistence to provide seamless access across web and mobile clients. The approved architecture combining Next.js App Router API route handlers on Vercel Hobby with managed Neon PostgreSQL (per ADR 0001) is explicitly permitted.
+2. **Permanent Prohibition on Third-Party Tracking**: Life OS source code, dependencies, and product features must not integrate third-party analytics, behavioral tracking, advertising tracking, session-replay, or external telemetry/crash-reporting SDKs or services. This is a permanent architectural constraint. Such services must never be introduced in future phases as a default engineering, optimization, monitoring, or product-analytics choice.
+3. **Explicit Scope Boundaries**:
+   - **Permitted Application & Infrastructure Traffic**:
+     - User authentication and session-management requests.
+     - Direct Life OS API requests between clients and serverless route handlers.
+     - Required database connections and queries between API handlers and PostgreSQL pooler/direct instances.
+     - Essential security and operational logging, strictly subject to data minimization and appropriate access controls.
+     - Necessary communications with the already-approved hosting and database infrastructure (Vercel and Neon).
+     - Necessary static-resource requests (such as local/approved typography, UI assets, and application dependencies).
+   - **Prohibited Application Tracking**:
+     - Sending user behavior, product-usage events, analytics identifiers, advertising identifiers, session recordings, or diagnostic telemetry to third-party tracking/analytics services.
+     - Introducing analytics, advertising, session-replay, or external telemetry SDKs or endpoints into the application.
+     - Adding such integrations in future phases without an explicit scope change authorized by the project owner.
+4. **Third-Party Dependency & Endpoint Governance**: Any proposed new external endpoint, dependency, or SDK must be reviewed against the permanent no-tracking policy before adoption.
+5. **Provider-Side Logging Boundary**: Utilizing Vercel and Neon does not guarantee that hosting providers themselves collect zero operational or security logs at the infrastructure layer. Provider-side infrastructure logging under their respective service terms is treated as a distinct operational infrastructure matter and does not constitute permission to integrate application-level tracking.
+6. **Runtime Network Verification Criteria**:
+   - All outbound application requests must be reviewed and attributable to an approved, documented purpose.
+   - Required Life OS API traffic, authentication, approved infrastructure communication, and necessary static-resource requests are permitted.
+   - No requests may transmit analytics events, behavioral profiles, advertising identifiers, session recordings, or prohibited telemetry to external tracking services.
+   - Any proposed new external endpoint or SDK must be reviewed against the permanent no-tracking policy before adoption.
+   - Web and mobile QA (Phases 6, 7, and 9) must inspect actual runtime network traffic, document unexpected destinations, and verify that prohibited tracking requests are absent.
 
 ---
 

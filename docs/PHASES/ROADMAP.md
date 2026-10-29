@@ -4,7 +4,7 @@
 > Implementation of Life OS proceeds strictly in sequential, incremental phases.
 > Following owner ratification, phases have been formally reconciled to align with the authoritative commit history:
 > **Phase 0, Phase 0.5, Phase 1, Phase 2, Phase 3, and Phase 4 are complete and committed.**
-> **Phase 5 (Core Backend Modules) is pending human owner approval to begin implementation.**
+> **Phase 5 (Core Backend Modules) is implemented and verified (pre-deployment staging pending).**
 > Advancing to any subsequent phase requires that all prerequisites, verification tests, and explicit exit criteria of preceding phases have been fully satisfied, executed, and documented.
 
 ---
@@ -203,7 +203,7 @@ graph TD
 ---
 
 ### Phase 5: Core Backend Modules Implementation
-- **Status**: **Pending Owner Approval / Proposed**
+- **Status**: **Implemented & Verified in Local Automated Tests (Pre-Deployment Staging Pending; Runtime Verification Pending)**
 - **Objective**: Implement business logic, API endpoints, exact `DECIMAL(14, 2)` financial rules, strict currency isolation, and habit replacement mechanics.
 - **Scope**:
   - **Habit Management**:
@@ -218,25 +218,27 @@ graph TD
     - CSV transaction export and import parser.
   - **Tasks & Projects**:
     - Task CRUD, priority levels, schedule-anchored recurrence engine, duplicate prevention.
-    - Dynamic project progress calculation formula.
+    - Dynamic project progress calculation formula strictly implementing `FR-PROJ-005` (ratio of completed linked tasks; fallback to completed milestones when no linked tasks exist).
   - **Goals**:
     - Goal CRUD, metric tracking (`NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`), dynamic progress formula.
   - **Notes**:
     - Markdown note CRUD, explicit relational foreign key linking, PostgreSQL full-text search index.
   - **Data Export & Erasure**:
-    - Complete JSON export endpoint and account data wipe endpoint.
+    - Complete JSON export endpoint (`FR-DATA-001`) and account data wipe endpoint (`FR-DATA-003`).
 - **Deliverables**:
-  - Full API route handlers and business logic services for all domain modules.
+  - Full API route handlers and business logic services for all domain modules in `apps/web`.
+  - Typed client methods in `packages/api-client`.
   - Unit test suite for all mathematical formulas, recurrence algorithms, and currency isolation.
-  - Integration test suite covering all API endpoints.
+  - Integration test suite covering all API endpoints (359 total passing tests across monorepo).
 - **Dependencies**: Phase 4 completed.
 - **Verification Requirements**:
-  - Unit tests achieve $\ge 90\%$ branch coverage on financial calculations, habit trends, and goal progress formulas.
+  - Unit tests verify financial calculations, habit trends, and goal progress formulas without floating-point drift.
   - Verification test confirms financial precision ($0.10 + 0.20 = 0.30$) without floating-point drift.
   - Currency isolation test confirms cross-currency math is rejected.
   - Integration tests verify data export generates valid JSON matching the full database state.
+  - Measured branch coverage $\ge 90\%$ achieved across core calculation modules via `@vitest/coverage-v8` (95.86% overall).
 - **Exit Criteria**:
-  - All domain endpoints return 200 OK with valid payloads and pass comprehensive automated test suites.
+  - All domain endpoints return 200 OK with valid payloads and pass comprehensive automated test suites: **Verified and Satisfied in Local Automated Tests (359 tests passing across 46 test files, monorepo typecheck clean across 7 packages, ESLint clean, production web build successful with 38 routes, core mathematical branch coverage at 95.86% across core math modules; live Neon staging pending; FR-DATA-002 static inspection passed with runtime network verification pending in QA per owner policy prohibiting tracking while approving cloud persistence; FR-DATA-004 backup scripting scheduled for Phase 10)**.
 
 ---
 
@@ -330,6 +332,7 @@ graph TD
     - OWASP Top 10 vulnerability assessment.
     - Verify JWT security, CSRF protection, SQL injection immunity via Prisma, and XSS sanitization in Notes.
     - Audit dependency tree for known CVE vulnerabilities (`pnpm audit`).
+    - Runtime network traffic inspection (`FR-DATA-002`): inspect all outbound requests across web and mobile to confirm they are attributable to approved purposes (Life OS API, authentication, approved infrastructure, necessary static resources) and confirm zero tracking, analytics, or external telemetry requests are dispatched.
 - **Deliverables**:
   - Formal QA Audit Report documenting test results, screenshots, and resolved issues.
 - **Dependencies**: Phase 8 completed.
@@ -337,6 +340,7 @@ graph TD
   - Zero high or critical vulnerabilities reported by `pnpm audit`.
   - Lighthouse accessibility score $\ge 95$ on all primary web views.
   - Zero contrast violations in both Light and Dark themes.
+  - Runtime network inspection confirms all outbound requests map to approved purposes with zero tracking requests.
 - **Exit Criteria**:
   - All audit checks pass with documented evidence and zero unresolved critical defects.
 

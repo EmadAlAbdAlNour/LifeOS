@@ -13,6 +13,50 @@ import {
   type UserDto,
   type HealthStatusDto,
   type VersionInfoDto,
+  type FinanceCategoryDto,
+  type CreateCategoryInput,
+  type UpdateCategoryInput,
+  type TransactionDto,
+  type CreateTransactionInput,
+  type UpdateTransactionInput,
+  type TransactionQueryFilter,
+  type BudgetDto,
+  type SetBudgetInput,
+  type SavingsTargetDto,
+  type CreateSavingsTargetInput,
+  type UpdateSavingsTargetInput,
+  type MonthlyCashFlowSummaryDto,
+  type SupportedCurrency,
+  type TaskDto,
+  type CreateTaskInput,
+  type UpdateTaskInput,
+  type TaskQueryFilter,
+  type ProjectDto,
+  type CreateProjectInput,
+  type UpdateProjectInput,
+  type ProjectQueryFilter,
+  type ProjectMilestone,
+  type CreateMilestoneInput,
+  type HabitWithScheduleDto,
+  type CreateHabitDefinitionInput,
+  type UpdateHabitDefinitionInput,
+  type HabitQueryFilter,
+  type HabitRecordDto,
+  type CreateHabitRecordInput,
+  type HabitRecordQueryFilter,
+  type GoalDto,
+  type CreateGoalInput,
+  type UpdateGoalInput,
+  type GoalQueryFilter,
+  type GoalMilestone,
+  type CreateGoalMilestoneInput,
+  type NoteDto,
+  type CreateNoteInput,
+  type UpdateNoteInput,
+  type NoteQueryFilter,
+  type DailyPlanningSnapshotDto,
+  type UserDataExportDto,
+  type AccountWipeInput,
 } from '@lifeos/contracts';
 import {
   LifeOsApiError,
@@ -173,9 +217,10 @@ export class LifeOsApiClient {
     }
 
     if (!isJson) {
-      // If server returned 200 without JSON
+      // Non-JSON payload (e.g. text/csv, text/markdown)
+      const text = await response.text();
       return {
-        data: undefined as unknown as T,
+        data: text as unknown as T,
         status: response.status,
         headers: response.headers,
       };
@@ -290,6 +335,253 @@ export class LifeOsApiClient {
 
     me: async (): Promise<UserDto> => {
       return this.get<UserDto>('/api/auth/me');
+    },
+  };
+
+  /**
+   * Personal Finances operations namespace (FR-FIN-001..012)
+   */
+  readonly finances = {
+    categories: {
+      list: async (): Promise<FinanceCategoryDto[]> => {
+        return this.get<FinanceCategoryDto[]>('/api/finances/categories');
+      },
+      get: async (id: string): Promise<FinanceCategoryDto> => {
+        return this.get<FinanceCategoryDto>(`/api/finances/categories/${id}`);
+      },
+      create: async (input: CreateCategoryInput): Promise<FinanceCategoryDto> => {
+        return this.post<FinanceCategoryDto>('/api/finances/categories', input);
+      },
+      update: async (id: string, input: UpdateCategoryInput): Promise<FinanceCategoryDto> => {
+        return this.patch<FinanceCategoryDto>(`/api/finances/categories/${id}`, input);
+      },
+      delete: async (id: string): Promise<{ deleted: true }> => {
+        return this.delete<{ deleted: true }>(`/api/finances/categories/${id}`);
+      },
+    },
+
+    transactions: {
+      list: async (filter?: TransactionQueryFilter): Promise<TransactionDto[]> => {
+        return this.get<TransactionDto[]>('/api/finances/transactions', { params: filter as Record<string, string | number | boolean | undefined> });
+      },
+      get: async (id: string): Promise<TransactionDto> => {
+        return this.get<TransactionDto>(`/api/finances/transactions/${id}`);
+      },
+      create: async (input: CreateTransactionInput): Promise<TransactionDto> => {
+        return this.post<TransactionDto>('/api/finances/transactions', input);
+      },
+      update: async (id: string, input: UpdateTransactionInput): Promise<TransactionDto> => {
+        return this.patch<TransactionDto>(`/api/finances/transactions/${id}`, input);
+      },
+      delete: async (id: string): Promise<{ deleted: true }> => {
+        return this.delete<{ deleted: true }>(`/api/finances/transactions/${id}`);
+      },
+      exportCsv: async (filter?: TransactionQueryFilter): Promise<string> => {
+        const res = await this.request<string>('/api/finances/transactions/export', {
+          method: 'GET',
+          params: filter as Record<string, string | number | boolean | undefined>,
+        });
+        return typeof res.data === 'string' ? res.data : '';
+      },
+      importCsv: async (csv: string, currency?: SupportedCurrency): Promise<{ importedCount: number }> => {
+        return this.post<{ importedCount: number }>('/api/finances/transactions/import', { csv, currency });
+      },
+    },
+
+    budgets: {
+      list: async (month: string, currency?: SupportedCurrency): Promise<BudgetDto[]> => {
+        return this.get<BudgetDto[]>('/api/finances/budgets', {
+          params: { month, ...(currency ? { currency } : {}) },
+        });
+      },
+      set: async (input: SetBudgetInput): Promise<BudgetDto> => {
+        return this.post<BudgetDto>('/api/finances/budgets', input);
+      },
+      delete: async (id: string): Promise<{ deleted: true }> => {
+        return this.delete<{ deleted: true }>(`/api/finances/budgets/${id}`);
+      },
+    },
+
+    savingsTargets: {
+      list: async (currency?: SupportedCurrency): Promise<SavingsTargetDto[]> => {
+        return this.get<SavingsTargetDto[]>('/api/finances/savings-targets', {
+          params: currency ? { currency } : undefined,
+        });
+      },
+      get: async (id: string): Promise<SavingsTargetDto> => {
+        return this.get<SavingsTargetDto>(`/api/finances/savings-targets/${id}`);
+      },
+      create: async (input: CreateSavingsTargetInput): Promise<SavingsTargetDto> => {
+        return this.post<SavingsTargetDto>('/api/finances/savings-targets', input);
+      },
+      update: async (id: string, input: UpdateSavingsTargetInput): Promise<SavingsTargetDto> => {
+        return this.patch<SavingsTargetDto>(`/api/finances/savings-targets/${id}`, input);
+      },
+      delete: async (id: string): Promise<{ deleted: true }> => {
+        return this.delete<{ deleted: true }>(`/api/finances/savings-targets/${id}`);
+      },
+    },
+
+    cashFlow: {
+      getMonthlySummary: async (month: string, currency: SupportedCurrency): Promise<MonthlyCashFlowSummaryDto> => {
+        return this.get<MonthlyCashFlowSummaryDto>('/api/finances/cash-flow', {
+          params: { month, currency },
+        });
+      },
+    },
+  };
+
+  /**
+   * Task Management operations namespace (FR-TASK-001..008)
+   */
+  readonly tasks = {
+    list: async (filter?: TaskQueryFilter): Promise<TaskDto[]> => {
+      return this.get<TaskDto[]>('/api/tasks', { params: filter as Record<string, string | number | boolean | undefined> });
+    },
+    get: async (id: string): Promise<TaskDto> => {
+      return this.get<TaskDto>(`/api/tasks/${id}`);
+    },
+    create: async (input: CreateTaskInput): Promise<TaskDto> => {
+      return this.post<TaskDto>('/api/tasks', input);
+    },
+    update: async (id: string, input: UpdateTaskInput): Promise<TaskDto> => {
+      return this.patch<TaskDto>(`/api/tasks/${id}`, input);
+    },
+    delete: async (id: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/tasks/${id}`);
+    },
+    complete: async (id: string): Promise<{ completedTask: TaskDto; nextTask: TaskDto | null }> => {
+      return this.post<{ completedTask: TaskDto; nextTask: TaskDto | null }>(`/api/tasks/${id}/complete`);
+    },
+  };
+
+  /**
+   * Projects operations namespace (FR-PROJ-001..007)
+   */
+  readonly projects = {
+    list: async (filter?: ProjectQueryFilter): Promise<ProjectDto[]> => {
+      return this.get<ProjectDto[]>('/api/projects', { params: filter as Record<string, string | number | boolean | undefined> });
+    },
+    get: async (id: string): Promise<ProjectDto> => {
+      return this.get<ProjectDto>(`/api/projects/${id}`);
+    },
+    create: async (input: CreateProjectInput): Promise<ProjectDto> => {
+      return this.post<ProjectDto>('/api/projects', input);
+    },
+    update: async (id: string, input: UpdateProjectInput): Promise<ProjectDto> => {
+      return this.patch<ProjectDto>(`/api/projects/${id}`, input);
+    },
+    delete: async (id: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/projects/${id}`);
+    },
+    addMilestone: async (projectId: string, input: CreateMilestoneInput): Promise<ProjectMilestone> => {
+      return this.post<ProjectMilestone>(`/api/projects/${projectId}/milestones`, input);
+    },
+  };
+
+  /**
+   * Habit Management operations namespace (FR-HABIT-001..015)
+   */
+  readonly habits = {
+    list: async (filter?: HabitQueryFilter): Promise<HabitWithScheduleDto[]> => {
+      return this.get<HabitWithScheduleDto[]>('/api/habits', { params: filter as Record<string, string | number | boolean | undefined> });
+    },
+    get: async (id: string): Promise<HabitWithScheduleDto> => {
+      return this.get<HabitWithScheduleDto>(`/api/habits/${id}`);
+    },
+    create: async (input: CreateHabitDefinitionInput): Promise<HabitWithScheduleDto> => {
+      return this.post<HabitWithScheduleDto>('/api/habits', input);
+    },
+    update: async (id: string, input: UpdateHabitDefinitionInput): Promise<HabitWithScheduleDto> => {
+      return this.patch<HabitWithScheduleDto>(`/api/habits/${id}`, input);
+    },
+    delete: async (id: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/habits/${id}`);
+    },
+    records: {
+      list: async (filter?: HabitRecordQueryFilter): Promise<HabitRecordDto[]> => {
+        return this.get<HabitRecordDto[]>('/api/habits/records', { params: filter as Record<string, string | number | boolean | undefined> });
+      },
+      create: async (input: CreateHabitRecordInput): Promise<HabitRecordDto> => {
+        return this.post<HabitRecordDto>('/api/habits/records', input);
+      },
+    },
+  };
+
+  /**
+   * Goals operations namespace (FR-GOAL-001..007)
+   */
+  readonly goals = {
+    list: async (filter?: GoalQueryFilter): Promise<GoalDto[]> => {
+      return this.get<GoalDto[]>('/api/goals', { params: filter as Record<string, string | number | boolean | undefined> });
+    },
+    get: async (id: string): Promise<GoalDto> => {
+      return this.get<GoalDto>(`/api/goals/${id}`);
+    },
+    create: async (input: CreateGoalInput): Promise<GoalDto> => {
+      return this.post<GoalDto>('/api/goals', input);
+    },
+    update: async (id: string, input: UpdateGoalInput): Promise<GoalDto> => {
+      return this.patch<GoalDto>(`/api/goals/${id}`, input);
+    },
+    delete: async (id: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/goals/${id}`);
+    },
+    addMilestone: async (goalId: string, input: CreateGoalMilestoneInput): Promise<GoalMilestone> => {
+      return this.post<GoalMilestone>(`/api/goals/${goalId}/milestones`, input);
+    },
+  };
+
+  /**
+   * Notes operations namespace (FR-NOTE-001..006)
+   */
+  readonly notes = {
+    list: async (filter?: NoteQueryFilter): Promise<NoteDto[]> => {
+      return this.get<NoteDto[]>('/api/notes', { params: filter as Record<string, string | number | boolean | undefined> });
+    },
+    get: async (id: string): Promise<NoteDto> => {
+      return this.get<NoteDto>(`/api/notes/${id}`);
+    },
+    create: async (input: CreateNoteInput): Promise<NoteDto> => {
+      return this.post<NoteDto>('/api/notes', input);
+    },
+    update: async (id: string, input: UpdateNoteInput): Promise<NoteDto> => {
+      return this.patch<NoteDto>(`/api/notes/${id}`, input);
+    },
+    delete: async (id: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/notes/${id}`);
+    },
+    exportMarkdown: async (id: string): Promise<string> => {
+      const res = await this.request<string>(`/api/notes/${id}/export`, { method: 'GET' });
+      return typeof res.data === 'string' ? res.data : '';
+    },
+    exportBatch: async (filter?: NoteQueryFilter): Promise<{ notes: Array<{ id: string; title: string; filename: string; markdown: string }> }> => {
+      return this.get<{ notes: Array<{ id: string; title: string; filename: string; markdown: string }> }>('/api/notes/export', {
+        params: filter as Record<string, string | number | boolean | undefined>,
+      });
+    },
+  };
+
+  /**
+   * Home & Daily Planning operations namespace (FR-HOME-001..005)
+   */
+  readonly home = {
+    getSnapshot: async (date?: string): Promise<DailyPlanningSnapshotDto> => {
+      return this.get<DailyPlanningSnapshotDto>('/api/home/snapshot', {
+        params: date ? { date } : undefined,
+      });
+    },
+  };
+
+  /**
+   * Account Data Export & Erasure operations namespace (FR-DATA-001..003)
+   */
+  readonly data = {
+    export: async (): Promise<UserDataExportDto> => {
+      return this.get<UserDataExportDto>('/api/data/export');
+    },
+    wipe: async (input: AccountWipeInput): Promise<{ erased: true; timestamp: string }> => {
+      return this.post<{ erased: true; timestamp: string }>('/api/data/wipe', input);
     },
   };
 

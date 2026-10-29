@@ -4,6 +4,7 @@ import {
   HABIT_MEDICAL_DISCLAIMER_EN,
   HABIT_RECORD_TYPES,
   HABIT_TYPES,
+  calculateHabitRollingTrends,
   type HabitDefinition,
   type HabitRecord,
   type HabitSchedule,
@@ -73,5 +74,31 @@ describe('Habit Domain Architecture & Non-Punitive Model (packages/contracts)', 
     expect(schedule.habitDefinitionId).toBe(record.habitDefinitionId);
     expect(record.recordType).toBe('SLIP');
     expect(record.recoveryAction).toBeDefined();
+  });
+
+  it('calculates habit rolling trends with ISO string timestamps and zero-match schedules (FR-HABIT-009, FR-HABIT-014)', () => {
+    const refDate = new Date('2026-10-15T12:00:00.000Z');
+    const records = [
+      { timestamp: '2026-10-14T10:00:00.000Z', recordType: 'REGULAR_COMPLETION' },
+      { timestamp: '2026-10-13T10:00:00.000Z', recordType: 'RESISTED_TRIGGER' },
+      { timestamp: '2026-10-12T10:00:00.000Z', recordType: 'SLIP' },
+    ];
+
+    // Schedule on a day of week that has 0 matches (e.g. empty targetDaysOfWeek or non-matching)
+    const trendsZeroSchedule = calculateHabitRollingTrends(
+      records,
+      { frequency: 'SPECIFIC_DAYS', targetDaysOfWeek: [] },
+      refDate
+    );
+    expect(trendsZeroSchedule.consistency7Days).toBeGreaterThan(0);
+    expect(trendsZeroSchedule.triggerResiliencePercentage).toBe(50); // 1 resisted / (1 resisted + 1 slip) = 50%
+
+    // Target count per week
+    const trendsTargetCount = calculateHabitRollingTrends(
+      records,
+      { frequency: 'TARGET_COUNT_PER_WEEK', targetCountPerPeriod: 3 },
+      refDate
+    );
+    expect(trendsTargetCount.consistency7Days).toBe(67); // 2 completions / 3 target = 67%
   });
 });

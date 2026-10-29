@@ -94,3 +94,97 @@ export interface HabitRollingTrends {
   readonly totalCheckIns: number;
   readonly slipsCount: number;
 }
+
+export interface HabitRollingTrendsInputRecord {
+  readonly timestamp: string | Date;
+  readonly recordType: HabitRecordType | string;
+}
+
+export interface HabitRollingTrendsInputSchedule {
+  readonly frequency: HabitFrequency | string;
+  readonly targetDaysOfWeek?: readonly number[] | null;
+  readonly targetCountPerPeriod?: number | null;
+}
+
+/**
+ * Calculates rolling trend metrics (7, 30, 90 days) and trigger resilience.
+ * Standards: FR-HABIT-008, FR-HABIT-009, FR-HABIT-014, AGENTS.md §4.1
+ */
+export function calculateHabitRollingTrends(
+  records: readonly HabitRollingTrendsInputRecord[],
+  schedule?: HabitRollingTrendsInputSchedule | null,
+  referenceDate: Date = new Date()
+): HabitRollingTrends {
+  const now = referenceDate.getTime();
+  const dayMs = 24 * 60 * 60 * 1000;
+
+  const getConsistencyForWindow = (windowDays: number): number => {
+    const windowStart = now - windowDays * dayMs;
+    const windowRecords = records.filter((r) => {
+      const t = typeof r.timestamp === 'string' ? new Date(r.timestamp).getTime() : r.timestamp.getTime();
+      return t >= windowStart && t <= now;
+    });
+
+    const completionRecords = windowRecords.filter(
+      (r) =>
+        r.recordType === 'REGULAR_COMPLETION' ||
+        r.recordType === 'RESISTED_TRIGGER' ||
+        r.recordType === 'COMPLETED_REPLACEMENT'
+    );
+
+    const uniqueDates = new Set(
+      completionRecords.map((r) => {
+        const d = typeof r.timestamp === 'string' ? new Date(r.timestamp) : r.timestamp;
+        return d.toISOString().slice(0, 10);
+      })
+    );
+    const completedCount = uniqueDates.size;
+
+    let targetDays = windowDays;
+    if (
+      schedule &&
+      schedule.frequency === 'SPECIFIC_DAYS' &&
+      schedule.targetDaysOfWeek &&
+      schedule.targetDaysOfWeek.length > 0
+    ) {
+      targetDays = 0;
+      for (let i = 0; i < windowDays; i++) {
+        const d = new Date(now - i * dayMs);
+        if (schedule.targetDaysOfWeek.includes(d.getUTCDay())) {
+          targetDays++;
+        }
+      }
+    } else if (
+      schedule &&
+      schedule.frequency === 'TARGET_COUNT_PER_WEEK' &&
+      schedule.targetCountPerPeriod
+    ) {
+      targetDays = Math.max(1, Math.round((windowDays / 7) * schedule.targetCountPerPeriod));
+    }
+
+    if (targetDays <= 0) targetDays = 1;
+    return Math.min(100, Math.max(0, Math.round((completedCount / targetDays) * 100)));
+  };
+
+  const consistency7Days = getConsistencyForWindow(7);
+  const consistency30Days = getConsistencyForWindow(30);
+  const consistency90Days = getConsistencyForWindow(90);
+
+  const resistedCount = records.filter(
+    (r) => r.recordType === 'RESISTED_TRIGGER' || r.recordType === 'COMPLETED_REPLACEMENT'
+  ).length;
+  const slipsCount = records.filter((r) => r.recordType === 'SLIP').length;
+  const totalTriggerExposures = resistedCount + slipsCount;
+
+  const triggerResiliencePercentage =
+    totalTriggerExposures > 0 ? Math.round((resistedCount / totalTriggerExposures) * 100) : 100;
+
+  return {
+    consistency7Days,
+    consistency30Days,
+    consistency90Days,
+    triggerResiliencePercentage,
+    totalCheckIns: records.length,
+    slipsCount,
+  };
+}

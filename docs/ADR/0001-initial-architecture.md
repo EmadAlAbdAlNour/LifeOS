@@ -30,7 +30,7 @@ To deliver an optimal personal management experience, the product must satisfy t
 - **Target Hosting Environment Compatibility**: Align directly with Vercel Hobby runtime constraints and serverless boundaries.
 - **End-to-End Type Safety**: Shared contracts and schemas from database entities to UI components using TypeScript.
 - **Cost Minimization & Realistic Expectations**: Zero-recurring-cost architecture on verified free tiers without assuming third-party tiers remain free indefinitely.
-- **Data Sovereignty and Privacy**: Absolute privacy of financial data, habit reflections, and notes with zero third-party telemetry.
+- **Data Sovereignty and Privacy**: Absolute privacy of financial data, habit reflections, and notes with zero third-party telemetry, behavioral tracking, or external analytics SDKs, while utilizing secure cloud-hosted persistence for cross-client synchronization.
 - **Bilingual & Dual-Theme First**: Full LTR/RTL structural symmetry and WCAG AA contrast compliance across both platforms from day one.
 - **Deterministic Financial Integrity**: Exact decimal arithmetic (`DECIMAL(14, 2)`) with strict currency isolation.
 
@@ -239,6 +239,17 @@ All domain business logic, service layers, and CRUD route handlers for Habits, F
 - **Decision**: No microservices and no Kubernetes.
 - **Justification**: For a single-owner personal system, microservices introduce excessive network serialization, distributed state challenges, and operational friction without benefit. A clean, modular monolith with a single PostgreSQL database satisfies all performance and separation requirements.
 
+### 9.3 Exclusion of Third-Party Analytics, Telemetry, and Tracking Services (FR-DATA-002)
+- **Decision**: Life OS strictly excludes third-party analytics, behavioral tracking, advertising tracking, session-replay, and external telemetry/crash-reporting SDKs or services across all web, mobile, and backend packages.
+- **Justification & Owner's Authoritative Decision**:
+  1. *Cloud-Hosted Persistence*: Life OS utilizes cloud-hosted persistence (Vercel Hobby + Neon PostgreSQL) to provide synchronized multi-client access across web and mobile clients. Cloud database persistence is essential application infrastructure, not telemetry or tracking.
+  2. *Permanent Architectural Constraint*: This restriction is a permanent project constraint. Third-party tracking or telemetry services must never be introduced in future phases as a default engineering, optimization, monitoring, or product-analytics choice.
+  3. *Permitted Traffic*: Authentication and session-management requests, Life OS API calls, database pooling connections, essential security and operational logging under strict data minimization, approved infrastructure communication, and necessary static-resource requests (e.g., typography, UI assets) are explicitly permitted.
+  4. *Prohibited Application Tracking*: Sending user behavior, product-usage events, analytics identifiers, advertising identifiers, session recordings, or diagnostic telemetry to third-party tracking/analytics services is strictly prohibited.
+  5. *Provider-Side Logging Boundary*: Infrastructure-level logging performed by Vercel or Neon under their respective service agreements is treated as an operational infrastructure matter and does not constitute authorization to integrate application-level tracking.
+  6. *Network Verification & Governance*: All outbound application requests must be reviewed and attributable to an approved, documented purpose. Any proposed new external endpoint or SDK must be reviewed against the permanent no-tracking policy before adoption. Web and mobile QA must inspect actual runtime network traffic, document unexpected destinations, and verify that prohibited tracking requests are absent.
+
+
 ---
 
 ## 10. Agent Design Skills vs. UI Component Libraries
@@ -266,6 +277,7 @@ All domain business logic, service layers, and CRUD route handlers for Habits, F
 | **Monetary Precision** | **Decided** | PostgreSQL `DECIMAL(14, 2)` mapped to `Prisma.Decimal`; `ROUND_HALF_UP`; storage separated from display format. |
 | **Note Relational Links** | **Decided** | Explicit nullable foreign keys (`taskId`, etc.) with `ON DELETE SET NULL`; parent context retention on detachment. |
 | **Recurring Task Engine** | **Decided** | Schedule-anchored recurrence with `(parentTaskId, dueDate)` duplicate prevention. |
+| **Tracking & Telemetry Policy (FR-DATA-002)** | **Decided** | Permanent prohibition of third-party analytics, telemetry, ad-tracking, session replay, and crash-reporting services; cloud persistence on Vercel + Neon approved. |
 | **Monorepo Package Manager**| **Decided** | `pnpm` workspaces + `Turborepo`. |
 
 ---

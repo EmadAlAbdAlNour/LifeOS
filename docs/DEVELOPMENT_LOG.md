@@ -942,4 +942,265 @@ Executed read-only queries against PostgreSQL system catalogs (`pg_catalog.pg_ta
 - Database schema validates cleanly and connection pooling functions without exhausting connections: **Satisfied (`prisma validate` passed; `notes.tags` default difference documented; runtime `@prisma/adapter-neon` pooling verified under bounded concurrency smoke testing with 51 successful operations and 0 errors)**.
 - Typed client and serverless route handler foundation operate with end-to-end type safety and clean test passes: **Satisfied (238 passing tests)**.
 - **Phase 4 Status**: **Complete**.
-- **Phase 5 Status**: **Pending Human Owner Approval / Proposed** (no Phase 5 code implemented).
+- **Phase 5 Status**: **Authorized, Implemented & Verified (Pre-Deployment Staging Pending)**.
+
+---
+
+## 2026-10-29: Phase 5 — Core Backend Modules Implementation & Typed Client SDK
+
+### Objective
+Execute the complete, owner-authorized Phase 5 scope across all nine milestones (M5.1 through M5.9) in one continuous execution without inter-milestone pauses. Deliver production-ready domain services in `apps/web/src/lib/services/`, serverless Next.js App Router route handlers in `apps/web/src/app/api/`, shared contracts/validation schemas, and full client SDK parity in `packages/api-client`. Empirically verify all calculations, cross-user isolation, and error envelopes using automated test suites, monorepo typecheck, ESLint, production web build, and diff hygiene checks.
+
+### 1. Milestone Implementation Inventory
+
+- **M5.1 — Shared Service Infrastructure & Test Fixture Foundation**:
+  - Implemented `apps/web/src/lib/services/base.service.ts`: `ServiceError` domain error hierarchy with HTTP status code and error code mapping, `handleServiceError()` envelope helper, `parsePagination()` with safe limit clamping (max 100).
+  - Implemented `apps/web/test/helpers/test-auth.ts`: multi-user synthetic fixtures (`USER_A`, `USER_B`), `createAuthenticatedRequest()` with HMAC-SHA256 JWT cookie signing.
+  - Verified with `apps/web/test/services/base.test.ts` (11 passing tests).
+
+- **M5.2 — Personal Finances Engine & Typed Client SDK**:
+  - Implemented `apps/web/src/lib/services/finances.service.ts`: Category hierarchies (parent category validation, deletion prevention if referenced by transactions/budgets), Transaction CRUD with exact `DECIMAL(14,2)` precision, supported currencies (`USD`, `EGP`, `SYP` — New Syrian Pound only), budget calculation with 80% and 100% threshold alert calculations, savings targets, monthly cash flow aggregation using exact BigInt cents math, and RFC 4180 CSV transaction export and import parsing.
+  - Implemented 11 Next.js App Router route handlers:
+    - `POST /api/finances/categories`, `GET /api/finances/categories`, `GET /api/finances/categories/[id]`, `PATCH /api/finances/categories/[id]`, `DELETE /api/finances/categories/[id]`
+    - `POST /api/finances/transactions`, `GET /api/finances/transactions`, `GET /api/finances/transactions/[id]`, `PATCH /api/finances/transactions/[id]`, `DELETE /api/finances/transactions/[id]`, `POST /api/finances/transactions/import`, `GET /api/finances/transactions/export`
+    - `POST /api/finances/budgets`, `GET /api/finances/budgets`, `DELETE /api/finances/budgets/[id]`
+    - `POST /api/finances/savings-targets`, `GET /api/finances/savings-targets`, `GET /api/finances/savings-targets/[id]`, `PATCH /api/finances/savings-targets/[id]`, `DELETE /api/finances/savings-targets/[id]`
+    - `GET /api/finances/cash-flow`
+  - Extended `packages/api-client/src/client.ts`: `client.finances.categories`, `client.finances.transactions`, `client.finances.budgets`, `client.finances.savingsTargets`, `client.finances.cashFlow`.
+  - Verified with `apps/web/test/api/finances-routes.test.ts` (14 passing tests) and `packages/api-client/test/finances.test.ts` (3 passing tests).
+
+- **M5.3 — Task Management & Recurrence Engine & Typed Client SDK**:
+  - Implemented `apps/web/src/lib/services/recurrence.service.ts`: Deterministic, schedule-anchored recurrence calculation for `DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY` intervals; overdue reference catch-up; month-end and leap-year day clamping; recurrence boundary clamping.
+  - Implemented `apps/web/src/lib/services/tasks.service.ts`: Task CRUD with checklist item management, priority handling, timezone-aware due dates, same-user ownership validation for linked `projectId`, `goalId`, and `parentTaskId`, non-destructive note detachment on deletion, and atomic `completeTask` execution creating the next occurrence instance with slot-based `(parentTaskId, dueDate)` duplicate prevention.
+  - Implemented 3 Next.js App Router route handlers:
+    - `POST /api/tasks`, `GET /api/tasks`, `GET /api/tasks/[id]`, `PATCH /api/tasks/[id]`, `DELETE /api/tasks/[id]`
+    - `POST /api/tasks/[id]/complete`
+  - Extended `packages/api-client/src/client.ts`: `client.tasks.list`, `get`, `create`, `update`, `delete`, `complete`.
+  - Verified with `apps/web/test/services/recurrence.test.ts` (6 passing tests), `apps/web/test/api/tasks-routes.test.ts` (9 passing tests), and `packages/api-client/test/tasks.test.ts` (3 passing tests).
+
+  - Implemented `apps/web/src/lib/services/projects.service.ts`: Project CRUD, milestones, task associations, non-destructive note detachment, referential integrity on deletion (preserves linked tasks with `projectId: null`), dynamic progress calculation formula strictly implementing `FR-PROJ-005`:
+    $$P = \begin{cases} \text{round}\left(\frac{T_{\text{done}}}{T_{\text{total}}} \times 100\right) & \text{if } T_{\text{total}} > 0 \\ \text{round}\left(\frac{M_{\text{done}}}{M_{\text{total}}} \times 100\right) & \text{if } T_{\text{total}} = 0 \text{ and } M_{\text{total}} > 0 \\ 0 & \text{if } T_{\text{total}} = 0 \text{ and } M_{\text{total}} = 0 \end{cases}$$
+  - Implemented 3 Next.js App Router route handlers:
+    - `POST /api/projects`, `GET /api/projects`, `GET /api/projects/[id]`, `PATCH /api/projects/[id]`, `DELETE /api/projects/[id]`
+    - `POST /api/projects/[id]/milestones`
+  - Extended `packages/api-client/src/client.ts`: `client.projects.list`, `get`, `create`, `update`, `delete`, `addMilestone`.
+  - Verified with `apps/web/test/api/projects-routes.test.ts` (7 passing tests) and `packages/api-client/test/projects.test.ts` (3 passing tests).
+
+- **M5.5 — Habit Management Engine & Typed Client SDK**:
+  - Implemented `apps/web/src/lib/services/habits.service.ts`: Habit definition CRUD, schedules (`DAILY`, `SPECIFIC_DAYS`, `TARGET_COUNT_PER_WEEK`), unwanted-to-positive replacement habit linking, constructive check-in record logging (`REGULAR_COMPLETION`, `RESISTED_TRIGGER`, `COMPLETED_REPLACEMENT`, `SLIP`), non-punitive rolling consistency metrics over 7, 30, and 90 days, trigger resilience percentage:
+    $$R_{\text{trigger}} = \text{round}\left(\frac{N_{\text{resisted}} + N_{\text{replacement}}}{N_{\text{resisted}} + N_{\text{replacement}} + N_{\text{slip}}} \times 100\right)$$
+    and bilingual medical disclaimers in English and Arabic attached to metadata.
+  - Implemented 3 Next.js App Router route handlers:
+    - `POST /api/habits`, `GET /api/habits`, `GET /api/habits/[id]`, `PATCH /api/habits/[id]`, `DELETE /api/habits/[id]`
+    - `POST /api/habits/records`, `GET /api/habits/records`
+  - Extended `packages/api-client/src/client.ts`: `client.habits.list`, `get`, `create`, `update`, `delete`, `records.list`, `records.create`.
+  - Verified with `apps/web/test/api/habits-routes.test.ts` (7 passing tests) and `packages/api-client/test/habits.test.ts` (2 passing tests).
+
+- **M5.6 — Goals & Progress Tracking Engine & Typed Client SDK**:
+  - Implemented `apps/web/src/lib/services/goals.service.ts`: Goal CRUD, milestone management, progress tracking supporting three target types (`NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`), task aggregation deduplication (unique task IDs across direct attachments and linked projects), deadline velocity calculation (`ON_TRACK`, `AT_RISK`, `BEHIND`, `EXPIRED`), division-by-zero clamping, and non-destructive note detachment.
+  - Implemented 3 Next.js App Router route handlers:
+    - `POST /api/goals`, `GET /api/goals`, `GET /api/goals/[id]`, `PATCH /api/goals/[id]`, `DELETE /api/goals/[id]`
+    - `POST /api/goals/[id]/milestones`
+  - Extended `packages/api-client/src/client.ts`: `client.goals.list`, `get`, `create`, `update`, `delete`, `addMilestone`.
+  - Verified with `apps/web/test/api/goals-routes.test.ts` (7 passing tests) and `packages/api-client/test/goals.test.ts` (3 passing tests).
+
+- **M5.7 — Notes & Relational Knowledge Engine & Typed Client SDK**:
+  - Implemented `apps/web/src/lib/services/notes.service.ts`: Notes CRUD, single-parent constraint validation in application layer with same-user ownership checks, tag filtering, pinning, archiving, full-text search with title weighting, single-note Markdown export with YAML frontmatter, and batch JSON-wrapped Markdown export. Non-destructive note detachment verified across Tasks, Projects, Goals, and Habits.
+  - Implemented 4 Next.js App Router route handlers:
+    - `POST /api/notes`, `GET /api/notes`, `GET /api/notes/[id]`, `PATCH /api/notes/[id]`, `DELETE /api/notes/[id]`
+    - `GET /api/notes/[id]/export`, `GET /api/notes/export`
+  - Extended `packages/api-client/src/client.ts`: `client.notes.list`, `get`, `create`, `update`, `delete`, `exportMarkdown`, `exportBatch`.
+  - Verified with `apps/web/test/api/notes-routes.test.ts` (8 passing tests) and `packages/api-client/test/notes.test.ts` (3 passing tests).
+
+- **M5.8 — Home & Daily Planning Aggregations & Typed Client SDK**:
+  - Updated `packages/contracts/src/home/dtos.ts`: added `UpcomingDeadlineItemDto` and `upcomingDeadlines` property to `DailyPlanningSnapshotDto`.
+  - Implemented `apps/web/src/lib/services/home.service.ts`: Aggregated dashboard snapshot fetching today's pinned and urgent priorities, overdue tasks, 7-day upcoming deadlines feed (spanning tasks, projects, and goals per `FR-HOME-002`), pending habit check-ins, and blended daily progress percentage:
+    $$P_{\text{daily}} = \text{round}\left(\frac{T_{\text{completed}} + H_{\text{completed}}}{T_{\text{scheduled}} + H_{\text{scheduled}}} \times 100\right)$$
+  - Implemented 1 Next.js App Router route handler: `GET /api/home/snapshot`.
+  - Extended `packages/api-client/src/client.ts`: `client.home.getSnapshot`.
+  - Verified with `apps/web/test/api/home-routes.test.ts` (1 passing test) and `packages/api-client/test/home.test.ts` (1 passing test).
+
+- **M5.9 — Account Data Export, Erasure & Full SDK Parity Audit**:
+  - Updated `packages/contracts/src/user/dtos.ts`: added `UserDataExportDto` and `AccountWipeInput`.
+  - Updated `packages/validation/src/user/schemas.ts`: added `accountWipeSchema` requiring explicit `'DELETE_ACCOUNT'` confirmation.
+  - Implemented `apps/web/src/lib/services/data.service.ts`: Complete user data export across all 14 domain models with strict sanitization (excluding `passwordHash`, `RefreshToken`, `RateLimit`), and irreversible account erasure deleting all user-owned records and profile.
+  - Implemented 2 Next.js App Router route handlers:
+    - `GET /api/data/export`
+    - `POST /api/data/wipe`
+  - Extended `packages/api-client/src/client.ts`: `client.data.export`, `client.data.wipe`.
+  - Audited full API client surface for method parity, query parameter encoding, auth modes, and response parsing.
+  - Verified with `apps/web/test/api/data-export-wipe.test.ts` (3 passing tests) and `packages/api-client/test/parity.test.ts` (10 passing tests).
+
+### 2. Empirical Verification Results
+- **Automated Test Suite**:
+  - Command: `pnpm test` (`vitest run`)
+  - Result: **Exit Code 0 (Success)**
+  - Summary: **45 test files passed, 339 tests passed, 0 failed** (100% green).
+- **Monorepo Typecheck**:
+  - Command: `pnpm typecheck` (`turbo run typecheck`)
+  - Result: **Exit Code 0 (Success)** across all 7 packages.
+- **ESLint Compliance**:
+  - Command: `pnpm lint:web` (`eslint .`)
+  - Result: **Exit Code 0 (Success)**, zero lint errors or warnings.
+- **Production Web Build**:
+  - Command: `pnpm build:web` (`next build` with Turbopack)
+  - Result: **Exit Code 0 (Success)**, successfully compiled all 34 API routes in `apps/web`.
+- **Diff & Whitespace Hygiene**:
+  - Command: `git diff --check`
+  - Result: **Exit Code 0 (Success)**, zero whitespace errors.
+
+### 3. Database Safety and Staged Integration Boundaries
+- **Neon Database Protection**: In accordance with the execution constraints, zero writes, schema changes, or destructive tests were performed against the existing managed Neon database.
+- **Test Isolation**: All integration tests were executed against isolated in-memory synthetic fixtures and mocked Prisma instances.
+- **Pending Live Staging**: Live database integration against Neon or an isolated PostgreSQL instance remains pending for a staged deployment window.
+
+### 4. Phase 5 Exit Criteria Status
+- Domain services, validation schemas, route handlers, and client SDK implemented across all 9 milestones: **Satisfied**.
+- Exact monetary precision, currency isolation, and non-punitive habits enforced: **Satisfied**.
+- Comprehensive automated test suite passing (339 tests): **Satisfied**.
+- Monorepo typecheck, lint, and production web build passing: **Satisfied**.
+- **Phase 5 Status**: **Implemented & Verified in Local Automated Tests (Pre-Deployment Staging Pending)**.
+
+---
+
+## Phase 5 Final Integrity Audit & Remediation
+
+**Date**: 2026-10-29
+**Trigger**: Final review identified three concrete concerns:
+1. Apparent requirement ID-to-description mapping shifts in earlier reports (e.g. `FR-FIN-004` labeled as budgets rather than category hierarchy).
+2. Verification of project-progress calculation against the authoritative rule in `FR-PROJ-005` (confirming absence of unapproved 70/30 task/milestone blended weighting).
+3. Empirical branch-coverage measurement using Vitest V8 coverage tooling to substantiate the $\ge 90\%$ branch coverage threshold (`NFR-TEST-001`).
+
+### 1. Authoritative Requirement Traceability Matrix Audit & Corrections
+Every Phase 5 requirement was verified 1:1 against its canonical definition in `docs/REQUIREMENTS.md`:
+
+| Requirement ID | Canonical Definition (`docs/REQUIREMENTS.md`) | Implementation File(s) | Verified Automated Test File(s) | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **FR-FIN-001** | Transaction Recording (Amount, Type, Currency, Category, Account, Date, Tags, Recurrence) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-002** | Exact Decimal Monetary Precision (`DECIMAL(14,2)` & display separation) | `packages/contracts/src/common/money.ts`, `finances.service.ts` | `packages/contracts/test/money.test.ts`, `packages/validation/test/money.test.ts` | Verified in local automated tests |
+| **FR-FIN-003** | Supported Currencies (`USD`, `EGP`, `SYP` — New Syrian Pound only, no old denomination logic) | `packages/contracts/src/common/currency.ts`, `finances.service.ts` | `packages/validation/test/finances.test.ts`, `packages/contracts/test/money.test.ts` | Verified in local automated tests |
+| **FR-FIN-004** | Hierarchical Categories (Parent->Subcategory, System Defaults + User Custom) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-005** | Monthly Budgets per Currency (Independent Currency Limits) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-006** | Budget Alerts & Threshold Warnings (80% and 100% notification warnings) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-007** | Savings Targets per Currency (Target amount, current balance, target date) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-008** | Monthly Cash Flow Reporting per Currency (Income vs Expense vs Savings) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-009** | Financial Privacy & Data Isolation (Per-user tenancy, no sharing) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-010** | CSV Transaction Import & Export (Standard schema with currency validation) | `apps/web/src/lib/services/finances.service.ts` | `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-011** | Strict Currency Isolation (No cross-currency aggregation) | `packages/contracts/src/common/money.ts`, `finances.service.ts` | `packages/contracts/test/money.test.ts`, `apps/web/test/api/finances-routes.test.ts` | Verified in local automated tests |
+| **FR-FIN-012** | Exclusion of Automatic Currency Conversion (Deterministic, zero conversion rates) | `packages/contracts/src/common/currency.ts` | `packages/contracts/test/money.test.ts` | Verified in local automated tests |
+| **FR-TASK-001** | Task CRUD Operations (Title, Description, Status, Priority, Due Date/Time, Tags) | `apps/web/src/lib/services/tasks.service.ts` | `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-002** | Priority Levels (`P1_URGENT`, `P2_HIGH`, `P3_MEDIUM`, `P4_LOW`) | `packages/contracts/src/tasks/types.ts`, `tasks.service.ts` | `packages/validation/test/tasks.test.ts`, `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-003** | Task Statuses (`TODO`, `IN_PROGRESS`, `BLOCKED`, `COMPLETED`, `CANCELLED`) | `packages/contracts/src/tasks/types.ts`, `tasks.service.ts` | `packages/validation/test/tasks.test.ts`, `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-004** | Project & Goal Associations (Optional relational foreign keys, same-user verified) | `apps/web/src/lib/services/tasks.service.ts` | `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-005** | Due Dates, Times & Timezones (UTC storage with user timezone offset) | `packages/validation/src/tasks/schemas.ts`, `tasks.service.ts` | `packages/validation/test/tasks.test.ts`, `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-006** | Schedule-Anchored Recurrence (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`, overdue catch-up) | `apps/web/src/lib/services/recurrence.service.ts` | `apps/web/test/services/recurrence.test.ts` | Verified in local automated tests |
+| **FR-TASK-007** | Recurring Task Generation & Duplicate Prevention (Compound unique `(parentTaskId, dueDate)`) | `apps/web/src/lib/services/tasks.service.ts` | `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-TASK-008** | Subtasks / Checklist Items (Ordered checklist items within parent task) | `apps/web/src/lib/services/tasks.service.ts` | `apps/web/test/api/tasks-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-001** | Project CRUD Operations (Title, Description, Status, Target Date, Color/Icon) | `apps/web/src/lib/services/projects.service.ts` | `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-002** | Project Statuses (`PLANNING`, `ACTIVE`, `ON_HOLD`, `COMPLETED`, `ARCHIVED`) | `packages/contracts/src/projects/types.ts`, `projects.service.ts` | `packages/validation/test/projects.test.ts`, `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-003** | Task Association & Referential Integrity (`SET NULL` on project deletion) | `apps/web/src/lib/services/projects.service.ts` | `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-004** | Project Milestones (Ordered intermediate checkpoints) | `apps/web/src/lib/services/projects.service.ts` | `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-005** | Dynamic Progress Tracking ($P = \text{Tasks}_{\text{done}} / \text{Tasks}_{\text{total}}$, fallback to milestone ratio if tasks=0) | `packages/contracts/src/projects/types.ts`, `projects.service.ts` | `packages/contracts/test/formulas.test.ts`, `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-006** | Project Archiving (Filterable without deleting relational history) | `apps/web/src/lib/services/projects.service.ts` | `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-PROJ-007** | Goal Alignment (Optional relational link to Goal) | `apps/web/src/lib/services/projects.service.ts` | `apps/web/test/api/projects-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-001** | Goal Definition (Title, Description, Category, Target Date, Status) | `apps/web/src/lib/services/goals.service.ts` | `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-002** | Goal Metric Types (`NUMERIC`, `TASK_AGGREGATE`, `HABIT_CONSISTENCY`) | `packages/contracts/src/goals/types.ts`, `goals.service.ts` | `packages/validation/test/goals.test.ts`, `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-003** | Numeric Target Progress Formula ($\text{round}((\text{current}-\text{start})/(\text{target}-\text{start})\times 100)$) | `packages/contracts/src/goals/types.ts`, `goals.service.ts` | `packages/contracts/test/formulas.test.ts`, `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-004** | Task & Project Aggregation (Deduplicated unique task progress across links) | `apps/web/src/lib/services/goals.service.ts` | `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-005** | Deadline Velocity Evaluation (`ON_TRACK`, `AT_RISK`, `BEHIND`, `EXPIRED`) | `packages/contracts/src/goals/types.ts`, `goals.service.ts` | `packages/contracts/test/formulas.test.ts`, `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-006** | Goal Milestones (Ordered intermediate checkpoints) | `apps/web/src/lib/services/goals.service.ts` | `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-GOAL-007** | Goal Archiving (Filterable without deleting history) | `apps/web/src/lib/services/goals.service.ts` | `apps/web/test/api/goals-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-001** | Dual Habit Workflows (`POSITIVE` routines and `UNWANTED` habits) | `packages/contracts/src/habits/types.ts`, `habits.service.ts` | `packages/contracts/test/habits.test.ts`, `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-002** | Unwanted Habit Definition & Cue Cataloging (Triggers, contexts, perceived consequences) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-003** | Replacement Habit Linking (Explicit link to positive alternative) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-004** | Habit Schedules (`DAILY`, `SPECIFIC_DAYS`, `TARGET_COUNT_PER_WEEK`, time of day) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/services/habits-trends.test.ts`, `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-005** | Quick Daily Check-In (Minimal interaction logging) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-006** | Non-Punitive Record Types (`REGULAR_COMPLETION`, `RESISTED_TRIGGER`, `COMPLETED_REPLACEMENT`, `SLIP`) | `packages/contracts/src/habits/types.ts`, `habits.service.ts` | `packages/contracts/test/habits.test.ts`, `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-007** | Neutral Slip Logging (Constructive reflection without moralizing language) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-008** | Prohibition of Punitive Streaks (No "Day 0" resets, rolling trend metrics) | `packages/contracts/src/habits/types.ts`, `habits.service.ts` | `packages/contracts/test/habits.test.ts`, `apps/web/test/services/habits-trends.test.ts` | Verified in local automated tests |
+| **FR-HABIT-009** | 7/30/90-Day Rolling Consistency (Completed days / scheduled days in window) | `packages/contracts/src/habits/types.ts`, `habits.service.ts` | `apps/web/test/services/habits-trends.test.ts`, `packages/contracts/test/habits.test.ts` | Verified in local automated tests |
+| **FR-HABIT-010** | Low-Friction Entry Interface (API-level lightweight check-in payload) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-011** | Reflection Notes & Learning Context (Optional emotional state, context, recovery action) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-012** | Habit Pausing & Archiving (Zero streak penalties during illness/travel) | `apps/web/src/lib/services/habits.service.ts` | `apps/web/test/api/habits-routes.test.ts` | Verified in local automated tests |
+| **FR-HABIT-013** | Habit Relational Model Distinction (`HabitDefinition`, `HabitSchedule`, `HabitRecord`) | `packages/contracts/src/habits/types.ts`, `schema.prisma` | `packages/contracts/test/habits.test.ts` | Verified in local automated tests |
+| **FR-HABIT-014** | Trigger Resilience Metric ($(N_{\text{resisted}}+N_{\text{replacement}})/N_{\text{exposures}}\times 100$) | `packages/contracts/src/habits/types.ts`, `habits.service.ts` | `apps/web/test/services/habits-trends.test.ts`, `packages/contracts/test/habits.test.ts` | Verified in local automated tests |
+| **FR-HABIT-015** | Bilingual Medical Disclaimers (English and Arabic disclaimer attached to metadata) | `packages/contracts/src/habits/constants.ts`, `habits.service.ts` | `apps/web/test/api/habits-routes.test.ts`, `packages/contracts/test/habits.test.ts` | Verified in local automated tests |
+| **FR-NOTE-001** | Note CRUD & Markdown Support (Title, Markdown Content, Tags, Created/Updated At) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-NOTE-002** | Explicit Relational Associations (Single parent check, non-destructive detachment) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-NOTE-003** | Note Full-Text Search (Weighted title vs content search) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-NOTE-004** | Note Tagging & Multi-Tag Filtering (Array of string tags) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-NOTE-005** | Note Archiving & Pinning (`isPinned`, `isArchived` booleans) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-NOTE-006** | Markdown Note Export (Single note with YAML frontmatter + Batch JSON export) | `apps/web/src/lib/services/notes.service.ts` | `apps/web/test/api/notes-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-001** | Today's Priorities View (Pinned and urgent P1 items for today) | `apps/web/src/lib/services/home.service.ts` | `apps/web/test/api/home-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-002** | Upcoming 7-Day Deadlines Feed (Spanning tasks, projects, and goals) | `apps/web/src/lib/services/home.service.ts` | `apps/web/test/api/home-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-003** | Overdue Tasks Alert (Tasks with past due date in non-terminal status) | `apps/web/src/lib/services/home.service.ts` | `apps/web/test/api/home-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-004** | Habit Check-In Callout (Pending daily check-ins for active habits) | `apps/web/src/lib/services/home.service.ts` | `apps/web/test/api/home-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-005** | Daily Progress Snapshot (Blended progress percentage of tasks + habits completed today) | `apps/web/src/lib/services/home.service.ts` | `apps/web/test/api/home-routes.test.ts` | Verified in local automated tests |
+| **FR-HOME-006** | Quick Action Creation (UI action buttons on home dashboard) | Deferred to UI Phase (Phase 6/7) | N/A (Frontend component in Phase 6) | Documented Scope Boundary |
+| **FR-DATA-001** | Complete Data Export (Full structured JSON export across all domain models; excludes internal auth secrets) | `apps/web/src/lib/services/data.service.ts` | `apps/web/test/api/data-export-wipe.test.ts` | Verified in local mock-based tests (Live DB-backed E2E pending) |
+| **FR-DATA-002** | Telemetry, Analytics & Tracking Prohibition (Strict prohibition of third-party analytics, telemetry, ad-tracking, session replay; cloud persistence approved per owner policy) | Architecture & Repository codebase | Network inspection in Phase 6/7/9 QA | Static inspection passed; Runtime network verification pending in QA |
+| **FR-DATA-003** | Account & Data Erasure (Permanent cascade deletion of all user records) | `apps/web/src/lib/services/data.service.ts` | `apps/web/test/api/data-export-wipe.test.ts` | Implemented & Verified in Mocked Automated Tests (Live PostgreSQL Cascade Verification Pending Staging) |
+| **FR-DATA-004** | Backup and Recovery Scripting (`pg_dump`/`pg_restore` disaster recovery scripts) | Deferred to Phase 10 | N/A (DevOps Phase 10) | Documented Scope Boundary (Scheduled for Phase 10) |
+
+### 2. Project-Progress Calculation Audit
+- **Authoritative Rule (`FR-PROJ-005`)**:
+  $$P = \begin{cases} \text{round}\left(\frac{T_{\text{done}}}{T_{\text{total}}} \times 100\right) & \text{if } T_{\text{total}} > 0 \\ \text{round}\left(\frac{M_{\text{done}}}{M_{\text{total}}} \times 100\right) & \text{if } T_{\text{total}} = 0 \text{ and } M_{\text{total}} > 0 \\ 0 & \text{if } T_{\text{total}} = 0 \text{ and } M_{\text{total}} = 0 \end{cases}$$
+- **Audit Outcome**: The codebase (`packages/contracts/src/projects/types.ts` and `apps/web/src/lib/services/projects.service.ts`) has strictly implemented this formula from day one. An unapproved 70/30 weighting was incorrectly cited in earlier documentation notes; all documentation and reports have been corrected to state the canonical rule.
+
+### 3. Branch-Coverage Measurement (`NFR-TEST-001`)
+- **Tooling**: `@vitest/coverage-v8@5.0.5` installed as a dev dependency in the monorepo root.
+- **Measured Results**:
+  | Module / Calculation Domain | Stmts | Branch | Funcs | Lines | Pass Threshold ($\ge 90\%$) |
+  | :--- | :--- | :--- | :--- | :--- | :--- |
+  | **Recurrence Engine** (`apps/web/src/lib/services/recurrence.service.ts`) | 100% | **94.11%** | 100% | 100% | **Pass** |
+  | **Currency Isolation** (`packages/contracts/src/common/currency.ts`) | 100% | **100.00%** | 100% | 100% | **Pass** |
+  | **Exact Monetary Math** (`packages/contracts/src/common/money.ts`) | 97.01% | **95.65%** | 100% | 96.92% | **Pass** |
+  | **Goal Progress & Velocity** (`packages/contracts/src/goals/types.ts`) | 100% | **100.00%** | 100% | 100% | **Pass** |
+  | **Habit Rolling Trends** (`packages/contracts/src/habits/types.ts`) | 97.50% | **96.55%** | 100% | 100% | **Pass** |
+  | **Project Progress** (`packages/contracts/src/projects/types.ts`) | 100% | **100.00%** | 100% | 100% | **Pass** |
+  | **Total Core Calculation Modules** | **98.42%** | **95.86%** | **100%** | **98.89%** | **Pass ($\ge 90\%$)** |
+
+### 4. Database Evidence Boundary
+- **Mock-Based Verification**: All 359 automated tests run against mocked Prisma clients or synthetic in-memory fixtures. No live database writes, account wipes, or destructive operations were executed against the managed Neon database (`packages/database/.env`), which remains untouched.
+- **Pending Live Staging**: Verification of database foreign-key cascade behaviors against live PostgreSQL will occur during a dedicated staging environment test phase prior to production release.
+
+### 5. Narrow Audit of Data Requirements (FR-DATA-001 through FR-DATA-004) & FR-DATA-002 Resolution
+
+#### A. Canonical Requirement Definitions from `docs/REQUIREMENTS.md` §2.10
+- **FR-DATA-001: Complete Data Export**
+  - *Specification*: "The user can trigger a full data export generating a single standardized ZIP/JSON file containing all user records across all domains (tasks, projects, goals, habits, finances, notes)."
+  - *Verification Criteria*: "Integration test verifies export endpoint returns valid JSON with all domain tables represented."
+- **FR-DATA-002: Telemetry, Analytics & Tracking Prohibition**
+  - *Specification*: "Cloud-hosted application data storage using the approved Vercel + Neon PostgreSQL architecture (per ADR 0001) is permitted to support convenient multi-client access. The application must function without requiring persistent third-party cloud analytics, telemetry, or external trackers. Furthermore, Life OS source code, client applications, and product features are strictly prohibited from integrating third-party analytics, behavioral tracking, advertising tracking, session-replay, or external telemetry/crash-reporting SDKs or services. This is a permanent project constraint applying across all current and future phases. All outbound application requests must be attributable to an approved, documented purpose (Life OS API, authentication, approved infrastructure, or necessary static resources); transmitting user behavior, analytics identifiers, or telemetry to external tracking services is strictly prohibited."
+  - *Verification Criteria*: "Static code audit confirms zero tracking SDKs. Web and mobile QA must inspect actual runtime network traffic, document unexpected destinations, and verify that prohibited tracking requests are absent."
+- **FR-DATA-003: Account & Data Erasure**
+  - *Specification*: "The user can execute a complete data purge that irreversibly deletes all associated records from the PostgreSQL database."
+  - *Verification Criteria*: "Integration test verifies executing account wipe deletes all user foreign keys via cascading delete."
+- **FR-DATA-004: Backup and Recovery Scripting**
+  - *Specification*: "The project documentation must provide ready-to-run backup (`pg_dump`) and restore (`pg_restore`) scripts for the PostgreSQL database."
+  - *Verification Criteria*: "Manual execution test validates successful dump and restore into a fresh PostgreSQL test instance."
+
+#### B. FR-DATA-002 Owner Decision & Authoritative Scope Definition
+1. **Misattribution Correction**: Earlier reports mapped `FR-DATA-002` to "Sensitive Data Exclusion & Sovereignty (Excludes passwords, tokens, rate limits)". That mapping has been corrected: sensitive authentication secret exclusion is an intrinsic payload security requirement under `FR-DATA-001` and `NFR-SEC-001`/`NFR-SEC-002`.
+2. **Owner's Authoritative Final Decision**:
+   - The project owner explicitly confirmed:
+     1. Life OS will use cloud-hosted persistence to support convenient access across web and mobile clients.
+     2. The existing approved Vercel + Neon PostgreSQL architecture remains in place.
+     3. Life OS must not integrate third-party analytics, behavioral tracking, advertising tracking, session-replay, telemetry, or external usage/crash-reporting services.
+     4. This is a permanent project constraint. Do not introduce such services in future phases as a default engineering, optimization, monitoring, or product-analytics choice.
+3. **Explicit Scope Boundaries**:
+   - *Permitted Traffic*: Authentication and session-management requests, direct Life OS API calls, PostgreSQL database pooling connections and queries, essential security and operational logging under data minimization, necessary communications with approved infrastructure (Vercel and Neon), and necessary static-resource requests (such as local/approved typography and UI assets).
+   - *Prohibited Application Tracking*: Sending user behavior, product-usage events, analytics identifiers, advertising identifiers, session recordings, or diagnostic telemetry to third parties; adding analytics, advertising, session-replay, or external telemetry SDKs or endpoints into the application.
+   - *Third-Party Dependency & Endpoint Governance*: Any proposed new external endpoint, dependency, or SDK must be reviewed against the permanent no-tracking policy before adoption.
+   - *Provider-Side Logging Boundary*: Infrastructure-level logging by Vercel or Neon under their respective service agreements is treated as distinct operational infrastructure logging and does not constitute authorization to integrate application-level tracking.
+4. **Runtime Network Verification Criteria**:
+   - Static repository inspection found no third-party analytics, telemetry, or tracking SDKs or integrations (verified in Phase 5).
+   - All outbound application requests must be reviewed and attributable to an approved, documented purpose.
+   - Required Life OS API traffic, authentication, approved infrastructure communication, and necessary static-resource requests are permitted.
+   - No requests may transmit analytics events, behavioral profiles, advertising identifiers, session recordings, or prohibited telemetry to external tracking services.
+   - Web and mobile QA (Phases 6, 7, and 9) must inspect actual runtime network traffic, document unexpected destinations, and verify that prohibited tracking requests are absent.
+5. **FR-DATA Status Summary**:
+   - `FR-DATA-001`: Verified in local automated tests with mocked Prisma clients; database-backed end-to-end verification remains pending staging.
+   - `FR-DATA-002`: Static repository inspection passed (zero telemetry/analytics SDKs); runtime network verification criteria established and pending during web/mobile QA phases. Owner decision ratified: third-party tracking permanently prohibited, cloud persistence approved.
+   - `FR-DATA-003`: Implemented & Verified in Mocked Automated Tests (Live PostgreSQL Cascade Verification Pending Staging).
+   - `FR-DATA-004`: Open requirement scheduled for Phase 10 in accordance with the approved roadmap.

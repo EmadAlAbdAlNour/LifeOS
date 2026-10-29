@@ -14,3 +14,11 @@ export const updateUserPreferencesSchema = z
     timezone: z.string().trim().max(100).optional(),
   })
   .strip();
+
+export const accountWipeSchema = z
+  .object({
+    confirmation: z.literal('DELETE_ACCOUNT', {
+      errorMap: () => ({ message: 'VALIDATION_ACCOUNT_WIPE_CONFIRMATION_REQUIRED' }),
+    }),
+  })
+  .strip();
