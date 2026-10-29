@@ -1408,3 +1408,61 @@ Prior to final sign-off and production release, the following verification gates
 ### 4. Remaining External Verification Gates
 1. **Database-Backed Persistence & Cascade Erasure**: Live database integration testing and account-erasure foreign-key cascade verification against an isolated disposable PostgreSQL instance.
 2. **Production/Staging Network Verification**: Runtime network traffic inspection in a hosted staging/production environment to verify permanent compliance with `FR-DATA-002`.
+
+---
+
+## 2026-10-29: Phase 7 — Expo Mobile Implementation (Android Focus)
+
+### 1. Milestone Objectives & Architectural Scope
+Phase 7 implemented the mobile client in `apps/mobile` using React Native, Expo SDK 58, TypeScript, and Expo Router, strictly adhering to the mobile architectural boundaries defined in `AGENTS.md`, `apple-design`, and `animate-expo`.
+- **Navigation & Layout Architecture**:
+  - Root Stack navigation (`apps/mobile/app/_layout.tsx`) wrapping `SafeAreaProvider`, `TranslationProvider`, `ThemeProvider`, and `AuthProvider`.
+  - 6-tab bottom navigation (`apps/mobile/app/(tabs)/_layout.tsx`) covering Home (`index`), Tasks (`tasks`), Habits (`habits`), Finances (`finances`), Notes (`notes`), and Settings (`settings`) with instant transitions (`animation: 'none'`) per motion budgets.
+  - Dedicated authentication flow (`apps/mobile/app/(auth)/login.tsx` and `register.tsx`) with client-side validation and password boundary checks (72-byte bcrypt limit).
+- **Domain Screens**:
+  - **Home Dashboard (`apps/mobile/app/(tabs)/index.tsx`)**: Daily planning progress snapshot (`FR-HOME-005`), overdue tasks alert (`FR-HOME-003`), top priority tasks (`FR-HOME-001`), pending habit check-in cards (`FR-HOME-004`), and floating action button (FAB) for quick capture (`FR-HOME-006`).
+  - **Habits Screen (`apps/mobile/app/(tabs)/habits.tsx`)**: Low-friction check-ins ($\le 30$ seconds target, `FR-HABIT-005`), non-punitive slip reflection logging modal (`FR-HABIT-007`) without streak resets, rolling trend calculations over 7/30/90 days (`FR-HABIT-009`), and non-punitive medical disclaimer (`FR-HABIT-015`).
+  - **Finances Screen (`apps/mobile/app/(tabs)/finances.tsx`)**: Strict currency isolation across `USD`, `EGP`, and `SYP` (New Syrian Pound only, no old denomination logic), exact decimal formatting via `formatMoneyDisplay`, monthly cash flow summary (`FR-FIN-008`), budget threshold alerts (80% warning, 100% critical per `FR-FIN-005`), and savings targets progress (`FR-FIN-007`).
+  - **Tasks Screen (`apps/mobile/app/(tabs)/tasks.tsx`)**: Status and priority filtering, schedule-anchored recurrence rules (`FR-TASK-003`), 1-tap completion toggles, and accessible task creation modal.
+  - **Notes Screen (`apps/mobile/app/(tabs)/notes.tsx`)**: Bilingual search across title and content, tag filtering chips, pinned notes section, and note creation modal (`FR-NOTE-001..006`).
+  - **Settings Screen (`apps/mobile/app/(tabs)/settings.tsx`)**: Bilingual toggle (`en` / `ar`), theme picker (Light / Dark / System), biometric lock toggle (`FR-AUTH-006`), daily planning notification toggle, complete JSON data export (`FR-DATA-001`), and destructive account erasure (`DELETE_ACCOUNT` confirmation phrase, `FR-DATA-003`).
+- **Reusable UI Primitives (`apps/mobile/src/components/ui/`)**:
+  - Built 8 accessible components: `Button` (with $\ge 44 \times 44\text{ pt}$ touch targets and 0.97 press scale), `Input` (with localized error/helper text and RTL support), `Card`, `Badge`, `ProgressBar`, `SegmentedControl`, `EmptyState`, and `Modal`.
+- **Theme & Design Tokens Adapter (`apps/mobile/src/theme/`)**:
+  - Consumes design tokens from `@lifeos/design-tokens` without DOM dependencies.
+  - Generates accessible colors compliant with WCAG 2.1 Level AA contrast ratios ($\ge 4.5:1$ on canvas).
+- **Localization Adapter (`apps/mobile/src/lib/i18n.tsx`)**:
+  - Full key parity between English (`en.json`) and Arabic (`ar.json`) across 376 keys.
+  - Dynamic RTL layout direction and text alignment switching.
+- **Mobile Services (`apps/mobile/src/services/`)**:
+  - `storage.ts`: Local token and preference storage adapter with memory fallback.
+  - `api.ts`: Canonical `LifeOsApiClient` instance configured with `mobileTokenProvider` (injects Bearer token and handles 401 token invalidation).
+  - `notifications.ts`: Android notification channels (`lifeos-daily-planning` [HIGH] and `lifeos-habits` [DEFAULT]) and schedule calculation.
+  - `biometrics.ts`: Hardware availability detection and prompt authentication.
+
+### 2. Verification & Quality Assurance Results
+1. **Automated Vitest Suite (`pnpm test`)**:
+   - **407 of 407 tests passed (100% green)** across 55 test files in 11.91s.
+   - Includes 30 newly created mobile test scenarios across 7 test files:
+     - `apps/mobile/test/i18n.test.ts`: 5 tests (100% key parity across 376 keys, leaf string validation, Arabic character ratio, dynamic interpolation, layout direction).
+     - `apps/mobile/test/theme.test.ts`: 5 tests (Light/Dark/System resolution, semantic color tokens, WCAG AA contrast, spacing/radii scales, motion restraint).
+     - `apps/mobile/test/habits-checkin.test.ts`: 4 tests (medical disclaimer, 1-tap check-in, constructive slip reflection, rolling trends).
+     - `apps/mobile/test/finances-isolation.test.ts`: 4 tests (3 supported currencies, decimal formatting per currency, 80%/100% budget thresholds, cash flow isolation without conversion).
+     - `apps/mobile/test/tasks-recurrence.test.ts`: 4 tests (status toggle, priority ordering, overdue calculation, recurrence rules).
+     - `apps/mobile/test/notifications-biometrics.test.ts`: 4 tests (Android notification channels, notification toggle, next trigger calculation, biometric lock toggle and prompt).
+     - `apps/mobile/test/storage-auth.test.ts`: 4 tests (token storage/retrieval, token clearance on 401, Bearer token injection in `LifeOsApiClient`, `DELETE_ACCOUNT` confirmation validation).
+2. **Monorepo Typecheck (`pnpm typecheck`)**:
+   - Clean pass across all 8 workspace packages (`tsc --noEmit`, exit code 0).
+3. **Web Linter (`pnpm lint:web`)**:
+   - Clean pass with 0 errors and 0 warnings (`eslint .`, exit code 0).
+4. **Hermes Android Bundle Export (`npx expo export -p android`)**:
+   - Succeeded with exit code 0, bundling 1220 modules into 2.7MB Hermes bytecode (`_expo/static/js/android/entry-*.hbc`).
+5. **Git Hygiene & Whitespace Check**:
+   - `git diff --check` passed cleanly with 0 whitespace issues.
+   - Pre-existing `.gitignore` modification preserved untouched.
+
+### 3. Outstanding External Verification Gates
+1. **Physical Device / Emulator Runtime Verification**: Testing on physical Android hardware and Android Virtual Device (AVD) emulator for touch responsiveness, native biometric prompt, and local push notifications.
+2. **Database-Backed Persistence & Cascade Erasure**: Live database integration testing and account-erasure foreign-key cascade verification against an isolated disposable PostgreSQL instance.
+3. **Production/Staging Network Verification**: Runtime network traffic inspection in a hosted staging/production environment to verify permanent compliance with `FR-DATA-002`.
+

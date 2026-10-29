@@ -11,6 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@lifeos/api-client": "workspace:*",
+    "@lifeos/contracts": "workspace:*",
+    "@lifeos/design-tokens": "workspace:*",
+    "@lifeos/validation": "workspace:*",
     "expo": "~58.0.20",
     "expo-constants": "~58.0.13",
     "expo-linking": "~58.0.14",
@@ -25,9 +29,6 @@
   },
   "devDependencies": {
     "@lifeos/config": "workspace:*",
-    "@lifeos/contracts": "workspace:*",
-    "@lifeos/design-tokens": "workspace:*",
-    "@lifeos/validation": "workspace:*",
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3"
   }

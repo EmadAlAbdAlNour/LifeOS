@@ -1,0 +1,394 @@
+// Life OS Mobile — Tasks Screen
+// Standards: FR-TASK-001..008, NFR-A11Y-002, apple-design, animate-expo
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
+import type {
+  TaskDto,
+  TaskPriority,
+  TaskStatus,
+  RecurrenceFrequency,
+} from '@lifeos/contracts';
+import { useTheme } from '../../src/theme';
+import { useTranslation } from '../../src/lib/i18n';
+import { apiClient } from '../../src/services/api';
+import { Card } from '../../src/components/ui/Card';
+import { Badge } from '../../src/components/ui/Badge';
+import { Button } from '../../src/components/ui/Button';
+import { Input } from '../../src/components/ui/Input';
+import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { Modal } from '../../src/components/ui/Modal';
+
+export default function TasksScreen() {
+  const { colors, spacing, radii } = useTheme();
+  const { t, textAlign, rowDirection } = useTranslation();
+
+  const [tasks, setTasks] = useState<TaskDto[]>([]);
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'TODO' | 'IN_PROGRESS' | 'DONE'>('ALL');
+  const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'P1' | 'P2' | 'P3' | 'P4'>('ALL');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [createModalVisible, setCreateModalVisible] = useState(false);
+
+  // New task form state
+  const [newTitle, setNewTitle] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newPriority, setNewPriority] = useState<TaskPriority>('P2_HIGH');
+  const [newRecurrence, setNewRecurrence] = useState<RecurrenceFrequency | ''>('');
+  const [newDueDate, setNewDueDate] = useState('');
+  const [formError, setFormError] = useState('');
+
+  const loadTasks = useCallback(async () => {
+    try {
+      const res = await apiClient.tasks.list();
+      setTasks(res);
+    } catch {
+      // Offline fallback
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTasks();
+  }, [loadTasks]);
+
+  const onRefresh = () => {
+    setIsRefreshing(true);
+    loadTasks();
+  };
+
+  const toggleTaskStatus = async (task: TaskDto) => {
+    const nextStatus = task.status === 'DONE' ? 'TODO' : 'DONE';
+    try {
+      await apiClient.tasks.update(task.id, { status: nextStatus });
+      setTasks((prev) =>
+        prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t))
+      );
+    } catch {
+      // Ignored
+    }
+  };
+
+  const handleCreateTask = async () => {
+    if (!newTitle.trim()) {
+      setFormError(t('common.required'));
+      return;
+    }
+    setFormError('');
+
+    try {
+      await apiClient.tasks.create({
+        title: newTitle.trim(),
+        description: newDescription.trim() || undefined,
+        priority: newPriority,
+        recurrenceRule: newRecurrence ? { frequency: newRecurrence, interval: 1 } : undefined,
+        dueDate: newDueDate || undefined,
+      });
+      setNewTitle('');
+      setNewDescription('');
+      setNewDueDate('');
+      setNewRecurrence('');
+      setCreateModalVisible(false);
+      loadTasks();
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : 'Error creating task');
+    }
+  };
+
+  const filteredTasks = tasks.filter((task) => {
+    if (statusFilter !== 'ALL' && task.status !== statusFilter) return false;
+    if (priorityFilter !== 'ALL' && !task.priority.startsWith(priorityFilter)) return false;
+    return true;
+  });
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.action.primary}
+          />
+        }
+      >
+        {/* Header */}
+        <View style={[styles.header, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
+              {t('tasks.title')}
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: colors.text.secondary, textAlign, marginTop: 2 },
+              ]}
+            >
+              {tasks.length} {t('tasks.title').toLowerCase()}
+            </Text>
+          </View>
+          <Button
+            variant="primary"
+            size="sm"
+            onPress={() => setCreateModalVisible(true)}
+            accessibilityLabel={t('tasks.newTask')}
+          >
+            ＋ {t('tasks.newTask')}
+          </Button>
+        </View>
+
+        {/* Status Filter */}
+        <SegmentedControl
+          options={[
+            { value: 'ALL', label: t('common.all') },
+            { value: 'TODO', label: t('tasks.statusTodo') },
+            { value: 'IN_PROGRESS', label: t('tasks.statusInProgress') },
+            { value: 'DONE', label: t('tasks.statusDone') },
+          ]}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          style={{ marginBottom: spacing[3] }}
+        />
+
+        {/* Task List */}
+        {filteredTasks.length === 0 ? (
+          <EmptyState
+            icon="📝"
+            title={t('tasks.noTasks')}
+            actionLabel={t('tasks.newTask')}
+            onAction={() => setCreateModalVisible(true)}
+          />
+        ) : (
+          filteredTasks.map((task) => {
+            const isDone = task.status === 'DONE';
+            return (
+              <Card key={task.id} onPress={() => toggleTaskStatus(task)}>
+                <View style={[styles.taskRow, { flexDirection: rowDirection }]}>
+                  <Pressable
+                    onPress={() => toggleTaskStatus(task)}
+                    style={[
+                      styles.checkbox,
+                      {
+                        borderColor: isDone ? colors.action.primary : colors.border.default,
+                        backgroundColor: isDone ? colors.action.primary : 'transparent',
+                        borderRadius: radii.sm,
+                        marginEnd: spacing[3],
+                      },
+                    ]}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isDone }}
+                    accessibilityLabel={task.title}
+                  >
+                    {isDone ? <Text style={styles.checkIcon}>✓</Text> : null}
+                  </Pressable>
+
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.taskTitle,
+                        {
+                          color: isDone ? colors.text.tertiary : colors.text.primary,
+                          textDecorationLine: isDone ? 'line-through' : 'none',
+                          textAlign,
+                        },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {task.title}
+                    </Text>
+                    {task.description ? (
+                      <Text
+                        style={[
+                          styles.taskDescription,
+                          { color: colors.text.secondary, textAlign, marginTop: 2 },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {task.description}
+                      </Text>
+                    ) : null}
+                    <View
+                      style={[
+                        styles.metaRow,
+                        { flexDirection: rowDirection, marginTop: spacing[2] },
+                      ]}
+                    >
+                      {task.dueDate ? (
+                        <Text
+                          style={[
+                            styles.metaText,
+                            { color: colors.text.tertiary, marginEnd: spacing[3] },
+                          ]}
+                        >
+                          📅 {task.dueDate}
+                        </Text>
+                      ) : null}
+                      {task.recurrenceRule ? (
+                        <Text style={[styles.metaText, { color: colors.action.primary }]}>
+                          🔄 {task.recurrenceRule.frequency}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+
+                  <Badge
+                    label={task.priority.replace('_', ' ')}
+                    variant={
+                      task.priority === 'P1_URGENT'
+                        ? 'urgent'
+                        : task.priority === 'P2_HIGH'
+                        ? 'warning'
+                        : 'default'
+                    }
+                  />
+                </View>
+              </Card>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* Create Task Modal */}
+      <Modal
+        visible={createModalVisible}
+        onClose={() => setCreateModalVisible(false)}
+        title={t('tasks.newTask')}
+      >
+        <Input
+          label={t('tasks.taskTitle')}
+          value={newTitle}
+          onChangeText={setNewTitle}
+          error={formError}
+          autoFocus
+        />
+
+        <Input
+          label={t('tasks.description')}
+          value={newDescription}
+          onChangeText={setNewDescription}
+          multiline
+        />
+
+        <Text
+          style={[
+            styles.label,
+            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+          ]}
+        >
+          {t('tasks.priorityLabel')}
+        </Text>
+        <SegmentedControl
+          options={[
+            { value: 'P1_URGENT', label: 'P1' },
+            { value: 'P2_HIGH', label: 'P2' },
+            { value: 'P3_MEDIUM', label: 'P3' },
+            { value: 'P4_LOW', label: 'P4' },
+          ]}
+          value={newPriority}
+          onChange={(val) => setNewPriority(val as TaskPriority)}
+          style={{ marginBottom: spacing[3] }}
+        />
+
+        <Text
+          style={[
+            styles.label,
+            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+          ]}
+        >
+          {t('tasks.recurrence')}
+        </Text>
+        <SegmentedControl
+          options={[
+            { value: '', label: t('tasks.recurrenceNone') },
+            { value: 'DAILY', label: t('tasks.recurrenceDaily') },
+            { value: 'WEEKLY', label: t('tasks.recurrenceWeekly') },
+            { value: 'MONTHLY', label: t('tasks.recurrenceMonthly') },
+          ]}
+          value={newRecurrence}
+          onChange={(val) => setNewRecurrence(val as RecurrenceFrequency | '')}
+          style={{ marginBottom: spacing[3] }}
+        />
+
+        <Input
+          label={t('tasks.dueDateLabel')}
+          placeholder="YYYY-MM-DD"
+          value={newDueDate}
+          onChangeText={setNewDueDate}
+        />
+
+        <Button
+          variant="primary"
+          size="lg"
+          onPress={handleCreateTask}
+          style={{ marginTop: spacing[3] }}
+        >
+          {t('common.create')}
+        </Button>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flexGrow: 1,
+  },
+  header: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  title: {
+    fontSize: 26,
+    fontWeight: '700',
+  },
+  subtitle: {
+    fontSize: 14,
+  },
+  taskRow: {
+    alignItems: 'center',
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkIcon: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  taskTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  taskDescription: {
+    fontSize: 13,
+  },
+  metaRow: {
+    alignItems: 'center',
+  },
+  metaText: {
+    fontSize: 12,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+});

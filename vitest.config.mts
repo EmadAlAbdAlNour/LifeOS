@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./apps/web/src', import.meta.url)),
+      'react-native': 'react-native-web',
     },
   },
   test: {

@@ -1,9 +1,45 @@
+// Life OS Mobile — Root Layout
+// Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design
+
+import React from 'react';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { TranslationProvider } from '../src/lib/i18n';
+import { ThemeProvider, useTheme } from '../src/theme';
+import { AuthProvider } from '../src/context/auth-context';
+
+function NavigationStack() {
+  const { isDark, colors } = useTheme();
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg.canvas },
+          animation: 'fade',
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <Stack>
-      <Stack.Screen name="index" options={{ title: 'Life OS' }} />
-    </Stack>
+    <SafeAreaProvider>
+      <TranslationProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <NavigationStack />
+          </AuthProvider>
+        </ThemeProvider>
+      </TranslationProvider>
+    </SafeAreaProvider>
   );
 }
