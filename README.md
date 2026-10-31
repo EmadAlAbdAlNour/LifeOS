@@ -105,7 +105,7 @@ graph TD
 > - **Completed & Fully Verified Phases**: Phase 0 (Requirements & Architecture), Phase 0.5 (UI Skills Evaluation), Phase 1 (Monorepo Scaffold), Phase 2 (Domain Contracts & Input Validation), Phase 3 (Shared Design System & UI Prototypes), Phase 4 (Database Schema, Authentication, API Client, and Neon Migration), and Phase 5 (Core Backend Modules verified on PostgreSQL 16 Alpine container in CI and PostgreSQL 18.6 locally).
 > - **Phases Implemented with Local/CI Verification / Pending Specific Gates**:
 >   - **Phase 6 (Comprehensive Web Dashboard)**: **Implemented & Verified** (37 route handlers, 35 Playwright tests, Next.js build clean with 29 routes, live Vercel Preview deployed; staging DB blocked pending isolated credentials).
->   - **Phase 7 (Mobile Client & Native OS Integrations)**: **Implemented & Partially Verified** (React Native app implemented, native modules integrated, 17 native tests pass, Hermes export clean; Windows native compilation blocked by Win32 MAX_PATH 260-char ceiling in CMake/Ninja toolchain).
+>   - **Phase 7 (Mobile Client & Native OS Integrations)**: **Implemented & Build-Verified** (React Native app implemented, native modules integrated, 17 native tests pass, Hermes export clean; native Android Debug APK built and uploaded in GitHub Actions CI with Artifact ID `13057337573`; local emulator sideload ready).
 > - **Phases Not Started**: Phase 8 (Sync & Offline), Phase 9 (Comprehensive Audits), and Phase 10 (Production Deployment) remain strictly **NOT STARTED**.
 > - **Implemented Deliverables**:
 >   - **Complete Web Dashboard Views**: Responsive Next.js 16 App Router application in `apps/web` featuring 10 views: Home (`/`), Tasks (`/tasks`), Projects (`/projects`), Goals (`/goals`), Habits (`/habits`), Finances (`/finances`), Notes (`/notes`), Settings (`/settings`), Login (`/login`), and Register (`/register`).
@@ -115,7 +115,7 @@ graph TD
 >   - **Domain Logic**: Schedule-anchored recurring tasks; dynamic project progress and milestone metrics; non-punitive habit check-ins and neutral slip reflections with mandatory bilingual medical disclaimer; strict multi-currency isolation for `USD`, `EGP`, and New `SYP` (exact decimal math, no cross-currency mixing, zero old-denomination logic); safe Markdown editing and sanitization; full JSON data export (`FR-DATA-001`) and protected account erasure confirmation workflow (`FR-DATA-003`).
 >   - **Security, Auth & Interception**: Next.js 16 request interceptor (`apps/web/src/proxy.ts`), HttpOnly/SameSite cookie session handling, and server-side authorization enforcement on all API routes.
 > - **Verification Evidence & Test Distinctions**:
->   - **Continuous Integration**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) runs on push and pull requests with an ephemeral PostgreSQL 16 container; **VERIFIED** on remote runner (Run ID `41231297917`, Job ID `124625901451`, 14/14 steps green).
+>   - **Continuous Integration**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) runs on push and pull requests with an ephemeral PostgreSQL 16 container and dedicated Android native build job; **VERIFIED** on remote runner (Run ID `41239967450`, Jobs `124651650003` and `124652136513` 100% green; built and uploaded `lifeos-app-debug` APK artifact).
 >   - **Real PostgreSQL Integration Suite**: 22 passing tests (`pnpm test:integration:db`), verifying multi-connection persistence, cascading account erasure across all 16 user tables, foreign-key cascade & SetNull integrity, single-parent and currency check constraints, compound recurring task uniqueness, and transaction rollback on both PostgreSQL 18.6 locally and PostgreSQL 16 Alpine in CI.
 >   - **Unit & Route-Handler Test Suite**: 439 passing tests across 59 test files (100% green via `pnpm test`), executed across shared packages, web route handlers, and mobile client components (including 17 genuine native-service tests). Total automated tests passing: 461 tests across 60 files.
 >   - **Playwright Browser Suite**: 35 passing automated browser tests across 5 spec files (`pnpm --filter @lifeos/web test:e2e`).
@@ -123,14 +123,15 @@ graph TD
 >   - **Typecheck & Lint**: Monorepo typecheck clean across all 8 packages (`pnpm typecheck`); ESLint clean with zero errors/warnings (`pnpm lint:web`).
 >   - **Production Compilation**: Successful Next.js 16 Turbopack production build (`pnpm build:web`, 29 routes).
 >   - **Mobile Hermes Export**: Succeeded bundling 1297 modules and 26 assets to Hermes Android bytecode (`apps/mobile/dist`).
+>   - **Native Android APK Build**: Verified in CI with Gradle 8.12 (`BUILD SUCCESSFUL in 16m 41s`). Produced 132 MB `app-debug.apk` with SHA256 `b10bce25...`, uploaded as GitHub Actions Artifact ID `13057337573`.
 >   - **Expo Doctor Compatibility**: Verified clean with zero package version mismatches (`expo install --check` reports clean).
 >   - **Accessibility (A11y) Coverage**: Automated Axe-core WCAG 2.1 AA scans verified zero critical and zero serious violations across all primary views.
 >   - **Privacy Verification (`FR-DATA-002`)**: Static code and dependency audit confirms zero tracking SDKs, telemetry, session replay, or external crash reporters. Outbound network traffic audited: zero external endpoints.
 > - **Reconciled Verification Task Status**:
->   - `TASK-VERIFY-01`: GitHub Actions CI Baseline — **VERIFIED** (Remote Run ID `41231297917`, Job `124625901451` 100% green).
+>   - `TASK-VERIFY-01`: GitHub Actions CI Baseline — **VERIFIED** (Remote Run ID `41239967450`, Jobs `124651650003` & `124652136513` 100% green).
 >   - `TASK-VERIFY-02`: Real PostgreSQL Integration & Cascade Testing — **VERIFIED** (22/22 green on PG 18.6 and PG 16 container).
 >   - `TASK-VERIFY-03`: Prisma Schema and Migration Alignment — **VERIFIED** (`No difference detected.`).
->   - `TASK-VERIFY-04`: Genuine Native Android Capability Implementation — **PARTIALLY VERIFIED** (Genuine APIs and unit tests verified; local Windows build blocked by Win32 MAX_PATH).
+>   - `TASK-VERIFY-04`: Genuine Native Android Capability Implementation — **BUILD VERIFIED** (Genuine native APIs, 17 unit tests, and genuine native Android Debug APK built in CI; local emulator sideload documented).
 >   - `TASK-VERIFY-05`: Expo SDK Dependency Alignment — **VERIFIED** (`Dependencies are up to date`).
 >   - `TASK-VERIFY-06`: Isolated Staging Deployment & Runtime Network Privacy Inspection — **PARTIALLY VERIFIED** (Live Preview & Zero-Telemetry verified; Staging DB BLOCKED pending credentials).
 >   - `TASK-VERIFY-07`: Complete Documentation Reconciliation & Final Report — **VERIFIED** (Evidence-reconciled).

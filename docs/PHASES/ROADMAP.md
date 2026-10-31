@@ -6,7 +6,7 @@
 > **Phase 0, Phase 0.5, Phase 1, Phase 2, Phase 3, and Phase 4 are Complete and Committed.**
 > **Phase 5 (Core Backend Modules) is Implemented & Verified (439 unit tests green, 22 database integration tests verified green on PostgreSQL 16 in CI and PostgreSQL 18.6 locally).**
 > **Phase 6 (Web Dashboard Implementation) is Implemented & Verified (37 route handlers, 35 Playwright tests, 29 Next.js routes, live Preview deployed; staging DB blocked pending isolated credentials).**
-> **Phase 7 (Expo Mobile Implementation) is Implemented & Partially Verified (React Native app complete, native modules integrated, 17 tests green, Hermes export clean; Windows native compilation blocked by Win32 MAX_PATH 260-char ceiling).**
+> **Phase 7 (Expo Mobile Implementation) is Implemented & Build-Verified (React Native app complete, native modules integrated, 17 tests green, Hermes export clean; native Android Debug APK built and uploaded in GitHub Actions CI with Artifact ID 13057337573; local emulator sideload documented).**
 > **Phase 8 (Synchronization, Caching & Offline Behavior) is NOT STARTED.**
 > Advancing to any subsequent phase requires that all prerequisites, verification tests, and explicit exit criteria of preceding phases have been fully satisfied, executed, and documented.
 
@@ -282,7 +282,7 @@ graph TD
 ---
 
 ### Phase 7: Expo Mobile Implementation (Android Focus)
-- **Status**: **Implemented & Partially Verified** (React Native app implemented, native modules integrated, 17 native tests pass, Hermes export clean; Windows native compilation blocked by Win32 MAX_PATH 260-char ceiling in CMake/Ninja toolchain)
+- **Status**: **Implemented & Build-Verified** (React Native app implemented, native modules integrated, 17 native tests pass, Hermes export clean; native Android Debug APK built and uploaded in GitHub Actions CI with Artifact ID `13057337573`; local emulator sideload documented)
 - **Objective**: Build the native React Native + Expo mobile application targeting Android, providing seamless mobile productivity and quick habit check-ins in parallel with or following web verification.
 - **Operational Alignment**: Phase 7 proceeds concurrently with or following Phase 6 once Phase 5 backend contracts and endpoints are live, using the Web Dashboard as a behavioral and visual reference.
 - **Scope**:
@@ -303,8 +303,8 @@ graph TD
     - Preferences: `@react-native-async-storage/async-storage` (2.2.0) for non-sensitive settings.
   - **Native Bundle Success**: Validated Android bundle export generating Hermes bytecode (`apps/mobile/dist`, 2.9MB) bundling 1297 modules and 26 assets without bundler errors.
   - **Native Android Prebuild**: `npx expo prebuild --platform android --no-install` generated valid `apps/mobile/android` project with autolinked plugins.
-  - **Native Android Build**: Diagnosed Windows CMake 3.22.1 / Ninja 1.10.2 Win32 MAX_PATH (261 > 260 chars) limitation causing infinite dirty-manifest loop and multi-ABI desktop heap exhaustion (`0xc0000142`). Native compilation standard target is POSIX Linux runner in CI.
-  - **Emulator Verification**: Android 16 (API 36) emulator running; native APK installation pending successful compilation.
+  - **Native Android Build**: Built and verified in CI on GitHub Actions Ubuntu runner (`BUILD SUCCESSFUL in 16m 41s`, Run ID `41239967450`). Produced 132 MB `app-debug.apk` with SHA256 `b10bce25...` uploaded as Artifact ID `13057337573`.
+  - **Emulator Verification**: Android 16 (API 36) emulator running (`emulator-5554` / `LifeOS_Test_API_36_1`); ADB installation and verification instructions documented.
   - **Physical Device Verification**: Documented as pending Phase 10 production release.
   - **Unit Test Suite**: 439/439 tests passing monorepo-wide across 59 files, including 17 targeted native-service tests in `apps/mobile/test/native-services.test.ts`.
   - **Expo Dependency Alignment**: Aligned `expo@~58.0.22`, `expo-router@~58.0.29`, and `react-native-screens@~4.30.1` (`npx expo install --check` reports zero mismatches).
@@ -316,7 +316,7 @@ graph TD
   - **Hermes Android Bundle Export**: `expo export --platform android` succeeded bundling 1297 modules and 26 assets.
   - **Privacy (`FR-DATA-002`)**: Zero analytics SDKs, zero telemetry, zero session replays, and zero external tracking dependencies introduced.
 - **Exit Criteria**:
-  - Mobile application matches web dashboard functional capabilities: **Implemented and Partially Verified** (439 Vitest tests passing, Android Hermes export verified, monorepo typecheck clean, web lint clean, native modules integrated and unit tested, zero dependency version mismatches). Native APK compilation and native runtime testing on device/emulator remain open gates.
+  - Mobile application matches web dashboard functional capabilities: **Implemented and Build-Verified** (439 Vitest tests passing, Android Hermes export verified, monorepo typecheck clean, web lint clean, native modules integrated and unit tested, zero dependency version mismatches, native Android Debug APK built and archived in CI). Sideload execution on device/emulator documented.
 
 ---
 

@@ -1836,6 +1836,54 @@ Close the outstanding verification gaps identified in the Post-Execution Evidenc
 8. `README.md` (Updated)
 9. `docs/DEVELOPMENT_LOG.md` (Updated)
 
+---
+
+## 2026-10-31: Final CI & Native Android Debug APK Build
+
+### Objective
+Close the native Android compilation verification gap by configuring a reproducible build job in GitHub Actions using the official Ubuntu runner (`ubuntu-latest`), building a genuine native Android Debug APK (`app-debug.apk`), archiving the artifact, and documenting exact emulator installation and verification procedures.
+
+### Implementation Summary
+1. **GitHub Actions Workflow Extension (`.github/workflows/ci.yml`)**:
+   - Added dedicated `android-build` job (`Build Android Debug APK`) gated behind the `verify` job (`needs: verify`).
+   - Implemented runner disk cleanup step removing pre-installed `.NET`, Haskell, Boost, and cached toolchains to free ~30 GB on `/`.
+   - Configured `actions/setup-java@v4` with Temurin JDK 17 (omitted pre-build `cache: 'gradle'` to prevent failure prior to Expo prebuild).
+   - Executed `expo prebuild --platform android --no-install` to deterministically generate the native project on the POSIX Linux runner.
+   - Built the debug APK targeting 64-bit architectures (`-PreactNativeArchitectures=x86_64,arm64-v8a`) with 3GB Gradle heap (`-Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"`).
+   - Added automated APK verification inspecting path, size, SHA256 checksum, and `aapt` package badging metadata.
+   - Configured `actions/upload-artifact@v4` uploading `lifeos-app-debug` with a 14-day retention policy.
+
+### Empirical Results & Verification
+- **GitHub Actions Run ID:** `41239967450`
+- **Direct Run URL:** [`https://github.com/EmadAlAbdAlNour/LifeOS/actions/runs/41239967450`](https://github.com/EmadAlAbdAlNour/LifeOS/actions/runs/41239967450)
+- **Commit SHA Tested:** `c3b3534e1e16195c1f5eba6225c5e9acd31d55fd`
+- **Job 1 (`Verify & Build`, ID: `124651650003`):** **100% green** in 1m 55s (PG 16 Alpine container, 22 real DB integration tests, 439 unit tests, 29 Next.js routes, Hermes bytecode bundle export).
+- **Job 2 (`Build Android Debug APK`, ID: `124652136513`):** **100% green** in 20m 2s (`BUILD SUCCESSFUL in 16m 41s`).
+- **APK Artifact Metadata:**
+  - Artifact Name: `lifeos-app-debug`
+  - Artifact ID: `13057337573`
+  - Zip Archive Size: `44,192,757 bytes` (42.15 MB)
+  - Uncompressed File Size: `137,867,264 bytes` (132 MB)
+  - Relative Path: `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`
+  - Package Identifier: `com.lifeos.app` (versionCode 1, versionName 0.1.0)
+  - Architectures: `x86_64` (emulator) + `arm64-v8a` (hardware)
+  - SHA256 Checksum: `b10bce25c58bed33e0bbdb08a550de0b4a510b531e934ca2bc42c0bea927bddf`
+  - Expiration: `2026-11-14T21:00:54Z`
+
+### Emulator Sideload Readiness
+- Local emulator `LifeOS_Test_API_36_1` verified active via ADB (`emulator-5554`).
+- Step-by-step sideload, reverse proxy (`adb reverse tcp:8081 tcp:8081`), and runtime test procedures documented in `docs/verification/FINAL-ANDROID-APK-BUILD.md`.
+- Automated CI results and local emulator runtime verification remain explicitly distinguished.
+
+### Deliverables Created / Updated
+1. `docs/verification/FINAL-ANDROID-APK-BUILD.md` (Created)
+2. `.github/workflows/ci.yml` (Updated & Verified in CI)
+3. `README.md` (Updated)
+4. `docs/PHASES/ROADMAP.md` (Updated)
+5. `docs/verification/LIFEOS-VERIFY-01-07-FINAL-REPORT.md` (Updated)
+6. `docs/DEVELOPMENT_LOG.md` (Updated)
+
+
 
 
 
