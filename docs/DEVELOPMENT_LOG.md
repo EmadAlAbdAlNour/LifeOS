@@ -1606,3 +1606,36 @@ Reconcile discrepancy between committed baseline migration `0_init/migration.sql
 - `pnpm typecheck`: Monorepo typecheck passed cleanly (8 packages).
 - `pnpm test`: 422/422 unit tests passed.
 - Detailed report written to `docs/verification/TASK-VERIFY-03-PRISMA-SCHEMA-ALIGNMENT.md`.
+
+---
+
+## 2026-10-31: TASK-VERIFY-04 — Genuine Native Android Capability Implementation
+
+### Objective
+Replace mobile TypeScript mock placeholders and in-memory Map implementations with genuine native capabilities: secure native credential storage, real biometric authentication, and local notification scheduling with Android notification channels and English/Arabic bilingual localization.
+
+### Implementation Summary
+- **Native Modules Integrated (`apps/mobile/package.json`)**:
+  - `expo-secure-store` (~58.0.2)
+  - `expo-local-authentication` (~58.0.2)
+  - `expo-notifications` (~58.1.7)
+  - `@react-native-async-storage/async-storage` (2.2.0)
+- **Configuration (`apps/mobile/app.json`)**:
+  - Configured native plugins `"expo-secure-store"`, `"expo-local-authentication"`, `"expo-notifications"`.
+  - Configured Android package name `"com.lifeos.app"`.
+- **Services Implemented**:
+  - `storage.ts`: Encrypted storage via `SecureStore` for `lifeos_access_token` and `lifeos_refresh_token` (`keychainAccessible: AFTER_FIRST_UNLOCK`). Preferences persisted via `AsyncStorage`. Graceful web/memory fallback. `clearAuthTokens()` removes credentials upon logout.
+  - `biometrics.ts`: Real hardware interrogation via `expo-local-authentication` (`hasHardwareAsync`, `isEnrolledAsync`, `supportedAuthenticationTypesAsync`, `authenticateAsync`). Accurate type reporting (`FINGERPRINT`, `FACIAL_RECOGNITION`, `IRIS`, `NONE`) and cancellation handling without raw biometric telemetry (`FR-DATA-002`, `NFR-SEC-002`).
+  - `notifications.ts`: Native Android notification channels (`lifeos-daily-planning` [HIGH], `lifeos-habits` [DEFAULT]), duplicate-preventing daily scheduling, and bilingual English/Arabic localized message payloads.
+- **Testing & Verification**:
+  - Added controllable Vitest mocks in `apps/mobile/test/mocks/` aliased via `vitest.config.mts`.
+  - Authored 17 unit tests in `apps/mobile/test/native-services.test.ts` covering token storage, logout clearance, error fallbacks, biometric availability/cancellation/types, notification channels, scheduling duplicate prevention, and English/Arabic localization.
+  - Executed Android prebuild (`npx expo prebuild --platform android --no-install`) and verified Hermes bytecode export (1296 modules bundled).
+  - Executed local Gradle build against Android SDK (`C:\Users\Emad\AppData\Local\Android\Sdk`) with active Android 16 (API 36) emulator `LifeOS_Test_API_36_1` (`emulator-5554`).
+
+### Verification Results
+- `pnpm test`: 59 test files, 439 tests passed (100% green, +17 tests).
+- `apps/mobile/test/native-services.test.ts`: 17/17 tests passed.
+- Android Hermes export: 1296 modules and 26 assets bundled into 2.9 MB bytecode.
+- Autolinking verified: `expo-secure-store`, `expo-local-authentication`, `expo-notifications` autolinked into Android Gradle toolchain.
+- Detailed report written to `docs/verification/TASK-VERIFY-04-NATIVE-MOBILE-CAPABILITIES.md`.
