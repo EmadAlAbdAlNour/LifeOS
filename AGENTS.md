@@ -131,6 +131,11 @@ This document establishes the mandatory operational guardrails, development rule
 - **Rule**: Whenever an architectural decision, API contract, database schema, or functional behavior is modified, the corresponding documentation (`docs/PROJECT.md`, `docs/REQUIREMENTS.md`, `docs/ADR/`, etc.) must be updated in the same work unit.
 - **Rule**: Record all milestone completions, technical discoveries, and unresolved decisions in `docs/DEVELOPMENT_LOG.md`.
 
+### 6.4 Continuous Integration and Pipeline Hygiene
+- **Rule**: All pull requests and pushes to `main` or verification branches must pass the automated GitHub Actions CI pipeline (`.github/workflows/ci.yml`).
+- **Rule**: CI operates under frozen-lockfile installation (`pnpm install --frozen-lockfile`), validating TypeScript, ESLint, Vitest, Web build, and Android bundle export.
+- **Rule**: CI must maintain minimal read-only permissions (`contents: read`) and zero dependency on remote production credentials or telemetry services.
+
 ---
 
 ## 7. Pre-Implementation Checklist for Agents

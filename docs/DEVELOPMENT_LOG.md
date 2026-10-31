@@ -1513,4 +1513,49 @@ A post-commit completeness audit of commit `e6834cd` identified a functional gap
    - `git diff --check` passed cleanly with 0 whitespace issues.
    - Pre-existing `.gitignore` modification strictly preserved unstaged.
 
+---
 
+## 2026-10-29: Reconciled Commit 61f0dcb — Expo SDK Dependency Alignment
+
+### Objective
+Align Expo SDK dependencies in `apps/mobile/package.json` with the canonical packages recommended by Expo SDK 58 to eliminate version mismatch warnings.
+
+### Key Changes
+- Updated Expo packages (`expo-constants`, `expo-linking`, `expo-router`, `expo-status-bar`, `react-native-safe-area-context`, `react-native-screens`) to match SDK 58 expected versions.
+- Regenerated lockfile via frozen-compliant update.
+
+---
+
+## 2026-10-31: Reconciled Commit 80d367c — Button Text Rendering Warning Fix
+
+### Objective
+Prevent React Native runtime warnings regarding unwrapped raw text nodes in button components across mobile views.
+
+### Key Changes
+- Refactored `apps/mobile/src/components/ui/Button.tsx` to ensure all child nodes are properly rendered within `<Text>` elements.
+- Updated callers across mobile tabs (`finances.tsx`, `habits.tsx`, `index.tsx`, `notes.tsx`, `settings.tsx`, `tasks.tsx`, `goals.tsx`, `projects.tsx`, `Modal.tsx`).
+- Added `apps/mobile/test/button.test.ts` (7 tests covering variants, sizes, icon placement, disabled states, and text wrapping).
+- **Test Suite Result**: 422 tests passed across 58 test files.
+
+---
+
+## 2026-10-31: TASK-VERIFY-01 — GitHub Actions CI Baseline
+
+### Objective
+Establish a reproducible automated Continuous Integration pipeline for the Life OS monorepo.
+
+### Implementation Summary
+- Created `.github/workflows/ci.yml` with triggers on PRs to `main`, pushes to `main` and `chore/lifeos-verify-01-07`, and `workflow_dispatch`.
+- Configured Node.js 24 and pnpm 11.22.0 runner on `ubuntu-latest`.
+- Implemented job steps: checkout, pnpm setup, node setup, `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build:web`, and mobile bundle export (`pnpm --filter @lifeos/mobile exec expo export --platform android`).
+- Added dummy build environment variables for Next.js build isolation (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `RATE_LIMIT_HASH_SECRET`).
+- Enforced `contents: read` permissions and concurrency group controls.
+
+### Verification Results
+- All CI steps executed and verified locally:
+  - `pnpm typecheck`: 8/8 packages passed.
+  - `pnpm lint`: `@lifeos/web` ESLint passed with 0 errors/warnings.
+  - `pnpm test`: 58 test files, 422 tests passed.
+  - `pnpm build:web`: Next.js 16 production build succeeded (29 routes).
+  - Expo export: 1222 modules bundled to Hermes Android bytecode.
+- Detailed report written to `docs/verification/TASK-VERIFY-01-GITHUB-ACTIONS-CI.md`.

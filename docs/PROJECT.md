@@ -38,6 +38,8 @@ The project is structured as a **monorepo** using `pnpm` workspaces and `Turbore
 
 ```
 LifeOS/
+├── .github/
+│   └── workflows/              # GitHub Actions CI workflow (ci.yml)
 ├── apps/
 │   ├── web/                    # Next.js Web Dashboard & Serverless API Routes (/api/*)
 │   └── mobile/                 # React Native + Expo Mobile Application (Android primary)
@@ -248,6 +250,11 @@ With Neon PostgreSQL selected as approved for Phase 4:
 - **Database Sleeping**: Free-tier serverless PostgreSQL providers spin down or pause after periods of inactivity. Route handlers must handle connection pool warm-up gracefully without crashing.
 - **Storage Limits**: Free tiers typically cap storage between 500MB and 1GB. Because Life OS stores structured relational records and text notes without heavy media hosting, this provides ample headroom, but usage must be monitored.
 - **Backup Verification**: The owner must maintain an automated daily `pg_dump` backup script exporting snapshots to secure local storage.
+
+### 6.4 Continuous Integration Architecture
+- **Automated Workflow**: `.github/workflows/ci.yml` runs on GitHub Actions upon pull requests to `main` and pushes to `main` / verification branches.
+- **Verification Gates**: Runs under Node.js 24 and frozen-lockfile `pnpm@11.22.0`, validating full workspace typechecks (`pnpm typecheck`), web linting (`pnpm lint`), Vitest automated tests (`pnpm test`), Next.js 16 production build (`pnpm build:web`), and Expo Android bundle export (`expo export --platform android`).
+- **Security & Privacy**: Zero secrets required for baseline builds; `contents: read` permissions; zero external telemetry or third-party reporting services.
 
 ---
 
