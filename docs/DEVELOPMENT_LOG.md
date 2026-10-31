@@ -1668,3 +1668,34 @@ Align mobile package versions to official Expo SDK 58 release matrix and resolve
 - Hermes export: 1297 modules and 26 assets bundled in 42.4s.
 - Detailed report written to `docs/verification/TASK-VERIFY-05-EXPO-DEPENDENCY-ALIGNMENT.md`.
 
+---
+
+## 2026-10-31: TASK-VERIFY-06 — Isolated Staging Deployment & Runtime Network Privacy Inspection
+
+### Objective
+Establish a verified hosted Vercel Preview environment, audit production database isolation boundaries, and execute a comprehensive runtime and static network privacy verification in accordance with `FR-DATA-002`.
+
+### Implementation Summary
+- **Pre-Deployment Safety Review**:
+  - Verified Vercel CLI authenticated as `emadalabdalnour` under team `emadalabedalnours-projects`.
+  - Confirmed project linkage `.vercel/project.json` pointing to project `lifeos` (`prj_FbgnMNSWOyuIOCgSfLk4h4fCJUIj`).
+  - Verified environment isolation: `lifeos-db` (Neon Free tier) is connected strictly to `production`. Preview has zero environment variables configured.
+  - Inspected `neonctl` CLI status: unauthenticated on host (`Not signed in`). Strictly preserved Production data integrity by refusing to connect Production database credentials to Preview.
+- **Live Vercel Preview Deployment Verification**:
+  - Live Preview deployment verified: `https://lifeos-hmxeny735-emadalabedalnours-projects.vercel.app` (Branch alias: `https://lifeos-git-chore-lifeos-verify-01-07-emadalabedalnours-projects.vercel.app`, Deployment ID: `dpl_9aQRUbidTBFe2arYLNWnTciMPt27`).
+  - Tested `/api/health` via authenticated Vercel bypass token: returns HTTP 200 with JSON envelope `{"status":"unavailable","database":"disconnected","uptime":288}`, confirming proper isolation from production database.
+  - Tested `/login`: renders complete server-side HTML with brand header, bilingual language switch ("العربية"), and theme toggle ("System") with zero third-party assets.
+- **Runtime Network Privacy Audit (`FR-DATA-002`)**:
+  - Inspected live preview HTML payload: 100% of `<script>` and `<link>` tags load from internal `/_next/static/immutable/chunks/*`.
+  - Monorepo package audit: 0 analytics, telemetry, tracking, or crash-reporting dependencies across all 8 workspace packages.
+  - Source code scan: 0 forbidden hostnames across `.ts`, `.tsx`, `.js`, `.jsx`, `.html` files (only referenced as prohibited targets in `apps/web/test/e2e/privacy.spec.ts`).
+  - Mobile network audit: `apiClient` routes strictly to configured API host (`process.env.EXPO_PUBLIC_API_URL` or `10.0.2.2:3000`). Tokens encrypted in Keystore via `expo-secure-store` and cleared upon logout.
+- **Task Status Justification**:
+  - In accordance with Section 6.8, remote database migrations against a hosted Neon staging database are marked BLOCKED pending human provision of isolated staging database credentials during Phase 8.
+
+### Verification Results
+- Vercel Preview deployment: Live and verified (`https://lifeos-hmxeny735-emadalabedalnours-projects.vercel.app`).
+- Zero tracking or telemetry violations (`FR-DATA-002` verified).
+- Detailed report written to `docs/verification/TASK-VERIFY-06-STAGING-PRIVACY.md`.
+
+
