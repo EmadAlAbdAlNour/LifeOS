@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - chore/lifeos-verify-01-07
     tags:
       - 'v*.*.*'
   pull_request:
