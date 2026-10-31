@@ -343,7 +343,7 @@ export default function HomeScreen() {
                   onPress={() => handleQuickHabitCheckIn(habit.id)}
                   accessibilityLabel={`${t('habits.checkIn')} ${habit.title}`}
                 >
-                  ✓ {t('habits.checkIn')}
+                  {`✓ ${t('habits.checkIn')}`}
                 </Button>
               </View>
             </Card>
@@ -384,7 +384,7 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            📋 {t('home.quickTask')}
+            {`📋 ${t('home.quickTask')}`}
           </Button>
 
           <Button
@@ -396,7 +396,7 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            📁 {t('projects.newProject')}
+            {`📁 ${t('projects.newProject')}`}
           </Button>
 
           <Button
@@ -408,7 +408,7 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            🎯 {t('goals.newGoal')}
+            {`🎯 ${t('goals.newGoal')}`}
           </Button>
 
           <Button
@@ -420,7 +420,7 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            💰 {t('home.quickExpense')}
+            {`💰 ${t('home.quickExpense')}`}
           </Button>
 
           <Button
@@ -432,7 +432,7 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            🌱 {t('home.quickHabit')}
+            {`🌱 ${t('home.quickHabit')}`}
           </Button>
 
           <Button
@@ -443,7 +443,7 @@ export default function HomeScreen() {
               router.push('/(tabs)/notes');
             }}
           >
-            📝 {t('home.quickNote')}
+            {`📝 ${t('home.quickNote')}`}
           </Button>
         </View>
       </Modal>

@@ -133,7 +133,7 @@ export default function ProjectsScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('common.back')}
         >
-          {isRTL ? '→' : '←'} {t('common.back')}
+          {`${isRTL ? '→' : '←'} ${t('common.back')}`}
         </Button>
         <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
           {t('projects.title')}
@@ -144,7 +144,7 @@ export default function ProjectsScreen() {
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('projects.newProject')}
         >
-          ＋ {t('common.add')}
+          {`＋ ${t('common.add')}`}
         </Button>
       </View>
 
@@ -278,7 +278,7 @@ export default function ProjectsScreen() {
                       setMilestoneModalVisible(true);
                     }}
                   >
-                    ＋ {t('projects.addMilestone')}
+                    {`＋ ${t('projects.addMilestone')}`}
                   </Button>
                 </View>
               </Card>

@@ -170,7 +170,7 @@ export default function HabitsScreen() {
             onPress={() => setNewModalVisible(true)}
             accessibilityLabel={t('habits.newHabit')}
           >
-            ＋ {t('habits.newHabit')}
+            {`＋ ${t('habits.newHabit')}`}
           </Button>
         </View>
 
@@ -301,7 +301,7 @@ export default function HabitsScreen() {
                       }
                       style={{ flex: 1 }}
                     >
-                      ✓ {t('habits.regularCompletion')}
+                      {`✓ ${t('habits.regularCompletion')}`}
                     </Button>
                   ) : (
                     <>
@@ -313,7 +313,7 @@ export default function HabitsScreen() {
                         }
                         style={{ flex: 1, marginEnd: spacing[2] }}
                       >
-                        🛡️ {t('habits.resisted')}
+                        {`🛡️ ${t('habits.resisted')}`}
                       </Button>
                       <Button
                         variant="outline"
@@ -324,7 +324,7 @@ export default function HabitsScreen() {
                         }}
                         style={{ flex: 1 }}
                       >
-                        🌱 {t('habits.slip')}
+                        {`🌱 ${t('habits.slip')}`}
                       </Button>
                     </>
                   )}

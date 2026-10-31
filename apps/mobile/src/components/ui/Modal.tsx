@@ -50,7 +50,8 @@ export function Modal({ visible, onClose, title, children, testID }: ModalProps)
               ...shadows.lg,
             },
           ]}
-          accessibilityRole="dialog"
+          accessibilityRole={Platform.OS === 'web' ? ('dialog' as any) : undefined}
+          accessibilityViewIsModal
           accessibilityLabel={title}
         >
           {/* Header */}

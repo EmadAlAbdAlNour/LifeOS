@@ -146,7 +146,7 @@ export default function TasksScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('tasks.newTask')}
           >
-            ＋ {t('tasks.newTask')}
+            {`＋ ${t('tasks.newTask')}`}
           </Button>
         </View>
 
@@ -158,7 +158,7 @@ export default function TasksScreen() {
             onPress={() => router.push('/projects')}
             style={{ flex: 1 }}
           >
-            📁 {t('projects.title')}
+            {`📁 ${t('projects.title')}`}
           </Button>
           <Button
             variant="secondary"
@@ -166,7 +166,7 @@ export default function TasksScreen() {
             onPress={() => router.push('/goals')}
             style={{ flex: 1 }}
           >
-            🎯 {t('goals.title')}
+            {`🎯 ${t('goals.title')}`}
           </Button>
         </View>
 

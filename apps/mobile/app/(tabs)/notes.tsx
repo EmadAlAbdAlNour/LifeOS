@@ -140,7 +140,7 @@ export default function NotesScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('notes.newNote')}
           >
-            ＋ {t('notes.newNote')}
+            {`＋ ${t('notes.newNote')}`}
           </Button>
         </View>
 

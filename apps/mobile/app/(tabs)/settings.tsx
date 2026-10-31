@@ -250,7 +250,7 @@ export default function SettingsScreen() {
             {t('settings.dataOwnershipDesc')}
           </Text>
           <Button variant="secondary" size="md" onPress={handleDataExport}>
-            📥 {t('settings.exportData')}
+            {`📥 ${t('settings.exportData')}`}
           </Button>
           {exportSuccessMessage ? (
             <Text
@@ -292,7 +292,7 @@ export default function SettingsScreen() {
             size="md"
             onPress={() => setWipeModalVisible(true)}
           >
-            🗑️ {t('settings.deleteAccount')}
+            {`🗑️ ${t('settings.deleteAccount')}`}
           </Button>
         </Card>
 
@@ -303,7 +303,7 @@ export default function SettingsScreen() {
           onPress={handleLogout}
           style={{ marginTop: spacing[2], marginBottom: spacing[6] }}
         >
-          🚪 {t('nav.logout')}
+          {`🚪 ${t('nav.logout')}`}
         </Button>
       </ScrollView>
 

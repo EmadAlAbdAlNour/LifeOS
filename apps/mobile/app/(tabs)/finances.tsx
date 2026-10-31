@@ -159,7 +159,7 @@ export default function FinancesScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('finances.newTransaction')}
           >
-            ＋ {t('finances.newTransaction')}
+            {`＋ ${t('finances.newTransaction')}`}
           </Button>
         </View>
 

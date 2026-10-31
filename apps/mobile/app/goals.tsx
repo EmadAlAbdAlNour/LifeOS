@@ -141,7 +141,7 @@ export default function GoalsScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('common.back')}
         >
-          {isRTL ? '→' : '←'} {t('common.back')}
+          {`${isRTL ? '→' : '←'} ${t('common.back')}`}
         </Button>
         <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
           {t('goals.title')}
@@ -152,7 +152,7 @@ export default function GoalsScreen() {
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('goals.newGoal')}
         >
-          ＋ {t('common.add')}
+          {`＋ ${t('common.add')}`}
         </Button>
       </View>
 
@@ -288,7 +288,7 @@ export default function GoalsScreen() {
                         setUpdateModalVisible(true);
                       }}
                     >
-                      ✏️ {t('goals.editGoal')}
+                      {`✏️ ${t('goals.editGoal')}`}
                     </Button>
                   </View>
                 ) : null}

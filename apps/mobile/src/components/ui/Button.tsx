@@ -104,7 +104,58 @@ export function Button({
     }
   };
 
-  const label = typeof children === 'string' ? children : accessibilityLabel || 'button';
+  const isTextLike = (node: React.ReactNode): boolean =>
+    typeof node === 'string' || typeof node === 'number';
+
+  const resolveA11yLabel = (): string => {
+    if (accessibilityLabel) return accessibilityLabel;
+    if (isTextLike(children)) return String(children);
+    if (Array.isArray(children)) {
+      const textParts = React.Children.toArray(children).filter(isTextLike);
+      if (textParts.length > 0) {
+        return textParts.join('');
+      }
+    }
+    return 'button';
+  };
+
+  const textStyles: StyleProp<TextStyle> = [
+    styles.text,
+    {
+      color: getTextColor(),
+      fontSize: size === 'sm' ? 14 : size === 'lg' ? 18 : 16,
+      fontWeight: '600',
+    },
+    textStyle,
+  ];
+
+  const renderContent = () => {
+    if (loading) {
+      return <ActivityIndicator color={getTextColor()} size="small" />;
+    }
+
+    if (isTextLike(children)) {
+      return <Text style={textStyles}>{children}</Text>;
+    }
+
+    if (Array.isArray(children)) {
+      const childrenArray = React.Children.toArray(children);
+      const allTextLike = childrenArray.length > 0 && childrenArray.every(isTextLike);
+
+      if (allTextLike) {
+        return <Text style={textStyles}>{children}</Text>;
+      }
+
+      return React.Children.map(children, (child) => {
+        if (isTextLike(child)) {
+          return <Text style={textStyles}>{child}</Text>;
+        }
+        return child;
+      });
+    }
+
+    return children;
+  };
 
   return (
     <Pressable
@@ -112,30 +163,12 @@ export function Button({
       disabled={disabled || loading}
       style={({ pressed }) => [getContainerStyle(pressed), style]}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel || label}
+      accessibilityLabel={resolveA11yLabel()}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       testID={testID}
     >
-      {loading ? (
-        <ActivityIndicator color={getTextColor()} size="small" />
-      ) : typeof children === 'string' ? (
-        <Text
-          style={[
-            styles.text,
-            {
-              color: getTextColor(),
-              fontSize: size === 'sm' ? 14 : size === 'lg' ? 18 : 16,
-              fontWeight: '600',
-            },
-            textStyle,
-          ]}
-        >
-          {children}
-        </Text>
-      ) : (
-        children
-      )}
+      {renderContent()}
     </Pressable>
   );
 }
