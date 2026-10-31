@@ -6,9 +6,9 @@ import { Platform } from 'react-native';
 import { storage } from '../src/services/storage';
 import { biometricService } from '../src/services/biometrics';
 import { notificationService } from '../src/services/notifications';
-import { mockSecureStore } from 'expo-secure-store';
-import { mockLocalAuth, AuthenticationType } from 'expo-local-authentication';
-import { mockNotifications } from 'expo-notifications';
+import { mockSecureStore } from './mocks/expo-secure-store';
+import { mockLocalAuth, AuthenticationType } from './mocks/expo-local-authentication';
+import { mockNotifications } from './mocks/expo-notifications';
 
 const originalPlatform = Platform.OS;
 
@@ -163,7 +163,7 @@ describe('Genuine Native Mobile Capabilities', () => {
       await notificationService.rescheduleAll();
       expect(mockNotifications.scheduled.length).toBe(2);
 
-      const scheduledIds = mockNotifications.scheduled.map((s) => s.identifier);
+      const scheduledIds = mockNotifications.scheduled.map((s: any) => s.identifier);
       expect(scheduledIds).toContain('reminder-daily-planning');
       expect(scheduledIds).toContain('reminder-evening-habits');
 

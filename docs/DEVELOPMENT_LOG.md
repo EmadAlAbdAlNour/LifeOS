@@ -1639,3 +1639,32 @@ Replace mobile TypeScript mock placeholders and in-memory Map implementations wi
 - Android Hermes export: 1296 modules and 26 assets bundled into 2.9 MB bytecode.
 - Autolinking verified: `expo-secure-store`, `expo-local-authentication`, `expo-notifications` autolinked into Android Gradle toolchain.
 - Detailed report written to `docs/verification/TASK-VERIFY-04-NATIVE-MOBILE-CAPABILITIES.md`.
+
+---
+
+## 2026-10-31: TASK-VERIFY-05 — Expo SDK Dependency Alignment
+
+### Objective
+Align mobile package versions to official Expo SDK 58 release matrix and resolve version mismatch warnings flagged by `expo-doctor` and `expo install --check`.
+
+### Implementation Summary
+- **Aligned Dependencies (`apps/mobile/package.json`)**:
+  - `expo`: `~58.0.21` -> `~58.0.22`
+  - `expo-router`: `~58.0.28` -> `~58.0.29`
+  - `react-native-screens`: `~4.30.0` -> `~4.30.1`
+- **Updated Workspace Policy (`pnpm-workspace.yaml`)**:
+  - Added official Expo SDK 58 patch versions to `minimumReleaseAgeExclude` filter to allow clean pnpm resolution without registry release age blocks.
+- **Regenerated Lockfile**: Executed `pnpm install` ensuring frozen lockfile parity.
+- **Verified Tooling & Toolchain**:
+  - `npx expo install --check` returned `Dependencies are up to date` (0 mismatches).
+  - `npx expo-doctor` verified that all package version mismatch warnings are resolved.
+  - Tested Hermes bytecode export (`pnpm --filter @lifeos/mobile exec expo export --platform android`): 1297 modules bundled cleanly into 2.9 MB bytecode.
+  - Documented Windows host limitation with CMake 3.22.1 `ninja.exe` DLL initialization failure (`0xc0000142`) during C++ compilation in local Gradle.
+
+### Verification Results
+- `expo install --check`: Clean ("Dependencies are up to date").
+- `pnpm typecheck`: 7/7 workspace packages passed cleanly (0 errors).
+- `pnpm test`: 59 test files, 439 tests passed (100% green).
+- Hermes export: 1297 modules and 26 assets bundled in 42.4s.
+- Detailed report written to `docs/verification/TASK-VERIFY-05-EXPO-DEPENDENCY-ALIGNMENT.md`.
+

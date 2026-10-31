@@ -12,6 +12,8 @@ if (Platform.OS !== 'web' && typeof Notifications.setNotificationHandler === 'fu
       shouldShowAlert: true,
       shouldPlaySound: true,
       shouldSetBadge: false,
+      shouldShowBanner: true,
+      shouldShowList: true,
     }),
   });
 }
