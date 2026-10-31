@@ -57,7 +57,7 @@ LifeOS/
     └── skills/                 # Evaluated agent skills (Installed in Phase 0.5)
 ```
 
-> **Note on Monorepo Structure**: The directory structure above is implemented via pnpm workspaces and Turborepo. Shared contracts and validation were established in Phase 2; design tokens and UI prototypes were completed in Phase 3; database schema, authentication foundation, and api-client are active in Phase 4.
+> **Note on Monorepo Structure**: The directory structure above is implemented via pnpm workspaces and Turborepo. Shared contracts and validation were established in Phase 2; design tokens and UI prototypes were completed in Phase 3; database schema, authentication foundation, and api-client were completed in Phase 4; core backend modules and PostgreSQL integration were verified in Phase 5; the web dashboard was verified in Phase 6; and mobile client foundation with genuine native Android OS integrations was verified in Phase 7. Phase 8 (Production Deployment & Operations) is currently Not Started.
 
 ### 2.1 Sharing Strategy: Shared vs. Platform-Specific Code
 
@@ -231,7 +231,6 @@ The repository includes `.agents/skills/` designed to house design instructions 
 | Component | Target Provider | Operational Role | Constraints & Free-Tier Characteristics |
 | :--- | :--- | :--- | :--- |
 | **Web Dashboard & API** | **Vercel Hobby** | Hosts Next.js frontend and serverless API route handlers | Free hobby tier; platform execution ceiling configurable up to 300s under Vercel Fluid Compute (per official documentation, October 2026); non-guaranteed engineering target $<200$ms. |
-| **Web Dashboard & API** | **Vercel Hobby** | Hosts Next.js frontend and serverless API route handlers | Free hobby tier; platform execution ceiling configurable up to 300s under Vercel Fluid Compute (per official documentation, October 2026); non-guaranteed engineering target $<200$ms. |
 | **Managed Database** | **Neon PostgreSQL** | Dedicated managed PostgreSQL with transaction connection pooler | Selected provider; runtime queries use pooled connection (`DATABASE_URL`); migrations use direct unpooled connection (`DIRECT_URL` / `DATABASE_URL_UNPOOLED`); Prisma ORM v7 with `@prisma/adapter-neon`. |
 | **Mobile Client** | **Expo / EAS** | Android application distribution and builds | Free EAS build allowance (30 builds/month) or unlimited local Android Studio builds on Windows. |
 | **Self-Hosted Fallback** | **Local Docker** | Complete self-contained backup environment | `docker-compose.yml` running local PostgreSQL 16 instance on personal hardware with zero vendor dependency. |
@@ -253,8 +252,13 @@ With Neon PostgreSQL selected as approved for Phase 4:
 
 ### 6.4 Continuous Integration Architecture
 - **Automated Workflow**: `.github/workflows/ci.yml` runs on GitHub Actions upon pull requests to `main` and pushes to `main` / verification branches.
-- **Verification Gates**: Runs under Node.js 24 and frozen-lockfile `pnpm@11.22.0`, validating full workspace typechecks (`pnpm typecheck`), web linting (`pnpm lint`), Vitest automated tests (`pnpm test`), Next.js 16 production build (`pnpm build:web`), and Expo Android bundle export (`expo export --platform android`).
+- **Verification Gates**: Runs under Node.js 24 and frozen-lockfile `pnpm@11.22.0` with an ephemeral PostgreSQL 16 service container, validating full workspace typechecks (`pnpm typecheck`), web linting (`pnpm lint`), Vitest automated tests (`pnpm test`, 439 tests), real PostgreSQL integration tests (`pnpm test:integration:db`, 22 tests), Next.js 16 production build (`pnpm build:web`), and Expo Android bundle export (`expo export --platform android`).
 - **Security & Privacy**: Zero secrets required for baseline builds; `contents: read` permissions; zero external telemetry or third-party reporting services.
+
+### 6.5 Hosted Staging Verification Architecture
+- **Vercel Preview**: Every push to verification branches triggers an automated Vercel Preview deployment (`https://lifeos-*.vercel.app`).
+- **Strict Environment Isolation**: Production credentials and databases are never exposed or shared with Preview deployments. Preview operates with isolated secrets (`DATABASE_URL`, `JWT_SECRET`, etc.).
+- **Zero-Telemetry Policy (`FR-DATA-002`)**: Both web and mobile clients enforce zero tracking, zero analytics SDKs, and zero external crash reporting.
 
 ---
 

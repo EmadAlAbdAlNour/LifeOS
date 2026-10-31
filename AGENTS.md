@@ -136,6 +136,23 @@ This document establishes the mandatory operational guardrails, development rule
 - **Rule**: CI operates under frozen-lockfile installation (`pnpm install --frozen-lockfile`), validating TypeScript, ESLint, Vitest, Web build, and Android bundle export.
 - **Rule**: CI must maintain minimal read-only permissions (`contents: read`) and zero dependency on remote production credentials or telemetry services.
 
+### 6.5 Safe Disposable Database & Integration Testing
+- **Rule**: Real PostgreSQL integration tests must be executed via `pnpm test:integration:db` using `vitest.integration.config.mts`.
+- **Safety Guard**: All integration test runs MUST invoke `assertSafeTestDatabaseUrl()` (`packages/database/test/integration/safety-guard.ts`). Tests are strictly forbidden from executing against any database that is not on a local loopback (`127.0.0.1` or `localhost`) or whose database name does not contain `test`.
+- **Production & Staging Protection**: Never point database integration tests or destructive wipe workflows (`POST /api/data/wipe`) to remote Staging or Production databases.
+
+### 6.6 Native Mobile Platform Boundaries & Genuine Integrations
+- **Rule**: Mobile services in `apps/mobile/src/services/` must utilize genuine native modules:
+  - `expo-secure-store` for sensitive authentication credentials (encrypted in Android Keystore).
+  - `@react-native-async-storage/async-storage` for non-sensitive user preferences.
+  - `expo-local-authentication` for real hardware biometric prompts without storing biometric telemetry.
+  - `expo-notifications` for local Android notification channels (`lifeos-daily-planning`, `lifeos-habits`) with localized bilingual strings.
+- **Dependency Guardrail**: All mobile dependencies must strictly adhere to the Expo SDK 58 compatibility matrix. Verify compatibility via `npx expo install --check` and `npx expo-doctor`.
+
+### 6.7 Zero-Telemetry Privacy & Environment Isolation (`FR-DATA-002`)
+- **Prohibition**: Introducing Google Analytics, Mixpanel, PostHog, Segment, Sentry, Datadog, LogRocket, session replays, behavioral tracking, or external crash reporters is strictly prohibited.
+- **Environment Isolation**: Staging and Preview environments must maintain completely isolated credentials from Production. Never connect Production databases or copy Production data into Preview or Staging deployments.
+
 ---
 
 ## 7. Pre-Implementation Checklist for Agents
@@ -144,7 +161,7 @@ Before implementing code in any future phase, an agent must verify:
 - [ ] Have I thoroughly read `docs/PROJECT.md` and `docs/REQUIREMENTS.md`?
 - [ ] Does this task belong to the currently approved Phase according to `docs/PHASES/ROADMAP.md`?
 - [ ] Are all dependencies of this phase satisfied?
-- [ ] Does my implementation avoid AI services, paid APIs, and microservices?
+- [ ] Does my implementation avoid AI services, paid APIs, telemetry, and microservices?
 - [ ] Are API routes structured to execute within Vercel Hobby execution limits (stateless, sub-200ms target)?
 - [ ] Are all monetary operations using `Prisma.Decimal` and tagged with `USD`, `EGP`, or `SYP` (New Syrian Pound only, no old denomination logic) without cross-currency mixing?
 - [ ] Does this UI work support both English (LTR) and Arabic (RTL)?
@@ -152,6 +169,7 @@ Before implementing code in any future phase, an agent must verify:
 - [ ] Are all user-facing strings abstracted into localization files?
 - [ ] Does this UI work adhere to the web/mobile platform boundaries (`animate` for web, `animate-expo` for Expo, `apple-design` principles only on mobile, no unauthorized dependencies)?
 - [ ] Are database operations routed through the backend API with Prisma migrations?
+- [ ] Are integration tests executed strictly against verified local disposable databases (`pnpm test:integration:db`)?
 - [ ] Have I written and executed automated tests to verify my work?
 - [ ] Have I recorded my activities and any open decisions in `docs/DEVELOPMENT_LOG.md`?
 
