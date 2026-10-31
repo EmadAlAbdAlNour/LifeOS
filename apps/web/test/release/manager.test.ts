@@ -113,4 +113,18 @@ describe('Vercel Blob Release Manager', () => {
     expect(result.kept).toBe(3);
     expect(result.deleted).toEqual(['https://blob.example.com/0.apk']);
   });
+
+  it('fetches manifest using public base URL when token is absent', async () => {
+    const originalEnv = process.env.NEXT_PUBLIC_BLOB_BASE_URL;
+    process.env.NEXT_PUBLIC_BLOB_BASE_URL = 'https://0v7yogr9wx921qpo.public.blob.vercel-storage.com';
+
+    try {
+      const manifest = await getReleasesManifest();
+      expect(manifest.latest).toBeDefined();
+      expect(manifest.latest?.version).toBe('0.1.0');
+      expect(manifest.latest?.fileName).toContain('lifeos-v0.1.0');
+    } finally {
+      process.env.NEXT_PUBLIC_BLOB_BASE_URL = originalEnv;
+    }
+  });
 });

@@ -41,47 +41,57 @@ function getBlobToken(token?: string): string {
 export async function getReleasesManifest(token?: string): Promise<ReleasesManifest> {
   const resolvedToken = token || process.env.BLOB_READ_WRITE_TOKEN;
 
-  try {
-    // Search for existing releases.json in Blob
-    const { blobs } = await list({
-      prefix: RELEASES_MANIFEST_PATH,
-      limit: 1,
-      token: resolvedToken,
-    });
+  // 1. If a token is provided or configured, query via @vercel/blob list()
+  if (resolvedToken) {
+    try {
+      const { blobs } = await list({
+        prefix: RELEASES_MANIFEST_PATH,
+        limit: 1,
+        token: resolvedToken,
+      });
 
-    const manifestBlob = blobs.find((b) => b.pathname === RELEASES_MANIFEST_PATH);
-    if (!manifestBlob) {
-      return {
-        latest: null,
-        releases: [],
-        updatedAt: new Date().toISOString(),
-      };
+      const manifestBlob = blobs.find((b) => b.pathname === RELEASES_MANIFEST_PATH);
+      if (manifestBlob) {
+        const response = await fetch(manifestBlob.url, { cache: 'no-store' });
+        if (response.ok) {
+          const data = (await response.json()) as Partial<ReleasesManifest>;
+          return {
+            latest: data.latest || null,
+            releases: Array.isArray(data.releases) ? data.releases : [],
+            updatedAt: data.updatedAt || new Date().toISOString(),
+          };
+        }
+      }
+    } catch {
+      // Fall through to public URL check
     }
-
-    // Direct HTTP GET to public blob URL
-    const response = await fetch(manifestBlob.url, { cache: 'no-store' });
-    if (!response.ok) {
-      return {
-        latest: null,
-        releases: [],
-        updatedAt: new Date().toISOString(),
-      };
-    }
-
-    const data = (await response.json()) as Partial<ReleasesManifest>;
-    return {
-      latest: data.latest || null,
-      releases: Array.isArray(data.releases) ? data.releases : [],
-      updatedAt: data.updatedAt || new Date().toISOString(),
-    };
-  } catch {
-    // If Blob is empty or token is not yet configured, return empty manifest
-    return {
-      latest: null,
-      releases: [],
-      updatedAt: new Date().toISOString(),
-    };
   }
+
+  // 2. If token is not provided or list failed, check public blob base URL
+  const publicBaseUrl = process.env.NEXT_PUBLIC_BLOB_BASE_URL || process.env.BLOB_BASE_URL;
+  if (publicBaseUrl) {
+    try {
+      const trimmed = publicBaseUrl.replace(/\/+$/, '');
+      const response = await fetch(`${trimmed}/${RELEASES_MANIFEST_PATH}`, { cache: 'no-store' });
+      if (response.ok) {
+        const data = (await response.json()) as Partial<ReleasesManifest>;
+        return {
+          latest: data.latest || null,
+          releases: Array.isArray(data.releases) ? data.releases : [],
+          updatedAt: data.updatedAt || new Date().toISOString(),
+        };
+      }
+    } catch {
+      // Fall through to empty manifest
+    }
+  }
+
+  // 3. Fallback to empty manifest
+  return {
+    latest: null,
+    releases: [],
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 /**
