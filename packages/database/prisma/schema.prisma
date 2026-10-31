@@ -353,7 +353,7 @@ model Note {
   userId              String    @map("user_id")
   title               String
   content             String    @db.Text
-  tags                String[]
+  tags                String[]  @default([])
   taskId              String?   @map("task_id")
   projectId           String?   @map("project_id")
   goalId              String?   @map("goal_id")

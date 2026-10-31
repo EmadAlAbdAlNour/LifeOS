@@ -1585,3 +1585,24 @@ Replace mocked database unit tests with genuine integration tests against an iso
   - Compound unique constraint verified: `(parentTaskId, dueDate)`.
   - Transaction rollback verified: zero partial data on failure.
 - Detailed report written to `docs/verification/TASK-VERIFY-02-POSTGRES-INTEGRATION.md`.
+
+---
+
+## 2026-10-31: TASK-VERIFY-03 — Prisma Schema and Migration Alignment
+
+### Objective
+Reconcile discrepancy between committed baseline migration `0_init/migration.sql` (`"tags" TEXT[] DEFAULT ARRAY[]::TEXT[]`) and `packages/database/prisma/schema.prisma` (`tags String[]`).
+
+### Implementation Summary
+- Verified discrepancy via `prisma migrate diff --from-schema prisma/schema.prisma --to-config-datasource`.
+- Updated `schema.prisma` to declare `tags String[] @default([])` on the `Note` model.
+- Verified that `prisma migrate diff` returned `No difference detected.`, proving 100% agreement with the baseline migration without requiring new SQL migrations.
+- Regenerated Prisma Client v7.10.1 (`pnpm --filter @lifeos/database exec prisma generate`).
+- Added database integration tests in `packages/database/test/integration/postgres.integration.test.ts` verifying omitted tags default, explicit empty arrays, and populated arrays.
+
+### Verification Results
+- `prisma migrate diff`: Clean output (`No difference detected.`).
+- `pnpm test:integration:db`: 22/22 tests passed (including 2 new tags tests).
+- `pnpm typecheck`: Monorepo typecheck passed cleanly (8 packages).
+- `pnpm test`: 422/422 unit tests passed.
+- Detailed report written to `docs/verification/TASK-VERIFY-03-PRISMA-SCHEMA-ALIGNMENT.md`.

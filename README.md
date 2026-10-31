@@ -126,8 +126,8 @@ graph TD
 > - **Active Verification & Infrastructure Work Order**:
 >   - `TASK-VERIFY-01`: GitHub Actions CI Baseline (Complete).
 >   - `TASK-VERIFY-02`: Real PostgreSQL Integration & Cascade Testing (Complete).
->   - `TASK-VERIFY-03`: Prisma Schema and Migration Alignment (In Progress).
->   - `TASK-VERIFY-04`: Genuine Native Android Capability Implementation (Pending).
+>   - `TASK-VERIFY-03`: Prisma Schema and Migration Alignment (Complete).
+>   - `TASK-VERIFY-04`: Genuine Native Android Capability Implementation (In Progress).
 >   - `TASK-VERIFY-05`: Expo SDK Dependency Alignment (Pending).
 >   - `TASK-VERIFY-06`: Isolated Staging Deployment & Runtime Network Privacy Inspection (Pending).
 >   - `TASK-VERIFY-07`: Complete Documentation Reconciliation & Final Report (Pending).

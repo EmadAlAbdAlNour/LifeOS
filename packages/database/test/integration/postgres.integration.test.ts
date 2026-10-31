@@ -230,6 +230,43 @@ describe('Real PostgreSQL Integration & Relational Cascade Suite', () => {
         })
       ).rejects.toThrow();
     });
+
+    it('defaults tags to an empty array when omitted during creation', async () => {
+      const noteWithoutTags = await db.note.create({
+        data: {
+          userId,
+          title: 'Note Without Tags',
+          content: 'No tags specified.',
+        },
+      });
+      expect(noteWithoutTags.tags).toEqual([]);
+
+      // Verify in raw PostgreSQL query as well
+      const rawRows: any[] = await db.$queryRaw`SELECT tags FROM notes WHERE id = ${noteWithoutTags.id}::text`;
+      expect(rawRows[0].tags).toEqual([]);
+    });
+
+    it('stores explicit empty and populated string arrays for tags', async () => {
+      const emptyArrayNote = await db.note.create({
+        data: {
+          userId,
+          title: 'Empty Array Note',
+          content: 'Explicit empty tags.',
+          tags: [],
+        },
+      });
+      expect(emptyArrayNote.tags).toEqual([]);
+
+      const populatedNote = await db.note.create({
+        data: {
+          userId,
+          title: 'Populated Note',
+          content: 'Multiple tags.',
+          tags: ['alpha', 'beta', 'gamma'],
+        },
+      });
+      expect(populatedNote.tags).toEqual(['alpha', 'beta', 'gamma']);
+    });
   });
 
   describe('Verification E — Recurring Task Compound Uniqueness', () => {
