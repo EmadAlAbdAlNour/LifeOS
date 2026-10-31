@@ -371,5 +371,35 @@
       "passwordLength": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match"
     }
+  },
+  "download": {
+    "pageTitle": "Download Life OS for Android",
+    "pageSubtitle": "The private, deterministic personal management operating system for your mobile device.",
+    "badge": "Native Android APK",
+    "downloadApk": "Download APK",
+    "version": "Version",
+    "build": "Build",
+    "releaseDate": "Released",
+    "fileSize": "File Size",
+    "minAndroid": "Requires Android 8.0+ (API 26+)",
+    "targetAndroid": "Target SDK: Android 15 (API 35)",
+    "architectures": "Architectures: ARM64-v8a & x86_64",
+    "sha256": "SHA-256 Checksum",
+    "copyChecksum": "Copy Checksum",
+    "checksumCopied": "Copied to clipboard!",
+    "releaseNotes": "Release Notes",
+    "howToVerify": "How to Verify the Download",
+    "verifyTerminal": "Verify the SHA-256 checksum in your terminal before installing:",
+    "verifyWindows": "PowerShell (Windows):",
+    "verifyLinux": "Linux / macOS:",
+    "installationTitle": "Manual APK Installation",
+    "installationStep1": "1. Download the APK file directly to your Android device.",
+    "installationStep2": "2. Open the downloaded file in your browser or Files app.",
+    "installationStep3": "3. If prompted, allow 'Install unknown apps' for your browser or file manager.",
+    "installationStep4": "4. Follow the on-screen prompts to complete the installation.",
+    "noReleasesTitle": "No Public Releases Available",
+    "noReleasesDesc": "A new release has not been published to the distribution channel yet. Please check back shortly or run the build workflow.",
+    "backHome": "Back to Home",
+    "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private."
   }
 }

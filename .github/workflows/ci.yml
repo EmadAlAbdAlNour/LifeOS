@@ -5,10 +5,26 @@ on:
     branches:
       - main
       - chore/lifeos-verify-01-07
+    tags:
+      - 'v*.*.*'
   pull_request:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish APK to Vercel Blob distribution storage'
+        required: false
+        type: boolean
+        default: false
+      version:
+        description: 'Override release version (default: from package.json)'
+        required: false
+        type: string
+      release_notes:
+        description: 'Custom release notes for this build'
+        required: false
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -90,6 +106,8 @@ jobs:
     name: Build Android Debug APK
     runs-on: ubuntu-latest
     needs: verify
+    outputs:
+      apk_sha256: ${{ steps.apk-meta.outputs.sha256 }}
 
     steps:
       - name: Free disk space on runner
@@ -136,6 +154,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace -PreactNativeArchitectures=x86_64,arm64-v8a -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
 
       - name: Verify APK output and metadata
+        id: apk-meta
         run: |
           APK_PATH="apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -f "$APK_PATH" ]; then
@@ -145,7 +164,9 @@ jobs:
           echo "=== APK Successfully Built ==="
           echo "Path: $APK_PATH"
           ls -lh "$APK_PATH"
-          sha256sum "$APK_PATH"
+          SHA=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+          echo "SHA256: $SHA"
           
           # Inspect package identifier and version from APK badging if aapt is available
           BUILD_TOOLS_DIR=$(ls -d /usr/local/lib/android/sdk/build-tools/* 2>/dev/null | sort -V | tail -n 1)
@@ -161,4 +182,86 @@ jobs:
           path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
           if-no-files-found: error
+
+  publish-release:
+    name: Publish Android Release to Vercel Blob
+    runs-on: ubuntu-latest
+    needs: [verify, android-build]
+    if: |
+      always() &&
+      needs.verify.result == 'success' &&
+      needs.android-build.result == 'success' &&
+      (
+        (github.event_name == 'workflow_dispatch' && inputs.publish_release == true) ||
+        startsWith(github.ref, 'refs/tags/v')
+      )
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download built APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lifeos-app-debug
+          path: download-artifact
+
+      - name: Check secret availability
+        run: |
+          if [ -z "${{ secrets.BLOB_READ_WRITE_TOKEN }}" ]; then
+            echo "::error::BLOB_READ_WRITE_TOKEN secret is not set in GitHub repository secrets."
+            echo "To publish releases, please configure BLOB_READ_WRITE_TOKEN in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Publish Release to Vercel Blob
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          EXPECTED_SHA256: ${{ needs.android-build.outputs.apk_sha256 }}
+        run: |
+          APK_FILE=$(find download-artifact -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "::error::No APK found in downloaded artifact"
+            exit 1
+          fi
+          
+          # Determine version: input override, tag name, or package.json
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ] && [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            VERSION=$(node -p "require('./package.json').version || '0.1.0'")
+          fi
+
+          RELEASE_NOTES="${{ inputs.release_notes }}"
+          if [ -z "$RELEASE_NOTES" ]; then
+            RELEASE_NOTES="Automated production build for commit ${{ github.sha }} (Run #${{ github.run_number }})"
+          fi
+
+          echo "Publishing version: $VERSION"
+          echo "APK Path: $APK_FILE"
+          echo "Run Number: ${{ github.run_number }}"
+          
+          node scripts/publish-release.mjs \
+            --apk-path "$APK_FILE" \
+            --version "$VERSION" \
+            --build-number "${{ github.run_number }}" \
+            --commit-sha "${{ github.sha }}" \
+            --commit-message "${{ github.event.head_commit.message || 'Automated release publish' }}" \
+            --release-notes "$RELEASE_NOTES" \
+            --expected-sha256 "$EXPECTED_SHA256"
 

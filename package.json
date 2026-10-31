@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
+    "@vercel/blob": "^2.8.2",
     "@vitest/coverage-v8": "5.0.5",
     "turbo": "^2.11.10",
     "typescript": "~6.0.3",

@@ -16,6 +16,7 @@
     "@lifeos/database": "workspace:*",
     "@lifeos/design-tokens": "workspace:*",
     "@lifeos/validation": "workspace:*",
+    "@vercel/blob": "^2.8.2",
     "bcrypt": "^6.0.0",
     "jose": "^6.2.13",
     "next": "16.4.3",
