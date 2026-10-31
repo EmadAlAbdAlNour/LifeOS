@@ -113,7 +113,8 @@ graph TD
 >   - **Domain Logic**: Schedule-anchored recurring tasks; dynamic project progress and milestone metrics; non-punitive habit check-ins and neutral slip reflections with mandatory bilingual medical disclaimer; strict multi-currency isolation for `USD`, `EGP`, and New `SYP` (exact decimal math, no cross-currency mixing, zero old-denomination logic); safe Markdown editing and sanitization; full JSON data export (`FR-DATA-001`) and protected account erasure confirmation workflow (`FR-DATA-003`).
 >   - **Security, Auth & Interception**: Next.js 16 request interceptor (`apps/web/src/proxy.ts`), HttpOnly/SameSite cookie session handling, and server-side authorization enforcement on all API routes.
 > - **Verification Evidence & Test Distinctions**:
->   - **Continuous Integration**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) runs on push and pull requests, verifying frozen-lockfile installation, TypeScript, linting, Vitest suite, web production build, and Android bundle export.
+>   - **Continuous Integration**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) runs on push and pull requests with an ephemeral PostgreSQL 16 container, verifying frozen-lockfile installation, migration deployment, real database integration tests, TypeScript, linting, Vitest suite, web production build, and Android bundle export.
+>   - **Real PostgreSQL Integration Suite**: 20 passing tests across 7 test suites (`pnpm test:integration:db`), verifying multi-connection persistence, cascading account erasure across all 16 user tables, foreign-key cascade & SetNull integrity, single-parent and currency check constraints, compound recurring task uniqueness, and transaction rollback.
 >   - **Unit & Route-Handler Test Suite**: 422 passing tests across 58 test files (100% green via `pnpm test`), executed across shared packages, web route handlers, and mobile client components.
 >   - **Playwright Browser Suite**: 35 passing automated browser tests across 5 spec files (`pnpm --filter @lifeos/web test:e2e`).
 >   - **API Parity Level**: All 37 API route handlers and supported HTTP methods compile cleanly and map to `@lifeos/api-client` methods with static type safety.
@@ -124,8 +125,8 @@ graph TD
 >   - **Privacy Verification (`FR-DATA-002`)**: Static audit confirms zero tracking SDKs, telemetry, or external crash reporters.
 > - **Active Verification & Infrastructure Work Order**:
 >   - `TASK-VERIFY-01`: GitHub Actions CI Baseline (Complete).
->   - `TASK-VERIFY-02`: Real PostgreSQL Integration & Cascade Testing (In Progress).
->   - `TASK-VERIFY-03`: Prisma Schema and Migration Alignment (Pending).
+>   - `TASK-VERIFY-02`: Real PostgreSQL Integration & Cascade Testing (Complete).
+>   - `TASK-VERIFY-03`: Prisma Schema and Migration Alignment (In Progress).
 >   - `TASK-VERIFY-04`: Genuine Native Android Capability Implementation (Pending).
 >   - `TASK-VERIFY-05`: Expo SDK Dependency Alignment (Pending).
 >   - `TASK-VERIFY-06`: Isolated Staging Deployment & Runtime Network Privacy Inspection (Pending).

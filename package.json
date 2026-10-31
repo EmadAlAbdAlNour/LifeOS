@@ -12,6 +12,7 @@
     "lint:web": "pnpm --filter @lifeos/web lint",
     "typecheck": "turbo run typecheck",
     "test": "vitest run",
+    "test:integration:db": "vitest run --config vitest.integration.config.mts",
     "test:e2e": "pnpm --filter @lifeos/web test:e2e"
   },
   "devDependencies": {

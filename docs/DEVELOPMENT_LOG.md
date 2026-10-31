@@ -1559,3 +1559,29 @@ Establish a reproducible automated Continuous Integration pipeline for the Life 
   - `pnpm build:web`: Next.js 16 production build succeeded (29 routes).
   - Expo export: 1222 modules bundled to Hermes Android bytecode.
 - Detailed report written to `docs/verification/TASK-VERIFY-01-GITHUB-ACTIONS-CI.md`.
+
+---
+
+## 2026-10-31: TASK-VERIFY-02 — Real PostgreSQL Integration & Account-Erasure Cascade Testing
+
+### Objective
+Replace mocked database unit tests with genuine integration tests against an isolated, disposable PostgreSQL instance, verifying multi-connection persistence, account erasure cascades across all user-owned domain models, foreign-key cascade integrity, check constraints, and compound unique indexes.
+
+### Implementation Summary
+- Initialized isolated PostgreSQL cluster on loopback port `55432` (`$env:TEMP\lifeos_test_db`) with disposable database `lifeos_test`.
+- Applied committed migration history (`packages/database/prisma/migrations/0_init/migration.sql`) via `prisma migrate deploy`, creating 18 domain/system tables.
+- Implemented `assertSafeDisposableDatabaseUrl` safety guard (`packages/database/test/integration/safety-guard.ts`) to fail closed on any non-local, non-disposable target.
+- Created `vitest.integration.config.mts` and root script `"test:integration:db"`.
+- Authored comprehensive test suite `packages/database/test/integration/postgres.integration.test.ts` covering 20 tests.
+- Updated `.github/workflows/ci.yml` to include `postgres:16-alpine` service container, health checks, automatic migration deployment, and integration test execution.
+
+### Verification Results
+- `pnpm test:integration:db`: 20/20 tests passed (100% green).
+  - Persistence verified across independent Prisma instances.
+  - Full account wipe (`POST /api/data/wipe`) verified: target user and rows in all 16 user-owned tables reduced to 0; control user data preserved.
+  - Cascade deletions verified in PostgreSQL: task checklist & child recurring tasks, project milestones, goal milestones, habit schedules & records.
+  - Note detachment verified: `taskId` reset to `NULL` upon task deletion without note deletion (`ON DELETE SET NULL`).
+  - Database check constraints verified: `check_note_single_parent`, `check_transaction_currency`, `check_transaction_amount_positive`.
+  - Compound unique constraint verified: `(parentTaskId, dueDate)`.
+  - Transaction rollback verified: zero partial data on failure.
+- Detailed report written to `docs/verification/TASK-VERIFY-02-POSTGRES-INTEGRATION.md`.

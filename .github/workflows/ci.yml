@@ -21,6 +21,21 @@ jobs:
   verify:
     name: Verify & Build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: lifeos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,20 +54,32 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Deploy Prisma migrations to ephemeral test database
+        run: pnpm --filter @lifeos/database exec prisma migrate deploy
+        env:
+          DATABASE_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+          DIRECT_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+
+      - name: Run real PostgreSQL integration tests
+        run: pnpm test:integration:db
+        env:
+          DATABASE_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+          DIRECT_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Lint web application
         run: pnpm lint
 
-      - name: Run unit and integration tests
+      - name: Run unit and route tests
         run: pnpm test
 
       - name: Build web application
         run: pnpm build:web
         env:
-          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/dummy"
-          DIRECT_URL: "postgresql://postgres:postgres@localhost:5432/dummy"
+          DATABASE_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+          DIRECT_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
           JWT_SECRET: "ci-dummy-jwt-secret-at-least-32-characters-long"
           RATE_LIMIT_HASH_SECRET: "ci-dummy-rate-limit-hash-secret-32-chars"
 
