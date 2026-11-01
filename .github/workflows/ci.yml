@@ -102,7 +102,7 @@ jobs:
         run: pnpm --filter @lifeos/mobile exec expo export --platform android
 
   android-build:
-    name: Build Android Debug APK
+    name: Build Android Release APK
     runs-on: ubuntu-latest
     needs: verify
     outputs:
@@ -145,24 +145,49 @@ jobs:
 
       - name: Prebuild Android native project
         run: pnpm --filter @lifeos/mobile exec expo prebuild --platform android --no-install
+        env:
+          EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
-      - name: Build Android Debug APK
+      - name: Build Standalone Android Release APK
         working-directory: apps/mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace -PreactNativeArchitectures=x86_64,arm64-v8a -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
+          ./gradlew assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=x86_64,arm64-v8a -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
 
-      - name: Verify APK output and metadata
+      - name: Verify Standalone Release APK and bundle integrity
         id: apk-meta
         run: |
-          APK_PATH="apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "::error::Debug APK not found at $APK_PATH"
+          APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            echo "::error::Release APK not found under apps/mobile/android/app/build/outputs/apk/release/"
             exit 1
           fi
-          echo "=== APK Successfully Built ==="
+          echo "=== Standalone Release APK Located ==="
           echo "Path: $APK_PATH"
           ls -lh "$APK_PATH"
+
+          echo "=== Verifying Standalone Bundle Inside APK ==="
+          # List all files inside the APK matching bundle or assets
+          unzip -l "$APK_PATH" | grep -E "(index\.android\.bundle|assets/)" || true
+          
+          # Strictly assert that assets/index.android.bundle exists
+          if ! unzip -l "$APK_PATH" | grep -q "assets/index.android.bundle"; then
+            echo "::error::STANDALONE VERIFICATION FAILED: 'assets/index.android.bundle' is missing from the APK!"
+            echo "This indicates the build is a Debug APK or the JS bundling step was skipped."
+            exit 1
+          fi
+
+          BUNDLE_SIZE=$(unzip -l "$APK_PATH" | grep "assets/index.android.bundle" | awk '{print $1}')
+          echo "✅ Standalone verification SUCCESS: assets/index.android.bundle found (${BUNDLE_SIZE} bytes)"
+
+          # Check if bundle has non-zero size
+          if [ "$BUNDLE_SIZE" -le 1000 ]; then
+            echo "::error::Bundle size is suspiciously small (${BUNDLE_SIZE} bytes)!"
+            exit 1
+          fi
+
           SHA=$(sha256sum "$APK_PATH" | awk '{print $1}')
           echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
           echo "SHA256: $SHA"
@@ -174,11 +199,11 @@ jobs:
             "$BUILD_TOOLS_DIR/aapt" dump badging "$APK_PATH" | head -n 15
           fi
 
-      - name: Upload Android Debug APK
+      - name: Upload Standalone Android Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: lifeos-app-debug
-          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: lifeos-app-release
+          path: apps/mobile/android/app/build/outputs/apk/release/*.apk
           retention-days: 14
           if-no-files-found: error
 
@@ -215,7 +240,7 @@ jobs:
       - name: Download built APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: lifeos-app-debug
+          name: lifeos-app-release
           path: download-artifact
 
       - name: Check secret availability
