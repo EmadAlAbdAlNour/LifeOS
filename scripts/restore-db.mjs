@@ -82,6 +82,18 @@ function findPgBinary(binaryName) {
     if (res.status === 0) return binaryName;
   } catch {}
 
+  if (process.platform === 'linux') {
+    const linuxPaths = [
+      `/usr/lib/postgresql/18/bin/${binaryName}`,
+      `/usr/lib/postgresql/17/bin/${binaryName}`,
+      `/usr/lib/postgresql/16/bin/${binaryName}`,
+      `/usr/bin/${binaryName}`,
+    ];
+    for (const p of linuxPaths) {
+      if (fs.existsSync(p)) return p;
+    }
+  }
+
   if (process.platform === 'win32') {
     const defaultPaths = [
       `C:\\Program Files\\PostgreSQL\\18\\bin\\${binaryName}.exe`,

@@ -155,6 +155,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Synchronize Android versionCode with CI build number
+        run: |
+          node -e "
+            const fs = require('fs');
+            const p = JSON.parse(fs.readFileSync('apps/mobile/app.json', 'utf8'));
+            p.expo.android = p.expo.android || {};
+            p.expo.android.versionCode = parseInt(process.env.GITHUB_RUN_NUMBER || '26', 10);
+            fs.writeFileSync('apps/mobile/app.json', JSON.stringify(p, null, 2) + '\\n');
+            console.log('Synchronized Android versionCode to:', p.expo.android.versionCode);
+          "
+
       - name: Prebuild Android native project
         run: pnpm --filter @lifeos/mobile exec expo prebuild --platform android --no-install
         env:

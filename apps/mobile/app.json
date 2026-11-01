@@ -11,7 +11,8 @@
     },
     "android": {
       "package": "com.lifeos.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "versionCode": 25
     },
     "web": {
       "bundler": "metro"

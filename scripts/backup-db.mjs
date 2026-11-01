@@ -44,6 +44,19 @@ function findPgBinary(binaryName) {
     if (res.status === 0) return binaryName;
   } catch {}
 
+  // Check standard Linux PostgreSQL paths (PGDG installs into /usr/lib/postgresql/<version>/bin/)
+  if (process.platform === 'linux') {
+    const linuxPaths = [
+      `/usr/lib/postgresql/18/bin/${binaryName}`,
+      `/usr/lib/postgresql/17/bin/${binaryName}`,
+      `/usr/lib/postgresql/16/bin/${binaryName}`,
+      `/usr/bin/${binaryName}`,
+    ];
+    for (const p of linuxPaths) {
+      if (fs.existsSync(p)) return p;
+    }
+  }
+
   // Check standard Windows PostgreSQL paths
   if (process.platform === 'win32') {
     const defaultPaths = [
