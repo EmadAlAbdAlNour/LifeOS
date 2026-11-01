@@ -45,22 +45,44 @@ describe('Mobile Auth Guard & Bootstrap Lifecycle', () => {
     const networkError = new TypeError('Network request failed');
     vi.spyOn(apiClient.auth, 'me').mockRejectedValueOnce(networkError);
 
-    // Bootstrap error catch logic check
     try {
       await apiClient.auth.me();
     } catch (err: any) {
-      if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+      if (err instanceof LifeOsApiError && err.status === 401) {
         await storage.clearAuthTokens();
       }
-      // On network error: tokens are NOT cleared
+      // On network error: tokens are strictly preserved
     }
 
-    // Assert tokens were NOT erased
     expect(await storage.getAccessToken()).toBe('valid-access-token');
     expect(await storage.getRefreshToken()).toBe('valid-refresh-token');
   });
 
-  it('clears stored credentials when profile request fails with definitive 401', async () => {
+  it('preserves stored credentials when receiving generic 403 or 429 rate limit response', async () => {
+    await storage.setAccessToken('valid-access-token');
+    await storage.setRefreshToken('valid-refresh-token');
+
+    const rateLimitError = new LifeOsApiError({
+      message: 'Too many requests',
+      status: 429,
+      code: 'RATE_LIMITED',
+    });
+    vi.spyOn(apiClient.auth, 'me').mockRejectedValueOnce(rateLimitError);
+
+    try {
+      await apiClient.auth.me();
+    } catch (err: any) {
+      if (err instanceof LifeOsApiError && err.status === 401) {
+        await storage.clearAuthTokens();
+      }
+    }
+
+    // Rate-limiting or generic 403 must NOT wipe user credentials
+    expect(await storage.getAccessToken()).toBe('valid-access-token');
+    expect(await storage.getRefreshToken()).toBe('valid-refresh-token');
+  });
+
+  it('clears stored credentials only when profile request fails with definitive 401', async () => {
     await storage.setAccessToken('expired-access-token');
     await storage.setRefreshToken('revoked-refresh-token');
 
@@ -74,14 +96,23 @@ describe('Mobile Auth Guard & Bootstrap Lifecycle', () => {
     try {
       await apiClient.auth.me();
     } catch (err: any) {
-      if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+      if (err instanceof LifeOsApiError && err.status === 401) {
         await storage.clearAuthTokens();
       }
     }
 
-    // Assert tokens were wiped
+    // Definitive 401 wipes tokens
+    expect(await storage.getAccessToken()).toBeNull();
+    expect(await storage.getRefreshToken()).toBeNull();
+  });
+
+  it('clears stored credentials upon explicit logout', async () => {
+    await storage.setAccessToken('active-access-token');
+    await storage.setRefreshToken('active-refresh-token');
+
+    await storage.clearAuthTokens();
+
     expect(await storage.getAccessToken()).toBeNull();
     expect(await storage.getRefreshToken()).toBeNull();
   });
 });
-

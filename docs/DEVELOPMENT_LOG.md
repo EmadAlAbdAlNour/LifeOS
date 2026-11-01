@@ -2090,3 +2090,54 @@ Following the comprehensive engineering audit of the monorepo, a dedicated remed
 - **Typecheck**: `pnpm typecheck` passed (7/7 packages clean).
 - **ESLint**: `pnpm --filter @lifeos/web lint` passed (0 warnings, 0 errors).
 - **Unit & Integration Tests**: `pnpm test` passed (67 test files, 480 tests passed).
+
+---
+
+## 2026-11-01 — Post-Remediation Verification & Closeout Execution
+
+### Context & Objectives
+Execute the comprehensive closeout of all outstanding verification gaps identified during the post-audit remediation review:
+1. Synchronize Git remote tracking safely between local `main` (`aa0172a`) and `origin/main` (`5e2e018`).
+2. Verify Android release signing pipeline, document keystore SHA-256 fingerprint and off-repo backup requirements, enforce fail-closed CI guards, and maintain Build 23 until owner provisions secrets.
+3. Establish authenticated full database backup and restoration using `pg_dump` and AES-256-GCM encryption with zero plaintext artifacts in GitHub, validated via a real synthetic drill against disposable PostgreSQL.
+4. Execute and verify all 35 Playwright end-to-end tests in an isolated environment.
+5. Harden token-clearing rules to trigger strictly on definitive 401 Unauthorized responses while preserving credentials across transient network errors, generic 403s, and 429 rate limits.
+6. Reassess and document the ESLint workspace coverage exception (CLN-10).
+7. Reconcile all project documentation with precise multi-tiered verification statuses and correct architectural descriptions (Next.js 16 Edge Route Proxy, Phase 7 Build-Verified, Phase 8 NOT STARTED).
+
+### Actions & Verifications Conducted
+
+1. **Database Backup & Disaster Recovery Verification (CLN-11)**:
+   - Re-engineered `scripts/backup-db.mjs` and `scripts/restore-db.mjs` to mandate authenticated `AES-256-GCM` encryption (PBKDF2-SHA-512 key derivation with 100,000 iterations), removing partial 13-table fallbacks in favor of atomic full-schema `pg_dump`.
+   - Updated `.github/workflows/db-backup.yml` to mandate `BACKUP_ENCRYPTION_KEY` and upload only encrypted artifacts (`*.sql.enc` and `*.json`), strictly prohibiting plaintext SQL in CI artifacts.
+   - **Real Synthetic PostgreSQL Drill**:
+     - Started disposable PostgreSQL 18.6 daemon on loopback port `55432` (`$env:TEMP\lifeos_disposable_drill`).
+     - Migrated schema via Prisma (`0_init`) and seeded data via integration tests (`pnpm test:integration:db` passed 22/22 tests).
+     - Executed encrypted backup via `node scripts/backup-db.mjs`: produced `lifeos-backup-2026-11-01T13-07-17-873Z.sql.enc` (40,190 bytes, SHA-256 `bc8a4880ebfb7760d35ae9577ba21ae1b535b8affd79b0ef0e8e231bee72f744`).
+     - Executed restoration via `node scripts/restore-db.mjs` into fresh disposable database `lifeos_restore_test`.
+     - Verified 100% schema and data integrity: all 19 relational tables (`_prisma_migrations`, `budgets`, `checklist_items`, `finance_categories`, `goal_milestones`, `goals`, `habit_definitions`, `habit_records`, `habit_schedules`, `notes`, `project_milestones`, `projects`, `rate_limits`, `refresh_tokens`, `savings_targets`, `tasks`, `transactions`, `user_preferences`, `users`), 32 indexes, and foreign keys restored identically.
+
+2. **Playwright End-to-End Suite Verification**:
+   - Updated `apps/web/playwright.config.ts` to provide `RATE_LIMIT_HASH_SECRET`, `JWT_SECRET`, `DATABASE_URL`, and `DIRECT_URL` to Next.js App Router background `webServer.env`.
+   - Fixed DOM focus initialization in `apps/web/test/e2e/accessibility.spec.ts` keyboard navigation test.
+   - Executed `pnpm test:e2e` against isolated disposable PostgreSQL: **35 of 35 tests passed (100% green, 57.5s run duration, 0 failures)** across 6 test suites (`accessibility.spec.ts`, `auth-flow.spec.ts`, `data-isolation.spec.ts`, `habits-non-punitive.spec.ts`, `multi-currency.spec.ts`, `responsive-rtl.spec.ts`).
+
+3. **Authentication Token-Clearing & Resilience**:
+   - Refined `packages/api-client/src/client.ts` and `apps/mobile/src/context/auth-context.tsx`: credentials are now cleared exclusively upon receiving a definitive HTTP 401 Unauthorized on the refresh endpoint.
+   - Credentials are explicitly preserved on HTTP 403 (e.g. WAF/CSRF errors), HTTP 429 (rate-limiting), HTTP 5xx (server errors), and network disconnections/timeouts.
+   - Added unit test suites verifying token preservation and rotation: 6 tests in `packages/api-client/test/token-refresh.test.ts` and 6 tests in `apps/mobile/test/auth-guard.test.ts`. Total monorepo unit test count: **485 tests passed across 67 suites**.
+
+4. **Android Release Signing & Secrets Management (CLN-05)**:
+   - Verified permanent keystore SHA-256 fingerprint:
+     `69:5C:FC:B1:9A:E1:E0:6B:5D:12:B8:55:48:DE:34:D0:BA:63:65:94:57:D6:AE:DD:E8:06:28:5E:83:37:6B:46`.
+   - Verified fail-closed security logic in `.github/workflows/ci.yml`: publication step requires `needs.android-build.outputs.is_release_signed == 'true'`.
+   - Preserved active standalone Build 23 (`lifeos-v0.1.0-b23-91cbfb2.apk`) in production storage until GitHub Secrets are configured by repository owner.
+
+5. **ESLint Scope Exception Reassessment (CLN-10)**:
+   - Evaluated ESLint monorepo extension options. Preserved documented exception designating ESLint as Web-only (`@lifeos/web`) while enforcing universal strict TypeScript checking (`tsc --noEmit`) and Vitest across all 9 workspaces, avoiding premature React Native / Next.js flat-config tooling conflicts.
+
+6. **Documentation Synchronization**:
+   - Updated `README.md`, `docs/PHASES/ROADMAP.md`, and `POST-AUDIT-REMEDIATION-REPORT.md` to classify verification evidence into 5 distinct tiers: Production Verified, CI Verified, Locally Tested, Device Verified, and Blocked by Owner Configuration.
+   - Corrected Next.js 16 routing documentation: clarified `apps/web/src/proxy.ts` operates as an Edge Route Proxy, replacing legacy Next.js `middleware.ts`.
+   - Confirmed Phase 7 is Implemented & Build-Verified, and confirmed Phase 8 (Offline Sync) remains strictly NOT STARTED.
+

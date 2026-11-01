@@ -128,7 +128,9 @@ export class LifeOsApiClient {
 
         return null;
       } catch (err: unknown) {
-        if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+        // Only definitive 401 Unauthorized (expired, invalid, revoked refresh token) triggers credential wipe.
+        // Generic 403 (e.g. CSRF/WAF), 429 rate limits, 5xx server errors, or network drops must preserve stored credentials.
+        if (err instanceof LifeOsApiError && err.status === 401) {
           if (this.tokenProvider.onAuthenticationFailed) {
             try {
               await this.tokenProvider.onAuthenticationFailed();

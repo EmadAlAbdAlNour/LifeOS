@@ -9,13 +9,8 @@ import crypto from 'node:crypto';
 import { execSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-const req = createRequire(path.resolve(process.cwd(), 'packages/database/package.json'));
-let pg;
-try {
-  pg = req('pg');
-} catch {
-  // pg will be used only if psql is not available
-}
+const PBKDF2_ITERATIONS = 100000;
+const KEY_LEN = 32;
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -23,7 +18,7 @@ function parseArgs() {
     file: '',
     manifest: '',
     url: process.env.RESTORE_DATABASE_URL || process.env.DATABASE_URL || '',
-    force: false,
+    encryptionKey: process.env.BACKUP_ENCRYPTION_KEY || '',
     help: false,
   };
 
@@ -32,7 +27,7 @@ function parseArgs() {
     if (arg === '--file' && args[i + 1]) options.file = path.resolve(args[++i]);
     else if (arg === '--manifest' && args[i + 1]) options.manifest = path.resolve(args[++i]);
     else if (arg === '--url' && args[i + 1]) options.url = args[++i];
-    else if (arg === '--force') options.force = true;
+    else if (arg === '--encryption-key' && args[i + 1]) options.encryptionKey = args[++i];
     else if (arg === '--help' || arg === '-h') options.help = true;
   }
 
@@ -81,50 +76,81 @@ function assertSafeDisposableDatabaseUrl(urlStr) {
   return urlStr;
 }
 
-function hasPsql() {
+function findPgBinary(binaryName) {
   try {
-    const res = spawnSync('psql', ['--version'], { stdio: 'ignore' });
-    return res.status === 0;
-  } catch {
-    return false;
+    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
+    if (res.status === 0) return binaryName;
+  } catch {}
+
+  if (process.platform === 'win32') {
+    const defaultPaths = [
+      `C:\\Program Files\\PostgreSQL\\18\\bin\\${binaryName}.exe`,
+      `C:\\Program Files\\PostgreSQL\\17\\bin\\${binaryName}.exe`,
+      `C:\\Program Files\\PostgreSQL\\16\\bin\\${binaryName}.exe`,
+    ];
+    for (const p of defaultPaths) {
+      if (fs.existsSync(p)) return `"${p}"`;
+    }
   }
+
+  return null;
 }
 
-async function nodePgRestore(dbUrl, sqlContent) {
-  if (!pg) {
-    throw new Error('Neither psql CLI nor pg library is available for database restore.');
+/**
+ * Decrypts an AES-256-GCM encrypted backup buffer.
+ * Expected structure: [16 bytes salt][12 bytes IV][16 bytes GCM Auth Tag][Ciphertext]
+ */
+function decryptBuffer(encryptedBuffer, passphrase) {
+  if (encryptedBuffer.length < 44) {
+    throw new Error('Encrypted file buffer is too small to contain valid GCM headers.');
   }
 
-  const client = new pg.Client({ connectionString: dbUrl });
-  await client.connect();
+  const salt = encryptedBuffer.subarray(0, 16);
+  const iv = encryptedBuffer.subarray(16, 28);
+  const tag = encryptedBuffer.subarray(28, 44);
+  const ciphertext = encryptedBuffer.subarray(44);
+
+  const key = crypto.pbkdf2Sync(passphrase, salt, PBKDF2_ITERATIONS, KEY_LEN, 'sha512');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
 
   try {
-    await client.query(sqlContent);
-  } finally {
-    await client.end();
+    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+  } catch (err) {
+    throw new Error(`[DECRYPTION FAILED] Authenticated decryption failed. Invalid passphrase or corrupted ciphertext (${err.message}).`);
   }
 }
 
 async function verifyRestoredDatabase(dbUrl) {
-  if (!pg) return null;
+  try {
+    const req = createRequire(path.resolve(process.cwd(), 'packages/database/package.json'));
+    const pg = req('pg');
+    const client = new pg.Client({ connectionString: dbUrl });
+    await client.connect();
 
-  const client = new pg.Client({ connectionString: dbUrl });
-  await client.connect();
+    const tablesRes = await client.query(`
+      SELECT table_name 
+      FROM information_schema.tables 
+      WHERE table_schema = 'public' 
+      ORDER BY table_name
+    `);
 
-  const tables = ['users', 'tasks', 'habit_definitions', 'transactions', 'notes'];
-  const summary = {};
-
-  for (const table of tables) {
-    try {
-      const res = await client.query(`SELECT COUNT(*)::int as count FROM "${table}"`);
-      summary[table] = res.rows[0].count;
-    } catch {
-      summary[table] = 'N/A';
+    const summary = {};
+    for (const r of tablesRes.rows) {
+      try {
+        const countRes = await client.query(`SELECT COUNT(*)::int as count FROM "${r.table_name}"`);
+        summary[r.table_name] = countRes.rows[0].count;
+      } catch {
+        summary[r.table_name] = 'error';
+      }
     }
-  }
 
-  await client.end();
-  return summary;
+    await client.end();
+    return summary;
+  } catch (err) {
+    console.log(`Note on table verification: ${err.message}`);
+    return null;
+  }
 }
 
 async function main() {
@@ -132,13 +158,13 @@ async function main() {
 
   if (options.help) {
     console.log('Life OS Disaster Recovery Database Restore Utility');
-    console.log('Usage: node scripts/restore-db.mjs --file <dump.sql> [options]');
+    console.log('Usage: node scripts/restore-db.mjs --file <dump> [options]');
     console.log('Options:');
-    console.log('  --file <path>        Path to SQL dump file (required)');
-    console.log('  --manifest <path>    Path to manifest JSON file (default: <dump.sql>.manifest.json)');
-    console.log('  --url <db_url>       Destination database URL (must be local disposable test instance)');
-    console.log('  --force              Bypass confirmation prompt');
-    console.log('  --help, -h           Show this help message');
+    console.log('  --file <path>            Path to SQL or encrypted dump file (required)');
+    console.log('  --manifest <path>        Path to manifest JSON file (default: <dump>.manifest.json)');
+    console.log('  --url <db_url>           Destination database URL (must be local disposable test instance)');
+    console.log('  --encryption-key <key>   Decryption passphrase (or BACKUP_ENCRYPTION_KEY env var)');
+    console.log('  --help, -h               Show this help message');
     process.exit(0);
   }
 
@@ -150,7 +176,7 @@ async function main() {
   // 1. Strict Disposable Safety Guard Check
   assertSafeDisposableDatabaseUrl(options.url);
 
-  console.log(`=== Life OS Disaster Recovery Restore ===`);
+  console.log(`=== Life OS Disaster Recovery Restore Drill ===`);
   console.log(`Target: ${options.url}`);
   console.log(`Backup: ${options.file}`);
 
@@ -158,6 +184,8 @@ async function main() {
   const manifestPath = options.manifest || `${options.file}.manifest.json`;
   const fileBuffer = fs.readFileSync(options.file);
   const calculatedSha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+
+  let isEncrypted = options.file.endsWith('.enc');
 
   if (fs.existsSync(manifestPath)) {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -168,30 +196,56 @@ async function main() {
       );
     }
     console.log(`✅ SHA-256 checksum verified: ${calculatedSha256}`);
+    if (manifest.isEncrypted !== undefined) {
+      isEncrypted = manifest.isEncrypted;
+    }
   } else {
-    console.log(`⚠️ Manifest not found at ${manifestPath}. Proceeding with computed checksum: ${calculatedSha256}`);
+    console.log(`⚠️ Manifest not found. Proceeding with computed checksum: ${calculatedSha256}`);
   }
 
-  // 3. Execute Restore
-  if (hasPsql()) {
-    console.log('Restoring using psql CLI...');
-    execSync(`psql "${options.url}" -f "${options.file}"`, { stdio: 'inherit' });
+  // 3. Decrypt if file is encrypted
+  let sqlContentBuffer;
+  if (isEncrypted) {
+    if (!options.encryptionKey) {
+      throw new Error('Fatal Error: File is encrypted. Please provide BACKUP_ENCRYPTION_KEY or --encryption-key to decrypt.');
+    }
+    console.log('Decrypting backup with AES-256-GCM authentication...');
+    sqlContentBuffer = decryptBuffer(fileBuffer, options.encryptionKey);
+    console.log(`✅ Successfully authenticated and decrypted backup (${sqlContentBuffer.length} bytes unencrypted)`);
   } else {
-    console.log('psql CLI not found on PATH. Restoring using Node.js pg client...');
-    const sqlContent = fs.readFileSync(options.file, 'utf8');
-    await nodePgRestore(options.url, sqlContent);
+    sqlContentBuffer = fileBuffer;
   }
 
-  // 4. Verify Restored Data
+  // Write temporary plaintext SQL file for psql execution
+  const tempRestoreSqlPath = path.resolve(process.cwd(), `restore-temp-${Date.now()}.sql`);
+  fs.writeFileSync(tempRestoreSqlPath, sqlContentBuffer);
+
+  const psqlBin = findPgBinary('psql');
+  if (!psqlBin) {
+    fs.unlinkSync(tempRestoreSqlPath);
+    throw new Error('Fatal Error: psql CLI utility was not found. Complete schema restoration requires psql.');
+  }
+
+  try {
+    console.log(`Executing full restoration via ${psqlBin}...`);
+    execSync(`${psqlBin} "${options.url}" -f "${tempRestoreSqlPath}"`, { stdio: 'inherit' });
+  } finally {
+    // Strictly erase temporary plaintext SQL file
+    if (fs.existsSync(tempRestoreSqlPath)) {
+      fs.unlinkSync(tempRestoreSqlPath);
+    }
+  }
+
+  // 4. Verify Restored Data in Destination
+  console.log('Verifying destination database schema and record counts...');
   const summary = await verifyRestoredDatabase(options.url);
-  console.log('✅ Database restore completed successfully.');
+  console.log('✅ Disaster recovery restore drill completed successfully.');
   if (summary) {
-    console.log('Restored table counts:', JSON.stringify(summary, null, 2));
+    console.log('Restored table inventory:', JSON.stringify(summary, null, 2));
   }
 }
 
 main().catch(err => {
-  console.error('Fatal restore error:', err.message);
+  console.error('Fatal restore drill error:', err.message);
   process.exit(1);
 });
-

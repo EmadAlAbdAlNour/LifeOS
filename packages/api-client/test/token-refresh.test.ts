@@ -97,50 +97,60 @@ describe('LifeOsApiClient Automatic Token Refresh and Single-Flight Coordination
 
   it('coordinates concurrent 401s into a single-flight refresh without race conditions', async () => {
     // Both parallel requests fail with 401
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => ({ success: false, error: { code: 'UNAUTHORIZED', message: 'Token expired' } }),
-      })
-      .mockResolvedValueOnce({
-        ok: false,
-        status: 401,
-        headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => ({ success: false, error: { code: 'UNAUTHORIZED', message: 'Token expired' } }),
-      });
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ success: false, error: { code: 'UNAUTHORIZED', message: 'Expired' } }),
+    });
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ success: false, error: { code: 'UNAUTHORIZED', message: 'Expired' } }),
+    });
 
-    // Refresh response (should only be called ONCE)
+    // Refresh response (takes time to simulate inflight promise)
+    mockFetch.mockImplementationOnce(
+      () =>
+        new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve({
+                ok: true,
+                status: 200,
+                headers: new Headers({ 'content-type': 'application/json' }),
+                json: async () => ({
+                  success: true,
+                  data: {
+                    accessToken: 'coalesced-access-token',
+                    refreshToken: 'coalesced-refresh-token',
+                    expiresIn: 900,
+                  },
+                }),
+              }),
+            50
+          )
+        )
+    );
+
+    // Replay 1
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
       headers: new Headers({ 'content-type': 'application/json' }),
-      json: async () => ({
-        success: true,
-        data: {
-          accessToken: 'single-flight-token',
-          refreshToken: 'single-flight-refresh',
-          expiresIn: 900,
-        },
-      }),
+      json: async () => ({ success: true, data: { endpoint: 'tasks' } }),
     });
 
-    // Both replayed requests succeed
-    mockFetch
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => ({ success: true, data: { endpoint: 'tasks' } }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        headers: new Headers({ 'content-type': 'application/json' }),
-        json: async () => ({ success: true, data: { endpoint: 'habits' } }),
-      });
+    // Replay 2
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ success: true, data: { endpoint: 'habits' } }),
+    });
 
+    // Trigger parallel calls
     const [tasksRes, habitsRes] = await Promise.all([
       client.request<{ endpoint: string }>('/api/tasks'),
       client.request<{ endpoint: string }>('/api/habits'),
@@ -162,7 +172,7 @@ describe('LifeOsApiClient Automatic Token Refresh and Single-Flight Coordination
     expect(tokenProvider.onAuthenticationFailed).not.toHaveBeenCalled();
   });
 
-  it('triggers onAuthenticationFailed only on definitive 401/403 refresh failure', async () => {
+  it('triggers onAuthenticationFailed only on definitive 401 refresh failure', async () => {
     // 1st call: GET /api/tasks -> 401
     mockFetch.mockResolvedValueOnce({
       ok: false,
@@ -185,6 +195,32 @@ describe('LifeOsApiClient Automatic Token Refresh and Single-Flight Coordination
     await expect(client.request('/api/tasks')).rejects.toThrow(LifeOsApiError);
 
     expect(tokenProvider.onAuthenticationFailed).toHaveBeenCalledTimes(1);
+  });
+
+  it('does NOT trigger onAuthenticationFailed on generic 403 or 429 responses', async () => {
+    // 1st call: GET /api/tasks -> 401
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ success: false, error: { code: 'UNAUTHORIZED', message: 'Expired' } }),
+    });
+
+    // 2nd call: POST /api/auth/refresh -> 429 Too Many Requests (rate-limited)
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 429,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({
+        success: false,
+        error: { code: 'RATE_LIMITED', message: 'Too many refresh attempts' },
+      }),
+    });
+
+    await expect(client.request('/api/tasks')).rejects.toThrow(LifeOsApiError);
+
+    // Rate-limiting or generic 403 must NOT erase valid user credentials!
+    expect(tokenProvider.onAuthenticationFailed).not.toHaveBeenCalled();
   });
 
   it('does NOT trigger onAuthenticationFailed during temporary network or server failures on refresh', async () => {
@@ -240,4 +276,3 @@ describe('LifeOsApiClient Automatic Token Refresh and Single-Flight Coordination
     expect(tokenProvider.onAuthenticationFailed).toHaveBeenCalledTimes(1);
   });
 });
-

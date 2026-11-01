@@ -48,9 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(profile);
     } catch (err: unknown) {
       setUser(null);
-      // Only clear stored credentials on definitive 401/403 (expired or revoked refresh token)
-      // Preserves stored credentials during temporary offline or 5xx server issues
-      if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+      // Only clear stored credentials on definitive 401 Unauthorized (expired or revoked refresh token).
+      // Generic 403 (e.g. CSRF/WAF), 429 rate limits, 5xx server errors, or network drops must preserve stored credentials.
+      if (err instanceof LifeOsApiError && err.status === 401) {
         await storage.clearAuthTokens();
       }
     } finally {

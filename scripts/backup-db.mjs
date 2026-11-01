@@ -1,24 +1,17 @@
 #!/usr/bin/env node
-// Life OS — Deterministic Database Backup Utility (scripts/backup-db.mjs)
+// Life OS — Production Database Backup Utility (scripts/backup-db.mjs)
 // Standards: NFR-SEC-001, FR-DATA-002, AGENTS.md §2.2, §6.5
-// Supports: pg_dump CLI (when available) or pure-node pg streaming fallback
+// Requirements: Full PostgreSQL schema/data backup via pg_dump + authenticated AES-256-GCM encryption
 
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync, spawnSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-
-const req = createRequire(path.resolve(process.cwd(), 'packages/database/package.json'));
-let pg;
-try {
-  pg = req('pg');
-} catch {
-  // pg will be used only if pg_dump is not available
-}
 
 const DEFAULT_BACKUP_DIR = path.resolve(process.cwd(), 'backups');
 const DEFAULT_RETENTION = 7;
+const PBKDF2_ITERATIONS = 100000;
+const KEY_LEN = 32; // 256 bits
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -26,6 +19,8 @@ function parseArgs() {
     url: process.env.DIRECT_URL || process.env.DATABASE_URL || '',
     outDir: DEFAULT_BACKUP_DIR,
     retention: DEFAULT_RETENTION,
+    encryptionKey: process.env.BACKUP_ENCRYPTION_KEY || '',
+    allowPlaintext: false,
     help: false,
   };
 
@@ -34,19 +29,34 @@ function parseArgs() {
     if (arg === '--url' && args[i + 1]) options.url = args[++i];
     else if (arg === '--out-dir' && args[i + 1]) options.outDir = path.resolve(args[++i]);
     else if (arg === '--retention' && args[i + 1]) options.retention = parseInt(args[++i], 10);
+    else if (arg === '--encryption-key' && args[i + 1]) options.encryptionKey = args[++i];
+    else if (arg === '--allow-plaintext') options.allowPlaintext = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
   }
 
   return options;
 }
 
-function hasPgDump() {
+function findPgBinary(binaryName) {
+  // Check PATH first
   try {
-    const res = spawnSync('pg_dump', ['--version'], { stdio: 'ignore' });
-    return res.status === 0;
-  } catch {
-    return false;
+    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
+    if (res.status === 0) return binaryName;
+  } catch {}
+
+  // Check standard Windows PostgreSQL paths
+  if (process.platform === 'win32') {
+    const defaultPaths = [
+      `C:\\Program Files\\PostgreSQL\\18\\bin\\${binaryName}.exe`,
+      `C:\\Program Files\\PostgreSQL\\17\\bin\\${binaryName}.exe`,
+      `C:\\Program Files\\PostgreSQL\\16\\bin\\${binaryName}.exe`,
+    ];
+    for (const p of defaultPaths) {
+      if (fs.existsSync(p)) return `"${p}"`;
+    }
   }
+
+  return null;
 }
 
 function sanitizeUrl(rawUrl) {
@@ -63,76 +73,26 @@ function getTimestamp() {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }
 
-async function nodePgBackup(dbUrl, outputFile) {
-  if (!pg) {
-    throw new Error('Neither pg_dump CLI nor pg library is available for database backup.');
-  }
+/**
+ * Encrypts a buffer using AES-256-GCM with a PBKDF2-derived key and random salt/IV.
+ * File format: [16 bytes salt][12 bytes IV][16 bytes GCM Auth Tag][Ciphertext]
+ */
+function encryptBuffer(buffer, passphrase) {
+  const salt = crypto.randomBytes(16);
+  const iv = crypto.randomBytes(12);
+  const key = crypto.pbkdf2Sync(passphrase, salt, PBKDF2_ITERATIONS, KEY_LEN, 'sha512');
 
-  const client = new pg.Client({ connectionString: dbUrl });
-  await client.connect();
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(buffer), cipher.final()]);
+  const tag = cipher.getAuthTag();
 
-  const tables = [
-    'users',
-    'user_preferences',
-    'refresh_tokens',
-    'projects',
-    'goals',
-    'tasks',
-    'habit_definitions',
-    'habit_records',
-    'finance_categories',
-    'transactions',
-    'budgets',
-    'savings_targets',
-    'notes',
-  ];
-
-  const stream = fs.createWriteStream(outputFile, { encoding: 'utf8' });
-  stream.write(`-- Life OS Database Backup (Node.js pg fallback)\n`);
-  stream.write(`-- Created: ${new Date().toISOString()}\n\n`);
-  stream.write(`BEGIN;\n\n`);
-
-  const dumpedTables = [];
-
-  for (const table of tables) {
-    try {
-      const res = await client.query(`SELECT * FROM "${table}"`);
-      dumpedTables.push({ table, count: res.rows.length });
-
-      if (res.rows.length > 0) {
-        stream.write(`-- Table: ${table} (${res.rows.length} rows)\n`);
-        for (const row of res.rows) {
-          const cols = Object.keys(row).map(c => `"${c}"`).join(', ');
-          const vals = Object.values(row).map(v => {
-            if (v === null || v === undefined) return 'NULL';
-            if (typeof v === 'number' || typeof v === 'bigint') return v.toString();
-            if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
-            if (v instanceof Date) return `'${v.toISOString()}'`;
-            if (typeof v === 'object') return `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;
-            return `'${String(v).replace(/'/g, "''")}'`;
-          }).join(', ');
-
-          stream.write(`INSERT INTO "${table}" (${cols}) VALUES (${vals}) ON CONFLICT DO NOTHING;\n`);
-        }
-        stream.write('\n');
-      }
-    } catch (err) {
-      // Table might not exist yet if migrations haven't run
-      stream.write(`-- Table: ${table} (skipped or not found: ${err.message})\n`);
-    }
-  }
-
-  stream.write(`COMMIT;\n`);
-  await new Promise(resolve => stream.end(resolve));
-  await client.end();
-
-  return dumpedTables;
+  return Buffer.concat([salt, iv, tag, encrypted]);
 }
 
 function pruneBackups(dir, retention) {
   if (!fs.existsSync(dir)) return;
   const files = fs.readdirSync(dir)
-    .filter(f => f.endsWith('.sql'))
+    .filter(f => f.endsWith('.sql') || f.endsWith('.sql.enc'))
     .map(f => ({
       name: f,
       path: path.join(dir, f),
@@ -144,7 +104,7 @@ function pruneBackups(dir, retention) {
   if (files.length > retention) {
     const toRemove = files.slice(retention);
     for (const f of toRemove) {
-      console.log(`Pruning old backup: ${f.name}`);
+      console.log(`Pruning old backup snapshot: ${f.name}`);
       try { fs.unlinkSync(f.path); } catch {}
       try { if (fs.existsSync(f.manifestPath)) fs.unlinkSync(f.manifestPath); } catch {}
     }
@@ -155,13 +115,15 @@ async function main() {
   const options = parseArgs();
 
   if (options.help) {
-    console.log('Life OS Database Backup Utility');
+    console.log('Life OS Production Database Backup Utility');
     console.log('Usage: node scripts/backup-db.mjs [options]');
     console.log('Options:');
-    console.log('  --url <db_url>       PostgreSQL connection URL (default: DIRECT_URL || DATABASE_URL)');
-    console.log('  --out-dir <path>     Directory to save dumps (default: ./backups)');
-    console.log('  --retention <num>    Keep the latest N backups (default: 7)');
-    console.log('  --help, -h           Show this help message');
+    console.log('  --url <db_url>           PostgreSQL connection URL (default: DIRECT_URL || DATABASE_URL)');
+    console.log('  --out-dir <path>         Directory to save dumps (default: ./backups)');
+    console.log('  --retention <num>        Keep the latest N backups (default: 7)');
+    console.log('  --encryption-key <key>   Encryption passphrase (or BACKUP_ENCRYPTION_KEY env var)');
+    console.log('  --allow-plaintext        Permit unencrypted dump (FORBIDDEN in production/CI)');
+    console.log('  --help, -h               Show this help message');
     process.exit(0);
   }
 
@@ -170,51 +132,89 @@ async function main() {
     process.exit(1);
   }
 
+  const pgDumpBin = findPgBinary('pg_dump');
+  if (!pgDumpBin) {
+    console.error('Fatal Error: pg_dump CLI utility was not found on PATH or standard install locations.');
+    console.error('Full PostgreSQL schema and data backup requires pg_dump. Partial table exports are strictly prohibited.');
+    process.exit(1);
+  }
+
+  if (!options.encryptionKey && !options.allowPlaintext) {
+    console.error('Fatal Error: BACKUP_ENCRYPTION_KEY is required to create secure encrypted backups.');
+    console.error('Plaintext database dumps are prohibited from persistent storage to protect user credentials.');
+    console.error('To proceed with unencrypted backup in local disposable development only, specify --allow-plaintext.');
+    process.exit(1);
+  }
+
   fs.mkdirSync(options.outDir, { recursive: true });
 
   const timestamp = getTimestamp();
-  const dumpFileName = `lifeos-backup-${timestamp}.sql`;
-  const dumpFilePath = path.join(options.outDir, dumpFileName);
-  const manifestFilePath = path.join(options.outDir, `${dumpFileName}.manifest.json`);
+  const baseDumpName = `lifeos-backup-${timestamp}`;
+  const tempPlainSqlPath = path.join(options.outDir, `${baseDumpName}.tmp.sql`);
 
-  console.log(`=== Life OS Database Backup ===`);
+  console.log(`=== Life OS Production Database Backup ===`);
   console.log(`Target: ${sanitizeUrl(options.url)}`);
-  console.log(`Output: ${dumpFilePath}`);
+  console.log(`Tool:   ${pgDumpBin}`);
 
-  let dumpedTables = [];
-  const method = hasPgDump() ? 'pg_dump' : 'node_pg';
+  // 1. Execute pg_dump for complete schema (DDL, sequences, constraints, triggers) and table data
+  console.log('Executing pg_dump for complete schema and relational data...');
+  execSync(`${pgDumpBin} "${options.url}" --clean --if-exists --no-owner --no-privileges -F p -f "${tempPlainSqlPath}"`, {
+    stdio: 'inherit',
+  });
 
-  if (method === 'pg_dump') {
-    console.log('Using pg_dump CLI utility...');
-    execSync(`pg_dump "${options.url}" --clean --if-exists --no-owner --no-privileges -F p -f "${dumpFilePath}"`, {
-      stdio: 'inherit',
-    });
-  } else {
-    console.log('pg_dump CLI not found on PATH. Falling back to Node.js pg client streaming...');
-    dumpedTables = await nodePgBackup(options.url, dumpFilePath);
+  const plainSize = fs.statSync(tempPlainSqlPath).size;
+  if (plainSize === 0) {
+    fs.unlinkSync(tempPlainSqlPath);
+    throw new Error('pg_dump produced an empty file (0 bytes). Backup aborted.');
   }
 
-  const stat = fs.statSync(dumpFilePath);
-  const fileBuffer = fs.readFileSync(dumpFilePath);
-  const sha256 = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+  const plainContent = fs.readFileSync(tempPlainSqlPath);
+
+  let finalFilePath;
+  let isEncrypted = false;
+
+  if (options.encryptionKey) {
+    console.log('Encrypting complete PostgreSQL backup with AES-256-GCM...');
+    const encryptedBuffer = encryptBuffer(plainContent, options.encryptionKey);
+    finalFilePath = path.join(options.outDir, `${baseDumpName}.sql.enc`);
+    fs.writeFileSync(finalFilePath, encryptedBuffer);
+    isEncrypted = true;
+
+    // Immediately wipe plaintext temporary file
+    fs.unlinkSync(tempPlainSqlPath);
+  } else {
+    finalFilePath = path.join(options.outDir, `${baseDumpName}.sql`);
+    fs.renameSync(tempPlainSqlPath, finalFilePath);
+    console.log('⚠️ WARNING: Backup saved as UNENCRYPTED plaintext per --allow-plaintext flag.');
+  }
+
+  const finalStat = fs.statSync(finalFilePath);
+  const finalBuffer = fs.readFileSync(finalFilePath);
+  const sha256 = crypto.createHash('sha256').update(finalBuffer).digest('hex');
 
   const manifest = {
-    fileName: dumpFileName,
-    filePath: dumpFilePath,
+    fileName: path.basename(finalFilePath),
+    filePath: finalFilePath,
     timestamp: new Date().toISOString(),
     sha256,
-    fileSizeBytes: stat.size,
-    method,
+    fileSizeBytes: finalStat.size,
+    unencryptedSizeBytes: plainSize,
+    isEncrypted,
+    encryptionDetails: isEncrypted
+      ? { algorithm: 'aes-256-gcm', kdf: 'pbkdf2-sha512', iterations: PBKDF2_ITERATIONS, keyLengthBits: 256 }
+      : null,
     sourceHost: new URL(options.url).hostname,
-    tables: dumpedTables,
+    pgDumpVersion: execSync(`${pgDumpBin} --version`, { encoding: 'utf8' }).trim(),
   };
 
-  fs.writeFileSync(manifestFilePath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  const manifestPath = `${finalFilePath}.manifest.json`;
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  console.log('✅ Backup completed successfully:');
-  console.log(`   File: ${dumpFileName} (${stat.size} bytes)`);
-  console.log(`   SHA-256: ${sha256}`);
-  console.log(`   Manifest: ${path.basename(manifestFilePath)}`);
+  console.log('✅ Full PostgreSQL Backup completed successfully:');
+  console.log(`   Artifact: ${path.basename(finalFilePath)} (${finalStat.size} bytes)`);
+  console.log(`   SHA-256:  ${sha256}`);
+  console.log(`   Encrypted: ${isEncrypted ? 'YES (AES-256-GCM)' : 'NO'}`);
+  console.log(`   Manifest: ${path.basename(manifestPath)}`);
 
   pruneBackups(options.outDir, options.retention);
 }
@@ -223,4 +223,3 @@ main().catch(err => {
   console.error('Fatal backup error:', err.message);
   process.exit(1);
 });
-

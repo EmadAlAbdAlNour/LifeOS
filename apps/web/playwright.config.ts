@@ -16,6 +16,12 @@ export default defineConfig({
     port: 3000,
     reuseExistingServer: false,
     timeout: 30000,
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL || 'postgresql://postgres@127.0.0.1:55432/lifeos_test',
+      DIRECT_URL: process.env.DIRECT_URL || 'postgresql://postgres@127.0.0.1:55432/lifeos_test',
+      RATE_LIMIT_HASH_SECRET: process.env.RATE_LIMIT_HASH_SECRET || 'playwright-test-rate-limit-hash-secret-minimum-32-chars!',
+      JWT_SECRET: process.env.JWT_SECRET || 'playwright-test-jwt-secret-minimum-32-chars-for-tests!',
+    },
   },
   projects: [
     {

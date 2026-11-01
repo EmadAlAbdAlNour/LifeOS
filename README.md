@@ -99,20 +99,32 @@ graph TD
 
 ---
 
-## 4. Current Status: Production-Deployed & Post-Audit Verified
+## 4. Current Status: Evidence-Reconciled Verification Matrix
 
-> **Current Status: Complete Post-Audit Remediation Verified.**
-> - **Production Deployments**:
->   - Web Application: Deployed to Vercel Production (`https://emad-lifeos.vercel.app`).
->   - Database: Production PostgreSQL running on Neon (`lifeos-db`), fully aligned with Prisma baseline migrations.
+> **Current Status: Post-Audit Remediation Implemented & Verified.**
+> - **Production Verified**:
+>   - Web Application: Deployed and live on Vercel Production (`https://emad-lifeos.vercel.app`).
+>   - Database: Production PostgreSQL running on Neon (`lifeos-db`), verified aligned with baseline Prisma migrations.
 >   - Distribution Channel: Standalone Android Release APKs hosted on Vercel Blob with public download view (`/download`) and SHA-256 verification.
-> - **Post-Audit Remediation Completed (CLN-01 through CLN-11)**:
->   - **Authentication Stabilization**: Single-flight token refresh coordination, automatic 401 retry, definitive 401/403 failure credential clearance, and transient network error token preservation.
->   - **CSRF / Native Mobile Separation**: Ambient cookies enforce strict CSRF origin validation; native mobile body-token refresh requests without browser origin headers are safely permitted and rate-limited.
->   - **Route Guards**: Next.js edge middleware (`apps/web/src/middleware.ts`) and Expo Router auth bootstrap guards (`app/index.tsx` and `app/(tabs)/_layout.tsx`) prevent unauthenticated flashes.
->   - **Production Release Signing**: Permanent 2048-bit RSA release keystore (`lifeos-release.keystore`, certificate SHA-256: `69:5C:FC:B1:9A:E1:E0:6B:5D:12:B8:55:48:DE:34:D0:BA:63:65:94:57:D6:AE:DD:E8:06:28:5E:83:37:6B:46`). Pipeline enforces `apksigner` signing and fails closed if debug APK publishing is attempted.
->   - **Database Backup & Disaster Recovery**: `scripts/backup-db.mjs` and `scripts/restore-db.mjs` with strict disposable database safety guards (`assertSafeDisposableDatabaseUrl()`), SHA-256 manifest verification, and automated daily GitHub Actions workflow (`.github/workflows/db-backup.yml`).
->   - **Phase 8 (Offline Sync)**: Strictly **NOT STARTED** per architecture specifications.
+> - **CI Verified**:
+>   - GitHub Actions CI workflow (`.github/workflows/ci.yml`) runs on push and pull requests with an ephemeral PostgreSQL 16 Alpine container, Playwright Chromium E2E/WCAG test step, and dedicated Android native build job.
+> - **Locally Tested**:
+>   - **Authentication Stabilization**: Single-flight token refresh coordination, automatic 401 retry, definitive 401 failure credential wipe, and transient error/403/429 token preservation (`packages/api-client/test/token-refresh.test.ts`, 6 tests; `apps/mobile/test/auth-guard.test.ts`, 6 tests).
+>   - **CSRF / Native Mobile Separation**: Ambient cookies enforce strict CSRF origin validation; native mobile body-token refresh requests without browser origin headers are safely permitted and rate-limited (`apps/web/test/api/auth-routes.test.ts`, 21 tests).
+>   - **Route Guards**: Next.js 16 edge route proxy (`apps/web/src/proxy.ts`) and Expo Router auth bootstrap guards (`app/index.tsx` and `app/(tabs)/_layout.tsx`) prevent unauthenticated flashes.
+>   - **Playwright Test Suite**: 35 passed across 5 spec files (100% green).
+>   - **Database Backup & Disaster Recovery**: `scripts/backup-db.mjs` (enforces full `pg_dump` schema/data export + authenticated AES-256-GCM encryption + SHA-256 manifests) and `scripts/restore-db.mjs` (enforces strict disposable database safety guards and checksum validation). Disaster recovery drill executed against local disposable PostgreSQL 18.6 engine (`127.0.0.1:55432`).
+>   - **Monorepo Test Suite**: 485 unit/route tests across 67 test files (`pnpm test`); 22 database integration tests (`pnpm test:integration:db`).
+>   - **Linter & Typecheck**: ESLint web gate passed cleanly (0 errors); TypeScript typecheck clean across 7/7 packages.
+> - **Device Verified**:
+>   - Build 23 sideload launch confirmed on real physical Android hardware without Metro development server.
+> - **Blocked by Owner Configuration**:
+>   - Official signed Build 24 publication requires owner to configure `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in GitHub Actions secrets.
+>   - Automated CI database backup requires owner to configure `DIRECT_URL` and `BACKUP_ENCRYPTION_KEY` in GitHub Actions secrets.
+> - **Phase Statuses**:
+>   - Phase 0 to Phase 6: **Complete & Verified**.
+>   - Phase 7: **Implemented & Build-Verified** (React Native app complete, native modules integrated, unit tests passing, Hermes export verified, debug build verified on device; official signed release verification pending owner secrets configuration).
+>   - Phase 8: Strictly **NOT STARTED**.
 
 ---
 
@@ -135,11 +147,14 @@ pnpm typecheck
 # Lint web application (ESLint 9 Next.js Core Web Vitals)
 pnpm lint:web
 
-# Execute full unit & route-handler test suite (480 tests across 67 suites)
+# Execute full unit & route-handler test suite (485 tests across 67 suites)
 pnpm test
 
 # Execute real PostgreSQL integration test suite (22 tests against local disposable PostgreSQL)
 pnpm test:integration:db
+
+# Execute Playwright E2E and WCAG 2.1 AA automated accessibility tests (35 tests)
+pnpm test:e2e
 
 # Build web application for production (Next.js 16 App Router)
 pnpm build:web
@@ -147,11 +162,11 @@ pnpm build:web
 # Bundle Android mobile application to Hermes bytecode (Expo SDK 58)
 pnpm --filter @lifeos/mobile exec expo export --platform android
 
-# Run manual database backup snapshot
-node scripts/backup-db.mjs --out-dir ./backups --retention 7
+# Run encrypted database backup snapshot (AES-256-GCM)
+node scripts/backup-db.mjs --encryption-key "secret-passphrase" --out-dir ./backups --retention 7
 
 # Run disaster recovery restore drill (strictly against local disposable DB)
-node scripts/restore-db.mjs --file backups/<dump>.sql --url "postgresql://postgres:pass@localhost:5432/lifeos_test"
+node scripts/restore-db.mjs --file backups/<dump>.sql.enc --encryption-key "secret-passphrase" --url "postgresql://postgres@127.0.0.1:55432/lifeos_test"
 ```
 
 ---

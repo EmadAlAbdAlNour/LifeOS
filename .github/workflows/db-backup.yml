@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   backup:
-    name: Execute PostgreSQL Backup
+    name: Execute Encrypted PostgreSQL Backup
     runs-on: ubuntu-latest
 
     steps:
@@ -47,7 +47,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends postgresql-client
 
-      - name: Verify backup credentials
+      - name: Verify backup credentials & encryption key
         run: |
           if [ -z "${{ secrets.DIRECT_URL }}" ] && [ -z "${{ secrets.DATABASE_URL }}" ]; then
             echo "::error::Neither DIRECT_URL nor DATABASE_URL secret is configured in GitHub repository secrets."
@@ -55,20 +55,26 @@ jobs:
             exit 1
           fi
 
-      - name: Run database backup
+          if [ -z "${{ secrets.BACKUP_ENCRYPTION_KEY }}" ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not configured in GitHub repository secrets."
+            echo "Plaintext database backups in persistent artifact storage are strictly prohibited. Configure BACKUP_ENCRYPTION_KEY in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Run encrypted database backup
         env:
           DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
         run: |
           RETENTION="${{ inputs.retention || '14' }}"
           node scripts/backup-db.mjs --out-dir ./backups --retention "$RETENTION"
 
-      - name: Upload backup snapshot artifact
+      - name: Upload encrypted backup snapshot artifact
         uses: actions/upload-artifact@v4
         with:
           name: lifeos-database-backup-${{ github.run_number }}
           path: |
-            backups/*.sql
+            backups/*.sql.enc
             backups/*.json
           retention-days: 30
           if-no-files-found: error
-

@@ -423,6 +423,8 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
     test('verifies keyboard navigation, visible focus rings, and focus management', async ({ page }) => {
       await setupMockRoutes(page, 'LIGHT', 'en');
       await page.goto('/');
+      await page.waitForSelector('nav, header, main');
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
 
       // Focus first interactive control
       await page.keyboard.press('Tab');
