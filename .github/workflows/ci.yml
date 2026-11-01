@@ -98,6 +98,17 @@ jobs:
           JWT_SECRET: "ci-dummy-jwt-secret-at-least-32-characters-long"
           RATE_LIMIT_HASH_SECRET: "ci-dummy-rate-limit-hash-secret-32-chars"
 
+      - name: Install Playwright browsers
+        run: pnpm --filter @lifeos/web exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E and accessibility tests
+        run: pnpm test:e2e
+        env:
+          DATABASE_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+          DIRECT_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
+          JWT_SECRET: "ci-dummy-jwt-secret-at-least-32-characters-long"
+          RATE_LIMIT_HASH_SECRET: "ci-dummy-rate-limit-hash-secret-32-chars"
+
       - name: Export mobile Android bundle
         run: pnpm --filter @lifeos/mobile exec expo export --platform android
 
@@ -107,6 +118,7 @@ jobs:
     needs: verify
     outputs:
       apk_sha256: ${{ steps.apk-meta.outputs.sha256 }}
+      is_release_signed: ${{ steps.sign-apk.outputs.is_release_signed }}
 
     steps:
       - name: Free disk space on runner
@@ -155,6 +167,54 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace -PreactNativeArchitectures=x86_64,arm64-v8a -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
+
+      - name: Sign APK with Production Release Keystore
+        id: sign-apk
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            echo "::error::Release APK not found for signing"
+            exit 1
+          fi
+
+          BUILD_TOOLS_DIR=$(ls -d /usr/local/lib/android/sdk/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "=== Production Release Keystore Detected ==="
+            KEYSTORE_FILE=$(mktemp /tmp/release-keystore.XXXXXX)
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+
+            ALIGNED_APK="/tmp/aligned-release.apk"
+            "$ZIPALIGN" -v -p 4 "$APK_PATH" "$ALIGNED_APK" || cp "$APK_PATH" "$ALIGNED_APK"
+
+            SIGNED_APK="/tmp/signed-release.apk"
+            "$APKSIGNER" sign \
+              --ks "$KEYSTORE_FILE" \
+              --ks-pass "pass:$KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "pass:${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+              --out "$SIGNED_APK" \
+              "$ALIGNED_APK"
+
+            echo "=== Verifying APK Signature ==="
+            "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
+
+            cp "$SIGNED_APK" "$APK_PATH"
+            rm -f "$KEYSTORE_FILE" "$ALIGNED_APK" "$SIGNED_APK"
+
+            echo "is_release_signed=true" >> "$GITHUB_OUTPUT"
+            echo "Successfully signed APK with permanent production release key"
+          else
+            echo "::warning::Production release keystore secrets not configured. APK remains with default build signature."
+            echo "is_release_signed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Verify Standalone Release APK and bundle integrity
         id: apk-meta
@@ -242,6 +302,14 @@ jobs:
         with:
           name: lifeos-app-release
           path: download-artifact
+
+      - name: Verify APK is signed with production release key
+        run: |
+          if [ "${{ needs.android-build.outputs.is_release_signed }}" != "true" ]; then
+            echo "::error::Cannot publish APK to Vercel Blob: APK is not signed with the production release key!"
+            echo "Configure ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in repository secrets."
+            exit 1
+          fi
 
       - name: Check secret availability
         run: |

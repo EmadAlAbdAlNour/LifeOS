@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/shell/sidebar';
 import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
@@ -13,7 +14,46 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace('/login');
+    }
+  }, [isLoading, user, router]);
+
+  if (isLoading || !user) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          minHeight: '100vh',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'var(--color-bg-canvas)',
+          color: 'var(--color-text-secondary)',
+        }}
+      >
+        <div style={{ textAlign: 'center' }}>
+          <div
+            style={{
+              width: '32px',
+              height: '32px',
+              margin: '0 auto var(--space-4)',
+              border: '3px solid var(--color-border-subtle)',
+              borderTopColor: 'var(--color-action-primary)',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite',
+            }}
+          />
+          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)' }}>
+            {t('common.loading') || 'Loading Life OS...'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

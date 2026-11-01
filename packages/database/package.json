@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@lifeos/config": "workspace:*",
-    "@types/node": "^22.13.10",
+    "@types/node": "^22.14.0",
     "@types/pg": "^8.23.1",
     "prisma": "7.10.1",
     "typescript": "~6.0.3"

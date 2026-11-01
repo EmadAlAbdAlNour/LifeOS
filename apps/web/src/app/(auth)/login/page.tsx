@@ -12,11 +12,17 @@ import { Button } from '@/components/ui/button';
 
 function LoginFormContent() {
   const { t } = useTranslation();
-  const { login } = useAuth();
+  const { user, isLoading, login } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get('from') || '/';
+
+  React.useEffect(() => {
+    if (!isLoading && user) {
+      router.replace(redirectTo);
+    }
+  }, [isLoading, user, router, redirectTo]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

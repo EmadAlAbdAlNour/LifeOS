@@ -570,6 +570,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                 <li>{t('download.installationStep3')}</li>
                 <li>{t('download.installationStep4')}</li>
               </ol>
+              <div style={{ marginTop: 'var(--space-2)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-subtle)', border: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)', lineHeight: '1.5' }}>⚠️ {t('download.upgradeNotice')}</div>
             </div>
           </CardContent>
         </Card>

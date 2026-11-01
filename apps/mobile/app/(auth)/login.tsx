@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Redirect } from 'expo-router';
 import { useAuth } from '../../src/context/auth-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -19,13 +19,17 @@ import { Input } from '../../src/components/ui/Input';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login, isLoading, error, clearError } = useAuth();
+  const { login, isAuthenticated, isLoading, error, clearError } = useAuth();
   const { colors, spacing, radii } = useTheme();
   const { t, textAlign, rowDirection, locale, setLocale } = useTranslation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [validationError, setValidationError] = useState('');
+
+  if (!isLoading && isAuthenticated) {
+    return <Redirect href="/(tabs)" />;
+  }
 
   const handleLogin = async () => {
     setValidationError('');

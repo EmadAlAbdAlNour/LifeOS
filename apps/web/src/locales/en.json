@@ -400,6 +400,7 @@
     "noReleasesTitle": "No Public Releases Available",
     "noReleasesDesc": "A new release has not been published to the distribution channel yet. Please check back shortly or run the build workflow.",
     "backHome": "Back to Home",
-    "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private."
+    "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private.",
+    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update."
   }
 }

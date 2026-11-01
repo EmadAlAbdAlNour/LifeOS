@@ -72,6 +72,7 @@ export class LifeOsApiClient {
   private readonly tokenProvider?: ClientConfig['tokenProvider'];
   private readonly defaultHeaders: Record<string, string>;
   private readonly credentials?: RequestCredentials;
+  private refreshPromise: Promise<string | null> | null = null;
 
   constructor(config: ClientConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/, '');
@@ -79,6 +80,98 @@ export class LifeOsApiClient {
     this.tokenProvider = config.tokenProvider;
     this.defaultHeaders = config.defaultHeaders ?? {};
     this.credentials = config.credentials;
+  }
+
+  /**
+   * Internal single-flight refresh executor.
+   * Prevents parallel refresh storms and preserves credentials during temporary network errors.
+   */
+  private async performTokenRefresh(): Promise<string | null> {
+    // If a token provider is configured for Bearer auth:
+    if (this.tokenProvider) {
+      if (typeof this.tokenProvider.getRefreshToken !== 'function') {
+        // Bearer client without refresh token capability cannot refresh
+        return null;
+      }
+
+      let refreshToken: string | null = null;
+      try {
+        refreshToken = (await this.tokenProvider.getRefreshToken()) ?? null;
+      } catch {
+        refreshToken = null;
+      }
+
+      if (!refreshToken) {
+        return null;
+      }
+
+      try {
+        const res = await this.post<AuthTokensDto>(
+          '/api/auth/refresh',
+          { refreshToken },
+          {
+            skipAuth: true,
+            _retryCount: 1,
+          }
+        );
+
+        if (res && res.accessToken) {
+          if (this.tokenProvider.onTokensRefreshed) {
+            try {
+              await this.tokenProvider.onTokensRefreshed(res);
+            } catch {
+              // Suppress callback error
+            }
+          }
+          return res.accessToken;
+        }
+
+        return null;
+      } catch (err: unknown) {
+        if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+          if (this.tokenProvider.onAuthenticationFailed) {
+            try {
+              await this.tokenProvider.onAuthenticationFailed();
+            } catch {
+              // Suppress callback error
+            }
+          }
+        }
+        throw err;
+      }
+    }
+
+    // Cookie-based client (web browser):
+    if (this.credentials === 'include') {
+      try {
+        const res = await this.post<AuthTokensDto>(
+          '/api/auth/refresh',
+          {},
+          {
+            skipAuth: true,
+            _retryCount: 1,
+            credentials: 'include',
+          }
+        );
+        return res ? 'cookie-refreshed' : null;
+      } catch (err) {
+        throw err;
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Single-flight coordinator for concurrent 401 refresh requests.
+   */
+  private async getOrStartTokenRefresh(): Promise<string | null> {
+    if (!this.refreshPromise) {
+      this.refreshPromise = this.performTokenRefresh().finally(() => {
+        this.refreshPromise = null;
+      });
+    }
+    return this.refreshPromise;
   }
 
   /**
@@ -131,6 +224,9 @@ export class LifeOsApiClient {
     let response: Response;
     try {
       response = await this.fetchImpl(url, fetchOptions);
+      if (!response) {
+        throw new Error('Network request failed: empty response received');
+      }
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') {
         throw err;
@@ -182,7 +278,43 @@ export class LifeOsApiClient {
 
       if (response.status === 401) {
         errorCode = API_ERROR_CODES.UNAUTHORIZED;
-        if (this.tokenProvider?.onAuthenticationFailed) {
+
+        const isAuthRoute =
+          normalizedPath.startsWith('/api/auth/login') ||
+          normalizedPath.startsWith('/api/auth/register') ||
+          normalizedPath.startsWith('/api/auth/refresh') ||
+          normalizedPath.startsWith('/api/auth/logout');
+
+        const canAttemptRefresh =
+          !options.skipAuth &&
+          (!options._retryCount || options._retryCount < 1) &&
+          !isAuthRoute;
+
+        if (canAttemptRefresh) {
+          try {
+            const refreshedToken = await this.getOrStartTokenRefresh();
+            if (refreshedToken) {
+              const retryHeaders: Record<string, string> = { ...options.headers };
+              if (refreshedToken !== 'cookie-refreshed') {
+                retryHeaders.Authorization = `Bearer ${refreshedToken}`;
+              }
+              return await this.request<T>(path, {
+                ...options,
+                headers: retryHeaders,
+                _retryCount: (options._retryCount ?? 0) + 1,
+              });
+            }
+          } catch (refreshErr) {
+            // Propagate refresh error directly
+            if (refreshErr instanceof LifeOsApiError) {
+              throw refreshErr;
+            }
+            throw refreshErr;
+          }
+        }
+
+        // Definitive failure or unrefreshable route: notify token provider if not an expected failure on login/register
+        if (this.tokenProvider?.onAuthenticationFailed && !isAuthRoute) {
           try {
             await this.tokenProvider.onAuthenticationFailed();
           } catch {
@@ -327,7 +459,11 @@ export class LifeOsApiClient {
       if (!token && this.tokenProvider?.getRefreshToken) {
         token = (await this.tokenProvider.getRefreshToken()) ?? undefined;
       }
-      const res = await this.post<AuthTokensDto>('/api/auth/refresh', { refreshToken: token }, { skipAuth: true });
+      const res = await this.post<AuthTokensDto>(
+        '/api/auth/refresh',
+        { refreshToken: token },
+        { skipAuth: true, _retryCount: 1 }
+      );
       if (this.tokenProvider?.onTokensRefreshed) {
         await this.tokenProvider.onTokensRefreshed(res);
       }

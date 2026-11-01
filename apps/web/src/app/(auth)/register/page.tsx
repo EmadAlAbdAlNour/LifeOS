@@ -12,9 +12,15 @@ import { Button } from '@/components/ui/button';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
-  const { register } = useAuth();
+  const { user, isLoading, register } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
+
+  React.useEffect(() => {
+    if (!isLoading && user) {
+      router.replace('/');
+    }
+  }, [isLoading, user, router]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

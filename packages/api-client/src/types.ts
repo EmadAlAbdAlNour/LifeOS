@@ -41,6 +41,8 @@ export interface RequestOptions {
   readonly credentials?: RequestCredentials;
   /** Set to true to bypass automatic Bearer token injection. */
   readonly skipAuth?: boolean;
+  /** Internal retry attempt counter to prevent infinite token-refresh loops. */
+  readonly _retryCount?: number;
 }
 
 export interface ClientResponse<T> {

@@ -27,7 +27,8 @@ web-build/
 
 # Environment Variables & Secrets (allow .env.example)
 .env
-.env*.local
+.env*
+!.env.example.local
 .env.development
 .env.test
 .env.production
@@ -60,4 +61,3 @@ Thumbs.db
 *.sw?
 
 .vercel
-.env*

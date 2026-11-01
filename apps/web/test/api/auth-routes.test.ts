@@ -355,6 +355,81 @@ describe('Authentication Route Handlers Integration', () => {
       expect(json.success).toBe(false);
       expect(json.error.code).toBe('UNAUTHORIZED');
     });
+
+    it('allows native mobile refresh when Origin and Referer headers are omitted (CLN-01 resolution)', async () => {
+      const oldRawToken = 'mobile-refresh-token-123';
+      const existingRecord = {
+        id: 'rt-mobile-1',
+        userId: 'usr-mobile-1',
+        tokenHash: 'mobile-hash',
+        familyId: 'fam-mobile-1',
+        expiresAt: new Date(Date.now() + 1000000),
+        revokedAt: null,
+        replacedByTokenHash: null,
+      };
+
+      vi.mocked(db.refreshToken.findUnique).mockResolvedValueOnce(existingRecord as any);
+      vi.mocked(db.$transaction).mockImplementation(async (cb: any) => cb(db));
+      vi.mocked(db.refreshToken.updateMany).mockResolvedValueOnce({ count: 1 });
+      vi.mocked(db.refreshToken.create).mockResolvedValueOnce({} as any);
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce({
+        id: 'usr-mobile-1',
+        email: 'mobile@example.com',
+      } as any);
+
+      // Native mobile request: NO origin, NO referer, has X-Client-Platform
+      const req = new Request('https://lifeos.internal/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          'x-client-platform': 'mobile-android',
+        },
+        body: JSON.stringify({ refreshToken: oldRawToken }),
+      });
+
+      const res = await refreshHandler(req);
+      expect(res.status).toBe(200);
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.accessToken).toBeDefined();
+      expect(json.data.refreshToken).toBeDefined();
+    });
+
+    it('rejects cross-origin browser requests with mismatched Origin even with body token', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          origin: 'https://evil-cross-origin.com',
+        },
+        body: JSON.stringify({ refreshToken: 'some-token' }),
+      });
+
+      const res = await refreshHandler(req);
+      expect(res.status).toBe(403);
+      const json = await res.json();
+      expect(json.error.code).toBe('FORBIDDEN');
+    });
+
+    it('rejects ambient cookie refresh when CSRF origin validation fails', async () => {
+      const req = new Request('https://lifeos.internal/api/auth/refresh', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: 'lifeos.internal',
+          origin: 'https://attacker.site',
+          cookie: `${REFRESH_COOKIE_NAME}=cookie-token`,
+        },
+      });
+
+      const res = await refreshHandler(req);
+      expect(res.status).toBe(403);
+      const json = await res.json();
+      expect(json.error.code).toBe('FORBIDDEN');
+    });
   });
 
   describe('GET /api/auth/me', () => {

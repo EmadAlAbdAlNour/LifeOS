@@ -8,6 +8,7 @@ import type {
   RegisterInput,
   UpdateUserPreferencesInput,
 } from '@lifeos/contracts';
+import { LifeOsApiError } from '@lifeos/api-client';
 import { apiClient } from '../services/api';
 import { storage } from '../services/storage';
 
@@ -33,18 +34,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const token = await storage.getAccessToken();
-      if (!token) {
+      const accessToken = await storage.getAccessToken();
+      const refreshToken = await storage.getRefreshToken();
+
+      if (!accessToken && !refreshToken) {
         setUser(null);
         setIsLoading(false);
         return;
       }
 
+      // If access token is expired, apiClient.auth.me() triggers automatic token refresh
       const profile = await apiClient.auth.me();
       setUser(profile);
-    } catch {
+    } catch (err: unknown) {
       setUser(null);
-      await storage.clearAuthTokens();
+      // Only clear stored credentials on definitive 401/403 (expired or revoked refresh token)
+      // Preserves stored credentials during temporary offline or 5xx server issues
+      if (err instanceof LifeOsApiError && (err.status === 401 || err.status === 403)) {
+        await storage.clearAuthTokens();
+      }
     } finally {
       setIsLoading(false);
     }

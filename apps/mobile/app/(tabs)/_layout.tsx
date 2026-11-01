@@ -2,14 +2,28 @@
 // Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design
 
 import React from 'react';
-import { Tabs } from 'expo-router';
-import { Text, StyleSheet } from 'react-native';
+import { Tabs, Redirect } from 'expo-router';
+import { Text, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
+import { useAuth } from '../../src/context/auth-context';
 
 export default function TabsLayout() {
   const { colors, typography, isDark } = useTheme();
   const { t } = useTranslation();
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={[styles.loadingContainer, { backgroundColor: colors.bg.canvas }]}>
+        <ActivityIndicator size="large" color={colors.action.primary} />
+      </View>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
 
   return (
     <Tabs
@@ -87,5 +101,10 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   tabIcon: {
     fontSize: 20,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

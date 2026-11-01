@@ -2049,3 +2049,44 @@ Resolve the physical device APK startup redbox error (`"Unable to load script. M
 ### Physical Device Verification Status
 - Automated CI and binary verification: **VERIFIED (assets/index.android.bundle confirmed embedded in Hermes bytecode, 1,323,386 bytes)**.
 - Direct physical hardware interaction: **NOT VERIFIED directly by agent** (User physical verification required via `https://emad-lifeos.vercel.app/download`).
+
+---
+
+## 2026-11-01 — Post-Audit Monorepo Engineering Remediation
+
+### Context & Objectives
+Following the comprehensive engineering audit of the monorepo, a dedicated remediation sprint was completed on branch `remediation/engineering-readiness` to resolve findings **CLN-01** through **CLN-11**.
+
+### Implemented Remediation Items
+1. **CLN-01 & CLN-02 (Authentication Lifecycle & Single-Flight Refresh)**:
+   - Updated `apps/web/src/app/api/auth/refresh/route.ts` to distinguish ambient cookie transport (strict CSRF validation) from explicit body token transport (native mobile clients). Allowed requests lacking browser `Origin`/`Referer` headers for native apps. Enforced persistent rate limiting on IP and tokens.
+   - Enhanced `packages/api-client/src/client.ts` with `refreshPromise` single-flight coordination, automatic request retry on 401 with fresh bearer token, definitive 401/403 failure credential clearance, and transient network error token preservation.
+   - Updated `apps/mobile/src/context/auth-context.tsx` to preserve stored tokens on network failures.
+   - Added unit tests in `packages/api-client/test/token-refresh.test.ts` (5 tests) and `apps/web/test/api/auth-routes.test.ts` (3 tests).
+2. **CLN-03 & CLN-04 (Web & Mobile Auth Route Guards)**:
+   - Added Next.js route guard middleware in `apps/web/src/middleware.ts` redirecting unauthenticated users to `/login?from=...`, tested via `apps/web/test/auth/middleware.test.ts` (4 tests).
+   - Added client redirect guards to `apps/web/src/app/(dashboard)/layout.tsx` and `(auth)/login` & `register` pages.
+   - Added Expo Router root entry guard (`apps/mobile/app/index.tsx`) and tab layout guard (`apps/mobile/app/(tabs)/_layout.tsx`), tested via `apps/mobile/test/auth-guard.test.ts` (4 tests).
+3. **CLN-05 (Android Production Release Signing)**:
+   - Generated permanent 2048-bit RSA release keystore (`lifeos-release.keystore`, 10,000 days validity, SHA-256: `69:5C:FC:B1:9A:E1:E0:6B:5D:12:B8:55:48:DE:34:D0:BA:63:65:94:57:D6:AE:DD:E8:06:28:5E:83:37:6B:46`) outside git.
+   - Updated `.github/workflows/ci.yml` with `apksigner` release signing and certificate verification, with fail-closed guard preventing debug-signed APK publication.
+   - Added bilingual upgrade migration notices for Build 23 in `apps/web/src/app/download/download-view.tsx`, `en.json`, and `ar.json`.
+4. **CLN-06 through CLN-10 (Repository & Dependency Cleanup)**:
+   - Fixed `.gitignore` to allow `.env.example` while strictly ignoring `.env.local` and secrets.
+   - Added `@lifeos/api-client` to `transpilePackages` in `apps/web/next.config.ts`.
+   - Removed redundant `"vitest": "^4.1.0"` from `packages/api-client/package.json`.
+   - Aligned `@types/node` in `packages/database/package.json` to `"^22.14.0"`.
+   - Codified ESLint scope: scoped to `@lifeos/web` while enforcing universal strict `tsc --noEmit` and Vitest across all 9 workspaces.
+5. **CLN-11 (Database Backup & Disaster Recovery Drill)**:
+   - Created `scripts/backup-db.mjs` supporting `pg_dump` and pure-node `pg` streaming with SHA-256 manifests and retention pruning.
+   - Created `scripts/restore-db.mjs` enforcing strict `assertSafeDisposableDatabaseUrl()` safety guards and checksum verification.
+   - Created `.github/workflows/db-backup.yml` for scheduled daily and manual backup snapshots.
+   - Added tests in `packages/database/test/safety-guard.test.ts` (8 tests) and `packages/database/test/backup-restore.test.ts` (5 tests).
+6. **Physical Accessibility & Zero Telemetry**:
+   - Created `docs/ACCESSIBILITY_CHECKLIST.md` covering TalkBack, touch targets, dynamic font scaling, RTL layout, and WCAG AA contrast.
+   - Scanned full codebase: confirmed zero telemetry violations under **FR-DATA-002**.
+
+### Verification Summary
+- **Typecheck**: `pnpm typecheck` passed (7/7 packages clean).
+- **ESLint**: `pnpm --filter @lifeos/web lint` passed (0 warnings, 0 errors).
+- **Unit & Integration Tests**: `pnpm test` passed (67 test files, 480 tests passed).
