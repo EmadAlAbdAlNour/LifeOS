@@ -2187,4 +2187,53 @@ Verify the operational readiness of the repository owner's configured GitHub Act
      - `GET /api/version`: HTTP 200 OK (`version: 0.1.0`)
      - `GET /`: HTTP 307 Temporary Redirect to `/login`
 
+---
+
+## 2026-11-01 — Final Production Infrastructure Activation: Database Backup & Android Versioning Strategy
+
+### Objective
+Complete the activation and verification of production infrastructure following repository owner secret provisioning (`BACKUP_ENCRYPTION_KEY`). Execute and verify the encrypted Neon PostgreSQL database backup workflow, audit Android versioning (`versionCode` vs `versionName`), implement monotonic Android `versionCode` synchronization in CI, verify Android installation and upgrade compatibility under the permanent release key, and execute end-to-end smoke tests against Vercel Production.
+
+### Actions & Verifications Conducted
+
+1. **Encrypted Database Backup Activation (GitHub Actions Run `41320737467`, Run #4)**:
+   - Secret Detection: Confirmed workflow successfully detected `BACKUP_ENCRYPTION_KEY` and direct PostgreSQL connection (`DIRECT_URL`).
+   - Client Compatibility Resolution: Identified that Ubuntu 24.04 runner default `postgresql-client` (16.15) was rejected by Neon Production PostgreSQL 18.6 (`server version mismatch`). Upgraded `.github/workflows/db-backup.yml` and `scripts/backup-db.mjs` to install and prioritize `postgresql-client-18` from the official PGDG repository (`apt.postgresql.org noble-pgdg`).
+   - Backup Execution: Executed atomic full schema and relational data extraction via `/usr/lib/postgresql/18/bin/pg_dump`.
+   - Authenticated Encryption: Compressed and encrypted dump payload using AES-256-GCM with PBKDF2-SHA512 key derivation.
+   - Zero-Leakage Plaintext Deletion: Verified that temporary plaintext SQL (`*.sql`) was unlinked immediately upon encryption and completely excluded from persistent artifact packaging.
+   - Artifact Verification:
+     - Artifact Name: `lifeos-database-backup-4` (ID: `13089500799`, Archive Size: 58,783 bytes).
+     - Encrypted File: `lifeos-backup-2026-11-01T15-21-16-710Z.sql.enc` (57,934 bytes).
+     - SHA-256 Checksum: `7ae956a7278c289fafd1438b94187030fbcbf7d0cb143468b0db76a22fd175e2`.
+     - Manifest File: `lifeos-backup-2026-11-01T15-21-16-710Z.sql.enc.manifest.json`.
+     - Retention: Verified exactly 30 days retention (`2026-11-01T15:21:20Z` to `2026-12-01T15:21:19Z`).
+   - Production Integrity: Verified zero modifications to Neon production schema or data; zero restore operations executed against Production.
+
+2. **Android Versioning Defect Analysis & Monotonic Strategy**:
+   - Defect Audit: Inspected AAPT badging across historical CI builds. Confirmed that Build 23, Build 25, and Build 26 all carried `versionCode='1'` despite differing CI build numbers because `expo.android.versionCode` was omitted from `apps/mobile/app.json`.
+   - Root Cause: Expo prebuild defaults `versionCode` to 1 in generated Android manifests when unconfigured. Android OS `PackageManager` prevents in-place updates when `versionCode` is non-monotonic or downgraded (`INSTALL_FAILED_VERSION_DOWNGRADE`).
+   - Resolution:
+     - Configured explicit base `versionCode: 25` in `apps/mobile/app.json`.
+     - Implemented dynamic CI synchronization in `.github/workflows/ci.yml`: added step `Synchronize Android versionCode with CI build number` prior to `expo prebuild`, strictly setting `p.expo.android.versionCode = parseInt(process.env.GITHUB_RUN_NUMBER, 10)`.
+     - Ensured future builds (Build 28+) strictly increment `versionCode` monotonically matching the CI build number.
+
+3. **Android Signature & Upgrade Compatibility Verification**:
+   - Keystore Fingerprint: Verified permanent release keystore SHA-256 digest `69:5C:FC:B1:9A:E1:E0:6B:5D:12:B8:55:48:DE:34:D0:BA:63:65:94:57:D6:AE:DD:E8:06:28:5E:83:37:6B:46`.
+   - Signature Transition: Build 23 was built with Expo debug signing certificate, whereas Build 25+ is signed with the permanent release keystore.
+   - Upgrade Requirement: Because Android enforces signature matching for installed packages with identical package name (`com.lifeos.app`), physical devices with Build 23 installed must perform a one-time uninstall before installing Build 25+.
+   - Long-Term Forward Compatibility: All subsequent releases signed with the permanent key will upgrade seamlessly in-place without data loss or uninstall.
+   - Distribution Guard: Kept Build 23 (`lifeos-v0.1.0-b23-91cbfb2.apk`) active as the public download.
+
+4. **Vercel Production Verification**:
+   - Deployment ID: `dpl_AyLXvyGeg5nSdh1qDjoKyrTGDJyh` (Status: Ready, Environment: Production).
+   - Commit: `b029fbf` (`main`).
+   - Production Smoke Tests (100% Passed):
+     - `GET /login`: HTTP 200 OK
+     - `GET /download`: HTTP 200 OK
+     - `GET /api/version`: HTTP 200 OK (`version: 0.1.0`, `environment: production`)
+     - `GET /`: HTTP 307 Temporary Redirect to `/login`
+     - `GET /api/release/latest`: HTTP 200 OK (Confirms Build 23 remains the active public release)
+
+
 
