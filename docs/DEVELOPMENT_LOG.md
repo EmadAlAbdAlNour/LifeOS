@@ -2002,3 +2002,50 @@ Transition Life OS to a **Direct Production Workflow**, eliminating dependency o
    - Zero telemetry, analytics, or session replay trackers.
    - No destructive database operations; Neon `lifeos-db` untouched and healthy; `lifeos-staging` untouched and preserved.
    - Preserved all user files and `.gitignore` entries.
+
+
+---
+
+## [Milestone: Standalone Android Release APK & Distribution Resolution] — 2026-11-01
+
+### Objective
+Resolve the physical device APK startup redbox error (`"Unable to load script. Make sure you're running Metro or that your bundle 'index.android.bundle' is packaged correctly for release."`) and deliver a genuinely standalone Android Release APK that operates without Metro, USB debugging, development servers, or local computers, connecting directly to the live production backend (`https://emad-lifeos.vercel.app`).
+
+### Root Cause Analysis
+1. **Debug Variant Built Instead of Release**: `.github/workflows/ci.yml` previously invoked `./gradlew assembleDebug`. React Native's `ReactNativeHost` sets `getUseDeveloperSupport() = true` in Debug builds, instructing the app to look for an active Metro development server at `localhost:8081`. Furthermore, Debug Gradle tasks skip embedding JavaScript bundles into `assets/index.android.bundle`.
+2. **Missing Standalone API Base URL Fallback**: `apps/mobile/src/services/api.ts` defaulted to `http://10.0.2.2:3000` (Android emulator loopback) when `EXPO_PUBLIC_API_URL` was unset, which is unreachable from physical mobile devices.
+3. **Blob Manifest Overwrite Missing Flag**: `scripts/publish-release.mjs` lacked `allowOverwrite: true` when overwriting `releases/releases.json` in Vercel Blob.
+
+### Fixes Implemented
+1. **Mobile API Configuration (`apps/mobile/src/services/api.ts`)**:
+   - Refactored base URL resolution into exported `getBaseUrl()`.
+   - Added production standalone fallback: if `EXPO_PUBLIC_API_URL` is empty and `!__DEV__`, falls back to `https://emad-lifeos.vercel.app`.
+   - Added automated unit tests in `apps/mobile/test/api-config.test.ts` (3 tests passed).
+2. **CI Pipeline Android Release Build (`.github/workflows/ci.yml`)**:
+   - Switched job target from `assembleDebug` to `assembleRelease`.
+   - Inlined `EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"` during native prebuild and Gradle build steps.
+   - Added strict standalone bundle verification step using `unzip` to inspect `assets/index.android.bundle` inside the APK (asserting non-zero size > 1,000 bytes) and failing the pipeline if missing.
+   - Kept Expo's prebuild default signing (`signingConfigs.debug` mapped to release) ensuring sideloadability without manual keystore configuration.
+   - Preserved Hermes bytecode compilation and R8 minification/tree-shaking.
+3. **Vercel Blob Release Publishing (`scripts/publish-release.mjs`)**:
+   - Added `allowOverwrite: true` to both `put(apkPathname, ...)` and `put(RELEASES_MANIFEST_PATH, ...)`.
+   - Verified unit tests in `apps/web/test/release/manager.test.ts` (7 tests passed).
+
+### Verification Outcomes (GitHub Actions Run `41257954752`)
+- **`Verify & Build`**: Completed with `success` (all 62 Vitest suites passed, Typecheck passed, Next.js build passed).
+- **`Build Android Release APK`**: Completed with `success` (Duration: 22m 17s).
+  - Standalone verification: `✅ Standalone verification SUCCESS: assets/index.android.bundle found (1323386 bytes)`
+  - APK Binary: `app-release.apk`
+  - APK Size: 53,199,465 bytes (50.73 MB — down from 137.8 MB debug build).
+  - SHA-256: `7705581c10172b4bac04fa354c38dad4cead3684c3e1adca9baf5ff7423ff99c`
+- **`Publish Android Release to Vercel Blob`**: Completed with `success`.
+  - Artifact: `lifeos-v0.1.0-b23-91cbfb2.apk`
+  - URL: `https://0v7yogr9wx921qpo.public.blob.vercel-storage.com/releases/lifeos-v0.1.0-b23-91cbfb2.apk` (HTTP 200 confirmed).
+  - Manifest updated: `releases/releases.json` (2 releases indexed, preserving historical build 15).
+- **Live Production Smoke Test**:
+  - `GET https://emad-lifeos.vercel.app/api/release/latest`: HTTP 200 OK (returned build 23 metadata and SHA-256).
+  - `GET https://emad-lifeos.vercel.app/download`: HTTP 200 OK (renders live download button for build 23 with exact SHA-256).
+
+### Physical Device Verification Status
+- Automated CI and binary verification: **VERIFIED (assets/index.android.bundle confirmed embedded in Hermes bytecode, 1,323,386 bytes)**.
+- Direct physical hardware interaction: **NOT VERIFIED directly by agent** (User physical verification required via `https://emad-lifeos.vercel.app/download`).
