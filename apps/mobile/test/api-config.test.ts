@@ -36,3 +36,4 @@ describe('Mobile API Base URL Resolution', () => {
     expect(getBaseUrl()).toBe('http://10.0.2.2:3000');
   });
 });
+

@@ -132,6 +132,7 @@ async function main() {
   const apkBlob = await put(apkPathname, apkBuffer, {
     access: 'public',
     addRandomSuffix: false,
+    allowOverwrite: true,
     contentType: 'application/vnd.android.package-archive',
     token,
   });
@@ -216,6 +217,7 @@ async function main() {
   await put(RELEASES_MANIFEST_PATH, JSON.stringify(manifest, null, 2), {
     access: 'public',
     addRandomSuffix: false,
+    allowOverwrite: true,
     contentType: 'application/json',
     token,
   });
