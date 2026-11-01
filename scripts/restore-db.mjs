@@ -77,17 +77,11 @@ function assertSafeDisposableDatabaseUrl(urlStr) {
 }
 
 function findPgBinary(binaryName) {
-  try {
-    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
-    if (res.status === 0) return binaryName;
-  } catch {}
-
   if (process.platform === 'linux') {
     const linuxPaths = [
       `/usr/lib/postgresql/18/bin/${binaryName}`,
       `/usr/lib/postgresql/17/bin/${binaryName}`,
       `/usr/lib/postgresql/16/bin/${binaryName}`,
-      `/usr/bin/${binaryName}`,
     ];
     for (const p of linuxPaths) {
       if (fs.existsSync(p)) return p;
@@ -104,6 +98,11 @@ function findPgBinary(binaryName) {
       if (fs.existsSync(p)) return `"${p}"`;
     }
   }
+
+  try {
+    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
+    if (res.status === 0) return binaryName;
+  } catch {}
 
   return null;
 }

@@ -38,26 +38,19 @@ function parseArgs() {
 }
 
 function findPgBinary(binaryName) {
-  // Check PATH first
-  try {
-    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
-    if (res.status === 0) return binaryName;
-  } catch {}
-
-  // Check standard Linux PostgreSQL paths (PGDG installs into /usr/lib/postgresql/<version>/bin/)
+  // Check standard Linux PostgreSQL paths first (prefer latest version e.g. 18 over default wrapper)
   if (process.platform === 'linux') {
     const linuxPaths = [
       `/usr/lib/postgresql/18/bin/${binaryName}`,
       `/usr/lib/postgresql/17/bin/${binaryName}`,
       `/usr/lib/postgresql/16/bin/${binaryName}`,
-      `/usr/bin/${binaryName}`,
     ];
     for (const p of linuxPaths) {
       if (fs.existsSync(p)) return p;
     }
   }
 
-  // Check standard Windows PostgreSQL paths
+  // Check standard Windows PostgreSQL paths (prefer latest version e.g. 18)
   if (process.platform === 'win32') {
     const defaultPaths = [
       `C:\\Program Files\\PostgreSQL\\18\\bin\\${binaryName}.exe`,
@@ -68,6 +61,12 @@ function findPgBinary(binaryName) {
       if (fs.existsSync(p)) return `"${p}"`;
     }
   }
+
+  // Fallback to PATH
+  try {
+    const res = spawnSync(binaryName, ['--version'], { stdio: 'ignore' });
+    if (res.status === 0) return binaryName;
+  } catch {}
 
   return null;
 }
