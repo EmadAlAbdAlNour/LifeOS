@@ -28,6 +28,7 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { Icon } from '../src/components/ui/Icon';
 
 export default function ProjectsScreen() {
   const router = useRouter();
@@ -133,7 +134,7 @@ export default function ProjectsScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('common.back')}
         >
-          {`${isRTL ? '→' : '←'} ${t('common.back')}`}
+          {t('common.back')}
         </Button>
         <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
           {t('projects.title')}
@@ -144,7 +145,7 @@ export default function ProjectsScreen() {
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('projects.newProject')}
         >
-          {`＋ ${t('common.add')}`}
+          {t('common.add')}
         </Button>
       </View>
 
@@ -172,13 +173,21 @@ export default function ProjectsScreen() {
         />
 
         {/* Project List */}
-        {filteredProjects.length === 0 ? (
+        {projects.length === 0 ? (
           <EmptyState
-            icon="📁"
+            iconName="projects"
             title={t('projects.emptyTitle')}
             description={t('projects.emptyDescription')}
             actionLabel={t('projects.newProject')}
             onAction={() => setCreateModalVisible(true)}
+          />
+        ) : filteredProjects.length === 0 ? (
+          <EmptyState
+            iconName="filter"
+            title={t('projects.emptyTitle')}
+            description={t('projects.filterByStatus')}
+            actionLabel={t('common.all')}
+            onAction={() => setStatusFilter('ALL')}
           />
         ) : (
           filteredProjects.map((project) => {
@@ -242,14 +251,21 @@ export default function ProjectsScreen() {
                 {/* Milestones list (FR-PROJ-004) */}
                 {project.milestones && project.milestones.length > 0 ? (
                   <View style={styles.milestonesSection}>
-                    <Text style={[styles.milestonesTitle, { color: colors.text.secondary, textAlign }]}>
-                      🏁 {t('projects.milestones')} ({project.milestones.length})
-                    </Text>
+                    <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginBottom: 6 }]}>
+                      <Icon name="target" size={13} color={colors.text.secondary} />
+                      <Text style={[styles.milestonesTitle, { color: colors.text.secondary, marginStart: 4 }]}>
+                        {t('projects.milestones')} ({project.milestones.length})
+                      </Text>
+                    </View>
                     {project.milestones.map((m) => (
-                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection }]}>
-                        <Text style={{ color: m.isCompleted ? colors.feedback.success : colors.text.tertiary, marginEnd: 6 }}>
-                          {m.isCompleted ? '✓' : '○'}
-                        </Text>
+                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection, alignItems: 'center' }]}>
+                        <View style={{ marginEnd: 6 }}>
+                          {m.isCompleted ? (
+                            <Icon name="check" size={12} color={colors.feedback.success} strokeWidth={3} />
+                          ) : (
+                            <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: colors.border.strong }} />
+                          )}
+                        </View>
                         <Text
                           style={[
                             styles.milestoneText,
@@ -278,7 +294,7 @@ export default function ProjectsScreen() {
                       setMilestoneModalVisible(true);
                     }}
                   >
-                    {`＋ ${t('projects.addMilestone')}`}
+                    {t('projects.addMilestone')}
                   </Button>
                 </View>
               </Card>

@@ -30,6 +30,7 @@ import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -159,24 +160,24 @@ export default function FinancesScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('finances.newTransaction')}
           >
-            {`＋ ${t('finances.newTransaction')}`}
+            {t('finances.newTransaction')}
           </Button>
         </View>
 
         {/* Currency Switcher (Strict Isolation: FR-FIN-003, FR-FIN-011) */}
         <SegmentedControl
           options={[
-            { value: 'USD', label: t('currency.usd') },
-            { value: 'EGP', label: t('currency.egp') },
-            { value: 'SYP', label: t('currency.syp') },
+            { value: 'USD', label: 'USD ($)' },
+            { value: 'EGP', label: 'EGP (E£)' },
+            { value: 'SYP', label: 'SYP (LS)' },
           ]}
           value={activeCurrency}
           onChange={(cur) => setActiveCurrency(cur as SupportedCurrency)}
-          style={{ marginBottom: spacing[4] }}
+          style={{ marginBottom: spacing[3] }}
         />
 
         {/* Monthly Cash Flow Card (FR-FIN-008) */}
-        <Card>
+        <Card style={{ marginBottom: spacing[3] }}>
           <Text
             style={[
               styles.sectionTitle,
@@ -238,7 +239,7 @@ export default function FinancesScreen() {
         </Card>
 
         {/* Monthly Category Budgets with 80% / 100% Alerts (FR-FIN-005, FR-FIN-006) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
+        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[2] }]}>
           <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
             {t('finances.budgets')}
           </Text>
@@ -246,7 +247,7 @@ export default function FinancesScreen() {
 
         {budgets.length === 0 ? (
           <EmptyState
-            icon="📊"
+            iconName="finances"
             title={t('finances.noBudgets')}
             description={t('finances.noBudgetsDesc')}
           />
@@ -259,7 +260,7 @@ export default function FinancesScreen() {
             const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
 
             return (
-              <Card key={b.id}>
+              <Card key={b.id} style={{ marginBottom: spacing[2] }}>
                 <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
                   <Text
                     style={[
@@ -275,23 +276,29 @@ export default function FinancesScreen() {
                 </View>
                 <ProgressBar progress={pct} isBudget style={{ marginTop: spacing[2] }} />
                 {pct >= (b.criticalThreshold || 100) ? (
-                  <Text
-                    style={[
-                      styles.alertText,
-                      { color: colors.feedback.error, textAlign, marginTop: spacing[1] },
-                    ]}
-                  >
-                    ⚠️ {t('finances.budgetAlert100')}
-                  </Text>
+                  <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] }]}>
+                    <Icon name="alertCircle" size={12} color={colors.feedback.error} />
+                    <Text
+                      style={[
+                        styles.alertText,
+                        { color: colors.feedback.error, marginStart: 4 },
+                      ]}
+                    >
+                      {t('finances.budgetAlert100')}
+                    </Text>
+                  </View>
                 ) : pct >= (b.warningThreshold || 80) ? (
-                  <Text
-                    style={[
-                      styles.alertText,
-                      { color: colors.feedback.warning, textAlign, marginTop: spacing[1] },
-                    ]}
-                  >
-                    ⚠️ {t('finances.budgetAlert80')}
-                  </Text>
+                  <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] }]}>
+                    <Icon name="alertTriangle" size={12} color={colors.feedback.warning} />
+                    <Text
+                      style={[
+                        styles.alertText,
+                        { color: colors.feedback.warning, marginStart: 4 },
+                      ]}
+                    >
+                      {t('finances.budgetAlert80')}
+                    </Text>
+                  </View>
                 ) : null}
               </Card>
             );
@@ -299,7 +306,7 @@ export default function FinancesScreen() {
         )}
 
         {/* Savings Targets (FR-FIN-007) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[4] }]}>
+        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
           <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
             {t('finances.savingsTargets')}
           </Text>
@@ -307,7 +314,7 @@ export default function FinancesScreen() {
 
         {savingsTargets.length === 0 ? (
           <EmptyState
-            icon="🎯"
+            iconName="target"
             title={t('finances.noSavingsTargets')}
             description={t('finances.noSavingsDesc')}
           />
@@ -318,7 +325,7 @@ export default function FinancesScreen() {
             const pct = Math.min(100, Math.round((saved / target) * 100));
 
             return (
-              <Card key={st.id}>
+              <Card key={st.id} style={{ marginBottom: spacing[2] }}>
                 <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
                   <Text
                     style={[
@@ -339,7 +346,7 @@ export default function FinancesScreen() {
         )}
 
         {/* Transactions Ledger (FR-FIN-001) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[4] }]}>
+        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
           <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
             {t('common.details')} ({transactions.length})
           </Text>
@@ -347,7 +354,7 @@ export default function FinancesScreen() {
 
         {transactions.length === 0 ? (
           <EmptyState
-            icon="🧾"
+            iconName="finances"
             title={t('finances.noTransactions')}
             description={t('finances.noTransactionsDesc')}
             actionLabel={t('finances.newTransaction')}
@@ -357,7 +364,7 @@ export default function FinancesScreen() {
           transactions.map((tx) => {
             const isInc = tx.type === 'INCOME';
             return (
-              <Card key={tx.id}>
+              <Card key={tx.id} style={{ marginBottom: spacing[2] }}>
                 <View style={[styles.txRow, { flexDirection: rowDirection }]}>
                   <View style={{ flex: 1 }}>
                     <Text
@@ -368,14 +375,17 @@ export default function FinancesScreen() {
                     >
                       {tx.description || tx.categoryId}
                     </Text>
-                    <Text
-                      style={[
-                        styles.metaText,
-                        { color: colors.text.tertiary, textAlign, marginTop: 2 },
-                      ]}
-                    >
-                      📅 {tx.date}
-                    </Text>
+                    <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 2 }]}>
+                      <Icon name="calendar" size={11} color={colors.text.tertiary} />
+                      <Text
+                        style={[
+                          styles.metaText,
+                          { color: colors.text.tertiary, marginStart: 4 },
+                        ]}
+                      >
+                        {tx.date}
+                      </Text>
+                    </View>
                   </View>
                   <Text
                     style={[

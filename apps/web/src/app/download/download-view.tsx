@@ -7,6 +7,7 @@ import { useTheme } from '@/lib/theme';
 import type { ReleaseMetadata } from '@/lib/release/types';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Sun, Moon, ShieldCheck, Check, Smartphone, AlertTriangle } from 'lucide-react';
 
 interface DownloadViewProps {
   latestRelease: ReleaseMetadata | null;
@@ -155,10 +156,13 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               color: 'var(--color-text-primary)',
               cursor: 'pointer',
               fontSize: 'var(--font-size-sm)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
             aria-label="Toggle Theme"
           >
-            {resolvedTheme === 'DARK' ? '☀️' : '🌙'}
+            {resolvedTheme === 'DARK' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
 
           <Link
@@ -238,7 +242,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               marginTop: 'var(--space-1)',
             }}
           >
-            <span>🛡️</span>
+            <ShieldCheck size={14} />
             <span>{t('download.privacyGuaranteed')}</span>
           </div>
         </div>
@@ -378,7 +382,14 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                       gap: '4px',
                     }}
                   >
-                    {copiedSha ? `✓ ${t('download.checksumCopied')}` : t('download.copyChecksum')}
+                    {copiedSha ? (
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <Check size={12} />
+                        <span>{t('download.checksumCopied')}</span>
+                      </span>
+                    ) : (
+                      t('download.copyChecksum')
+                    )}
                   </button>
                 </div>
                 <code
@@ -435,10 +446,9 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '28px',
                 }}
               >
-                📱
+                <Smartphone size={28} color="var(--color-accent-primary)" />
               </div>
               <CardTitle>{t('download.noReleasesTitle')}</CardTitle>
               <CardDescription style={{ maxWidth: '480px' }}>
@@ -489,9 +499,19 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
                   }}
                 >
-                  {copiedCommand === 'ps' ? '✓ Copied' : 'Copy'}
+                  {copiedCommand === 'ps' ? (
+                    <>
+                      <Check size={12} />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    'Copy'
+                  )}
                 </button>
               </div>
               <pre
@@ -526,9 +546,19 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
                   }}
                 >
-                  {copiedCommand === 'bash' ? '✓ Copied' : 'Copy'}
+                  {copiedCommand === 'bash' ? (
+                    <>
+                      <Check size={12} />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    'Copy'
+                  )}
                 </button>
               </div>
               <pre
@@ -570,7 +600,10 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                 <li>{t('download.installationStep3')}</li>
                 <li>{t('download.installationStep4')}</li>
               </ol>
-              <div style={{ marginTop: 'var(--space-2)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-subtle)', border: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)', lineHeight: '1.5' }}>⚠️ {t('download.upgradeNotice')}</div>
+              <div style={{ marginTop: 'var(--space-2)', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-subtle)', border: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)', lineHeight: '1.5', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                <span>{t('download.upgradeNotice')}</span>
+              </div>
             </div>
           </CardContent>
         </Card>

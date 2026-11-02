@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
@@ -126,12 +127,14 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   border: 'none',
                   color: 'var(--color-text-tertiary)',
                   cursor: 'pointer',
-                  fontSize: 'var(--font-size-sm)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   padding: '2px',
                   lineHeight: 1,
                 }}
               >
-                ✕
+                <X size={14} />
               </button>
             </div>
           );

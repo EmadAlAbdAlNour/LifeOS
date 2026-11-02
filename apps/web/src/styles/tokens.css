@@ -8,6 +8,19 @@
   --font-arabic: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
+  /* Typography Scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
   /* Direction-Neutral Spacing Scale */
   --space-0: 0px;
   --space-0-5: 2px;
@@ -102,6 +115,16 @@
   --color-status-info-border: #7DD3FC;
   --color-status-info-solid: #0284C7;
 
+  /* Aliases & Semantic Utility Tokens */
+  --color-accent-primary: #0284C7;
+  --color-action-primary: #111827;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-subtle: #F1F3F5;
+  --color-status-success: #16A34A;
+  --color-status-warning: #F59E0B;
+  --color-status-danger: #DC2626;
+  --color-status-info: #0284C7;
+
   --color-interactive-hover: rgba(17, 24, 39, 0.04);
   --color-interactive-active: rgba(17, 24, 39, 0.08);
   --color-interactive-disabled: #E5E7EB;
@@ -113,6 +136,8 @@
   --color-input-placeholder: var(--color-text-muted);
   --z-sticky: 100;
   --z-dropdown: 500;
+  --z-drawer-backdrop: 900;
+  --z-drawer: 950;
   --z-modal: 1000;
   --z-toast: 1100;
 }
@@ -165,6 +190,16 @@
   --color-status-info-bg-subtle: #082F49;
   --color-status-info-border: #075985;
   --color-status-info-solid: #0EA5E9;
+
+  /* Aliases & Semantic Utility Tokens (Dark) */
+  --color-accent-primary: #38BDF8;
+  --color-action-primary: #38BDF8;
+  --color-bg-elevated: #1E293B;
+  --color-bg-subtle: #0F1420;
+  --color-status-success: #22C55E;
+  --color-status-warning: #F59E0B;
+  --color-status-danger: #EF4444;
+  --color-status-info: #0EA5E9;
 
   --color-interactive-hover: rgba(249, 250, 251, 0.06);
   --color-interactive-active: rgba(249, 250, 251, 0.12);
@@ -226,6 +261,16 @@
     --color-status-info-bg-subtle: #082F49;
     --color-status-info-border: #075985;
     --color-status-info-solid: #0EA5E9;
+
+  /* Aliases & Semantic Utility Tokens (Dark) */
+  --color-accent-primary: #38BDF8;
+  --color-action-primary: #38BDF8;
+  --color-bg-elevated: #1E293B;
+  --color-bg-subtle: #0F1420;
+  --color-status-success: #22C55E;
+  --color-status-warning: #F59E0B;
+  --color-status-danger: #EF4444;
+  --color-status-info: #0EA5E9;
 
     --color-interactive-hover: rgba(249, 250, 251, 0.06);
     --color-interactive-active: rgba(249, 250, 251, 0.12);

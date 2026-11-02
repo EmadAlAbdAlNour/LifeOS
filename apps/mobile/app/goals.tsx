@@ -28,6 +28,7 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { Icon } from '../src/components/ui/Icon';
 
 export default function GoalsScreen() {
   const router = useRouter();
@@ -141,7 +142,7 @@ export default function GoalsScreen() {
           onPress={() => router.back()}
           accessibilityLabel={t('common.back')}
         >
-          {`${isRTL ? '→' : '←'} ${t('common.back')}`}
+          {t('common.back')}
         </Button>
         <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
           {t('goals.title')}
@@ -152,7 +153,7 @@ export default function GoalsScreen() {
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('goals.newGoal')}
         >
-          {`＋ ${t('common.add')}`}
+          {t('common.add')}
         </Button>
       </View>
 
@@ -170,9 +171,9 @@ export default function GoalsScreen() {
         <SegmentedControl
           options={[
             { value: 'ALL', label: t('common.all') },
-            { value: 'NUMERIC', label: t('goals.metricNumeric') },
-            { value: 'TASK_AGGREGATE', label: t('projects.tasks') },
-            { value: 'HABIT_CONSISTENCY', label: t('habits.title') },
+            { value: 'NUMERIC', label: t('goals.numeric') },
+            { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
+            { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
           ]}
           value={metricFilter}
           onChange={(val) => setMetricFilter(val as typeof metricFilter)}
@@ -180,13 +181,21 @@ export default function GoalsScreen() {
         />
 
         {/* Goals List */}
-        {filteredGoals.length === 0 ? (
+        {goals.length === 0 ? (
           <EmptyState
-            icon="🎯"
-            title={t('goals.title')}
-            description={t('goals.subtitle')}
+            iconName="target"
+            title={t('goals.emptyTitle')}
+            description={t('goals.emptyDescription')}
             actionLabel={t('goals.newGoal')}
             onAction={() => setCreateModalVisible(true)}
+          />
+        ) : filteredGoals.length === 0 ? (
+          <EmptyState
+            iconName="filter"
+            title={t('goals.emptyTitle')}
+            description={t('goals.filterByMetricType')}
+            actionLabel={t('common.all')}
+            onAction={() => setMetricFilter('ALL')}
           />
         ) : (
           filteredGoals.map((goal) => {
@@ -211,14 +220,17 @@ export default function GoalsScreen() {
                       {goal.title}
                     </Text>
                     {goal.category ? (
-                      <Text
-                        style={[
-                          styles.categoryText,
-                          { color: colors.text.secondary, textAlign, marginTop: 2 },
-                        ]}
-                      >
-                        🏷️ {goal.category}
-                      </Text>
+                      <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 4 }]}>
+                        <Icon name="pin" size={11} color={colors.text.secondary} />
+                        <Text
+                          style={[
+                            styles.categoryText,
+                            { color: colors.text.secondary, marginStart: 4 },
+                          ]}
+                        >
+                          {goal.category}
+                        </Text>
+                      </View>
                     ) : null}
                   </View>
                   <Badge
@@ -251,14 +263,21 @@ export default function GoalsScreen() {
                 {/* Milestones list (FR-GOAL-006) */}
                 {goal.milestones && goal.milestones.length > 0 ? (
                   <View style={styles.milestonesSection}>
-                    <Text style={[styles.milestonesTitle, { color: colors.text.secondary, textAlign }]}>
-                      🚩 {t('projects.milestones')} ({goal.milestones.length})
-                    </Text>
+                    <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginBottom: 6 }]}>
+                      <Icon name="target" size={13} color={colors.text.secondary} />
+                      <Text style={[styles.milestonesTitle, { color: colors.text.secondary, marginStart: 4 }]}>
+                        {t('projects.milestones')} ({goal.milestones.length})
+                      </Text>
+                    </View>
                     {goal.milestones.map((m) => (
-                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection }]}>
-                        <Text style={{ color: m.isCompleted ? colors.feedback.success : colors.text.tertiary, marginEnd: 6 }}>
-                          {m.isCompleted ? '✓' : '○'}
-                        </Text>
+                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection, alignItems: 'center' }]}>
+                        <View style={{ marginEnd: 6 }}>
+                          {m.isCompleted ? (
+                            <Icon name="check" size={12} color={colors.feedback.success} strokeWidth={3} />
+                          ) : (
+                            <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: colors.border.strong }} />
+                          )}
+                        </View>
                         <Text
                           style={[
                             styles.milestoneText,
@@ -288,7 +307,7 @@ export default function GoalsScreen() {
                         setUpdateModalVisible(true);
                       }}
                     >
-                      {`✏️ ${t('goals.editGoal')}`}
+                      {t('goals.editGoal')}
                     </Button>
                   </View>
                 ) : null}

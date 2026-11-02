@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="splash-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="60%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="splash-accent-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="splash-blue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1080" height="1920" fill="#0B0F17" />
+
+  <!-- Center Group -->
+  <g transform="translate(420, 800)">
+    <!-- Symbol scaled to 240x240 -->
+    <g transform="scale(2)">
+      <rect x="24" y="20" width="22" height="56" rx="11" fill="url(#splash-cyan-grad)" />
+      <path d="M 24 66
+               A 11 11 0 0 1 46 66
+               L 46 75
+               L 85 75
+               A 11 11 0 0 1 85 97
+               L 35 97
+               A 11 11 0 0 1 24 86
+               Z"
+            fill="url(#splash-cyan-grad)" />
+      <circle cx="78" cy="40" r="11" fill="url(#splash-accent-grad)" />
+      <path d="M 52 40 L 67 40" stroke="url(#splash-blue-grad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.5 8" />
+      <circle cx="85" cy="86" r="4.5" fill="#0B0F17" />
+    </g>
+
+    <!-- Wordmark below symbol -->
+    <text x="120" y="320"
+          text-anchor="middle"
+          font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-size="44"
+          font-weight="700"
+          letter-spacing="-0.03em"
+          fill="#F9FAFB">
+      Life<tspan dx="8" fill="#38BDF8">OS</tspan>
+    </text>
+  </g>
+</svg>

@@ -20,6 +20,7 @@ import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function NotesScreen() {
   const { colors, spacing, radii } = useTheme();
@@ -140,7 +141,7 @@ export default function NotesScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('notes.newNote')}
           >
-            {`＋ ${t('notes.newNote')}`}
+            {t('notes.newNote')}
           </Button>
         </View>
 
@@ -220,16 +221,19 @@ export default function NotesScreen() {
         {/* Pinned Notes Section (FR-NOTE-005) */}
         {pinnedNotes.length > 0 ? (
           <View style={{ marginBottom: spacing[3] }}>
-            <Text
-              style={[
-                styles.sectionLabel,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[2] },
-              ]}
-            >
-              📌 {t('notes.pinned')}
-            </Text>
+            <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginBottom: spacing[2] }]}>
+              <Icon name="pin" size={13} color={colors.text.secondary} />
+              <Text
+                style={[
+                  styles.sectionLabel,
+                  { color: colors.text.secondary, marginStart: 4 },
+                ]}
+              >
+                {t('notes.pinned')}
+              </Text>
+            </View>
             {pinnedNotes.map((note) => (
-              <Card key={note.id}>
+              <Card key={note.id} style={{ marginBottom: spacing[2] }}>
                 <Text
                   style={[
                     styles.noteTitle,
@@ -267,16 +271,28 @@ export default function NotesScreen() {
         ) : null}
 
         {/* Regular Notes Section */}
-        {regularNotes.length === 0 && pinnedNotes.length === 0 ? (
+        {notes.length === 0 ? (
           <EmptyState
-            icon="📝"
+            iconName="notes"
             title={t('notes.noNotes')}
+            description={t('notes.emptyDescription')}
             actionLabel={t('notes.newNote')}
             onAction={() => setCreateModalVisible(true)}
           />
+        ) : regularNotes.length === 0 && pinnedNotes.length === 0 ? (
+          <EmptyState
+            iconName="search"
+            title={t('notes.noNotes')}
+            description={t('notes.searchPlaceholder')}
+            actionLabel={t('common.all')}
+            onAction={() => {
+              setSearchQuery('');
+              setSelectedTag(null);
+            }}
+          />
         ) : (
           regularNotes.map((note) => (
-            <Card key={note.id}>
+            <Card key={note.id} style={{ marginBottom: spacing[2] }}>
               <Text
                 style={[
                   styles.noteTitle,

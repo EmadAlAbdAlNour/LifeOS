@@ -14,6 +14,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { Plus, Check, Sparkles, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export default function HomeDashboardPage() {
   const { t, locale } = useTranslation();
@@ -280,14 +281,17 @@ export default function HomeDashboardPage() {
         </div>
 
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-          <Button variant="primary" size="sm" onClick={() => setIsTaskModalOpen(true)}>
-            + {t('home.quickTask')}
+          <Button variant="primary" size="sm" onClick={() => setIsTaskModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+            <Plus size={14} />
+            <span>{t('home.quickTask')}</span>
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => setIsNoteModalOpen(true)}>
-            + {t('home.quickNote')}
+          <Button variant="secondary" size="sm" onClick={() => setIsNoteModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+            <Plus size={14} />
+            <span>{t('home.quickNote')}</span>
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => setIsTxModalOpen(true)}>
-            + {t('home.quickTransaction')}
+          <Button variant="secondary" size="sm" onClick={() => setIsTxModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+            <Plus size={14} />
+            <span>{t('home.quickTransaction')}</span>
           </Button>
         </div>
       </div>
@@ -341,6 +345,7 @@ export default function HomeDashboardPage() {
         >
           <CardHeader>
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+              <AlertTriangle size={18} color="var(--color-status-danger)" />
               <Badge variant="danger">{snapshot.overdueTasks.length}</Badge>
               <CardTitle style={{ color: 'var(--color-status-danger)' }}>
                 {t('home.overdueTasks')}
@@ -387,7 +392,11 @@ export default function HomeDashboardPage() {
           </CardHeader>
           <CardContent>
             {snapshot.priorities.length === 0 ? (
-              <EmptyState title={t('home.noPriorities')} description={t('home.noPrioritiesDesc')} />
+              <EmptyState
+                icon={<Sparkles size={36} color="var(--color-accent-primary)" />}
+                title={t('home.noPriorities')}
+                description={t('home.noPrioritiesDesc')}
+              />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 {snapshot.priorities.map((task: TaskDto) => (
@@ -419,8 +428,14 @@ export default function HomeDashboardPage() {
                         {task.priority}
                       </Badge>
                     </div>
-                    <Button variant="ghost" size="sm" onClick={() => handleCompleteTask(task.id)}>
-                      ✓
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleCompleteTask(task.id)}
+                      aria-label={t('tasks.markComplete')}
+                      style={{ padding: 'var(--space-1) var(--space-2)' }}
+                    >
+                      <Check size={16} />
                     </Button>
                   </div>
                 ))}
@@ -436,7 +451,11 @@ export default function HomeDashboardPage() {
           </CardHeader>
           <CardContent>
             {snapshot.pendingHabits.length === 0 ? (
-              <EmptyState title={t('home.noPendingHabits')} description={t('home.allHabitsDone')} />
+              <EmptyState
+                icon={<CheckCircle2 size={36} color="var(--color-status-success)" />}
+                title={t('home.noPendingHabits')}
+                description={t('home.allHabitsDone')}
+              />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 {snapshot.pendingHabits.map((habit: HabitWithScheduleDto) => (

@@ -66,4 +66,39 @@ describe('Mobile Localization (i18n)', () => {
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('ar')).toBe('rtl');
   });
+
+  it('guarantees that every t() key referenced across mobile source files is defined', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const usedKeys = new Set<string>();
+
+    function scan(dir: string) {
+      if (!fs.existsSync(dir)) return;
+      for (const f of fs.readdirSync(dir)) {
+        if (f === 'node_modules' || f === '.expo' || f === 'dist') continue;
+        const full = path.join(dir, f);
+        if (fs.statSync(full).isDirectory()) scan(full);
+        else if (f.endsWith('.tsx') || f.endsWith('.ts')) {
+          const code = fs.readFileSync(full, 'utf8');
+          const r1 = /\bt\(\s*['"]([a-zA-Z0-9_.]+)['"]/g;
+          let m;
+          while ((m = r1.exec(code)) !== null) usedKeys.add(m[1]);
+          const r2 = /translationKey:\s*['"]([a-zA-Z0-9_.]+)['"]/g;
+          while ((m = r2.exec(code)) !== null) usedKeys.add(m[1]);
+        }
+      }
+    }
+
+    const mobileRoot = fs.existsSync(path.resolve(process.cwd(), 'apps/mobile'))
+      ? path.resolve(process.cwd(), 'apps/mobile')
+      : process.cwd();
+    scan(path.resolve(mobileRoot, 'app'));
+    scan(path.resolve(mobileRoot, 'src'));
+
+    const missingInEn = Array.from(usedKeys).filter((k) => !(k in flatEn));
+    const missingInAr = Array.from(usedKeys).filter((k) => !(k in flatAr));
+
+    expect(missingInEn, `Missing mobile keys in English: ${missingInEn.join(', ')}`).toEqual([]);
+    expect(missingInAr, `Missing mobile keys in Arabic: ${missingInAr.join(', ')}`).toEqual([]);
+  });
 });

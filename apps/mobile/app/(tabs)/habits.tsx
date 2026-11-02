@@ -27,6 +27,7 @@ import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -170,32 +171,38 @@ export default function HabitsScreen() {
             onPress={() => setNewModalVisible(true)}
             accessibilityLabel={t('habits.newHabit')}
           >
-            {`＋ ${t('habits.newHabit')}`}
+            {t('habits.newHabit')}
           </Button>
         </View>
 
-        {/* Permanent Medical Disclaimer Banner (FR-HABIT-015) */}
-        <Card
+        {/* Permanent Medical Disclaimer Banner (FR-HABIT-015) — Compact & Balanced */}
+        <View
           style={[
             styles.disclaimerCard,
             {
-              backgroundColor: isDark ? 'rgba(59, 130, 246, 0.12)' : 'rgba(59, 130, 246, 0.08)',
-              borderColor: colors.feedback.info,
+              backgroundColor: isDark ? 'rgba(56, 189, 248, 0.08)' : 'rgba(2, 132, 199, 0.05)',
+              borderColor: isDark ? 'rgba(56, 189, 248, 0.2)' : 'rgba(2, 132, 199, 0.15)',
+              borderRadius: radii.md,
+              borderWidth: 1,
+              padding: spacing[2.5],
+              marginBottom: spacing[3],
             },
           ]}
         >
-          <View style={[styles.disclaimerRow, { flexDirection: rowDirection }]}>
-            <Text style={{ fontSize: 16, marginEnd: spacing[2] }}>ℹ️</Text>
+          <View style={[styles.disclaimerRow, { flexDirection: rowDirection, alignItems: 'flex-start' }]}>
+            <View style={{ marginEnd: spacing[2], marginTop: 2 }}>
+              <Icon name="info" size={14} color={colors.feedback.info} />
+            </View>
             <Text
               style={[
                 styles.disclaimerText,
-                { color: colors.text.secondary, textAlign, flex: 1 },
+                { color: colors.text.secondary, textAlign, flex: 1, fontSize: 11.5, lineHeight: 16 },
               ]}
             >
               {t('habits.medicalDisclaimer')}
             </Text>
           </View>
-        </Card>
+        </View>
 
         {/* Filter */}
         <SegmentedControl
@@ -206,16 +213,25 @@ export default function HabitsScreen() {
           ]}
           value={filterType}
           onChange={setFilterType}
-          style={{ marginBottom: spacing[4] }}
+          style={{ marginBottom: spacing[3] }}
         />
 
         {/* Habit Cards */}
-        {filteredHabits.length === 0 ? (
+        {habits.length === 0 ? (
           <EmptyState
-            icon="🌱"
+            iconName="habits"
             title={t('habits.noHabits')}
+            description={t('habits.emptyDescription')}
             actionLabel={t('habits.newHabit')}
             onAction={() => setNewModalVisible(true)}
+          />
+        ) : filteredHabits.length === 0 ? (
+          <EmptyState
+            iconName="filter"
+            title={t('habits.noHabits')}
+            description={t('habits.type')}
+            actionLabel={t('common.all')}
+            onAction={() => setFilterType('ALL')}
           />
         ) : (
           filteredHabits.map((habit) => {
@@ -223,7 +239,7 @@ export default function HabitsScreen() {
             const tr = habit.trends;
 
             return (
-              <Card key={habit.id}>
+              <Card key={habit.id} style={{ marginBottom: spacing[2.5] }}>
                 <View style={[styles.habitHeader, { flexDirection: rowDirection }]}>
                   <View style={{ flex: 1, marginEnd: spacing[2] }}>
                     <Text
@@ -235,14 +251,17 @@ export default function HabitsScreen() {
                       {habit.title}
                     </Text>
                     {habit.desiredOutcome ? (
-                      <Text
-                        style={[
-                          styles.outcomeText,
-                          { color: colors.text.secondary, textAlign, marginTop: 2 },
-                        ]}
-                      >
-                        🎯 {habit.desiredOutcome}
-                      </Text>
+                      <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 4 }]}>
+                        <Icon name="target" size={11} color={colors.text.secondary} />
+                        <Text
+                          style={[
+                            styles.outcomeText,
+                            { color: colors.text.secondary, marginStart: 4 },
+                          ]}
+                        >
+                          {habit.desiredOutcome}
+                        </Text>
+                      </View>
                     ) : null}
                   </View>
                   <Badge
@@ -301,7 +320,7 @@ export default function HabitsScreen() {
                       }
                       style={{ flex: 1 }}
                     >
-                      {`✓ ${t('habits.regularCompletion')}`}
+                      {t('habits.regularCompletion')}
                     </Button>
                   ) : (
                     <>
@@ -313,7 +332,7 @@ export default function HabitsScreen() {
                         }
                         style={{ flex: 1, marginEnd: spacing[2] }}
                       >
-                        {`🛡️ ${t('habits.resisted')}`}
+                        {t('habits.resisted')}
                       </Button>
                       <Button
                         variant="outline"
@@ -324,7 +343,7 @@ export default function HabitsScreen() {
                         }}
                         style={{ flex: 1 }}
                       >
-                        {`🌱 ${t('habits.slip')}`}
+                        {t('habits.slip')}
                       </Button>
                     </>
                   )}

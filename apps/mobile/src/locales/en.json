@@ -34,7 +34,8 @@
     "previous": "Previous",
     "completed": "Completed",
     "pending": "Pending",
-    "overdue": "Overdue"
+    "overdue": "Overdue",
+    "add": "Add"
   },
   "nav": {
     "home": "Home",
@@ -88,7 +89,8 @@
     "quickExpense": "New Expense",
     "quickHabit": "Habit Check-In",
     "quickNote": "New Note",
-    "quickTransaction": "New Transaction"
+    "quickTransaction": "New Transaction",
+    "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones."
   },
   "tasks": {
     "title": "Tasks",
@@ -131,7 +133,10 @@
     "frequency": "Frequency",
     "interval": "Interval",
     "edit": "Edit Task",
-    "nextOccurrence": "Next scheduled occurrence:"
+    "nextOccurrence": "Next scheduled occurrence:",
+    "emptyTitle": "No tasks found",
+    "emptyDescription": "Create your first task to start organizing your daily priorities and tracking progress.",
+    "filterByStatus": "Filter by status"
   },
   "projects": {
     "title": "Projects",
@@ -155,7 +160,8 @@
     "linkedTasks": "Linked Tasks",
     "noProjects": "No projects found.",
     "confirmDelete": "Are you sure? Associated tasks will be detached, not deleted.",
-    "archived": "Archived Projects"
+    "archived": "Archived Projects",
+    "filterByStatus": "Filter by status"
   },
   "goals": {
     "title": "Goals",
@@ -181,7 +187,13 @@
     "expired": "Expired",
     "milestones": "Goal Milestones",
     "addMilestone": "Add Checkpoint",
-    "noGoals": "No goals defined yet."
+    "noGoals": "No goals defined yet.",
+    "numeric": "Numeric Target",
+    "taskAggregate": "Task Aggregate",
+    "habitConsistency": "Habit Consistency",
+    "emptyTitle": "No goals found",
+    "emptyDescription": "Define long-term personal or professional targets to track your milestones and forward momentum.",
+    "filterByMetricType": "Filter by metric type"
   },
   "habits": {
     "title": "Habits",
@@ -221,7 +233,10 @@
     "consistency90d": "90-Day Consistency",
     "triggerResilience": "Trigger Resilience",
     "medicalDisclaimer": "Life OS is a personal habit and productivity tool. It does not provide medical advice, diagnosis, or clinical treatment for substance dependence or psychological disorders.",
-    "noHabits": "No habits configured yet."
+    "noHabits": "No habits configured yet.",
+    "type": "Habit Type",
+    "emptyTitle": "No habits found",
+    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics."
   },
   "finances": {
     "title": "Finances",
@@ -305,7 +320,8 @@
     "detachedNotice": "Formerly associated with:",
     "exportMarkdown": "Export Markdown",
     "exportBatch": "Export All Notes",
-    "noNotes": "No notes found matching your search."
+    "noNotes": "No notes found matching your search.",
+    "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown."
   },
   "settings": {
     "title": "Settings",
@@ -371,5 +387,11 @@
       "passwordLength": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match"
     }
+  },
+  "status": {
+    "active": "Active",
+    "planning": "Planning",
+    "completed": "Completed",
+    "onHold": "On Hold"
   }
 }

@@ -15,6 +15,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { Tag, Calendar } from 'lucide-react';
 
 export default function GoalsPage() {
   const { t } = useTranslation();
@@ -361,8 +362,9 @@ export default function GoalsPage() {
                     <div>
                       <CardTitle>{goal.title}</CardTitle>
                       {goal.category && (
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)' }}>
-                          🏷 {goal.category}
+                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Tag size={12} />
+                          <span>{goal.category}</span>
                         </div>
                       )}
                     </div>
@@ -416,7 +418,10 @@ export default function GoalsPage() {
                         {goal.metricType === 'HABIT_CONSISTENCY' && t('goals.habitConsistency')}
                       </span>
                       {goal.targetDate && (
-                        <span>🎯 {new Date(goal.targetDate).toLocaleDateString()}</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <Calendar size={12} />
+                          <span>{new Date(goal.targetDate).toLocaleDateString()}</span>
+                        </span>
                       )}
                     </div>
                   </div>

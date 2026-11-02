@@ -2,24 +2,36 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
+import {
+  Home,
+  CheckSquare,
+  FolderKanban,
+  Target,
+  Repeat,
+  Wallet,
+  FileText,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react';
 
 interface NavItem {
   href: string;
   translationKey: string;
-  icon: string;
+  icon: LucideIcon;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/', translationKey: 'nav.home', icon: '􀎞' },
-  { href: '/tasks', translationKey: 'nav.tasks', icon: '􀃳' },
-  { href: '/projects', translationKey: 'nav.projects', icon: '􀈕' },
-  { href: '/goals', translationKey: 'nav.goals', icon: '􀑉' },
-  { href: '/habits', translationKey: 'nav.habits', icon: '􀍢' },
-  { href: '/finances', translationKey: 'nav.finances', icon: '􀍠' },
-  { href: '/notes', translationKey: 'nav.notes', icon: '􀉊' },
-  { href: '/settings', translationKey: 'nav.settings', icon: '􀍟' },
+  { href: '/', translationKey: 'nav.home', icon: Home },
+  { href: '/tasks', translationKey: 'nav.tasks', icon: CheckSquare },
+  { href: '/projects', translationKey: 'nav.projects', icon: FolderKanban },
+  { href: '/goals', translationKey: 'nav.goals', icon: Target },
+  { href: '/habits', translationKey: 'nav.habits', icon: Repeat },
+  { href: '/finances', translationKey: 'nav.finances', icon: Wallet },
+  { href: '/notes', translationKey: 'nav.notes', icon: FileText },
+  { href: '/settings', translationKey: 'nav.settings', icon: Settings },
 ];
 
 export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => void }) {
@@ -62,32 +74,28 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
         aria-label={t('common.navigation')}
       >
         {/* Brand / Logo */}
-        <div
+        <Link
+          href="/"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 'var(--space-3)',
             padding: '0 var(--space-3)',
             marginBottom: 'var(--space-8)',
+            textDecoration: 'none',
           }}
         >
-          <div
+          <Image
+            src="/icon.svg"
+            alt="Life OS"
+            width={32}
+            height={32}
             style={{
-              width: '32px',
-              height: '32px',
               borderRadius: 'var(--radius-md)',
-              background: 'linear-gradient(135deg, #0A84FF 0%, #0066CC 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#FFFFFF',
-              fontWeight: 'var(--font-weight-bold)',
-              fontSize: '1rem',
-              boxShadow: '0 2px 8px rgba(10, 132, 255, 0.3)',
+              display: 'block',
+              boxShadow: '0 2px 8px rgba(0, 229, 255, 0.2)',
             }}
-          >
-            L
-          </div>
+          />
           <div>
             <span
               style={{
@@ -100,7 +108,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
               Life OS
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation Items */}
         <nav
@@ -116,6 +124,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
               item.href === '/'
                 ? pathname === '/'
                 : pathname === item.href || pathname?.startsWith(`${item.href}/`);
+            const Icon = item.icon;
 
             return (
               <Link
@@ -145,17 +154,12 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
                   minHeight: '40px',
                 }}
               >
-                <span
-                  style={{
-                    fontSize: '1.1rem',
-                    width: '24px',
-                    textAlign: 'center',
-                    lineHeight: 1,
-                  }}
+                <Icon
+                  size={18}
+                  strokeWidth={isActive ? 2.25 : 1.75}
                   aria-hidden="true"
-                >
-                  {item.icon}
-                </span>
+                  style={{ flexShrink: 0 }}
+                />
                 <span>{t(item.translationKey)}</span>
               </Link>
             );

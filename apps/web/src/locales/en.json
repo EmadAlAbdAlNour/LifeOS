@@ -34,7 +34,10 @@
     "previous": "Previous",
     "completed": "Completed",
     "pending": "Pending",
-    "overdue": "Overdue"
+    "overdue": "Overdue",
+    "navigation": "Main Navigation",
+    "skipToContent": "Skip to main content",
+    "add": "Add"
   },
   "nav": {
     "home": "Home",
@@ -88,7 +91,9 @@
     "quickExpense": "New Expense",
     "quickHabit": "Habit Check-In",
     "quickNote": "New Note",
-    "quickTransaction": "New Transaction"
+    "quickTransaction": "New Transaction",
+    "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones.",
+    "noPendingHabits": "All scheduled habit check-ins for today are complete."
   },
   "tasks": {
     "title": "Tasks",
@@ -131,7 +136,24 @@
     "frequency": "Frequency",
     "interval": "Interval",
     "edit": "Edit Task",
-    "nextOccurrence": "Next scheduled occurrence:"
+    "nextOccurrence": "Next scheduled occurrence:",
+    "emptyTitle": "No tasks found",
+    "emptyDescription": "Create your first task to start organizing your daily priorities and tracking progress.",
+    "filterByStatus": "Filter by status",
+    "filterByPriority": "Filter by priority",
+    "updateSuccess": "Task updated successfully",
+    "createSuccess": "Task created successfully",
+    "completeSuccess": "Task completed",
+    "completeRecurringAdvanced": "Completed and advanced to next recurrence",
+    "deleteSuccess": "Task deleted successfully",
+    "deleteConfirmTitle": "Delete Task",
+    "deleteConfirmDesc": "Are you sure you want to delete this task? This action cannot be undone.",
+    "dueDate": "Due Date",
+    "priority": "Priority",
+    "project": "Project",
+    "goal": "Goal",
+    "markComplete": "Mark as complete",
+    "none": "None"
   },
   "projects": {
     "title": "Projects",
@@ -155,7 +177,18 @@
     "linkedTasks": "Linked Tasks",
     "noProjects": "No projects found.",
     "confirmDelete": "Are you sure? Associated tasks will be detached, not deleted.",
-    "archived": "Archived Projects"
+    "archived": "Archived Projects",
+    "createSuccess": "Project created successfully",
+    "updateSuccess": "Project updated successfully",
+    "deleteSuccess": "Project deleted successfully",
+    "milestoneAdded": "Milestone added successfully",
+    "filterByStatus": "Filter by status",
+    "edit": "Edit Project",
+    "name": "Project Name",
+    "linkedGoal": "Linked Goal",
+    "deleteConfirmTitle": "Delete Project",
+    "deleteConfirmDesc": "Are you sure you want to delete this project? Associated tasks will be preserved.",
+    "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment."
   },
   "goals": {
     "title": "Goals",
@@ -181,7 +214,28 @@
     "expired": "Expired",
     "milestones": "Goal Milestones",
     "addMilestone": "Add Checkpoint",
-    "noGoals": "No goals defined yet."
+    "noGoals": "No goals defined yet.",
+    "create": "Create Goal",
+    "createSuccess": "Goal created successfully",
+    "updateSuccess": "Goal updated successfully",
+    "deleteSuccess": "Goal deleted successfully",
+    "milestoneAdded": "Milestone added successfully",
+    "filterByStatus": "Filter by status",
+    "allStatuses": "All Statuses",
+    "filterByMetricType": "Filter by metric type",
+    "allMetricTypes": "All Metric Types",
+    "numeric": "Numeric Target",
+    "taskAggregate": "Task Aggregate",
+    "habitConsistency": "Habit Consistency",
+    "emptyTitle": "No goals found",
+    "emptyDescription": "Define long-term personal or professional targets to track your milestones and forward momentum.",
+    "edit": "Edit Goal",
+    "name": "Goal Name",
+    "description": "Description",
+    "status": "Status",
+    "milestoneTitle": "Milestone Title",
+    "deleteConfirmTitle": "Delete Goal",
+    "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone."
   },
   "habits": {
     "title": "Habits",
@@ -221,7 +275,22 @@
     "consistency90d": "90-Day Consistency",
     "triggerResilience": "Trigger Resilience",
     "medicalDisclaimer": "Life OS is a personal habit and productivity tool. It does not provide medical advice, diagnosis, or clinical treatment for substance dependence or psychological disorders.",
-    "noHabits": "No habits configured yet."
+    "noHabits": "No habits configured yet.",
+    "checkInSuccess": "Check-in logged successfully",
+    "resistedSuccess": "Trigger resisted successfully",
+    "slipLogged": "Slip recorded constructively — remember progress is a rolling journey",
+    "updateSuccess": "Habit updated successfully",
+    "createSuccess": "Habit created successfully",
+    "deleteSuccess": "Habit deleted successfully",
+    "edit": "Edit Habit",
+    "name": "Habit Name",
+    "type": "Habit Type",
+    "frequency": "Frequency",
+    "preferredTime": "Preferred Time of Day",
+    "deleteConfirmTitle": "Delete Habit",
+    "deleteConfirmDesc": "Are you sure you want to delete this habit? All recorded check-in history will be preserved in logs.",
+    "emptyTitle": "No habits found",
+    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics."
   },
   "finances": {
     "title": "Finances",
@@ -276,7 +345,20 @@
     "importedCount": "Successfully imported transactions:",
     "noTransactions": "No transactions recorded for this currency.",
     "noBudgets": "No budgets set for this month.",
-    "noSavingsTargets": "No savings targets defined for this currency."
+    "noSavingsTargets": "No savings targets defined for this currency.",
+    "updateSuccess": "Financial record updated successfully",
+    "createSuccess": "Transaction created successfully",
+    "deleteSuccess": "Transaction deleted successfully",
+    "budgetSetSuccess": "Budget allocated successfully",
+    "savingsCreated": "Savings target created successfully",
+    "exportSuccess": "Financial data exported successfully",
+    "importSuccess": "Transactions imported successfully",
+    "importFailed": "Failed to import transactions. Please verify file format.",
+    "selectMonth": "Select Month",
+    "noSavings": "No active savings targets in this currency",
+    "transactions": "Transactions",
+    "type": "Transaction Type",
+    "deleteConfirmDesc": "Are you sure you want to delete this financial record? This action cannot be undone."
   },
   "notes": {
     "title": "Notes",
@@ -305,7 +387,24 @@
     "detachedNotice": "Formerly associated with:",
     "exportMarkdown": "Export Markdown",
     "exportBatch": "Export All Notes",
-    "noNotes": "No notes found matching your search."
+    "noNotes": "No notes found matching your search.",
+    "createSuccess": "Note created successfully",
+    "updateSuccess": "Note updated successfully",
+    "batchExportSuccess": "Notes exported successfully",
+    "hideArchived": "Hide Archived Notes",
+    "showArchived": "Show Archived Notes",
+    "allTags": "All Tags",
+    "emptyTitle": "No notes found",
+    "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown.",
+    "unarchive": "Unarchive Note",
+    "archive": "Archive Note",
+    "name": "Note Title",
+    "write": "Write",
+    "content": "Content",
+    "tags": "Tags",
+    "pinToTop": "Pin to top",
+    "deleteConfirmTitle": "Delete Note",
+    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone."
   },
   "settings": {
     "title": "Settings",
@@ -333,7 +432,10 @@
     "wipeConfirmInputPrompt": "To confirm deletion, type DELETE_ACCOUNT below:",
     "wipeConfirmButton": "Permanently Delete Everything",
     "confirmWipeButton": "Permanently Delete Account",
-    "wipeSuccess": "Your account and all associated data have been permanently wiped."
+    "wipeSuccess": "Your account and all associated data have been permanently wiped.",
+    "saveSuccess": "Preferences saved successfully",
+    "exportSuccess": "Data export package generated successfully",
+    "accountWiped": "Your account data has been completely wiped from the database"
   },
   "auth": {
     "login": "Sign In",
@@ -370,7 +472,12 @@
       "nameRequired": "Name is required",
       "passwordLength": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match"
-    }
+    },
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "passwordLengthError": "Password must be at least 8 characters",
+    "passwordHint": "Use at least 8 characters with a mix of letters, numbers, and symbols",
+    "logout": "Log Out"
   },
   "download": {
     "pageTitle": "Download Life OS for Android",

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import enDict from '../../src/locales/en.json';
 import arDict from '../../src/locales/ar.json';
@@ -62,5 +64,33 @@ describe('Localization Dictionary Parity (FR-I18N-001, FR-I18N-008)', () => {
       expect(enDict).toHaveProperty(domain);
       expect(arDict).toHaveProperty(domain);
     }
+  });
+
+  it('guarantees that every t() key referenced across web source files is defined', () => {
+    const usedKeys = new Set<string>();
+
+    function scan(dir: string) {
+      for (const f of fs.readdirSync(dir)) {
+        if (f === 'node_modules' || f === '.next') continue;
+        const full = path.join(dir, f);
+        if (fs.statSync(full).isDirectory()) scan(full);
+        else if (f.endsWith('.tsx') || f.endsWith('.ts')) {
+          const code = fs.readFileSync(full, 'utf8');
+          const r1 = /\bt\(\s*['"]([a-zA-Z0-9_.]+)['"]/g;
+          let m;
+          while ((m = r1.exec(code)) !== null) usedKeys.add(m[1]);
+          const r2 = /translationKey:\s*['"]([a-zA-Z0-9_.]+)['"]/g;
+          while ((m = r2.exec(code)) !== null) usedKeys.add(m[1]);
+        }
+      }
+    }
+
+    scan(path.resolve(__dirname, '../../src'));
+
+    const missingInEn = Array.from(usedKeys).filter((k) => !(k in enFlat));
+    const missingInAr = Array.from(usedKeys).filter((k) => !(k in arFlat));
+
+    expect(missingInEn, `Missing keys in English: ${missingInEn.join(', ')}`).toEqual([]);
+    expect(missingInAr, `Missing keys in Arabic: ${missingInAr.join(', ')}`).toEqual([]);
   });
 });

@@ -15,6 +15,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { Calendar, CheckSquare, Flag } from 'lucide-react';
 
 export default function ProjectsPage() {
   const { t } = useTranslation();
@@ -312,8 +313,9 @@ export default function ProjectsPage() {
                     <div>
                       <CardTitle>{project.name}</CardTitle>
                       {project.targetDate && (
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)' }}>
-                          🎯 {new Date(project.targetDate).toLocaleDateString()}
+                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Calendar size={12} />
+                          <span>{new Date(project.targetDate).toLocaleDateString()}</span>
                         </div>
                       )}
                     </div>
@@ -356,12 +358,14 @@ export default function ProjectsPage() {
                         color: 'var(--color-text-secondary)',
                       }}
                     >
-                      <span>
-                        ☑ {completedTasks}/{totalTasks} {t('projects.tasks')}
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <CheckSquare size={12} />
+                        <span>{completedTasks}/{totalTasks} {t('projects.tasks')}</span>
                       </span>
-                      <span>
-                        🏁 {project.milestones ? project.milestones.filter((m) => m.isCompleted).length : 0}/
-                        {project.milestones ? project.milestones.length : 0} {t('projects.milestones')}
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <Flag size={12} />
+                        <span>{project.milestones ? project.milestones.filter((m) => m.isCompleted).length : 0}/
+                        {project.milestones ? project.milestones.length : 0} {t('projects.milestones')}</span>
                       </span>
                     </div>
                   </div>

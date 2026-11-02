@@ -27,6 +27,7 @@ import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function TasksScreen() {
   const router = useRouter();
@@ -146,7 +147,7 @@ export default function TasksScreen() {
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('tasks.newTask')}
           >
-            {`＋ ${t('tasks.newTask')}`}
+            {t('tasks.newTask')}
           </Button>
         </View>
 
@@ -158,7 +159,7 @@ export default function TasksScreen() {
             onPress={() => router.push('/projects')}
             style={{ flex: 1 }}
           >
-            {`📁 ${t('projects.title')}`}
+            {t('projects.title')}
           </Button>
           <Button
             variant="secondary"
@@ -166,7 +167,7 @@ export default function TasksScreen() {
             onPress={() => router.push('/goals')}
             style={{ flex: 1 }}
           >
-            {`🎯 ${t('goals.title')}`}
+            {t('goals.title')}
           </Button>
         </View>
 
@@ -184,18 +185,30 @@ export default function TasksScreen() {
         />
 
         {/* Task List */}
-        {filteredTasks.length === 0 ? (
+        {tasks.length === 0 ? (
           <EmptyState
-            icon="📝"
+            iconName="tasks"
             title={t('tasks.noTasks')}
+            description={t('tasks.emptyDescription')}
             actionLabel={t('tasks.newTask')}
             onAction={() => setCreateModalVisible(true)}
+          />
+        ) : filteredTasks.length === 0 ? (
+          <EmptyState
+            iconName="filter"
+            title={t('tasks.emptyTitle')}
+            description={t('tasks.filterByStatus')}
+            actionLabel={t('common.all')}
+            onAction={() => {
+              setStatusFilter('ALL');
+              setPriorityFilter('ALL');
+            }}
           />
         ) : (
           filteredTasks.map((task) => {
             const isDone = task.status === 'DONE';
             return (
-              <Card key={task.id} onPress={() => toggleTaskStatus(task)}>
+              <Card key={task.id} onPress={() => toggleTaskStatus(task)} style={{ marginBottom: spacing[2] }}>
                 <View style={[styles.taskRow, { flexDirection: rowDirection }]}>
                   <Pressable
                     onPress={() => toggleTaskStatus(task)}
@@ -206,13 +219,15 @@ export default function TasksScreen() {
                         backgroundColor: isDone ? colors.action.primary : 'transparent',
                         borderRadius: radii.sm,
                         marginEnd: spacing[3],
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       },
                     ]}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isDone }}
                     accessibilityLabel={task.title}
                   >
-                    {isDone ? <Text style={styles.checkIcon}>✓</Text> : null}
+                    {isDone ? <Icon name="check" size={13} color="#FFFFFF" strokeWidth={3} /> : null}
                   </Pressable>
 
                   <View style={{ flex: 1 }}>
@@ -243,23 +258,29 @@ export default function TasksScreen() {
                     <View
                       style={[
                         styles.metaRow,
-                        { flexDirection: rowDirection, marginTop: spacing[2] },
+                        { flexDirection: rowDirection, marginTop: spacing[2], alignItems: 'center' },
                       ]}
                     >
                       {task.dueDate ? (
-                        <Text
-                          style={[
-                            styles.metaText,
-                            { color: colors.text.tertiary, marginEnd: spacing[3] },
-                          ]}
-                        >
-                          📅 {task.dueDate}
-                        </Text>
+                        <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginEnd: spacing[3] }]}>
+                          <Icon name="calendar" size={12} color={colors.text.tertiary} />
+                          <Text
+                            style={[
+                              styles.metaText,
+                              { color: colors.text.tertiary, marginStart: 4 },
+                            ]}
+                          >
+                            {task.dueDate}
+                          </Text>
+                        </View>
                       ) : null}
                       {task.recurrenceRule ? (
-                        <Text style={[styles.metaText, { color: colors.action.primary }]}>
-                          🔄 {task.recurrenceRule.frequency}
-                        </Text>
+                        <View style={[{ flexDirection: rowDirection, alignItems: 'center' }]}>
+                          <Icon name="habits" size={12} color={colors.action.primary} />
+                          <Text style={[styles.metaText, { color: colors.action.primary, marginStart: 4 }]}>
+                            {task.recurrenceRule.frequency}
+                          </Text>
+                        </View>
                       ) : null}
                     </View>
                   </View>

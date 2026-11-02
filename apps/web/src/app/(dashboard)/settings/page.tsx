@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Dialog } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
+import { AlertTriangle } from 'lucide-react';
 
 export default function SettingsPage() {
   const { t, locale, setLocale } = useTranslation();
@@ -262,8 +263,9 @@ export default function SettingsPage() {
       {/* Danger Zone: Account Erasure (FR-DATA-003) */}
       <Card style={{ border: '1px solid var(--color-status-danger)', backgroundColor: 'rgba(255, 69, 58, 0.03)' }}>
         <CardHeader>
-          <CardTitle style={{ color: 'var(--color-status-danger)' }}>
-            ⚠️ {t('settings.dangerZone')}
+          <CardTitle style={{ color: 'var(--color-status-danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <AlertTriangle size={18} />
+            <span>{t('settings.dangerZone')}</span>
           </CardTitle>
         </CardHeader>
         <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>

@@ -21,6 +21,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { Check, Calendar, Repeat, CheckSquare, X } from 'lucide-react';
 
 export default function TasksPage() {
   const { t } = useTranslation();
@@ -442,7 +443,7 @@ export default function TasksPage() {
                         flexShrink: 0,
                       }}
                     >
-                      {isDone ? '✓' : ''}
+                      {isDone && <Check size={12} strokeWidth={3} />}
                     </button>
 
                     <div>
@@ -497,21 +498,37 @@ export default function TasksPage() {
                               fontSize: 'var(--font-size-xs)',
                               color: isOverdue ? 'var(--color-status-danger)' : 'var(--color-text-secondary)',
                               fontWeight: isOverdue ? 'var(--font-weight-semibold)' : 'normal',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
                             }}
                           >
-                            📅 {new Date(task.dueDate).toLocaleDateString()}
+                            <Calendar size={12} />
+                            <span>{new Date(task.dueDate).toLocaleDateString()}</span>
                           </span>
                         )}
 
                         {task.recurrenceRule && (
                           <Badge variant="info" size="sm">
-                            🔁 {task.recurrenceRule.frequency}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <Repeat size={11} />
+                              <span>{task.recurrenceRule.frequency}</span>
+                            </span>
                           </Badge>
                         )}
 
                         {task.checklist && task.checklist.length > 0 && (
-                          <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-                            ☑ {task.checklist.filter((i) => i.isCompleted).length}/{task.checklist.length}
+                          <span
+                            style={{
+                              fontSize: 'var(--font-size-xs)',
+                              color: 'var(--color-text-tertiary)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <CheckSquare size={12} />
+                            <span>{task.checklist.filter((i) => i.isCompleted).length}/{task.checklist.length}</span>
                           </span>
                         )}
                       </div>
@@ -688,9 +705,9 @@ export default function TasksPage() {
                   <button
                     type="button"
                     onClick={() => removeChecklistItem(idx)}
-                    style={{ background: 'none', border: 'none', color: 'var(--color-text-tertiary)', cursor: 'pointer' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--color-text-tertiary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
                   >
-                    ✕
+                    <X size={14} />
                   </button>
                 </div>
               ))}

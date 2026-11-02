@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
+import { Pin, PinOff, AlertTriangle } from 'lucide-react';
 
 export default function NotesPage() {
   const { t } = useTranslation();
@@ -423,7 +424,7 @@ export default function NotesPage() {
               <CardHeader>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                    {note.isPinned && <span title="Pinned">📌</span>}
+                    {note.isPinned && <Pin size={15} color="var(--color-accent-primary)" style={{ flexShrink: 0 }} aria-label="Pinned" />}
                     <CardTitle>{note.title}</CardTitle>
                   </div>
                   <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
@@ -434,7 +435,7 @@ export default function NotesPage() {
                       aria-label={note.isPinned ? 'Unpin' : 'Pin'}
                       style={{ padding: 'var(--space-1)' }}
                     >
-                      {note.isPinned ? '📍' : '📌'}
+                      {note.isPinned ? <PinOff size={15} /> : <Pin size={15} />}
                     </Button>
                   </div>
                 </div>
@@ -462,9 +463,13 @@ export default function NotesPage() {
                       borderRadius: 'var(--radius-sm)',
                       fontSize: 'var(--font-size-xs)',
                       color: 'var(--color-status-warning)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '6px',
                     }}
                   >
-                    ⚠️ Formerly linked to: <strong>{note.detachedParentTitle}</strong> (now detached)
+                    <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                    <span>Formerly linked to: <strong>{note.detachedParentTitle}</strong> (now detached)</span>
                   </div>
                 )}
 

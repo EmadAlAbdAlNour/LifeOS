@@ -25,6 +25,7 @@ import { Button } from '../../src/components/ui/Button';
 import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -177,11 +178,11 @@ export default function HomeScreen() {
             ]}
           >
             <View style={[styles.alertHeader, { flexDirection: rowDirection }]}>
-              <Text style={{ fontSize: 18, marginEnd: spacing[2] }}>⚠️</Text>
+              <Icon name="alertTriangle" size={18} color={colors.feedback.error} />
               <Text
                 style={[
                   styles.alertTitle,
-                  { color: colors.feedback.error, textAlign, flex: 1 },
+                  { color: colors.feedback.error, textAlign, flex: 1, marginStart: spacing[2] },
                 ]}
               >
                 {overdueTasks.length} {t('home.overdueAlert')}
@@ -226,12 +227,23 @@ export default function HomeScreen() {
         </View>
 
         {todayPriorities.length === 0 ? (
-          <EmptyState
-            icon="🎉"
-            title={t('home.noPriorities')}
-            actionLabel={t('home.quickTask')}
-            onAction={() => setQuickCaptureVisible(true)}
-          />
+          tasks.length === 0 ? (
+            <EmptyState
+              iconName="tasks"
+              title={t('tasks.emptyTitle')}
+              description={t('tasks.emptyDescription')}
+              actionLabel={t('home.quickTask')}
+              onAction={() => setQuickCaptureVisible(true)}
+            />
+          ) : (
+            <EmptyState
+              iconName="check"
+              title={t('home.noPriorities')}
+              description={t('home.noPrioritiesDesc')}
+              actionLabel={t('home.quickTask')}
+              onAction={() => setQuickCaptureVisible(true)}
+            />
+          )
         ) : (
           todayPriorities.map((task) => {
             const isDone = task.status === 'DONE';
@@ -253,7 +265,7 @@ export default function HomeScreen() {
                     accessibilityState={{ checked: isDone }}
                     accessibilityLabel={task.title}
                   >
-                    {isDone ? <Text style={styles.checkIcon}>✓</Text> : null}
+                    {isDone ? <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.5} /> : null}
                   </Pressable>
                   <View style={{ flex: 1 }}>
                     <Text
@@ -270,14 +282,17 @@ export default function HomeScreen() {
                       {task.title}
                     </Text>
                     {task.recurrenceRule ? (
-                      <Text
-                        style={[
-                          styles.recurrenceText,
-                          { color: colors.text.tertiary, textAlign, marginTop: 2 },
-                        ]}
-                      >
-                        🔄 {task.recurrenceRule.frequency}
-                      </Text>
+                      <View style={{ flexDirection: rowDirection, alignItems: 'center', marginTop: 2 }}>
+                        <Icon name="habits" size={12} color={colors.text.tertiary} />
+                        <Text
+                          style={[
+                            styles.recurrenceText,
+                            { color: colors.text.tertiary, marginStart: 4 },
+                          ]}
+                        >
+                          {task.recurrenceRule.frequency}
+                        </Text>
+                      </View>
                     ) : null}
                   </View>
                   <Badge
@@ -307,12 +322,22 @@ export default function HomeScreen() {
         </View>
 
         {pendingHabits.length === 0 ? (
-          <EmptyState
-            icon="🌱"
-            title={t('home.allHabitsDone')}
-            actionLabel={t('habits.newHabit')}
-            onAction={() => router.push('/(tabs)/habits')}
-          />
+          habits.length === 0 ? (
+            <EmptyState
+              iconName="habits"
+              title={t('habits.emptyTitle')}
+              description={t('habits.emptyDescription')}
+              actionLabel={t('habits.newHabit')}
+              onAction={() => router.push('/(tabs)/habits')}
+            />
+          ) : (
+            <EmptyState
+              iconName="check"
+              title={t('home.allHabitsDone')}
+              actionLabel={t('habits.newHabit')}
+              onAction={() => router.push('/(tabs)/habits')}
+            />
+          )
         ) : (
           pendingHabits.map((habit) => (
             <Card key={habit.id}>
@@ -343,7 +368,10 @@ export default function HomeScreen() {
                   onPress={() => handleQuickHabitCheckIn(habit.id)}
                   accessibilityLabel={`${t('habits.checkIn')} ${habit.title}`}
                 >
-                  {`✓ ${t('habits.checkIn')}`}
+                  <Icon name="check" size={14} color="#FFFFFF" strokeWidth={2.5} />
+                  <Text style={{ color: '#FFFFFF', fontWeight: '600', marginStart: 6, fontSize: 13 }}>
+                    {t('habits.checkIn')}
+                  </Text>
                 </Button>
               </View>
             </Card>
@@ -365,7 +393,7 @@ export default function HomeScreen() {
         accessibilityRole="button"
         accessibilityLabel={t('home.quickAction')}
       >
-        <Text style={[styles.fabIcon, { color: colors.text.inverse }]}>＋</Text>
+        <Icon name="plus" size={24} color="#FFFFFF" strokeWidth={2.5} />
       </Pressable>
 
       {/* Quick Capture Modal (FR-HOME-006) */}
@@ -384,7 +412,10 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            {`📋 ${t('home.quickTask')}`}
+            <Icon name="tasks" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('home.quickTask')}
+            </Text>
           </Button>
 
           <Button
@@ -396,7 +427,10 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            {`📁 ${t('projects.newProject')}`}
+            <Icon name="projects" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('projects.newProject')}
+            </Text>
           </Button>
 
           <Button
@@ -408,7 +442,10 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            {`🎯 ${t('goals.newGoal')}`}
+            <Icon name="target" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('goals.newGoal')}
+            </Text>
           </Button>
 
           <Button
@@ -420,7 +457,10 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            {`💰 ${t('home.quickExpense')}`}
+            <Icon name="dollar" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('home.quickExpense')}
+            </Text>
           </Button>
 
           <Button
@@ -432,7 +472,10 @@ export default function HomeScreen() {
             }}
             style={{ marginBottom: spacing[3] }}
           >
-            {`🌱 ${t('home.quickHabit')}`}
+            <Icon name="habits" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('home.quickHabit')}
+            </Text>
           </Button>
 
           <Button
@@ -443,7 +486,10 @@ export default function HomeScreen() {
               router.push('/(tabs)/notes');
             }}
           >
-            {`📝 ${t('home.quickNote')}`}
+            <Icon name="notes" size={18} color={colors.text.primary} />
+            <Text style={{ marginStart: 10, color: colors.text.primary, fontWeight: '600' }}>
+              {t('home.quickNote')}
+            </Text>
           </Button>
         </View>
       </Modal>

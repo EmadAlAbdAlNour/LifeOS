@@ -5,9 +5,11 @@ import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../theme';
 import { Button } from './Button';
+import { Icon, IconName } from './Icon';
 
 export interface EmptyStateProps {
-  icon?: string;
+  icon?: React.ReactNode;
+  iconName?: IconName;
   title: string;
   description?: string;
   actionLabel?: string;
@@ -16,14 +18,15 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({
-  icon = '📋',
+  icon,
+  iconName = 'tasks',
   title,
   description,
   actionLabel,
   onAction,
   style,
 }: EmptyStateProps) {
-  const { colors, radii, spacing, typography } = useTheme();
+  const { colors, radii, spacing, isDark } = useTheme();
 
   return (
     <View
@@ -32,29 +35,47 @@ export function EmptyState({
         {
           backgroundColor: colors.bg.surface,
           borderColor: colors.border.subtle,
-          borderRadius: radii.lg,
-          padding: spacing[6],
+          borderRadius: radii.xl,
+          padding: spacing[5],
         },
         style,
       ]}
       accessibilityRole="text"
     >
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={[styles.title, { color: colors.text.primary, marginTop: spacing[2] }]}>
+      <View
+        style={[
+          styles.iconCircle,
+          {
+            backgroundColor: isDark ? 'rgba(56, 189, 248, 0.12)' : 'rgba(2, 132, 199, 0.08)',
+            borderColor: isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(2, 132, 199, 0.2)',
+          },
+        ]}
+      >
+        {icon ? (
+          typeof icon === 'string' ? (
+            <Text style={styles.fallbackIcon}>{icon}</Text>
+          ) : (
+            icon
+          )
+        ) : (
+          <Icon name={iconName} size={26} color={colors.action.primary} />
+        )}
+      </View>
+      <Text style={[styles.title, { color: colors.text.primary, marginTop: spacing[3] }]}>
         {title}
       </Text>
       {description ? (
         <Text
           style={[
             styles.description,
-            { color: colors.text.secondary, marginTop: spacing[1], marginBottom: spacing[4] },
+            { color: colors.text.secondary, marginTop: spacing[1], marginBottom: spacing[3] },
           ]}
         >
           {description}
         </Text>
       ) : null}
       {actionLabel && onAction ? (
-        <Button variant="secondary" size="sm" onPress={onAction}>
+        <Button variant="secondary" size="sm" onPress={onAction} style={{ marginTop: spacing[1] }}>
           {actionLabel}
         </Button>
       ) : null}
@@ -69,8 +90,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: 12,
   },
-  icon: {
-    fontSize: 32,
+  iconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fallbackIcon: {
+    fontSize: 24,
     textAlign: 'center',
   },
   title: {
@@ -79,7 +108,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   description: {
-    fontSize: 14,
+    fontSize: 13,
+    lineHeight: 18,
     textAlign: 'center',
+    maxWidth: 280,
   },
 });

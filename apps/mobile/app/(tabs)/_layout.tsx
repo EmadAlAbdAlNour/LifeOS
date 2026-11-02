@@ -1,17 +1,20 @@
 // Life OS Mobile — Bottom Tab Navigation Layout
-// Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design
+// Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design, safe-insets
 
 import React from 'react';
 import { Tabs, Redirect } from 'expo-router';
-import { Text, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, ActivityIndicator } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { useAuth } from '../../src/context/auth-context';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function TabsLayout() {
   const { colors, typography, isDark } = useTheme();
   const { t } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
+  const insets = useSafeAreaInsets();
 
   if (isLoading) {
     return (
@@ -25,6 +28,10 @@ export default function TabsLayout() {
     return <Redirect href="/(auth)/login" />;
   }
 
+  // Safe area bottom inset accounting for Android 3-button & gesture navigation bars
+  const bottomInset = Math.max(insets.bottom, 12);
+  const tabHeight = 56 + bottomInset;
+
   return (
     <Tabs
       screenOptions={{
@@ -34,15 +41,21 @@ export default function TabsLayout() {
           backgroundColor: colors.bg.surface,
           borderTopColor: colors.border.subtle,
           borderTopWidth: 1,
-          height: 60,
-          paddingBottom: 8,
+          height: tabHeight,
+          paddingBottom: bottomInset,
           paddingTop: 6,
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: isDark ? 0.25 : 0.05,
+          shadowRadius: 4,
         },
         tabBarActiveTintColor: colors.action.primary,
         tabBarInactiveTintColor: colors.text.secondary,
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: '600',
+          marginTop: 2,
         },
       }}
     >
@@ -51,7 +64,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.home'),
           tabBarLabel: t('nav.home'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>🏠</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="home" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -59,7 +74,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.tasks'),
           tabBarLabel: t('nav.tasks'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>✅</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="tasks" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -67,7 +84,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.habits'),
           tabBarLabel: t('nav.habits'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>🌱</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="habits" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -75,7 +94,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.finances'),
           tabBarLabel: t('nav.finances'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>💰</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="finances" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -83,7 +104,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.notes'),
           tabBarLabel: t('nav.notes'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>📝</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="notes" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -91,7 +114,9 @@ export default function TabsLayout() {
         options={{
           title: t('nav.settings'),
           tabBarLabel: t('nav.settings'),
-          tabBarIcon: ({ color }) => <Text style={[styles.tabIcon, { color }]}>⚙️</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="settings" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
         }}
       />
     </Tabs>
@@ -99,9 +124,6 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  tabIcon: {
-    fontSize: 20,
-  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

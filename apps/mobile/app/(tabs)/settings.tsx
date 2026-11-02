@@ -23,6 +23,7 @@ import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { Modal } from '../../src/components/ui/Modal';
+import { Icon } from '../../src/components/ui/Icon';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -119,14 +120,17 @@ export default function SettingsScreen() {
 
         {/* Interface Language (FR-I18N-001..004) */}
         <Card>
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[2] },
-            ]}
-          >
-            🌐 {t('language.title')}
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
+            <Icon name="globe" size={18} color={colors.action.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.text.primary, marginStart: spacing[2] },
+              ]}
+            >
+              {t('language.title')}
+            </Text>
+          </View>
           <SegmentedControl
             options={[
               { value: 'en', label: t('language.english') },
@@ -139,14 +143,17 @@ export default function SettingsScreen() {
 
         {/* Theme Mode (FR-THEME-001..003) */}
         <Card>
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[2] },
-            ]}
-          >
-            🎨 {t('theme.title')}
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
+            <Icon name="palette" size={18} color={colors.action.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.text.primary, marginStart: spacing[2] },
+              ]}
+            >
+              {t('theme.title')}
+            </Text>
+          </View>
           <SegmentedControl
             options={[
               { value: 'LIGHT', label: t('theme.light') },
@@ -160,14 +167,17 @@ export default function SettingsScreen() {
 
         {/* Default Wallet Currency (FR-FIN-003) */}
         <Card>
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[2] },
-            ]}
-          >
-            💰 {t('currency.defaultCurrency')}
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
+            <Icon name="dollar" size={18} color={colors.action.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.text.primary, marginStart: spacing[2] },
+              ]}
+            >
+              {t('currency.defaultCurrency')}
+            </Text>
+          </View>
           <SegmentedControl
             options={[
               { value: 'USD', label: 'USD ($)' },
@@ -189,14 +199,17 @@ export default function SettingsScreen() {
 
         {/* Device Features (Biometrics & Notifications) */}
         <Card>
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[3] },
-            ]}
-          >
-            🔒 Device Security & Alerts
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
+            <Icon name="shield" size={18} color={colors.action.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.text.primary, marginStart: spacing[2] },
+              ]}
+            >
+              Device Security & Alerts
+            </Text>
+          </View>
 
           <View style={[styles.switchRow, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
             <View style={{ flex: 1, marginEnd: spacing[2] }}>
@@ -233,14 +246,17 @@ export default function SettingsScreen() {
 
         {/* Data Ownership & Full Export (FR-DATA-001) */}
         <Card>
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[1] },
-            ]}
-          >
-            📦 {t('settings.dataOwnership')}
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[1] }]}>
+            <Icon name="archive" size={18} color={colors.action.primary} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.text.primary, marginStart: spacing[2] },
+              ]}
+            >
+              {t('settings.dataOwnership')}
+            </Text>
+          </View>
           <Text
             style={[
               styles.switchDesc,
@@ -250,7 +266,10 @@ export default function SettingsScreen() {
             {t('settings.dataOwnershipDesc')}
           </Text>
           <Button variant="secondary" size="md" onPress={handleDataExport}>
-            {`📥 ${t('settings.exportData')}`}
+            <Icon name="download" size={16} color={colors.text.primary} />
+            <Text style={{ marginStart: 8, color: colors.text.primary, fontWeight: '600' }}>
+              {t('settings.exportData')}
+            </Text>
           </Button>
           {exportSuccessMessage ? (
             <Text
@@ -271,14 +290,17 @@ export default function SettingsScreen() {
             { borderColor: colors.feedback.error, borderWidth: 1 },
           ]}
         >
-          <Text
-            style={[
-              styles.cardTitle,
-              { color: colors.feedback.error, textAlign, marginBottom: spacing[1] },
-            ]}
-          >
-            ⚠️ {t('settings.dangerZone')}
-          </Text>
+          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[1] }]}>
+            <Icon name="alertTriangle" size={18} color={colors.feedback.error} />
+            <Text
+              style={[
+                styles.cardTitle,
+                { color: colors.feedback.error, marginStart: spacing[2] },
+              ]}
+            >
+              {t('settings.dangerZone')}
+            </Text>
+          </View>
           <Text
             style={[
               styles.switchDesc,
@@ -292,7 +314,10 @@ export default function SettingsScreen() {
             size="md"
             onPress={() => setWipeModalVisible(true)}
           >
-            {`🗑️ ${t('settings.deleteAccount')}`}
+            <Icon name="trash" size={16} color="#FFFFFF" />
+            <Text style={{ marginStart: 8, color: '#FFFFFF', fontWeight: '600' }}>
+              {t('settings.deleteAccount')}
+            </Text>
           </Button>
         </Card>
 
@@ -301,9 +326,12 @@ export default function SettingsScreen() {
           variant="outline"
           size="lg"
           onPress={handleLogout}
-          style={{ marginTop: spacing[2], marginBottom: spacing[6] }}
+          style={{ marginTop: spacing[3], marginBottom: spacing[6] }}
         >
-          {`🚪 ${t('nav.logout')}`}
+          <Icon name="logout" size={18} color={colors.text.primary} />
+          <Text style={{ marginStart: 8, color: colors.text.primary, fontWeight: '600' }}>
+            {t('nav.logout')}
+          </Text>
         </Button>
       </ScrollView>
 
@@ -368,6 +396,9 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 14,
+  },
+  cardHeaderRow: {
+    alignItems: 'center',
   },
   cardTitle: {
     fontSize: 16,

@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
+import { Sun, Moon, Monitor, Menu, LogOut, Globe } from 'lucide-react';
 
 interface TopbarProps {
   onToggleSidebar?: () => void;
@@ -32,7 +33,7 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
       ? t('theme.dark')
       : t('theme.system');
 
-  const themeIcon = theme === 'LIGHT' ? '􀆮' : theme === 'DARK' ? '􀆺' : '􀢌';
+  const ThemeIcon = theme === 'LIGHT' ? Sun : theme === 'DARK' ? Moon : Monitor;
 
   return (
     <header
@@ -58,7 +59,7 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
             aria-label="Toggle Navigation"
             style={{ padding: 'var(--space-2)' }}
           >
-            ☰
+            <Menu size={18} />
           </Button>
         )}
       </div>
@@ -75,9 +76,13 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
             fontWeight: 'var(--font-weight-medium)',
             fontSize: 'var(--font-size-xs)',
             padding: 'var(--space-1) var(--space-3)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2)',
           }}
         >
-          {locale === 'en' ? 'العربية' : 'English'}
+          <Globe size={14} aria-hidden="true" />
+          <span>{locale === 'en' ? 'العربية' : 'English'}</span>
         </Button>
 
         {/* Theme Cycle Button */}
@@ -94,7 +99,7 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
             padding: 'var(--space-1) var(--space-3)',
           }}
         >
-          <span aria-hidden="true">{themeIcon}</span>
+          <ThemeIcon size={14} aria-hidden="true" />
           <span>{themeLabel}</span>
         </Button>
 
@@ -132,9 +137,13 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
                 style={{
                   fontSize: 'var(--font-size-xs)',
                   padding: 'var(--space-1) var(--space-2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 'var(--space-1)',
                 }}
               >
-                {t('auth.logout')}
+                <LogOut size={13} aria-hidden="true" />
+                <span>{t('auth.logout')}</span>
               </Button>
             )}
           </div>

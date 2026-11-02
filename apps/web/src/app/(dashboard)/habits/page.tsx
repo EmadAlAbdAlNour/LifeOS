@@ -19,6 +19,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { Target, Zap, Repeat, Check, Shield, FileEdit } from 'lucide-react';
 
 export default function HabitsPage() {
   const { t } = useTranslation();
@@ -405,16 +406,18 @@ export default function HabitsPage() {
 
                 <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                   {isPositive && habit.desiredOutcome && (
-                    <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-                      🎯 <strong>{t('habits.desiredOutcome')}:</strong> {habit.desiredOutcome}
+                    <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Target size={14} style={{ flexShrink: 0 }} />
+                      <span><strong>{t('habits.desiredOutcome')}:</strong> {habit.desiredOutcome}</span>
                     </p>
                   )}
 
                   {!isPositive && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                       {habit.cues && (
-                        <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                          ⚡ <strong>{t('habits.cues')}:</strong> {habit.cues}
+                        <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Zap size={14} style={{ flexShrink: 0 }} />
+                          <span><strong>{t('habits.cues')}:</strong> {habit.cues}</span>
                         </p>
                       )}
                       {habit.replacementHabit && (
@@ -426,9 +429,13 @@ export default function HabitsPage() {
                             borderRadius: 'var(--radius-sm)',
                             fontSize: 'var(--font-size-xs)',
                             color: 'var(--color-status-success)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px',
                           }}
                         >
-                          🔄 <strong>{t('habits.replacement')}:</strong> {habit.replacementHabit.title}
+                          <Repeat size={14} style={{ flexShrink: 0 }} />
+                          <span><strong>{t('habits.replacement')}:</strong> {habit.replacementHabit.title}</span>
                         </div>
                       )}
                     </div>
@@ -492,9 +499,10 @@ export default function HabitsPage() {
                         variant="primary"
                         size="sm"
                         onClick={() => handlePositiveCheckIn(habit)}
-                        style={{ flex: 1 }}
+                        style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                       >
-                        ✓ {t('habits.checkIn')}
+                        <Check size={14} />
+                        <span>{t('habits.checkIn')}</span>
                       </Button>
                     ) : (
                       <>
@@ -502,17 +510,19 @@ export default function HabitsPage() {
                           variant="secondary"
                           size="sm"
                           onClick={() => handleResistedTrigger(habit)}
-                          style={{ flex: 1 }}
+                          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                         >
-                          🛡 {t('habits.resisted')}
+                          <Shield size={14} />
+                          <span>{t('habits.resisted')}</span>
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => openSlipModal(habit)}
-                          style={{ flex: 1, color: 'var(--color-status-warning)' }}
+                          style={{ flex: 1, color: 'var(--color-status-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                         >
-                          📝 {t('habits.logSlip')}
+                          <FileEdit size={14} />
+                          <span>{t('habits.logSlip')}</span>
                         </Button>
                       </>
                     )}

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
+import { Icon } from './Icon';
 
 export interface ModalProps {
   visible: boolean;
@@ -84,7 +85,7 @@ export function Modal({ visible, onClose, title, children, testID }: ModalProps)
               accessibilityLabel={t('common.close')}
               hitSlop={8}
             >
-              <Text style={[styles.closeIcon, { color: colors.text.secondary }]}>✕</Text>
+              <Icon name="close" size={16} color={colors.text.secondary} />
             </Pressable>
           </View>
 

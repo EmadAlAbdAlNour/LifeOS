@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, ReactNode } from 'react';
+import { X } from 'lucide-react';
 
 export interface DialogProps {
   isOpen: boolean;
@@ -116,9 +117,11 @@ export function Dialog({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
+              border: 'none',
+              background: 'transparent',
             }}
           >
-            ✕
+            <X size={16} />
           </button>
         </div>
 

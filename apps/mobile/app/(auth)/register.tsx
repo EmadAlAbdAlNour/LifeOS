@@ -9,6 +9,7 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from 'react-native';
 import { useRouter, Redirect } from 'expo-router';
 import { useAuth } from '../../src/context/auth-context';
@@ -76,6 +77,16 @@ export default function RegisterScreen() {
       style={[styles.container, { backgroundColor: colors.bg.canvas }]}
     >
       <ScrollView contentContainerStyle={[styles.content, { padding: spacing[6] }]}>
+        {/* Brand identity header */}
+        <View style={styles.brandHeader}>
+          <Image
+            source={require('../../assets/icon.png')}
+            style={styles.brandLogo}
+            accessibilityLabel="Life OS Logo"
+          />
+          <Text style={[styles.brandName, { color: colors.text.primary }]}>Life OS</Text>
+        </View>
+
         {/* Title & Subtitle */}
         <View style={[styles.header, { marginBottom: spacing[6] }]}>
           <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
@@ -194,6 +205,21 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
+  },
+  brandHeader: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  brandLogo: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    marginBottom: 8,
+  },
+  brandName: {
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   header: {
     alignItems: 'stretch',

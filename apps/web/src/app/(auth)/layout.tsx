@@ -1,9 +1,12 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
+import { Sun, Moon, Monitor, Globe } from 'lucide-react';
 
 export default function AuthLayout({
   children,
@@ -30,7 +33,7 @@ export default function AuthLayout({
       ? t('theme.dark')
       : t('theme.system');
 
-  const themeIcon = theme === 'LIGHT' ? '􀆮' : theme === 'DARK' ? '􀆺' : '􀢌';
+  const ThemeIcon = theme === 'LIGHT' ? Sun : theme === 'DARK' ? Moon : Monitor;
 
   return (
     <div
@@ -49,29 +52,26 @@ export default function AuthLayout({
           padding: 'var(--space-4) var(--space-6)',
         }}
       >
-        <div
+        <Link
+          href="/"
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 'var(--space-2)',
+            textDecoration: 'none',
           }}
         >
-          <div
+          <Image
+            src="/icon.svg"
+            alt="Life OS"
+            width={28}
+            height={28}
             style={{
-              width: '28px',
-              height: '28px',
               borderRadius: 'var(--radius-md)',
-              background: 'linear-gradient(135deg, #0A84FF 0%, #0066CC 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#FFFFFF',
-              fontWeight: 'var(--font-weight-bold)',
-              fontSize: '0.9rem',
+              display: 'block',
+              boxShadow: '0 2px 6px rgba(0, 229, 255, 0.25)',
             }}
-          >
-            L
-          </div>
+          />
           <span
             style={{
               fontSize: 'var(--font-size-base)',
@@ -81,7 +81,7 @@ export default function AuthLayout({
           >
             Life OS
           </span>
-        </div>
+        </Link>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
           <Button
@@ -89,9 +89,15 @@ export default function AuthLayout({
             size="sm"
             onClick={toggleLanguage}
             aria-label={`${t('language.title')}: ${locale === 'en' ? 'Arabic' : 'English'}`}
-            style={{ fontSize: 'var(--font-size-xs)' }}
+            style={{
+              fontSize: 'var(--font-size-xs)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'var(--space-1)',
+            }}
           >
-            {locale === 'en' ? 'العربية' : 'English'}
+            <Globe size={14} aria-hidden="true" />
+            <span>{locale === 'en' ? 'العربية' : 'English'}</span>
           </Button>
 
           <Button
@@ -106,7 +112,7 @@ export default function AuthLayout({
               fontSize: 'var(--font-size-xs)',
             }}
           >
-            <span aria-hidden="true">{themeIcon}</span>
+            <ThemeIcon size={14} aria-hidden="true" />
             <span>{themeLabel}</span>
           </Button>
         </div>
