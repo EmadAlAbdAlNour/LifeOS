@@ -2279,14 +2279,23 @@ Execute a comprehensive visual brand identity overhaul and UI/UX modernization a
    - Integrated automated regression tests in both `apps/web/test/i18n/parity.test.ts` and `apps/mobile/test/i18n.test.ts` to scan all source code and strictly fail CI if any `t('key')` reference is missing from either language.
 
 6. **Accessibility & WCAG 2.1 AA Compliance Refinements**:
-   - Color Contrast: Upgraded light-mode `--color-accent-primary` and `--color-status-info` from `#0284C7` (3.68:1 contrast on `#F1F3F5`) to `#0369A1` (Sky 700), achieving 5.33:1 on light inset background and 5.90:1 on pure white, fully satisfying WCAG 2.1 AA (>= 4.5:1).
-   - WCAG 2.5.3 (Label in Name): Removed divergent `aria-label` from theme and language buttons in `topbar.tsx` and `(auth)/layout.tsx` where visible text already provides a clear accessible name, resolving `label-content-name-mismatch`.
+   - Color Contrast & Semantic Status Tokens: Linked `--color-status-success`, `--color-status-warning`, `--color-status-danger`, and `--color-status-info` directly to their respective WCAG AA-tested text tokens (`var(--color-status-*-text)`) across Light mode, Dark mode (`[data-theme="dark"]`), and system preference (`@media (prefers-color-scheme: dark)`). This ensures status text achieves > 4.5:1 contrast in all contexts (e.g. Danger text `#B91C1C` on light reaches 6.73:1, and `#F87171` on dark reaches 6.89:1).
+   - WCAG 2.5.3 (Label in Name) & Test Selectors: Configured `aria-label` on language switcher (`${t('language.title')}: ${locale === 'en' ? 'العربية' : 'English'}`) and theme switcher (`${t('theme.title')}: ${themeLabel}`) so that the accessible name contains the visible text verbatim (preventing `label-content-name-mismatch`) while matching Playwright regex selectors (`/Language:/i`, `/اللغة:/i`, and `/theme/i`).
    - Playwright E2E Selectors: Preserved the `+` prefix on Quick Action buttons on the home dashboard (`+ Quick Task`, `+ Quick Note`, `+ Quick Transaction`) with `aria-hidden="true"` on the icon, ensuring compatibility with E2E accessibility selectors.
 
 ### Verification & Quality Assurance
 - **Full Typecheck (`pnpm typecheck`)**: All 8 packages verified clean (`@lifeos/contracts`, `@lifeos/validation`, `@lifeos/database`, `@lifeos/design-tokens`, `@lifeos/api-client`, `@lifeos/mobile`, `@lifeos/web`) with zero errors.
-- **Linter (`pnpm lint`)**: ESLint passed with 0 errors and 0 warnings.
+- **Linter (`pnpm lint`)**: ESLint passed with 0 errors and 0 warnings across all monorepo packages.
 - **Unit & Integration Tests (`pnpm test`)**: All 67 test files (487 tests) passed.
 - **Next.js Production Build (`pnpm build:web`)**: Next.js 16 Turbopack completed in 4.0s; all 29 routes statically optimized without errors.
 - **Android Bundle Export (`expo export --platform android`)**: Metro successfully bundled 3,442 modules into production Hermes bytecode (`entry.hbc`, 5.3MB) and bundled brand assets without warnings.
-- **Playwright Accessibility Audit**: Axe-core WCAG 2.1 AA scans verified passing locally across light and dark theme authentication flows.
+- **Playwright E2E & Accessibility Test Suite (`pnpm test:e2e`)**: All 35 tests passed cleanly, including 21 automated axe-core WCAG 2.1/2.2 AA scans across Light and Dark themes, Arabic RTL mirroring, and modal dialog focus traps.
+- **Continuous Integration (GitHub Actions CI Run #33)**: All 3 jobs passed with 100% green status:
+  - `Verify & Build`: Clean pass across PostgreSQL integration tests, typecheck, lint, 487 unit tests, web build, 35 Playwright E2E tests, and Hermes mobile bundle export.
+  - `Build Android Release APK`: Synchronized monotonic `versionCode: 33`, prebuilt Android native assets with new adaptive brand icons, compiled standalone release APK via Gradle, signed with permanent production keystore (`69:5C:FC:B1:9A:E1:E0:6B:5D:12:B8:55:48:DE:34:D0:BA:63:65:94:57:D6:AE:DD:E8:06:28:5E:83:37:6B:46`), and verified package integrity.
+  - `Publish Android Release to Vercel Blob`: Published Build 33 to production distribution storage:
+    - File Name: `lifeos-v0.1.0-b33-784d55d.apk`
+    - SHA-256: `10880dee12aace2b8f7c89aaf7c5b61293f4e9a2b921b75ea6f8f24b5264beb2`
+    - Size: 58,411,860 bytes
+    - Download URL: `https://0v7yogr9wx921qpo.public.blob.vercel-storage.com/releases/lifeos-v0.1.0-b33-784d55d.apk`
+- **Vercel Production Deployment**: Successfully deployed commit `784d55d` to `https://emad-lifeos.vercel.app`, serving production brand assets, high-contrast tokens, bilingual metadata, and verified active release manifest pointing to Build 33 on `/download`.
