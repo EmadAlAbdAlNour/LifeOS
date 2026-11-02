@@ -88,6 +88,7 @@ export default function AuthLayout({
             variant="ghost"
             size="sm"
             onClick={toggleLanguage}
+            aria-label={`${t('language.title')}: ${locale === 'en' ? 'العربية' : 'English'}`}
             style={{
               fontSize: 'var(--font-size-xs)',
               display: 'flex',
@@ -103,6 +104,7 @@ export default function AuthLayout({
             variant="ghost"
             size="sm"
             onClick={cycleTheme}
+            aria-label={`${t('theme.title')}: ${themeLabel}`}
             style={{
               display: 'flex',
               alignItems: 'center',

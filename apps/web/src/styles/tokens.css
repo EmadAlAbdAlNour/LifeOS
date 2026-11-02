@@ -120,10 +120,10 @@
   --color-action-primary: #111827;
   --color-bg-elevated: #FFFFFF;
   --color-bg-subtle: #F1F3F5;
-  --color-status-success: #16A34A;
-  --color-status-warning: #F59E0B;
-  --color-status-danger: #DC2626;
-  --color-status-info: #0369A1;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
 
   --color-interactive-hover: rgba(17, 24, 39, 0.04);
   --color-interactive-active: rgba(17, 24, 39, 0.08);
@@ -196,10 +196,10 @@
   --color-action-primary: #38BDF8;
   --color-bg-elevated: #1E293B;
   --color-bg-subtle: #0F1420;
-  --color-status-success: #22C55E;
-  --color-status-warning: #F59E0B;
-  --color-status-danger: #EF4444;
-  --color-status-info: #0EA5E9;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
 
   --color-interactive-hover: rgba(249, 250, 251, 0.06);
   --color-interactive-active: rgba(249, 250, 251, 0.12);
@@ -267,10 +267,10 @@
   --color-action-primary: #38BDF8;
   --color-bg-elevated: #1E293B;
   --color-bg-subtle: #0F1420;
-  --color-status-success: #22C55E;
-  --color-status-warning: #F59E0B;
-  --color-status-danger: #EF4444;
-  --color-status-info: #0EA5E9;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
 
     --color-interactive-hover: rgba(249, 250, 251, 0.06);
     --color-interactive-active: rgba(249, 250, 251, 0.12);
