@@ -116,14 +116,14 @@
   --color-status-info-solid: #0284C7;
 
   /* Aliases & Semantic Utility Tokens */
-  --color-accent-primary: #0284C7;
+  --color-accent-primary: #0369A1;
   --color-action-primary: #111827;
   --color-bg-elevated: #FFFFFF;
   --color-bg-subtle: #F1F3F5;
   --color-status-success: #16A34A;
   --color-status-warning: #F59E0B;
   --color-status-danger: #DC2626;
-  --color-status-info: #0284C7;
+  --color-status-info: #0369A1;
 
   --color-interactive-hover: rgba(17, 24, 39, 0.04);
   --color-interactive-active: rgba(17, 24, 39, 0.08);

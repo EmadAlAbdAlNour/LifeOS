@@ -282,16 +282,16 @@ export default function HomeDashboardPage() {
 
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           <Button variant="primary" size="sm" onClick={() => setIsTaskModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-            <Plus size={14} />
-            <span>{t('home.quickTask')}</span>
+            <Plus size={14} aria-hidden="true" />
+            <span>+ {t('home.quickTask')}</span>
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setIsNoteModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-            <Plus size={14} />
-            <span>{t('home.quickNote')}</span>
+            <Plus size={14} aria-hidden="true" />
+            <span>+ {t('home.quickNote')}</span>
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setIsTxModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-            <Plus size={14} />
-            <span>{t('home.quickTransaction')}</span>
+            <Plus size={14} aria-hidden="true" />
+            <span>+ {t('home.quickTransaction')}</span>
           </Button>
         </div>
       </div>

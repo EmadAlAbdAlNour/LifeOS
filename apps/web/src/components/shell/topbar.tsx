@@ -71,7 +71,6 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
           variant="ghost"
           size="sm"
           onClick={toggleLanguage}
-          aria-label={`${t('language.title')}: ${locale === 'en' ? 'Arabic' : 'English'}`}
           style={{
             fontWeight: 'var(--font-weight-medium)',
             fontSize: 'var(--font-size-xs)',
@@ -90,7 +89,6 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
           variant="ghost"
           size="sm"
           onClick={cycleTheme}
-          aria-label={`${t('theme.title')}: ${themeLabel}`}
           style={{
             display: 'flex',
             alignItems: 'center',

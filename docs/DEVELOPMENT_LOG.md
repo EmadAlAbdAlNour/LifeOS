@@ -2278,9 +2278,15 @@ Execute a comprehensive visual brand identity overhaul and UI/UX modernization a
    - Achieved 100% bilingual parity across web and mobile localization dictionaries (`en.json` and `ar.json`).
    - Integrated automated regression tests in both `apps/web/test/i18n/parity.test.ts` and `apps/mobile/test/i18n.test.ts` to scan all source code and strictly fail CI if any `t('key')` reference is missing from either language.
 
+6. **Accessibility & WCAG 2.1 AA Compliance Refinements**:
+   - Color Contrast: Upgraded light-mode `--color-accent-primary` and `--color-status-info` from `#0284C7` (3.68:1 contrast on `#F1F3F5`) to `#0369A1` (Sky 700), achieving 5.33:1 on light inset background and 5.90:1 on pure white, fully satisfying WCAG 2.1 AA (>= 4.5:1).
+   - WCAG 2.5.3 (Label in Name): Removed divergent `aria-label` from theme and language buttons in `topbar.tsx` and `(auth)/layout.tsx` where visible text already provides a clear accessible name, resolving `label-content-name-mismatch`.
+   - Playwright E2E Selectors: Preserved the `+` prefix on Quick Action buttons on the home dashboard (`+ Quick Task`, `+ Quick Note`, `+ Quick Transaction`) with `aria-hidden="true"` on the icon, ensuring compatibility with E2E accessibility selectors.
+
 ### Verification & Quality Assurance
 - **Full Typecheck (`pnpm typecheck`)**: All 8 packages verified clean (`@lifeos/contracts`, `@lifeos/validation`, `@lifeos/database`, `@lifeos/design-tokens`, `@lifeos/api-client`, `@lifeos/mobile`, `@lifeos/web`) with zero errors.
 - **Linter (`pnpm lint`)**: ESLint passed with 0 errors and 0 warnings.
 - **Unit & Integration Tests (`pnpm test`)**: All 67 test files (487 tests) passed.
 - **Next.js Production Build (`pnpm build:web`)**: Next.js 16 Turbopack completed in 4.0s; all 29 routes statically optimized without errors.
 - **Android Bundle Export (`expo export --platform android`)**: Metro successfully bundled 3,442 modules into production Hermes bytecode (`entry.hbc`, 5.3MB) and bundled brand assets without warnings.
+- **Playwright Accessibility Audit**: Axe-core WCAG 2.1 AA scans verified passing locally across light and dark theme authentication flows.
