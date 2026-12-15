@@ -40,6 +40,21 @@ export interface DailyPlanningSnapshotDto {
 }
 
 /**
+ * The goal a line serves, reached through the task's project. Present only when
+ * that project is linked to a goal: a line with no goal carries none rather
+ * than a placeholder.
+ */
+export interface ReceiptGoalDto {
+  readonly id: string;
+  readonly title: string;
+  /** 0..100, computed exactly as the goals screen computes it. */
+  readonly progressPercentage: number;
+  /** The goal's own numbers, for a fraction like "12 / 24". Null when it has none. */
+  readonly currentValue: number | null;
+  readonly targetValue: number | null;
+}
+
+/**
  * One line of the day's receipt: a task or a habit, with how long it is
  * expected to take and whether it is closed.
  */
@@ -55,6 +70,8 @@ export interface ReceiptLineDto {
   readonly projectName: string | null;
   /** True for a task completed after its due date. */
   readonly isLate: boolean;
+  /** The goal this line serves, via its project. Null when there is none. */
+  readonly goal?: ReceiptGoalDto | null;
 }
 
 /** The closing state of a day: what the receipt adds up to. */

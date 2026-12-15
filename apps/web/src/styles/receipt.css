@@ -31,21 +31,6 @@
 
 /* ---------- Header ---------- */
 
-.receipt-topline {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  color: var(--color-receipt-ground-muted);
-  font-size: var(--font-size-sm);
-}
-
-.receipt-wordmark {
-  font-weight: var(--font-weight-bold);
-  color: var(--color-receipt-accent);
-  letter-spacing: 0.01em;
-}
-
 .receipt-clock {
   display: flex;
   align-items: center;
@@ -1186,6 +1171,49 @@
   background-color: var(--color-receipt-paper);
   border-top: 3px solid var(--color-receipt-accent);
   border-radius: var(--radius-xs);
+}
+
+/* Where the task is heading: context above the task, quieter than it, and
+   absent when there is no goal to show. */
+.home-hero-goal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-receipt-rule-dashed);
+}
+
+.home-hero-goal-name {
+  font-size: var(--font-size-xs);
+  color: var(--color-receipt-ink-muted);
+}
+
+.home-hero-goal-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-hero-goal-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--color-receipt-rule-dashed);
+  overflow: hidden;
+}
+
+.home-hero-goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--color-receipt-ink-muted);
+}
+
+.home-hero-goal-fraction {
+  font-size: var(--font-size-xs);
+  color: var(--color-receipt-ink-muted);
+  white-space: nowrap;
 }
 
 .home-hero-label {

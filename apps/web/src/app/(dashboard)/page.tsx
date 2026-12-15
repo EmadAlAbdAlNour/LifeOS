@@ -184,6 +184,10 @@ export default function HomeReceiptPage() {
     const [nowHour, nowMinute] = nowClock.split(':').map(Number);
     return dueHour * 60 + dueMinute - (nowHour * 60 + nowMinute);
   };
+  const goalFraction = (goal: { currentValue: number | null; targetValue: number | null; progressPercentage: number }): string =>
+    goal.currentValue !== null && goal.targetValue !== null
+      ? `${formatNumber(goal.currentValue, locale, { grouping: true })} / ${formatNumber(goal.targetValue, locale, { grouping: true })}`
+      : `${formatNumber(goal.progressPercentage, locale)}%`;
   const nextIsSoon =
     nextLine?.dueTime != null && !nextLine.isLate && minutesToDue(nextLine.dueTime) >= 0 && minutesToDue(nextLine.dueTime) <= 120;
 
@@ -191,9 +195,6 @@ export default function HomeReceiptPage() {
     <div className="receipt-page">
       <div className="receipt-page-inner receipt-page-inner--narrow">
         <h1 className="sr-only">{t('receipt.title')}</h1>
-        <div className="receipt-topline">
-          <span className="receipt-wordmark">LifeOS</span>
-        </div>
 
         {/* One focal point: the thing to do now, with the only filled button
             on the screen. Everything below it is context. */}
@@ -218,6 +219,29 @@ export default function HomeReceiptPage() {
           </section>
         ) : nextLine ? (
           <section className="home-hero" aria-label={t('home.nextUp')}>
+            {/* Where this task is heading. Context, not a heading: muted, one
+                line, no accent. Absent when the project carries no goal. */}
+            {nextLine.goal ? (
+              <div className="home-hero-goal">
+                <span className="home-hero-goal-name">{displayText(nextLine.goal.title)}</span>
+                <span className="home-hero-goal-progress">
+                  <span
+                    className="home-hero-goal-bar"
+                    role="progressbar"
+                    aria-label={nextLine.goal.title}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={nextLine.goal.progressPercentage}
+                  >
+                    <span
+                      className="home-hero-goal-fill"
+                      style={{ width: `${Math.min(100, Math.max(0, nextLine.goal.progressPercentage))}%` }}
+                    />
+                  </span>
+                  <bdi className="home-hero-goal-fraction receipt-numeric">{goalFraction(nextLine.goal)}</bdi>
+                </span>
+              </div>
+            ) : null}
             <span className="home-hero-label">{t('home.nextUp')}</span>
             <span className="home-hero-title">{displayText(nextLine.title)}</span>
             <span className="home-hero-meta">

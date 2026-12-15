@@ -22,6 +22,21 @@ type GoalWithRelations = Goal & {
   projects?: { tasks?: { id: string; status: string }[] }[];
 };
 
+/**
+ * The shape `computeGoalProgress` needs. Kept structural so a caller holding a
+ * partial select (the receipt joins the goal through the task's project) gets
+ * the same number as the goals screen without loading the whole goal.
+ */
+export interface GoalProgressInput {
+  metricType: string;
+  initialValue?: unknown;
+  currentValue?: unknown;
+  targetValue?: unknown;
+  milestones?: { isCompleted: boolean }[];
+  tasks?: { id: string; status: string }[];
+  projects?: { tasks?: { id: string; status: string }[] }[];
+}
+
 function serializeGoalMilestone(m: DbGoalMilestone): GoalMilestone {
   return {
     id: m.id,
@@ -65,7 +80,7 @@ export function calculateGoalVelocity(
   return 'BEHIND';
 }
 
-function computeGoalProgress(g: GoalWithRelations): number {
+export function computeGoalProgress(g: GoalProgressInput): number {
   const metricType = g.metricType as GoalMetricType;
 
   if (metricType === 'NUMERIC') {

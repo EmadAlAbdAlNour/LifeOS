@@ -9,8 +9,14 @@ const LOCALE_TAGS: Record<SupportedLocale, string> = {
 };
 
 /** "9" / "\u0669" — a bare number rendered outside a translated string. */
-export function formatNumber(value: number, locale: SupportedLocale): string {
-  return new Intl.NumberFormat(LOCALE_TAGS[locale] ?? 'en-GB', { useGrouping: false }).format(value);
+export function formatNumber(
+  value: number,
+  locale: SupportedLocale,
+  options: { grouping?: boolean } = {}
+): string {
+  return new Intl.NumberFormat(LOCALE_TAGS[locale] ?? 'en-GB', {
+    useGrouping: options.grouping ?? false,
+  }).format(value);
 }
 
 /** "9:21 م" / "9:21 pm" — the clock in the receipt header. */

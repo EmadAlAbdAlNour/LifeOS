@@ -6,7 +6,7 @@
 // closing stamp. There is no shift state machine — a line is simply open or
 // closed, and the day can be stamped finished at any time.
 
-import type { ReceiptLineDto, ReceiptTallyDto } from '@lifeos/contracts';
+import type { ReceiptGoalDto, ReceiptLineDto, ReceiptTallyDto } from '@lifeos/contracts';
 import { getLocalDateString } from '../timezone';
 
 /** Fallback duration when a task has no explicit estimate, by priority. */
@@ -33,6 +33,8 @@ export interface ReceiptTaskLike {
   readonly priority: string;
   readonly projectId: string | null;
   readonly projectName: string | null;
+  /** The goal the task's project is linked to, already computed. */
+  readonly goal?: ReceiptGoalDto | null;
   readonly dueDate: string | null;
   readonly dueTime: string | null;
   readonly completedAt: string | null;
@@ -92,6 +94,7 @@ export function buildTaskLines(
       dueTime: task.dueTime,
       projectName: task.projectName,
       isLate: isTaskLate(task, timeZone),
+      goal: task.goal ?? null,
     }));
 
   return sortLines(lines);
@@ -114,6 +117,7 @@ export function buildHabitLines(habits: readonly ReceiptHabitLike[]): ReceiptLin
       dueTime: habit.dueTime,
       projectName: null,
       isLate: false,
+      goal: null,
     }))
   );
 }

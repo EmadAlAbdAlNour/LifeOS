@@ -146,6 +146,70 @@ test.describe('Home receipt (direction A)', () => {
     await expect(page.getByText(/وردية/)).toHaveCount(0);
   });
 
+  test('the hero shows the goal behind the next task, and nothing when there is none', async ({ page }) => {
+    await mockUser(page);
+    const withGoal = {
+      ...RECEIPT,
+      lines: RECEIPT.lines.map((line) =>
+        line.id === 't2'
+          ? {
+              ...line,
+              projectName: 'H-Tech',
+              goal: {
+                id: 'g2',
+                title: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech',
+                progressPercentage: 62,
+                currentValue: 62000,
+                targetValue: 100000,
+              },
+            }
+          : line
+      ),
+    };
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: withGoal }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
+      })
+    );
+
+    await page.goto('/');
+
+    const hero = page.getByRole('region', { name: 'دلوقتي' });
+    // The rendered name glues "لـ" to its word with a non-breaking space and
+    // "H-Tech" with a non-breaking hyphen, so this matches the text rather than
+    // the literal string.
+    await expect(hero.getByText(/أوصل لـ\s100 ألف جنيه مبيعات H.Tech/)).toBeVisible();
+    const bar = hero.getByRole('progressbar', { name: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech' });
+    await expect(bar).toHaveAttribute('aria-valuenow', '62');
+    // The fraction is the goal's own numbers, in the app's digits.
+    await expect(hero.getByText('٦٢٬٠٠٠ / ١٠٠٬٠٠٠')).toBeVisible();
+  });
+
+  test('a line with no goal shows no goal tier', async ({ page }) => {
+    await mockUser(page);
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
+      })
+    );
+
+    await page.goto('/');
+
+    const hero = page.getByRole('region', { name: 'دلوقتي' });
+    await expect(hero.getByText('مراجعة 3 طلبات واتساب')).toBeVisible();
+    await expect(hero.getByRole('progressbar')).toHaveCount(0);
+  });
+
   test('stamping the day shows the closing state with the tally', async ({ page }) => {
     await mockUser(page);
     let stamped = false;

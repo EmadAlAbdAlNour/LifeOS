@@ -16,6 +16,7 @@ import {
   resolveTimeZone,
 } from '../timezone';
 import { ServiceError } from './base.service';
+import { computeGoalProgress } from './goals.service';
 import {
   buildHabitLines,
   buildTaskLines,
@@ -66,7 +67,29 @@ export class ReceiptService {
             ...(isToday ? [{ isPinnedForToday: true }] : []),
           ],
         },
-        include: { project: { select: { id: true, name: true } } },
+        include: {
+          // The goal comes through the task's project, and only through it: no
+          // project, no goal, no tier on the hero.
+          project: {
+            select: {
+              id: true,
+              name: true,
+              goal: {
+                select: {
+                  id: true,
+                  title: true,
+                  metricType: true,
+                  initialValue: true,
+                  currentValue: true,
+                  targetValue: true,
+                  milestones: { select: { isCompleted: true } },
+                  tasks: { select: { id: true, status: true } },
+                  projects: { select: { tasks: { select: { id: true, status: true } } } },
+                },
+              },
+            },
+          },
+        },
         orderBy: [{ dueTime: 'asc' }, { createdAt: 'asc' }],
       }),
       db.habitDefinition.findMany({
@@ -97,6 +120,21 @@ export class ReceiptService {
       priority: task.priority,
       projectId: task.projectId ?? null,
       projectName: task.project?.name ?? null,
+      goal: task.project?.goal
+        ? {
+            id: task.project.goal.id,
+            title: task.project.goal.title,
+            progressPercentage: computeGoalProgress(task.project.goal),
+            currentValue:
+              task.project.goal.currentValue !== null && task.project.goal.currentValue !== undefined
+                ? Number(task.project.goal.currentValue)
+                : null,
+            targetValue:
+              task.project.goal.targetValue !== null && task.project.goal.targetValue !== undefined
+                ? Number(task.project.goal.targetValue)
+                : null,
+          }
+        : null,
       dueDate: task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null,
       dueTime: task.dueTime ?? null,
       completedAt: task.completedAt ? task.completedAt.toISOString() : null,
