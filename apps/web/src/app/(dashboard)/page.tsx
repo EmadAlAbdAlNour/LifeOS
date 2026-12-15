@@ -33,6 +33,9 @@ export default function HomeReceiptPage() {
   const [error, setError] = useState<string | null>(null);
   const [quickAdd, setQuickAdd] = useState<QuickAddKind>(null);
   const [busyLineId, setBusyLineId] = useState<string | null>(null);
+  // Stamping with work still open asks first: the app must not write a record
+  // that says the day is closed over lines the person did not finish.
+  const [confirmStamp, setConfirmStamp] = useState(false);
   const [isStamping, setIsStamping] = useState(false);
 
   const load = useCallback(async () => {
@@ -108,6 +111,15 @@ export default function HomeReceiptPage() {
     } finally {
       setBusyLineId(null);
     }
+  };
+
+  const requestStamp = () => {
+    const open = receipt ? receipt.totalCount - receipt.closedCount : 0;
+    if (open > 0) {
+      setConfirmStamp(true);
+      return;
+    }
+    void handleStamp();
   };
 
   const handleStamp = async () => {
@@ -321,6 +333,34 @@ export default function HomeReceiptPage() {
               />
             )}
 
+            {confirmStamp ? (
+              <div className="receipt-confirm" role="group" aria-label={t('receipt.confirmTitle')}>
+                <p className="receipt-confirm-text">
+                  {t('receipt.confirmBody', { count: openCount })}
+                </p>
+                <div className="receipt-confirm-actions">
+                  <button
+                    type="button"
+                    className="receipt-confirm-primary"
+                    disabled={isStamping}
+                    onClick={() => {
+                      setConfirmStamp(false);
+                      void handleStamp();
+                    }}
+                  >
+                    {t('receipt.confirmAction')}
+                  </button>
+                  <button
+                    type="button"
+                    className="receipt-confirm-cancel"
+                    onClick={() => setConfirmStamp(false)}
+                  >
+                    {t('receipt.confirmCancel')}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             {isDayEmpty ? null : (
               <div className="receipt-actions">
                 <button
@@ -334,7 +374,7 @@ export default function HomeReceiptPage() {
                 <button
                   type="button"
                   className="receipt-stamp-button"
-                  onClick={() => void handleStamp()}
+                  onClick={requestStamp}
                   disabled={isStamping}
                 >
                   <span className="receipt-stamp-button-label">{t('receipt.stampAction')}</span>

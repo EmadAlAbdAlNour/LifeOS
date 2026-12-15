@@ -261,6 +261,67 @@ test.describe('Home receipt (direction A)', () => {
     await expect(hero.getByRole('progressbar')).toHaveCount(0);
   });
 
+  test('closing over open lines asks first and names how many are open', async ({ page }) => {
+    await mockUser(page);
+    let closeCalls = 0;
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
+    );
+    await page.route('**/api/home/receipt/close', async (route) => {
+      closeCalls += 1;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } }) });
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
+
+    // Nothing was written, and the ask names the open count (two open lines).
+    const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
+    await expect(confirm).toBeVisible();
+    await expect(confirm.getByText(/٢ بنود مفتوحة/)).toBeVisible();
+    expect(closeCalls).toBe(0);
+
+    // Backing out leaves the day open and writes nothing.
+    await confirm.getByRole('button', { name: 'لسه فيه شغل' }).click();
+    await expect(confirm).toHaveCount(0);
+    expect(closeCalls).toBe(0);
+
+    // Confirming is what writes the stamp.
+    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
+    await page.getByRole('button', { name: 'اقفل اليوم' }).click();
+    await expect.poll(() => closeCalls).toBe(1);
+  });
+
+  test('closing a finished day is one press with no ask', async ({ page }) => {
+    await mockUser(page);
+    const finished = {
+      ...RECEIPT,
+      lines: RECEIPT.lines.map((line) => ({ ...line, isDone: true })),
+      closedCount: 3,
+      totalCount: 3,
+    };
+    let closeCalls = 0;
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: finished }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 3, totalTasksCount: 3, completedHabitsCount: 1, totalHabitsCount: 1, dailyProgressPercentage: 100 } }) })
+    );
+    await page.route('**/api/home/receipt/close', async (route) => {
+      closeCalls += 1;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...finished, isClosed: true, closedAt: new Date().toISOString() } }) });
+    });
+
+    await page.goto('/');
+    // Every line is closed, so the hero's own button stamps straight away.
+    await page.getByRole('button', { name: /أنهيت اليوم/ }).first().click();
+    await expect.poll(() => closeCalls).toBe(1);
+    await expect(page.getByRole('group', { name: 'تأكيد إقفال اليوم' })).toHaveCount(0);
+  });
+
   test('stamping the day shows the closing state with the tally', async ({ page }) => {
     await mockUser(page);
     let stamped = false;
@@ -284,7 +345,9 @@ test.describe('Home receipt (direction A)', () => {
     });
 
     await page.goto('/');
+    // Two lines are still open, so the stamp asks first.
     await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
+    await page.getByRole('button', { name: 'اقفل اليوم' }).click();
 
     await expect(page.getByText('أنهيت', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/من وقتك الحر/)).toBeVisible();

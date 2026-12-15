@@ -314,6 +314,57 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Closing over open work asks first, in place, without a modal. */
+.receipt-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-receipt-rule);
+  border-radius: var(--radius-md);
+  background-color: var(--color-receipt-paper-edge);
+}
+
+.receipt-confirm-text {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-receipt-ground-text);
+}
+
+.receipt-confirm-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.receipt-confirm-primary,
+.receipt-confirm-cancel {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-xs);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.receipt-confirm-primary {
+  border: 1px solid var(--color-receipt-rule);
+  background-color: transparent;
+  color: var(--color-receipt-ground-text);
+}
+
+.receipt-confirm-cancel {
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-receipt-ground-muted);
+}
+
+.receipt-confirm-primary:hover {
+  border-color: var(--color-receipt-accent);
+}
+
 .receipt-quick-actions {
   display: flex;
   flex-wrap: wrap;
