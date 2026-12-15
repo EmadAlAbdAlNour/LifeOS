@@ -124,7 +124,8 @@ export default function SettingsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '800px' }}>
+    <div className="receipt-page">
+      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '800px' }}>
       {/* Header */}
       <div>
         <h1
@@ -336,6 +337,7 @@ export default function SettingsPage() {
           </div>
         </form>
       </Dialog>
+      </div>
     </div>
   );
 }
