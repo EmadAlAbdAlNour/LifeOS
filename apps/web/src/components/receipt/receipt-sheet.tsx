@@ -25,8 +25,9 @@ interface ReceiptSheetProps {
 export function useCountdown(dayEndsAt: string): number {
   const [remaining, setRemaining] = useState(() => millisecondsUntil(dayEndsAt));
 
+  // Seeded from the server value; the interval keeps it honest without a
+  // synchronous setState in the effect body.
   useEffect(() => {
-    setRemaining(millisecondsUntil(dayEndsAt));
     const timer = setInterval(() => setRemaining(millisecondsUntil(dayEndsAt)), 30_000);
     return () => clearInterval(timer);
   }, [dayEndsAt]);

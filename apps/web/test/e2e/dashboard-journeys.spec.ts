@@ -33,6 +33,32 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
       });
     });
 
+    // Intercept the day receipt (home)
+    await page.route('**/api/home/receipt', (route) => {
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: {
+            date: '2026-10-29',
+            timezone: 'UTC',
+            closedCount: 1,
+            totalCount: 2,
+            dayEndsAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+            isClosed: false,
+            closedAt: null,
+            tally: { itemsDone: 1, itemsTotal: 2, freeMinutes: 900, projectsMoved: 1 },
+            nextDay: { date: '2026-10-30', readyCount: 1, firstDueTime: '09:00' },
+            lines: [
+              { id: 't1', kind: 'TASK', title: 'Submit Documentation', durationMinutes: 20, isDone: true, dueTime: null, projectName: null, isLate: false },
+              { id: 't2', kind: 'TASK', title: 'Phase 6 Dashboard', durationMinutes: 30, isDone: false, dueTime: null, projectName: null, isLate: false },
+            ],
+          },
+        }),
+      });
+    });
+
     // Intercept home snapshot
     await page.route('**/api/home/snapshot', (route) => {
       route.fulfill({
@@ -300,42 +326,41 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     });
   });
 
-  test('renders Home Dashboard with priorities, alerts, and quick actions (M6.3)', async ({ page }) => {
+  test('renders the day receipt with its lines and quick actions (M6.3)', async ({ page }) => {
     await page.goto('/');
 
-    // Check heading
-    const title = page.locator('h1');
-    await expect(title).toBeVisible();
+    // The page has a real heading, and the receipt is on the paper.
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByText('The day\'s receipt').first()).toBeVisible();
 
-    // Check Overdue Task alert card
-    const overdueCard = page.locator('text=Submit Documentation');
-    await expect(overdueCard).toBeVisible();
+    // A closed line is on the receipt, and so is an open one.
+    await expect(page.getByText('Submit Documentation')).toBeVisible();
+    await expect(page.getByText('Phase 6 Dashboard')).toBeVisible();
 
-    // Check Daily Progress snapshot (60%)
-    const progressText = page.locator('text=60%');
-    await expect(progressText).toBeVisible();
+    // The countdown to the end of the day replaced the old progress card.
+    await expect(page.getByText(/Left in the day/i)).toBeVisible();
 
-    // Open Quick Task modal (FR-HOME-006)
-    const quickTaskBtn = page.getByRole('button', { name: /\+ New Task|\+ Quick Task/i });
+    // Open Quick Task modal (FR-HOME-004)
+    const quickTaskBtn = page.getByRole('button', { name: /New Task/i }).first();
     await expect(quickTaskBtn).toBeVisible();
     await quickTaskBtn.click();
-    const taskModalHeading = page.locator('h2, h3', { hasText: /New Task|Quick Task/i });
+    const taskModalHeading = page.locator('h2, h3', { hasText: /New Task/i });
     await expect(taskModalHeading).toBeVisible();
     await page.getByRole('button', { name: /cancel/i }).click();
 
-    // Open Quick Note modal (FR-HOME-006)
-    const quickNoteBtn = page.getByRole('button', { name: /\+ Quick Note|\+ New Note/i });
+    // Open Quick Note modal
+    const quickNoteBtn = page.getByRole('button', { name: /New Note/i }).first();
     await expect(quickNoteBtn).toBeVisible();
     await quickNoteBtn.click();
-    const noteModalHeading = page.locator('h2, h3', { hasText: /New Note|Quick Note/i });
+    const noteModalHeading = page.locator('h2, h3', { hasText: /New Note/i });
     await expect(noteModalHeading).toBeVisible();
     await page.getByRole('button', { name: /cancel/i }).click();
 
-    // Open Quick Transaction modal (FR-HOME-006)
-    const quickTxBtn = page.getByRole('button', { name: /\+ Quick Transaction|\+ New Transaction/i });
+    // Open Quick Transaction modal
+    const quickTxBtn = page.getByRole('button', { name: /New Transaction/i }).first();
     await expect(quickTxBtn).toBeVisible();
     await quickTxBtn.click();
-    const txModalHeading = page.locator('h2, h3', { hasText: /New Transaction|Quick Transaction/i });
+    const txModalHeading = page.locator('h2, h3', { hasText: /New Transaction/i });
     await expect(txModalHeading).toBeVisible();
     await page.getByRole('button', { name: /cancel/i }).click();
   });

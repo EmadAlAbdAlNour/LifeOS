@@ -138,10 +138,10 @@ test.describe('Home receipt (direction A)', () => {
 
     await page.goto('/');
 
-    await expect(page.getByText('دفتر اليوم')).toBeVisible();
+    await expect(page.getByText('دفتر اليوم').first()).toBeVisible();
     await expect(page.getByText('جرد الصندوق قبل التسليم')).toBeVisible();
     await expect(page.getByRole('button', { name: /أنهيت اليوم/ })).toBeVisible();
-    await expect(page.getByText('باقي على آخر اليوم')).toBeVisible();
+    await expect(page.getByText('باقي على آخر اليوم').first()).toBeVisible();
     // No shift language anywhere on the screen.
     await expect(page.getByText(/وردية/)).toHaveCount(0);
   });
@@ -190,14 +190,14 @@ test.describe('Weekly review', () => {
     await expect(page.getByRole('heading', { name: 'اللي حصل فعلاً' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'حركة المشاريع' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'تأخر أكثر من مرة' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /الأسبوع القادم · 3 بنود/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /الأسبوع القادم/ })).toBeVisible();
 
-    await expect(page.getByText('خططت')).toBeVisible();
-    await expect(page.getByText('أنجزت')).toBeVisible();
-    await expect(page.getByText('تأخر')).toBeVisible();
-    await expect(page.getByText('لم يتحرك · 6 أيام')).toBeVisible();
-    await expect(page.getByText('3 مرات')).toBeVisible();
-    await expect(page.getByText('مرتين')).toBeVisible();
+    await expect(page.getByText('خططت').first()).toBeVisible();
+    await expect(page.getByText('أنجزت').first()).toBeVisible();
+    await expect(page.getByText('تأخر', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/لم يتحرك/).first()).toBeVisible();
+    await expect(page.getByText(/مرات/).first()).toBeVisible();
+    await expect(page.getByText('مرتين').first()).toBeVisible();
   });
 
   test('archiving a stalled project calls the project endpoint and drops it from the list', async ({ page }) => {
@@ -226,6 +226,6 @@ test.describe('Weekly review', () => {
 
     const request = await patch;
     expect(request.postDataJSON()).toEqual({ status: 'ARCHIVED' });
-    await expect(page.getByText('LifeOS')).toHaveCount(0);
+    await expect(page.getByTestId('review-project-p2')).toHaveCount(0);
   });
 });

@@ -17,7 +17,6 @@ import {
   ClosingReceipt,
   ReceiptSheet,
   SegmentedProgress,
-  formatCountdown,
 } from '@/components/receipt/receipt-sheet';
 import { QuickAddDialogs, type QuickAddKind } from '@/components/receipt/quick-add';
 import { useToast } from '@/components/ui/toast';
@@ -52,8 +51,25 @@ export default function HomeReceiptPage() {
   }, [t]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let active = true;
+    Promise.all([apiClient.home.getReceipt(), apiClient.home.getSnapshot().catch(() => null)])
+      .then(([nextReceipt, nextSnapshot]) => {
+        if (!active) return;
+        setReceipt(nextReceipt);
+        setSnapshot(nextSnapshot);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (active) setError(err instanceof Error ? err.message : t('common.error'));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [t]);
 
   // A receipt is a day: keep the countdown honest across a midnight rollover.
   useEffect(() => {
@@ -158,6 +174,7 @@ export default function HomeReceiptPage() {
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner">
+        <h1 className="sr-only">{t('receipt.title')}</h1>
         <div className="receipt-topline">
           <span>{formatDate(receipt.date, locale)}</span>
           <span className="receipt-wordmark">LifeOS</span>
@@ -224,9 +241,6 @@ export default function HomeReceiptPage() {
               </button>
             </div>
 
-            <p className="receipt-count-sub receipt-numeric" style={{ textAlign: 'center' }}>
-              {t('receipt.countdownLabel')}: {formatCountdown(t, remaining)}
-            </p>
 
             <div className="receipt-quick-actions">
               <button type="button" className="receipt-quick-action" onClick={() => setQuickAdd('task')}>

@@ -295,14 +295,14 @@
 :root[data-theme="light"] {
   --color-receipt-ground: #EDE7DC;
   --color-receipt-ground-text: #1A1713;
-  --color-receipt-ground-muted: #6B6459;
+  --color-receipt-ground-muted: #5A5348;
   --color-receipt-paper: #FBF6EA;
   --color-receipt-paper-edge: #E4DAC4;
   --color-receipt-ink: #1A1713;
   --color-receipt-ink-muted: #6F685C;
   --color-receipt-rule: #2A2520;
   --color-receipt-rule-dashed: #C9BFA9;
-  --color-receipt-accent: #B87718;
+  --color-receipt-accent: #7A4A08;
   --color-receipt-accent-text: #FFFFFF;
   --color-receipt-stamp: #A63A28;
   --color-receipt-stamp-ink: #FBF6EA;

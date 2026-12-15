@@ -212,6 +212,31 @@ async function setupMockRoutes(page: any, theme: 'LIGHT' | 'DARK' = 'LIGHT', loc
     });
   });
 
+  await page.route('**/api/home/receipt', (route: any) => {
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: {
+          date: '2026-10-29',
+          timezone: 'UTC',
+          closedCount: 1,
+          totalCount: 2,
+          dayEndsAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+          isClosed: false,
+          closedAt: null,
+          tally: { itemsDone: 1, itemsTotal: 2, freeMinutes: 900, projectsMoved: 1 },
+          nextDay: { date: '2026-10-30', readyCount: 1, firstDueTime: '09:00' },
+          lines: [
+            { id: 't1', kind: 'TASK', title: 'Submit Documentation', durationMinutes: 20, isDone: true, dueTime: null, projectName: null, isLate: false },
+            { id: 't2', kind: 'TASK', title: 'Phase 6 Dashboard', durationMinutes: 30, isDone: false, dueTime: null, projectName: null, isLate: false },
+          ],
+        },
+      }),
+    });
+  });
+
   await page.route('**/api/home/snapshot', (route: any) => {
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: MOCK_HOME_SNAPSHOT }) });
   });
@@ -396,7 +421,7 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
       await page.goto('/');
 
       // Open Quick Task modal
-      const quickTaskBtn = page.getByRole('button', { name: /\+ New Task|\+ Quick Task/i });
+      const quickTaskBtn = page.getByRole('button', { name: /New Task/i }).first();
       await quickTaskBtn.click();
 
       const dialog = page.locator('div[role="dialog"]');
