@@ -56,14 +56,15 @@ describe('mobile count grammar', () => {
 
   it('walks the categories as the count changes', () => {
     expect(resolveTranslation('ar', 'receipt.remaining', { count: 0 })).toBe('مفيش بنود على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 3 })).toBe('باقي 3 بنود على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 11 })).toBe('باقي 11 بند على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 100 })).toBe('باقي 100 بند على دفتر النهاردة');
+    // Arabic-Indic digits, the same numeral system the web app prints.
+    expect(resolveTranslation('ar', 'receipt.remaining', { count: 3 })).toBe('باقي ٣ بنود على دفتر النهاردة');
+    expect(resolveTranslation('ar', 'receipt.remaining', { count: 11 })).toBe('باقي ١١ بند على دفتر النهاردة');
+    expect(resolveTranslation('ar', 'receipt.remaining', { count: 100 })).toBe('باقي ١٠٠ بند على دفتر النهاردة');
   });
 
   it('makes a fraction agree with its total', () => {
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('1 من 2 بندين');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('4 من 6 بنود مغلقة');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('١ من ٢ بندين');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('٤ من ٦ بنود مغلقة');
   });
 
   it('keeps English plural for zero and two and singular for one', () => {

@@ -28,6 +28,11 @@ const PLURAL_RULES: Record<SupportedLocale, Intl.PluralRules> = {
   ar: new Intl.PluralRules('ar-EG'),
 };
 
+// One numeral system per locale, the same tags the web app uses: Arabic strings
+// carry Arabic-Indic digits, English ones Latin digits. Without this a Cairo
+// user saw "باقي 3 بنود" on the phone and "باقي ٣ بنود" in the browser.
+const NUMBER_LOCALE_TAGS: Record<SupportedLocale, string> = { en: 'en-GB', ar: 'ar-EG' };
+
 function getNestedEntry(obj: Record<string, unknown>, path: string): string | PluralForms | undefined {
   const parts = path.split('.');
   let current: unknown = obj;
@@ -86,8 +91,10 @@ export function resolveTranslation(
   }
 
   if (params) {
+    const numbers = new Intl.NumberFormat(NUMBER_LOCALE_TAGS[locale] ?? 'en-GB', { useGrouping: false });
     for (const [k, v] of Object.entries(params)) {
-      template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+      const rendered = typeof v === 'number' ? numbers.format(v) : String(v);
+      template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), rendered);
     }
   }
 

@@ -394,6 +394,9 @@
   list-style: none;
 }
 
+/* No rule, no border, no fill: the page already carries one row of short
+   horizontal segments above the slip, and a second row meaning something else
+   is clutter. Today is marked by weight alone. */
 .receipt-week-day {
   display: flex;
   flex: 1 1 0;
@@ -401,20 +404,13 @@
   align-items: center;
   gap: 2px;
   min-width: 0;
-  padding-top: var(--space-1);
-  border-top: 1px solid var(--color-receipt-rule-dashed);
   font-size: var(--font-size-xs);
   line-height: 1.4;
-  color: var(--color-receipt-ground-text);
-}
-
-.receipt-week-day[data-empty='true'] {
   color: var(--color-receipt-ink-muted);
 }
 
 .receipt-week-day[data-today='true'] {
-  border-top: 2px solid var(--color-receipt-ink);
-  padding-top: calc(var(--space-1) - 1px);
+  color: var(--color-receipt-ground-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -425,6 +421,7 @@
 .receipt-week-count {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
+  color: inherit;
 }
 
 .receipt-week-done {
