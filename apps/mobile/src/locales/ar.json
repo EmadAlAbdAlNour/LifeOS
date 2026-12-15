@@ -39,6 +39,7 @@
   },
   "nav": {
     "home": "الرئيسية",
+    "review": "الكشف",
     "tasks": "المهام",
     "projects": "المشاريع",
     "goals": "الأهداف",
@@ -397,5 +398,70 @@
     "completed": "مكتمل",
     "onHold": "معلق",
     "archived": "مؤرشف"
+  },
+  "receipt": {
+    "title": "دفتر اليوم",
+    "closedCount": "{closed} من {total} بنود مقفلة",
+    "ofTotal": "من {total} بنود مقفلة",
+    "closedOf": "من {total}",
+    "remaining": "باقي {count} بنود على دفتر النهاردة",
+    "allClosed": "كل بنود النهاردة مقفلة.",
+    "empty": "لا توجد بنود على الدفتر بعد. أضف أول بند.",
+    "countdownLabel": "باقي على آخر اليوم",
+    "duration": "{hours}س {minutes}د",
+    "stampAction": "أنهيت اليوم",
+    "stampHint": "باقي {count} بنود · {time}",
+    "stamped": "أنهيت",
+    "dayClosed": "أنهيت · {date}",
+    "tallyDone": "أنهيت",
+    "tallyDoneValue": "{count} بنود",
+    "tallyFree": "من وقتك الحر",
+    "tallyProjects": "مشاريع تحركت",
+    "nextDay": "دفتر الغد · {date}",
+    "nextDayReady": "{count} بنود جاهزة",
+    "viewReview": "شوف كشف الأسبوع",
+    "undoStamp": "افتح اليوم تاني",
+    "minutesShort": "د",
+    "quickAdd": "أضف بند"
+  },
+  "review": {
+    "title": "كشف الأسبوع",
+    "subtitle": "{start} - {end} · أُقفل {closed} من {total} أيام",
+    "back": "رجوع",
+    "actual": "اللي حصل فعلاً",
+    "planned": "خططت",
+    "done": "أنجزت",
+    "late": "تأخر",
+    "movement": "حركة المشاريع",
+    "movementHint": "أُنجز من المخطط",
+    "doneOfPlanned": "{done} من {planned}",
+    "stalled": "لم يتحرك · {days} أيام",
+    "archive": "أرشفه",
+    "drop": "أسقطه",
+    "slipped": "تأخر أكثر من مرة",
+    "slippedCount": "{count} بنود",
+    "slipTimes": "{count} مرات",
+    "slipTwice": "مرتين",
+    "nextWeek": "الأسبوع القادم · {count} بنود",
+    "nextWeekRange": "{start} - {end}",
+    "noSlipped": "لا شيء تأخر أكثر من مرة. أسبوع نظيف.",
+    "noNextWeek": "لا توجد بنود جاهزة للأسبوع القادم.",
+    "weekRate": "{rate}% من المخطط أُنجز هذا الأسبوع",
+    "error": "تعذر تحميل الكشف.",
+    "retry": "حاول تاني"
+  },
+  "enums": {
+    "weekday": {
+      "sun": "أحد",
+      "mon": "اثنين",
+      "tue": "ثلاثاء",
+      "wed": "أربعاء",
+      "thu": "خميس",
+      "fri": "جمعة",
+      "sat": "سبت"
+    },
+    "projectStatus": {
+      "DROPPED": "مُسقَط"
+    }
   }
 }

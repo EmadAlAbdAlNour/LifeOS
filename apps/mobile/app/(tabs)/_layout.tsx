@@ -70,6 +70,16 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="review"
+        options={{
+          title: t('nav.review'),
+          tabBarLabel: t('nav.review'),
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="target" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="tasks"
         options={{
           title: t('nav.tasks'),
