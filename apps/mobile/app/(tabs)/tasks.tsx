@@ -11,6 +11,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import type {
+  ChecklistItem,
   TaskDto,
   TaskPriority,
   TaskStatus,
@@ -28,6 +29,8 @@ import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
 import { Icon } from '../../src/components/ui/Icon';
+import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
+import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 
 export default function TasksScreen() {
   const router = useRouter();
@@ -79,6 +82,23 @@ export default function TasksScreen() {
       );
     } catch {
       // Ignored
+    }
+  };
+
+  const toggleChecklistItem = async (task: TaskDto, item: ChecklistItem) => {
+    const nextCompleted = !item.isCompleted;
+    setTasks((prev) =>
+      prev.map((t) => (t.id === task.id ? setChecklistItemCompletion(t, item.id, nextCompleted) : t))
+    );
+
+    try {
+      const updated = await apiClient.tasks.updateChecklistItem(task.id, item.id, {
+        isCompleted: nextCompleted,
+      });
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? updated : t)));
+    } catch {
+      // Revert to the state the server still has.
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
     }
   };
 
@@ -278,15 +298,80 @@ export default function TasksScreen() {
                         <View style={[{ flexDirection: rowDirection, alignItems: 'center' }]}>
                           <Icon name="habits" size={12} color={colors.action.primary} />
                           <Text style={[styles.metaText, { color: colors.action.primary, marginStart: 4 }]}>
-                            {task.recurrenceRule.frequency}
+                            {enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}
                           </Text>
                         </View>
                       ) : null}
                     </View>
+
+                    {/* Subtasks (FR-TASK-004), tickable straight from the card */}
+                    {task.checklist.length > 0 ? (
+                      <View style={[styles.checklistSection, { marginTop: spacing[2] }]}>
+                        <View style={[{ flexDirection: rowDirection, alignItems: 'center' }]}>
+                          <Icon name="tasks" size={11} color={colors.text.tertiary} />
+                          <Text style={[styles.metaText, { color: colors.text.tertiary, marginStart: 4 }]}>
+                            {checklistProgress(task).completed}/{checklistProgress(task).total}
+                          </Text>
+                        </View>
+                        {task.checklist.map((item) => (
+                          <Pressable
+                            key={item.id}
+                            onPress={() => toggleChecklistItem(task, item)}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: item.isCompleted }}
+                            accessibilityLabel={item.title}
+                            style={({ pressed }) => [
+                              styles.checklistItem,
+                              {
+                                flexDirection: rowDirection,
+                                alignItems: 'center',
+                                opacity: pressed ? 0.6 : 1,
+                              },
+                            ]}
+                          >
+                            <View
+                              style={[
+                                styles.checklistBox,
+                                {
+                                  borderColor: item.isCompleted
+                                    ? colors.action.primary
+                                    : colors.border.default,
+                                  backgroundColor: item.isCompleted
+                                    ? colors.action.primary
+                                    : 'transparent',
+                                  borderRadius: radii.sm,
+                                  marginEnd: spacing[2],
+                                },
+                              ]}
+                            >
+                              {item.isCompleted ? (
+                                <Icon name="check" size={9} color="#FFFFFF" strokeWidth={3} />
+                              ) : null}
+                            </View>
+                            <Text
+                              style={[
+                                styles.checklistText,
+                                {
+                                  color: item.isCompleted
+                                    ? colors.text.tertiary
+                                    : colors.text.secondary,
+                                  textDecorationLine: item.isCompleted ? 'line-through' : 'none',
+                                  textAlign,
+                                  flex: 1,
+                                },
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {item.title}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                    ) : null}
                   </View>
 
                   <Badge
-                    label={task.priority.replace('_', ' ')}
+                    label={enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}
                     variant={
                       task.priority === 'P1_URGENT'
                         ? 'urgent'
@@ -428,6 +513,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metaText: {
+    fontSize: 12,
+  },
+  checklistSection: {
+    width: '100%',
+  },
+  checklistItem: {
+    marginTop: 3,
+  },
+  checklistBox: {
+    width: 14,
+    height: 14,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checklistText: {
     fontSize: 12,
   },
   label: {

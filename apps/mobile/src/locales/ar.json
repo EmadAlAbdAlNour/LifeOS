@@ -282,6 +282,9 @@
     "targetDate": "تاريخ الإنجاز المستهدف",
     "categories": "الفئات",
     "addCategory": "إضافة فئة",
+    "categoryName": "اسم الفئة",
+    "selectCategory": "اختر فئة لهذه المعاملة",
+    "noCategoriesForType": "لا توجد فئات لهذا النوع بعد. أضف واحدة أدناه.",
     "parentCategory": "الفئة الرئيسية (اختياري)",
     "importCsv": "استيراد ملف CSV",
     "exportCsv": "تصدير إلى CSV",
@@ -392,6 +395,7 @@
     "active": "نشط",
     "planning": "قيد التخطيط",
     "completed": "مكتمل",
-    "onHold": "معلق"
+    "onHold": "معلق",
+    "archived": "مؤرشف"
   }
 }

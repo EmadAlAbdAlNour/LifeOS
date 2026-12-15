@@ -282,6 +282,9 @@
     "targetDate": "Target Date",
     "categories": "Categories",
     "addCategory": "Add Category",
+    "categoryName": "Category Name",
+    "selectCategory": "Choose a category for this transaction",
+    "noCategoriesForType": "No categories for this type yet. Add one below.",
     "parentCategory": "Parent Category (Optional)",
     "importCsv": "Import CSV",
     "exportCsv": "Export CSV",
@@ -392,6 +395,7 @@
     "active": "Active",
     "planning": "Planning",
     "completed": "Completed",
-    "onHold": "On Hold"
+    "onHold": "On Hold",
+    "archived": "Archived"
   }
 }

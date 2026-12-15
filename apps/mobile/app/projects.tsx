@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import {
   calculateProjectProgress,
   type ProjectDto,
+  type ProjectMilestone,
   type ProjectStatus,
   type TaskDto,
 } from '@lifeos/contracts';
@@ -29,6 +30,7 @@ import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
 import { Icon } from '../src/components/ui/Icon';
+import { enumLabel, PROJECT_STATUS_KEYS } from '../src/lib/enums';
 
 export default function ProjectsScreen() {
   const router = useRouter();
@@ -116,6 +118,35 @@ export default function ProjectsScreen() {
       loadData();
     } catch {
       // Handled
+    }
+  };
+
+  const handleToggleMilestone = async (project: ProjectDto, milestone: ProjectMilestone) => {
+    const nextCompleted = !milestone.isCompleted;
+
+    // Tick optimistically so the counter and progress bar move at once, then
+    // reload so the percentage uses the server's authoritative state.
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === project.id
+          ? {
+              ...p,
+              milestones: p.milestones.map((m) =>
+                m.id === milestone.id ? { ...m, isCompleted: nextCompleted } : m
+              ),
+            }
+          : p
+      )
+    );
+
+    try {
+      await apiClient.projects.updateMilestone(project.id, milestone.id, {
+        isCompleted: nextCompleted,
+      });
+    } catch {
+      // Ignored: the reload below restores the stored state.
+    } finally {
+      loadData();
     }
   };
 
@@ -224,7 +255,7 @@ export default function ProjectsScreen() {
                     ) : null}
                   </View>
                   <Badge
-                    label={project.status}
+                    label={enumLabel(t, project.status, PROJECT_STATUS_KEYS)}
                     variant={
                       project.status === 'ACTIVE'
                         ? 'success'
@@ -258,7 +289,22 @@ export default function ProjectsScreen() {
                       </Text>
                     </View>
                     {project.milestones.map((m) => (
-                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection, alignItems: 'center' }]}>
+                      <Pressable
+                        key={m.id}
+                        onPress={() => handleToggleMilestone(project, m)}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: m.isCompleted }}
+                        accessibilityLabel={m.title}
+                        style={({ pressed }) => [
+                          styles.milestoneItem,
+                          {
+                            flexDirection: rowDirection,
+                            alignItems: 'center',
+                            paddingVertical: 3,
+                            opacity: pressed ? 0.6 : 1,
+                          },
+                        ]}
+                      >
                         <View style={{ marginEnd: 6 }}>
                           {m.isCompleted ? (
                             <Icon name="check" size={12} color={colors.feedback.success} strokeWidth={3} />
@@ -279,7 +325,7 @@ export default function ProjectsScreen() {
                         >
                           {m.title}
                         </Text>
-                      </View>
+                      </Pressable>
                     ))}
                   </View>
                 ) : null}

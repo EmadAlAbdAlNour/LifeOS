@@ -13,6 +13,7 @@ import {
 import {
   formatCurrencyLabel,
   formatMoneyDisplay,
+  type FinanceCategoryDto,
   type SupportedCurrency,
   type TransactionDto,
   type BudgetDto,
@@ -32,6 +33,12 @@ import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
 import { Icon } from '../../src/components/ui/Icon';
+import {
+  categoriesForType,
+  categoryNameFor,
+  categoryNameMap,
+  nextSelectedCategoryId,
+} from '../../src/lib/finances';
 
 export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -40,6 +47,7 @@ export default function FinancesScreen() {
   const [activeCurrency, setActiveCurrency] = useState<SupportedCurrency>('USD');
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [categories, setCategories] = useState<FinanceCategoryDto[]>([]);
   const [budgets, setBudgets] = useState<BudgetDto[]>([]);
   const [savingsTargets, setSavingsTargets] = useState<SavingsTargetDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -50,14 +58,20 @@ export default function FinancesScreen() {
   const [txType, setTxType] = useState<TransactionType>('EXPENSE');
   const [txAmount, setTxAmount] = useState('');
   const [txDescription, setTxDescription] = useState('');
-  const [txCategory, setTxCategory] = useState('');
+  const [txCategoryId, setTxCategoryId] = useState('');
   const [formError, setFormError] = useState('');
+
+  // Inline category creation inside the transaction modal (FR-FIN-004)
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categoryFormError, setCategoryFormError] = useState('');
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
   const currentMonthStr = new Date().toISOString().slice(0, 7); // YYYY-MM
 
   const loadFinancialData = useCallback(async () => {
     try {
-      const [cfRes, txRes, bRes, stRes] = await Promise.all([
+      const [cfRes, txRes, bRes, stRes, catRes] = await Promise.all([
         apiClient.finances.cashFlow
           .getMonthlySummary(currentMonthStr, activeCurrency)
           .catch(() => null),
@@ -70,12 +84,14 @@ export default function FinancesScreen() {
         apiClient.finances.savingsTargets
           .list(activeCurrency)
           .catch(() => []),
+        apiClient.finances.categories.list().catch(() => []),
       ]);
 
       setCashFlow(cfRes);
       setTransactions(txRes);
       setBudgets(bRes);
       setSavingsTargets(stRes);
+      setCategories(catRes);
     } catch {
       // Offline fallback
     } finally {
@@ -93,6 +109,48 @@ export default function FinancesScreen() {
     loadFinancialData();
   };
 
+  // A category belongs to one transaction type, so keep the selection valid
+  // when the user flips between Expense and Income.
+  useEffect(() => {
+    setTxCategoryId((current) => nextSelectedCategoryId(categories, txType, current));
+  }, [categories, txType]);
+
+  const openTransactionModal = () => {
+    setTxType('EXPENSE');
+    setTxAmount('');
+    setTxDescription('');
+    setFormError('');
+    setIsAddingCategory(false);
+    setNewCategoryName('');
+    setCategoryFormError('');
+    setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
+    setCreateModalVisible(true);
+  };
+
+  const handleCreateCategory = async () => {
+    const name = newCategoryName.trim();
+    if (!name) {
+      setCategoryFormError(t('common.required'));
+      return;
+    }
+
+    setCategoryFormError('');
+    setIsCreatingCategory(true);
+    try {
+      const created = await apiClient.finances.categories.create({ name, type: txType });
+      setCategories((prev) => [...prev, created]);
+      setTxCategoryId(created.id);
+      setNewCategoryName('');
+      setIsAddingCategory(false);
+    } catch (err: unknown) {
+      setCategoryFormError(
+        err instanceof Error ? err.message : t('common.error')
+      );
+    } finally {
+      setIsCreatingCategory(false);
+    }
+  };
+
   const handleCreateTransaction = async () => {
     if (!txAmount.trim()) {
       setFormError(t('common.required'));
@@ -103,6 +161,10 @@ export default function FinancesScreen() {
       setFormError('Invalid amount');
       return;
     }
+    if (!txCategoryId) {
+      setFormError(t('finances.selectCategory'));
+      return;
+    }
     setFormError('');
 
     try {
@@ -110,19 +172,21 @@ export default function FinancesScreen() {
         amount: parsedAmount.toFixed(2),
         currency: activeCurrency,
         type: txType,
-        categoryId: txCategory.trim() || '00000000-0000-4000-8000-000000000001',
+        categoryId: txCategoryId,
         description: txDescription.trim() || undefined,
         date: new Date().toISOString().slice(0, 10),
       });
       setTxAmount('');
       setTxDescription('');
-      setTxCategory('');
+      setTxCategoryId('');
       setCreateModalVisible(false);
       loadFinancialData();
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Error recording transaction');
     }
   };
+
+  const categoryNames = categoryNameMap(categories);
 
   const formatMoney = (amount: string | number) => {
     return formatMoneyDisplay({ amount: String(amount), currency: activeCurrency }, locale);
@@ -158,7 +222,7 @@ export default function FinancesScreen() {
           <Button
             variant="primary"
             size="sm"
-            onPress={() => setCreateModalVisible(true)}
+            onPress={openTransactionModal}
             accessibilityLabel={t('finances.newTransaction')}
           >
             {t('finances.newTransaction')}
@@ -269,7 +333,7 @@ export default function FinancesScreen() {
                       { color: colors.text.primary, textAlign, flex: 1, fontWeight: '600' },
                     ]}
                   >
-                    {b.categoryId}
+                    {categoryNameFor(categoryNames, b.categoryId, t('finances.category'))}
                   </Text>
                   <Text style={[styles.statLabel, { color: colors.text.secondary }]}>
                     {formatMoney(spent.toFixed(2))} / {formatMoney(b.amount)}
@@ -374,7 +438,8 @@ export default function FinancesScreen() {
                         { color: colors.text.primary, textAlign, fontWeight: '600' },
                       ]}
                     >
-                      {tx.description || tx.categoryId}
+                      {tx.description ||
+                        categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))}
                     </Text>
                     <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 2 }]}>
                       <Icon name="calendar" size={11} color={colors.text.tertiary} />
@@ -447,12 +512,99 @@ export default function FinancesScreen() {
           onChangeText={setTxDescription}
         />
 
-        <Input
-          label={t('finances.category')}
-          placeholder="e.g. food, tech, health"
-          value={txCategory}
-          onChangeText={setTxCategory}
-        />
+        <Text
+          style={[
+            styles.label,
+            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+          ]}
+        >
+          {t('finances.category')}
+        </Text>
+        {categoriesForType(categories, txType).length === 0 ? (
+          <Text style={[styles.metaText, { color: colors.text.tertiary, textAlign }]}>
+            {t('finances.noCategoriesForType')}
+          </Text>
+        ) : (
+          <View style={[styles.categoryChips, { flexDirection: rowDirection }]}>
+            {categoriesForType(categories, txType).map((category) => {
+              const selected = category.id === txCategoryId;
+              return (
+                <Pressable
+                  key={category.id}
+                  onPress={() => {
+                    setTxCategoryId(category.id);
+                    setFormError('');
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={category.name}
+                  style={({ pressed }) => [
+                    styles.categoryChip,
+                    {
+                      borderColor: selected ? colors.action.primary : colors.border.default,
+                      backgroundColor: selected ? colors.action.primary : 'transparent',
+                      borderRadius: radii.sm,
+                      opacity: pressed ? 0.7 : 1,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.categoryChipText,
+                      { color: selected ? colors.text.inverse : colors.text.secondary },
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        {isAddingCategory ? (
+          <View style={{ marginTop: spacing[2] }}>
+            <Input
+              label={t('finances.categoryName')}
+              value={newCategoryName}
+              onChangeText={setNewCategoryName}
+              error={categoryFormError}
+              autoFocus
+            />
+            <View style={[{ flexDirection: rowDirection, gap: 8, marginTop: spacing[2] }]}>
+              <Button
+                variant="primary"
+                size="sm"
+                onPress={handleCreateCategory}
+                loading={isCreatingCategory}
+                style={{ flex: 1 }}
+              >
+                {t('common.save')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={() => {
+                  setIsAddingCategory(false);
+                  setNewCategoryName('');
+                  setCategoryFormError('');
+                }}
+                style={{ flex: 1 }}
+              >
+                {t('common.cancel')}
+              </Button>
+            </View>
+          </View>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => setIsAddingCategory(true)}
+            style={{ alignSelf: 'flex-start', marginTop: spacing[1] }}
+          >
+            + {t('finances.addCategory')}
+          </Button>
+        )}
 
         <Button
           variant="primary"
@@ -532,6 +684,20 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
+    fontWeight: '500',
+  },
+  categoryChips: {
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 4,
+  },
+  categoryChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderWidth: 1,
+  },
+  categoryChipText: {
+    fontSize: 13,
     fontWeight: '500',
   },
 });
