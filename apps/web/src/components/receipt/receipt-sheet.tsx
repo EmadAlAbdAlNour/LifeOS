@@ -20,8 +20,8 @@ interface ReceiptSheetProps {
   receipt: DayReceiptDto;
   onToggleLine?: (line: ReceiptLineDto) => void;
   busyLineId?: string | null;
-  /** The line the hero already shows, so the slip does not repeat it. */
-  hiddenLineId?: string | null;
+  /** The rows to print. The hero's line is not among them, so nothing appears twice. */
+  lines?: readonly ReceiptLineDto[];
 }
 
 /** "1س 15د" — the countdown to the end of the local day, ticking once a minute. */
@@ -99,7 +99,7 @@ export function ReceiptLineRow({
   );
 }
 
-export function ReceiptSheet({ receipt, onToggleLine, busyLineId, hiddenLineId }: ReceiptSheetProps) {
+export function ReceiptSheet({ receipt, onToggleLine, busyLineId, lines: linesProp }: ReceiptSheetProps) {
   const { t, locale } = useTranslation();
   const remaining = useCountdown(receipt.dayEndsAt);
   const closedAt = receipt.closedAt ? new Date(receipt.closedAt) : null;
@@ -107,8 +107,8 @@ export function ReceiptSheet({ receipt, onToggleLine, busyLineId, hiddenLineId }
   // slip's header stays honest without a second timer.
   const now = new Date(new Date(receipt.dayEndsAt).getTime() - remaining);
   // One task may not appear twice on one screen: the hero carries the next
-  // open line, so the slip shows the rest of the day.
-  const lines = hiddenLineId ? receipt.lines.filter((line) => line.id !== hiddenLineId) : receipt.lines;
+  // open line, so the slip prints the rest of the day.
+  const lines = linesProp ?? receipt.lines;
 
   return (
     <section className="receipt-paper" aria-label={t('receipt.title')}>
@@ -123,7 +123,9 @@ export function ReceiptSheet({ receipt, onToggleLine, busyLineId, hiddenLineId }
       <hr className="receipt-rule" />
 
       {lines.length === 0 ? (
-        <p className="review-empty">{t('receipt.empty')}</p>
+        <p className="review-empty">
+          {receipt.lines.length === 0 ? t('receipt.empty') : t('receipt.restAbove')}
+        </p>
       ) : (
         <ul className="receipt-lines">
           {lines.map((line) => (

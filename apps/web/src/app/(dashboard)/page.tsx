@@ -174,6 +174,10 @@ export default function HomeReceiptPage() {
   // gets the only filled button on the screen. Everything else is context.
   const nextLine = receipt.lines.find((line) => !line.isDone) ?? null;
   const isDayEmpty = receipt.lines.length === 0;
+  // The slip prints every line except the one the hero carries, so the count
+  // beside it and the segments under it describe exactly what is printed.
+  const slipLines = nextLine ? receipt.lines.filter((line) => line.id !== nextLine.id) : receipt.lines;
+  const slipClosed = slipLines.filter((line) => line.isDone).length;
   const nowClock = getLocalTimeString(receipt.timezone, now);
   const minutesToDue = (dueTime: string): number => {
     const [dueHour, dueMinute] = dueTime.split(':').map(Number);
@@ -262,13 +266,13 @@ export default function HomeReceiptPage() {
         {!receipt.isClosed && !isDayEmpty ? (
           <div className="home-meta">
             <span className="home-meta-count">
-              {t('receipt.closedCount', { closed: receipt.closedCount, total: receipt.totalCount })}
+              {t('receipt.closedCount', { closed: slipClosed, total: slipLines.length })}
             </span>
           </div>
         ) : null}
 
         {!receipt.isClosed && !isDayEmpty ? (
-          <SegmentedProgress closed={receipt.closedCount} total={receipt.totalCount} />
+          <SegmentedProgress closed={slipClosed} total={slipLines.length} />
         ) : null}
 
         {overdueCount > 0 ? (
@@ -289,7 +293,7 @@ export default function HomeReceiptPage() {
                 receipt={receipt}
                 onToggleLine={handleToggleLine}
                 busyLineId={busyLineId}
-                hiddenLineId={nextLine?.id ?? null}
+                lines={slipLines}
               />
             )}
 
