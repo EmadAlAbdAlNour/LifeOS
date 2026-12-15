@@ -4,8 +4,8 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 import { I18nManager } from 'react-native';
 import enDict from '../locales/en.json';
-import arDict from '../locales/ar.json';
 import { storage } from '../services/storage';
+import { resolveTranslation } from './plural';
 
 export type SupportedLocale = 'en' | 'ar';
 export type TranslationDictionary = typeof enDict;
@@ -19,11 +19,6 @@ interface TranslationContextType {
   rowDirection: 'row' | 'row-reverse';
 }
 
-const dictionaries: Record<SupportedLocale, Record<string, unknown>> = {
-  en: enDict as Record<string, unknown>,
-  ar: arDict as Record<string, unknown>,
-};
-
 const TranslationContext = createContext<TranslationContextType | undefined>(undefined);
 
 export function interpolateTranslation(template: string, params?: Record<string, string | number>): string {
@@ -33,21 +28,6 @@ export function interpolateTranslation(template: string, params?: Record<string,
     result = result.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
   }
   return result;
-}
-
-function getNestedValue(obj: Record<string, unknown>, path: string): string | undefined {
-  const parts = path.split('.');
-  let current: unknown = obj;
-
-  for (const part of parts) {
-    if (current && typeof current === 'object' && part in current) {
-      current = (current as Record<string, unknown>)[part];
-    } else {
-      return undefined;
-    }
-  }
-
-  return typeof current === 'string' ? current : undefined;
 }
 
 interface TranslationProviderProps {
@@ -86,28 +66,11 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
     }
   };
 
+  // Resolution, including the count grammar, lives in ./plural so it can be
+  // tested without mounting a provider.
   const t = useMemo(() => {
-    return (path: string, params?: Record<string, string | number>): string => {
-      const activeDict = dictionaries[locale] || dictionaries.en;
-      let template = getNestedValue(activeDict, path);
-
-      // Fallback to English if missing
-      if (template === undefined) {
-        template = getNestedValue(dictionaries.en, path);
-      }
-
-      if (template === undefined) {
-        return path;
-      }
-
-      if (params) {
-        for (const [k, v] of Object.entries(params)) {
-          template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
-        }
-      }
-
-      return template;
-    };
+    return (path: string, params?: Record<string, string | number>): string =>
+      resolveTranslation(locale, path, params);
   }, [locale]);
 
   const value = useMemo(

@@ -6,12 +6,23 @@ import en from '../src/locales/en.json';
 import ar from '../src/locales/ar.json';
 import { interpolateTranslation } from '../src/lib/i18n';
 
+const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+// A counted noun is a map of CLDR category to form rather than one string, so
+// its path is a key in its own right ("receipt.remaining") as well as its
+// per-category leaves. Recording both keeps parity and the t()-coverage check
+// honest without special-casing them at every call site.
 function flattenKeys(obj: Record<string, unknown>, prefix = ''): Record<string, string> {
   const result: Record<string, string> = {};
   for (const [key, value] of Object.entries(obj)) {
     const fullKey = prefix ? `${prefix}.${key}` : key;
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(result, flattenKeys(value as Record<string, unknown>, fullKey));
+      const nested = value as Record<string, unknown>;
+      const nestedKeys = Object.keys(nested);
+      if (nestedKeys.length > 0 && nestedKeys.every((k) => PLURAL_CATEGORIES.includes(k))) {
+        result[fullKey] = '(plural)';
+      }
+      Object.assign(result, flattenKeys(nested, fullKey));
     } else {
       result[fullKey] = String(value);
     }

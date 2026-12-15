@@ -1,0 +1,95 @@
+// Life OS Mobile — Translation resolution, including count grammar
+//
+// The same mechanism as the web app: an entry that names a counted thing is a
+// map of CLDR category to form, and the form is chosen from the number the
+// entry is about. Arabic has six categories, so a fixed noun after a number
+// reads wrong at zero, one, two and eleven-plus.
+
+import type { SupportedLocale } from './i18n';
+import enDict from '../locales/en.json';
+import arDict from '../locales/ar.json';
+
+const dictionaries: Record<SupportedLocale, Record<string, unknown>> = {
+  en: enDict as Record<string, unknown>,
+  ar: arDict as Record<string, unknown>,
+};
+
+export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+
+export type PluralForms = Partial<Record<PluralCategory, string>>;
+
+// A fraction like "{closed} of {total} items" agrees with the total, not with
+// the part, so the number that selects the form is the first one of these that
+// the call passes.
+const PLURAL_SELECTORS = ['count', 'total', 'days'] as const;
+
+const PLURAL_RULES: Record<SupportedLocale, Intl.PluralRules> = {
+  en: new Intl.PluralRules('en-GB'),
+  ar: new Intl.PluralRules('ar-EG'),
+};
+
+function getNestedEntry(obj: Record<string, unknown>, path: string): string | PluralForms | undefined {
+  const parts = path.split('.');
+  let current: unknown = obj;
+
+  for (const part of parts) {
+    if (current && typeof current === 'object' && part in current) {
+      current = (current as Record<string, unknown>)[part];
+    } else {
+      return undefined;
+    }
+  }
+
+  if (typeof current === 'string') return current;
+  if (current && typeof current === 'object' && !Array.isArray(current)) {
+    return current as PluralForms;
+  }
+  return undefined;
+}
+
+function pluralCount(params?: Record<string, string | number>): number | undefined {
+  if (!params) return undefined;
+  for (const key of PLURAL_SELECTORS) {
+    const value = params[key];
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+  }
+  return undefined;
+}
+
+function selectForm(
+  entry: string | PluralForms | undefined,
+  locale: SupportedLocale,
+  count: number | undefined
+): string | undefined {
+  if (entry === undefined) return undefined;
+  if (typeof entry === 'string') return entry;
+  const category: PluralCategory =
+    count === undefined ? 'other' : (PLURAL_RULES[locale].select(count) as PluralCategory);
+  return entry[category] ?? entry.other;
+}
+
+export function resolveTranslation(
+  locale: SupportedLocale,
+  path: string,
+  params?: Record<string, string | number>
+): string {
+  const activeDict = dictionaries[locale] || dictionaries.en;
+  const count = pluralCount(params);
+  let template = selectForm(getNestedEntry(activeDict, path), locale, count);
+
+  if (template === undefined) {
+    template = selectForm(getNestedEntry(dictionaries.en, path), locale, count);
+  }
+
+  if (template === undefined) {
+    return path;
+  }
+
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+    }
+  }
+
+  return template;
+}

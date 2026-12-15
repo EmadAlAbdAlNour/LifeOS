@@ -403,24 +403,66 @@
   },
   "receipt": {
     "title": "The day's receipt",
-    "closedCount": "{closed} of {total} items closed",
-    "ofTotal": "of {total} items closed",
+    "closedCount": {
+      "zero": "{closed} of {total} items closed",
+      "one": "{closed} of {total} item closed",
+      "two": "{closed} of {total} items closed",
+      "few": "{closed} of {total} items closed",
+      "many": "{closed} of {total} items closed",
+      "other": "{closed} of {total} items closed"
+    },
+    "ofTotal": {
+      "zero": "of {total} items closed",
+      "one": "of {total} item closed",
+      "two": "of {total} items closed",
+      "few": "of {total} items closed",
+      "many": "of {total} items closed",
+      "other": "of {total} items closed"
+    },
     "closedOf": "of {total}",
-    "remaining": "{count} items left on today's receipt",
+    "remaining": {
+      "zero": "Nothing left on today's receipt",
+      "one": "{count} item left on today's receipt",
+      "two": "{count} items left on today's receipt",
+      "few": "{count} items left on today's receipt",
+      "many": "{count} items left on today's receipt",
+      "other": "{count} items left on today's receipt"
+    },
     "allClosed": "Every item on today's receipt is closed.",
     "empty": "Nothing on the receipt yet. Add the first item.",
     "countdownLabel": "Left in the day",
     "duration": "{hours}h {minutes}m",
     "stampAction": "I'm done for today",
-    "stampHint": "{count} items left · {time}",
+    "stampHint": {
+      "zero": "Nothing left · {time}",
+      "one": "{count} item left · {time}",
+      "two": "{count} items left · {time}",
+      "few": "{count} items left · {time}",
+      "many": "{count} items left · {time}",
+      "other": "{count} items left · {time}"
+    },
     "stamped": "Done",
     "dayClosed": "Finished · {date}",
     "tallyDone": "Closed",
-    "tallyDoneValue": "{count} items",
+    "tallyDoneValue": {
+      "zero": "{count} items",
+      "one": "{count} item",
+      "two": "{count} items",
+      "few": "{count} items",
+      "many": "{count} items",
+      "other": "{count} items"
+    },
     "tallyFree": "Of your free time",
     "tallyProjects": "Projects moved",
     "nextDay": "Tomorrow's receipt · {date}",
-    "nextDayReady": "{count} items ready",
+    "nextDayReady": {
+      "zero": "Nothing ready for tomorrow yet",
+      "one": "{count} item ready",
+      "two": "{count} items ready",
+      "few": "{count} items ready",
+      "many": "{count} items ready",
+      "other": "{count} items ready"
+    },
     "viewReview": "See the weekly review",
     "undoStamp": "Open the day again",
     "minutesShort": "m",
@@ -428,7 +470,14 @@
   },
   "review": {
     "title": "Weekly review",
-    "subtitle": "{start} - {end} · {closed} of {total} days closed",
+    "subtitle": {
+      "zero": "{start} - {end} · {closed} of {total} days closed",
+      "one": "{start} - {end} · {closed} of {total} day closed",
+      "two": "{start} - {end} · {closed} of {total} days closed",
+      "few": "{start} - {end} · {closed} of {total} days closed",
+      "many": "{start} - {end} · {closed} of {total} days closed",
+      "other": "{start} - {end} · {closed} of {total} days closed"
+    },
     "back": "Back",
     "actual": "What actually happened",
     "planned": "Planned",
@@ -437,14 +486,42 @@
     "movement": "Project movement",
     "movementHint": "Done of planned",
     "doneOfPlanned": "{done} of {planned}",
-    "stalled": "No movement · {days} days",
+    "stalled": {
+      "zero": "No movement",
+      "one": "No movement · {days} day",
+      "two": "No movement · {days} days",
+      "few": "No movement · {days} days",
+      "many": "No movement · {days} days",
+      "other": "No movement · {days} days"
+    },
     "archive": "Archive it",
     "drop": "Drop it",
     "slipped": "Slipped more than once",
-    "slippedCount": "{count} items",
-    "slipTimes": "{count} times",
+    "slippedCount": {
+      "zero": "{count} items",
+      "one": "{count} item",
+      "two": "{count} items",
+      "few": "{count} items",
+      "many": "{count} items",
+      "other": "{count} items"
+    },
+    "slipTimes": {
+      "zero": "{count} times",
+      "one": "{count} time",
+      "two": "{count} times",
+      "few": "{count} times",
+      "many": "{count} times",
+      "other": "{count} times"
+    },
     "slipTwice": "twice",
-    "nextWeek": "Next week · {count} items",
+    "nextWeek": {
+      "zero": "Nothing lined up for next week",
+      "one": "Next week · {count} item",
+      "two": "Next week · {count} items",
+      "few": "Next week · {count} items",
+      "many": "Next week · {count} items",
+      "other": "Next week · {count} items"
+    },
     "nextWeekRange": "{start} - {end}",
     "noSlipped": "Nothing slipped more than once. Clean week.",
     "noNextWeek": "No items lined up for next week yet.",
