@@ -65,7 +65,7 @@
   "currency": {
     "usd": "USD ($)",
     "egp": "EGP (E£)",
-    "syp": "New SYP (LS)",
+    "syp": "SYP (New Syrian Pound)",
     "newSypOnly": "New Syrian Pound denomination only",
     "defaultCurrency": "Default Currency"
   },

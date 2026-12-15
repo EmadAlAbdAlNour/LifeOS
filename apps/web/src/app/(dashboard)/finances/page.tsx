@@ -12,7 +12,7 @@ import type {
   MonthlyCashFlowSummaryDto,
   TransactionType,
 } from '@lifeos/contracts';
-import { formatMoneyDisplay } from '@lifeos/contracts';
+import { formatCurrencyLabel, formatMoneyDisplay } from '@lifeos/contracts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -50,6 +50,7 @@ export default function FinancesPage() {
   const [isSavingsModalOpen, setIsSavingsModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isDeleteTxModalOpen, setIsDeleteTxModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [activeTx, setActiveTx] = useState<TransactionDto | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -59,6 +60,9 @@ export default function FinancesPage() {
   const [txCategoryId, setTxCategoryId] = useState('');
   const [txDate, setTxDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [txDescription, setTxDescription] = useState('');
+
+  // Category Creation Form State
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   // Budget Form State
   const [budgetCategoryId, setBudgetCategoryId] = useState('');
@@ -128,7 +132,7 @@ export default function FinancesPage() {
     setActiveTx(null);
     setTxType('EXPENSE');
     setTxAmount('');
-    setTxCategoryId(categories[0]?.id || '');
+    setTxCategoryId(categories.find((c) => c.type === 'EXPENSE')?.id || '');
     setTxDate(new Date().toISOString().split('T')[0]);
     setTxDescription('');
     setIsTxModalOpen(true);
@@ -144,11 +148,47 @@ export default function FinancesPage() {
     setIsTxModalOpen(true);
   };
 
+  // A category belongs to one transaction type, so keep the selection valid
+  // when the user flips between Expense and Income.
+  useEffect(() => {
+    const typed = categories.filter((c) => c.type === txType);
+    if (typed.length === 0) return;
+    if (!typed.some((c) => c.id === txCategoryId)) {
+      setTxCategoryId(typed[0].id);
+    }
+  }, [categories, txType, txCategoryId]);
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCategoryName.trim()) return;
+
+    setIsSubmitting(true);
+    try {
+      const created = await apiClient.finances.categories.create({
+        name: newCategoryName.trim(),
+        type: txType,
+      });
+      setCategories((prev) => [...prev, created]);
+      setTxCategoryId(created.id);
+      setNewCategoryName('');
+      setIsCategoryModalOpen(false);
+      showToast({ type: 'success', title: t('finances.categoryCreated') });
+    } catch (err: unknown) {
+      showToast({
+        type: 'error',
+        title: t('common.error'),
+        message: err instanceof Error ? err.message : undefined,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSaveTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!txAmount || isNaN(Number(txAmount))) return;
     if (!txCategoryId) {
-      showToast({ type: 'error', title: t('common.error'), message: 'Please select a category' });
+      showToast({ type: 'error', title: t('common.error'), message: t('finances.selectCategory') });
       return;
     }
 
@@ -381,7 +421,7 @@ export default function FinancesPage() {
                 aria-pressed={isActive}
                 style={{ fontWeight: isActive ? 'var(--font-weight-bold)' : 'var(--font-weight-medium)' }}
               >
-                {curr === 'USD' ? 'USD ($)' : curr === 'EGP' ? 'EGP (E£)' : 'SYP (LS)'}
+                {formatCurrencyLabel(curr, locale)}
               </Button>
             );
           })}
@@ -667,16 +707,30 @@ export default function FinancesPage() {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="tx-category-select"
-              label={t('finances.category')}
-              value={txCategoryId}
-              onChange={(e) => setTxCategoryId(e.target.value)}
-              options={categories
-                .filter((c) => c.type === txType)
-                .map((c) => ({ value: c.id, label: c.name }))}
-              required
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              <Select
+                id="tx-category-select"
+                label={t('finances.category')}
+                value={txCategoryId}
+                onChange={(e) => setTxCategoryId(e.target.value)}
+                options={categories
+                  .filter((c) => c.type === txType)
+                  .map((c) => ({ value: c.id, label: c.name }))}
+                required
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setNewCategoryName('');
+                  setIsCategoryModalOpen(true);
+                }}
+                style={{ alignSelf: 'flex-start' }}
+              >
+                + {t('finances.addCategory')}
+              </Button>
+            </div>
 
             <Input
               id="tx-date-input"
@@ -697,6 +751,32 @@ export default function FinancesPage() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
             <Button type="button" variant="ghost" onClick={() => setIsTxModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Inline Category Creation Dialog (FR-FIN-004) */}
+      <Dialog
+        isOpen={isCategoryModalOpen}
+        onClose={() => setIsCategoryModalOpen(false)}
+        title={`${t('finances.addCategory')} (${t(txType === 'EXPENSE' ? 'finances.expense' : 'finances.income')})`}
+      >
+        <form onSubmit={handleCreateCategory} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <Input
+            id="new-category-name"
+            label={t('finances.categoryName')}
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            required
+            autoFocus
+          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+            <Button type="button" variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
               {t('common.cancel')}
             </Button>
             <Button type="submit" variant="primary" isLoading={isSubmitting}>

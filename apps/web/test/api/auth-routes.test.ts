@@ -20,6 +20,9 @@ vi.mock('@lifeos/database', () => {
         create: vi.fn(),
         upsert: vi.fn(),
       },
+      financeCategory: {
+        createMany: vi.fn(),
+      },
       refreshToken: {
         create: vi.fn(),
         findUnique: vi.fn(),
@@ -115,6 +118,60 @@ describe('Authentication Route Handlers Integration', () => {
       const refreshCookie = res.cookies.get(REFRESH_COOKIE_NAME);
       expect(refreshCookie?.value).toBe(json.data.tokens.refreshToken);
       expect(refreshCookie?.httpOnly).toBe(true);
+    });
+
+    it('seeds the default finance categories so the first transaction can be recorded', async () => {
+      vi.mocked(db.user.findUnique).mockResolvedValueOnce(null);
+      vi.mocked(db.user.create).mockResolvedValueOnce({
+        id: 'usr-new-2',
+        email: 'seeded@example.com',
+        passwordHash: 'mock-hash',
+        name: 'Seeded',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as never);
+      vi.mocked(db.userPreferences.create).mockResolvedValueOnce({
+        id: 'pref-2',
+        userId: 'usr-new-2',
+        locale: 'en',
+        theme: 'SYSTEM',
+        defaultCurrency: 'USD',
+        weekStartsOn: 1,
+        timezone: 'UTC',
+        updatedAt: new Date(),
+      } as never);
+      vi.mocked(db.refreshToken.create).mockResolvedValueOnce({} as never);
+
+      const req = new Request('https://lifeos.internal/api/auth/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'seeded@example.com',
+          password: 'Password123!',
+          name: 'Seeded',
+        }),
+      });
+
+      const res = await registerHandler(req);
+      expect(res.status).toBe(201);
+
+      expect(vi.mocked(db.financeCategory.createMany)).toHaveBeenCalledTimes(1);
+      const arg = vi.mocked(db.financeCategory.createMany).mock.calls[0][0] as {
+        data: Array<{ name: string; type: string; userId: string }>;
+      };
+      expect(arg.data).toHaveLength(7);
+      expect(arg.data.every((c) => c.userId === 'usr-new-2')).toBe(true);
+      expect(arg.data.filter((c) => c.type === 'EXPENSE').map((c) => c.name)).toEqual([
+        'Food',
+        'Transport',
+        'Bills',
+        'Health',
+        'Other',
+      ]);
+      expect(arg.data.filter((c) => c.type === 'INCOME').map((c) => c.name)).toEqual([
+        'Salary',
+        'Other',
+      ]);
     });
 
     it('rejects duplicate email with 409 Conflict', async () => {

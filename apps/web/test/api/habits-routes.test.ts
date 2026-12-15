@@ -30,6 +30,9 @@ vi.mock('@lifeos/database', () => {
       note: {
         updateMany: vi.fn(),
       },
+      userPreferences: {
+        findUnique: vi.fn(),
+      },
     },
   };
 });
@@ -89,6 +92,10 @@ describe('Habits API Routes & Analytics', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // Habit serialization resolves "today" in the user's stored timezone.
+    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
+      timezone: 'Africa/Cairo',
+    } as never);
   });
 
   describe('GET /api/habits & Medical Disclaimers', () => {

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { apiClient } from '@/lib/api';
+import { useAuth } from '@/lib/auth/auth-context';
 import type {
   TaskDto,
   TaskPriority,
@@ -26,6 +27,10 @@ import { Check, Calendar, Repeat, CheckSquare, X } from 'lucide-react';
 export default function TasksPage() {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  const { user } = useAuth();
+  // Due times are wall-clock in the user's own timezone, so the task carries
+  // that timezone alongside the time instead of dropping it.
+  const userTimezone = user?.preferences?.timezone ?? 'UTC';
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [projects, setProjects] = useState<ProjectDto[]>([]);
@@ -49,6 +54,7 @@ export default function TasksPage() {
   const [formDescription, setFormDescription] = useState('');
   const [formPriority, setFormPriority] = useState<TaskPriority>('P3_MEDIUM');
   const [formDueDate, setFormDueDate] = useState('');
+  const [formDueTime, setFormDueTime] = useState('');
   const [formProjectId, setFormProjectId] = useState<string>('');
   const [formGoalId, setFormGoalId] = useState<string>('');
   const [formChecklist, setFormChecklist] = useState<ChecklistItemInput[]>([]);
@@ -113,6 +119,7 @@ export default function TasksPage() {
     setFormDescription('');
     setFormPriority('P3_MEDIUM');
     setFormDueDate('');
+    setFormDueTime('');
     setFormProjectId('');
     setFormGoalId('');
     setFormChecklist([]);
@@ -129,6 +136,7 @@ export default function TasksPage() {
     setFormDescription(task.description || '');
     setFormPriority(task.priority);
     setFormDueDate(task.dueDate ? task.dueDate.split('T')[0] : '');
+    setFormDueTime(task.dueTime ?? '');
     setFormProjectId(task.projectId || '');
     setFormGoalId(task.goalId || '');
     setFormChecklist(
@@ -167,6 +175,8 @@ export default function TasksPage() {
           description: formDescription.trim() || null,
           priority: formPriority,
           dueDate: formDueDate || null,
+          dueTime: formDueTime || null,
+          timezone: userTimezone,
           projectId: formProjectId || null,
           goalId: formGoalId || null,
           checklist: formChecklist,
@@ -180,6 +190,8 @@ export default function TasksPage() {
           description: formDescription.trim() || null,
           priority: formPriority,
           dueDate: formDueDate || null,
+          dueTime: formDueTime || null,
+          timezone: userTimezone,
           projectId: formProjectId || null,
           goalId: formGoalId || null,
           checklist: formChecklist,
@@ -607,7 +619,7 @@ export default function TasksPage() {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-4)' }}>
             <Select
               id="task-form-priority"
               label={t('tasks.priority')}
@@ -627,6 +639,14 @@ export default function TasksPage() {
               label={t('tasks.dueDate')}
               value={formDueDate}
               onChange={(e) => setFormDueDate(e.target.value)}
+            />
+
+            <Input
+              id="task-form-duetime"
+              type="time"
+              label={t('tasks.dueTime')}
+              value={formDueTime}
+              onChange={(e) => setFormDueTime(e.target.value)}
             />
           </div>
 

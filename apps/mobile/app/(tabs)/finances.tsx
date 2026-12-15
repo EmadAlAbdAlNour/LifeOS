@@ -11,6 +11,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import {
+  formatCurrencyLabel,
   formatMoneyDisplay,
   type SupportedCurrency,
   type TransactionDto,
@@ -167,9 +168,9 @@ export default function FinancesScreen() {
         {/* Currency Switcher (Strict Isolation: FR-FIN-003, FR-FIN-011) */}
         <SegmentedControl
           options={[
-            { value: 'USD', label: 'USD ($)' },
-            { value: 'EGP', label: 'EGP (E£)' },
-            { value: 'SYP', label: 'SYP (LS)' },
+            { value: 'USD', label: formatCurrencyLabel('USD', locale) },
+            { value: 'EGP', label: formatCurrencyLabel('EGP', locale) },
+            { value: 'SYP', label: formatCurrencyLabel('SYP', locale) },
           ]}
           value={activeCurrency}
           onChange={(cur) => setActiveCurrency(cur as SupportedCurrency)}

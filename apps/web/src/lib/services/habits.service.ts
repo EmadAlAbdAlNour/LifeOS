@@ -21,6 +21,7 @@ import {
 } from '@lifeos/contracts';
 import { db, Prisma, type HabitDefinition, type HabitSchedule, type HabitRecord } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
+import { getLocalDateString, resolveTimeZone } from '../timezone';
 
 function serializeSchedule(s: HabitSchedule): HabitScheduleDto {
   return {
@@ -76,13 +77,18 @@ export type HabitWithRelations = HabitDefinition & {
   records?: HabitRecord[];
 };
 
-export function serializeHabitWithSchedule(h: HabitWithRelations): HabitWithScheduleDto {
+export function serializeHabitWithSchedule(
+  h: HabitWithRelations,
+  timeZone?: string | null
+): HabitWithScheduleDto {
   const schedule = h.schedule ? serializeSchedule(h.schedule) : null;
   const trends = computeRollingTrends(h.records ?? [], h.schedule ?? null);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // "Today" is the user's local calendar day, so a check-in is attributed to
+  // the correct day for users east or west of UTC.
+  const todayStr = getLocalDateString(timeZone);
   const todayRecordRaw = (h.records ?? []).find(
-    (r: HabitRecord) => new Date(r.timestamp).toISOString().slice(0, 10) === todayStr
+    (r: HabitRecord) => getLocalDateString(timeZone, new Date(r.timestamp)) === todayStr
   );
   const todayRecord = todayRecordRaw ? serializeRecord(todayRecordRaw) : null;
 
@@ -108,6 +114,14 @@ export function serializeHabitWithSchedule(h: HabitWithRelations): HabitWithSche
   };
 }
 
+async function getUserTimeZone(userId: string): Promise<string> {
+  const preferences = await db.userPreferences.findUnique({
+    where: { userId },
+    select: { timezone: true },
+  });
+  return resolveTimeZone(preferences?.timezone);
+}
+
 export class HabitsService {
   static readonly MEDICAL_DISCLAIMER = {
     en: HABIT_MEDICAL_DISCLAIMER_EN,
@@ -118,6 +132,7 @@ export class HabitsService {
     userId: string,
     filter?: HabitQueryFilter
   ): Promise<{ items: HabitWithScheduleDto[]; total: number; page: number; limit: number; hasMore: boolean }> {
+    const timeZone = await getUserTimeZone(userId);
     const { page, limit, skip, take } = parsePagination(filter);
 
     const where: Prisma.HabitDefinitionWhereInput = {
@@ -148,7 +163,7 @@ export class HabitsService {
     ]);
 
     return {
-      items: items.map(serializeHabitWithSchedule),
+      items: items.map((habit) => serializeHabitWithSchedule(habit, timeZone)),
       total,
       page,
       limit,
@@ -171,7 +186,7 @@ export class HabitsService {
     if (!habit) {
       throw ServiceError.notFound('Habit not found');
     }
-    return serializeHabitWithSchedule(habit);
+    return serializeHabitWithSchedule(habit, await getUserTimeZone(userId));
   }
 
   static async createHabit(userId: string, input: CreateHabitDefinitionInput): Promise<HabitWithScheduleDto> {
@@ -218,7 +233,7 @@ export class HabitsService {
       },
     });
 
-    return serializeHabitWithSchedule(created);
+    return serializeHabitWithSchedule(created, await getUserTimeZone(userId));
   }
 
   static async updateHabit(

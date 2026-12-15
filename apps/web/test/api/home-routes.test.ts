@@ -22,6 +22,9 @@ vi.mock('@lifeos/database', () => {
       habitDefinition: {
         findMany: vi.fn(),
       },
+      userPreferences: {
+        findUnique: vi.fn(),
+      },
     },
   };
 });
@@ -31,6 +34,10 @@ describe('Home Daily Planning Snapshot API', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // "Today" is resolved in the user's stored timezone.
+    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
+      timezone: 'Africa/Cairo',
+    } as never);
   });
 
   it('aggregates daily snapshot with priorities, overdue, upcoming, habits, and progress', async () => {
@@ -161,5 +168,47 @@ describe('Home Daily Planning Snapshot API', () => {
 
     // Progress: (1 task completed + 0 habit completed) / (2 tasks + 1 habit) = 1 / 3 = 33%
     expect(json.data.dailyProgressPercentage).toBe(33);
+  });
+
+  it('excludes completed and cancelled tasks from Today\'s Priorities', async () => {
+    vi.mocked(db.task.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.task.count).mockResolvedValue(0 as never);
+    vi.mocked(db.project.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.goal.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.habitDefinition.findMany).mockResolvedValue([] as never);
+
+    const req = await createAuthenticatedRequest(
+      'http://localhost:3000/api/home/snapshot?date=2026-12-15',
+      USER_A
+    );
+    const res = await getHomeSnapshot(req);
+    expect(res.status).toBe(200);
+
+    const prioritiesArgs = vi.mocked(db.task.findMany).mock.calls[0][0] as {
+      where: { status: { notIn: string[] }; OR: unknown[] };
+    };
+    // A finished task must leave the list.
+    expect(prioritiesArgs.where.status).toEqual({ notIn: ['DONE', 'CANCELLED'] });
+  });
+
+  it('resolves "today" in the user\'s stored timezone', async () => {
+    vi.mocked(db.task.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.task.count).mockResolvedValue(0 as never);
+    vi.mocked(db.project.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.goal.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.habitDefinition.findMany).mockResolvedValue([] as never);
+    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
+      timezone: 'Pacific/Kiritimati', // UTC+14
+    } as never);
+
+    const req = await createAuthenticatedRequest(
+      'http://localhost:3000/api/home/snapshot?date=2026-12-15T12:00:00.000Z',
+      USER_A
+    );
+    const res = await getHomeSnapshot(req);
+    const json = await res.json();
+
+    // 12:00 UTC on the 15th is already 02:00 on the 16th at UTC+14.
+    expect(json.data.date).toBe('2026-12-16');
   });
 });

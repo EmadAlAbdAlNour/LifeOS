@@ -14,9 +14,30 @@ import {
   subtractMoney,
   type Money,
 } from '../src/common/money';
-import { CURRENCY_METADATA, SUPPORTED_CURRENCIES, type SupportedCurrency } from '../src/common/currency';
+import {
+  CURRENCY_METADATA,
+  SUPPORTED_CURRENCIES,
+  formatCurrencyLabel,
+  type SupportedCurrency,
+} from '../src/common/currency';
 
 describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', () => {
+  describe('Currency Labels', () => {
+    it('labels the New Syrian Pound explicitly and never with the old pound symbol', () => {
+      expect(formatCurrencyLabel('SYP', 'en')).toBe('SYP (New Syrian Pound)');
+      expect(formatCurrencyLabel('SYP', 'ar')).toBe('SYP (ليرة سورية جديدة)');
+      for (const locale of ['en', 'ar'] as const) {
+        for (const code of SUPPORTED_CURRENCIES) {
+          const label = formatCurrencyLabel(code, locale);
+          expect(label).not.toContain('(LS)');
+          expect(label).not.toContain('ل.س');
+        }
+      }
+      expect(formatCurrencyLabel('USD', 'en')).toBe('USD ($)');
+      expect(formatCurrencyLabel('EGP', 'en')).toBe('EGP (E£)');
+    });
+  });
+
   describe('Supported Currencies Whitelist', () => {
     it('strictly supports only USD, EGP, and SYP (New Syrian Pound only)', () => {
       expect(SUPPORTED_CURRENCIES).toEqual(['USD', 'EGP', 'SYP']);
@@ -235,7 +256,9 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
       expect(wholeEn).toBe('SYP250');
 
       const wholeAr = formatMoneyDisplay(whole, 'ar');
-      expect(wholeAr).toContain('ل.س');
+      // New Syrian Pound only: the old pound abbreviation must never be shown.
+      expect(wholeAr).toContain('SYP');
+      expect(wholeAr).not.toContain('ل.س');
 
       // Fractional amount -> 2 decimals
       const frac: Money = { amount: '250.50', currency: 'SYP' };
@@ -243,7 +266,8 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
       expect(fracEn).toBe('SYP250.50');
 
       const fracAr = formatMoneyDisplay(frac, 'ar');
-      expect(fracAr).toContain('ل.س');
+      expect(fracAr).toContain('SYP');
+      expect(fracAr).not.toContain('ل.س');
     });
 
     it('handles negative monetary display correctly', () => {

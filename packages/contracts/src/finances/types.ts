@@ -7,6 +7,27 @@ import type { ISODateString, ISODateTimeString, UUID } from '../common/types';
 export const TRANSACTION_TYPES = ['INCOME', 'EXPENSE'] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
+/**
+ * Categories seeded for every new account (FR-FIN-004). Transaction.categoryId
+ * is required with onDelete: Restrict, so without these a new user cannot
+ * record a first transaction at all.
+ */
+export interface DefaultFinanceCategory {
+  readonly nameEn: string;
+  readonly nameAr: string;
+  readonly type: TransactionType;
+}
+
+export const DEFAULT_FINANCE_CATEGORIES: readonly DefaultFinanceCategory[] = [
+  { nameEn: 'Food', nameAr: 'طعام', type: 'EXPENSE' },
+  { nameEn: 'Transport', nameAr: 'مواصلات', type: 'EXPENSE' },
+  { nameEn: 'Bills', nameAr: 'فواتير', type: 'EXPENSE' },
+  { nameEn: 'Health', nameAr: 'صحة', type: 'EXPENSE' },
+  { nameEn: 'Other', nameAr: 'أخرى', type: 'EXPENSE' },
+  { nameEn: 'Salary', nameAr: 'راتب', type: 'INCOME' },
+  { nameEn: 'Other', nameAr: 'أخرى', type: 'INCOME' },
+];
+
 export interface FinanceCategory {
   readonly id: UUID;
   readonly userId: UUID;

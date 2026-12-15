@@ -43,13 +43,32 @@ export const CURRENCY_METADATA: Record<SupportedCurrency, CurrencyMetadata> = {
     code: 'SYP',
     nameEn: 'New Syrian Pound',
     nameAr: 'ليرة سورية جديدة',
+    // New Syrian Pound only: the old pound abbreviation must never be shown,
+    // so SYP amounts render with the explicit code in both locales.
     symbolEn: 'SYP',
-    symbolAr: 'ل.س',
+    symbolAr: 'SYP',
     storageDecimals: 2,
     displayDecimals: 0,
     dynamicCashDecimals: true,
   },
 };
+
+/**
+ * The single label every surface uses for a currency (select options, currency
+ * switchers, settings). Kept here so web, mobile and the API cannot drift apart.
+ */
+export function formatCurrencyLabel(code: SupportedCurrency, locale: 'en' | 'ar' = 'en'): string {
+  switch (code) {
+    case 'USD':
+      return locale === 'ar' ? 'دولار أمريكي ($)' : 'USD ($)';
+    case 'EGP':
+      return locale === 'ar' ? 'جنيه مصري (ج.م)' : 'EGP (E£)';
+    case 'SYP':
+      return locale === 'ar' ? 'SYP (ليرة سورية جديدة)' : 'SYP (New Syrian Pound)';
+    default:
+      return code;
+  }
+}
 
 export function isSupportedCurrency(val: unknown): val is SupportedCurrency {
   return typeof val === 'string' && (SUPPORTED_CURRENCIES as readonly string[]).includes(val);

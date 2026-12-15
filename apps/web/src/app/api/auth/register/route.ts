@@ -4,7 +4,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@lifeos/database';
 import { registerSchema } from '@lifeos/validation';
-import { API_ERROR_CODES, type AuthResponseDto } from '@lifeos/contracts';
+import {
+  API_ERROR_CODES,
+  DEFAULT_FINANCE_CATEGORIES,
+  type AuthResponseDto,
+} from '@lifeos/contracts';
 import { errorResponse, successResponse } from '@/lib/api/response';
 import { validateJson } from '@/lib/api/validate';
 import { hashPassword } from '@/lib/auth/password';
@@ -59,6 +63,16 @@ export async function POST(request: Request): Promise<NextResponse> {
           weekStartsOn: 1,
           timezone: 'UTC',
         },
+      });
+
+      // Seed default categories so the first transaction a new user records
+      // has somewhere to point (categoryId is required and Restrict-protected).
+      await tx.financeCategory.createMany({
+        data: DEFAULT_FINANCE_CATEGORIES.map((category) => ({
+          userId: user.id,
+          name: locale === 'ar' ? category.nameAr : category.nameEn,
+          type: category.type,
+        })),
       });
 
       return {

@@ -9,6 +9,7 @@ import {
 } from '@lifeos/contracts';
 import { db, type Task, type ChecklistItem } from '@lifeos/database';
 import { serializeHabitWithSchedule, type HabitWithRelations } from './habits.service';
+import { getLocalDateString, getLocalDayInfo, localDateStartUtc, resolveTimeZone } from '../timezone';
 
 function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
   return {
@@ -43,16 +44,21 @@ export class HomeService {
     userId: string,
     targetDate: Date = new Date()
   ): Promise<DailyPlanningSnapshotDto> {
-    const todayStr = targetDate.toISOString().slice(0, 10);
-    const todayStart = new Date(Date.UTC(targetDate.getUTCFullYear(), targetDate.getUTCMonth(), targetDate.getUTCDate()));
+    // The day boundary follows the user's stored timezone, not the server's UTC day.
+    const preferences = await db.userPreferences.findUnique({
+      where: { userId },
+      select: { timezone: true },
+    });
+    const timeZone = resolveTimeZone(preferences?.timezone);
+    const { dateStr: todayStr, dayOfWeek } = getLocalDayInfo(timeZone, targetDate);
+    const todayStart = localDateStartUtc(todayStr);
     const sevenDaysLater = new Date(todayStart.getTime() + 7 * 24 * 60 * 60 * 1000);
-    const dayOfWeek = todayStart.getUTCDay();
 
     // 1. Priorities (due today or pinned, max 5)
     const prioritiesData = await db.task.findMany({
       where: {
         userId,
-        status: { notIn: ['CANCELLED'] },
+        status: { notIn: ['DONE', 'CANCELLED'] },
         OR: [
           { isPinnedForToday: true },
           { dueDate: todayStart },
@@ -139,7 +145,7 @@ export class HomeService {
     const totalTodayTasks = await db.task.count({
       where: {
         userId,
-        status: { notIn: ['CANCELLED'] },
+        status: { notIn: ['DONE', 'CANCELLED'] },
         OR: [{ isPinnedForToday: true }, { dueDate: todayStart }],
       },
     });
@@ -190,7 +196,7 @@ export class HomeService {
 
         // Check if completed today
         const completedRecord = h.records.find((r) => {
-          const rDateStr = new Date(r.timestamp).toISOString().slice(0, 10);
+          const rDateStr = getLocalDateString(timeZone, new Date(r.timestamp));
           return (
             rDateStr === todayStr &&
             (r.recordType === 'REGULAR_COMPLETION' ||
@@ -202,7 +208,7 @@ export class HomeService {
         if (completedRecord) {
           completedHabitsCount++;
         } else {
-          pendingHabits.push(serializeHabitWithSchedule(h));
+          pendingHabits.push(serializeHabitWithSchedule(h, timeZone));
         }
       }
     }

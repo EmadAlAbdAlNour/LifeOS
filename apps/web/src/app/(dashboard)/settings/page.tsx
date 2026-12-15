@@ -6,7 +6,7 @@ import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth/auth-context';
 import { apiClient } from '@/lib/api';
-import type { SupportedCurrency, ThemeMode, Locale } from '@lifeos/contracts';
+import { formatCurrencyLabel, SUPPORTED_CURRENCIES, type SupportedCurrency, type ThemeMode, type Locale } from '@lifeos/contracts';
 type WeekStartsOn = 0 | 1 | 6;
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -206,11 +206,10 @@ export default function SettingsPage() {
                 label={t('settings.defaultCurrency')}
                 value={prefCurrency}
                 onChange={(e) => setPrefCurrency(e.target.value as SupportedCurrency)}
-                options={[
-                  { value: 'USD', label: 'USD ($)' },
-                  { value: 'EGP', label: 'EGP (E£)' },
-                  { value: 'SYP', label: 'SYP (LS - New Syrian Pound)' },
-                ]}
+                options={SUPPORTED_CURRENCIES.map((code) => ({
+                  value: code,
+                  label: formatCurrencyLabel(code, locale),
+                }))}
               />
 
               <Select
