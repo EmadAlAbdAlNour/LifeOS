@@ -17,9 +17,8 @@ export function Card({ style, className = '', elevation = 'raised', children, ..
   return (
     <div
       style={{
-        backgroundColor: 'var(--color-bg-surface)',
-        border: '1px solid var(--color-border-subtle)',
-        borderRadius: 'var(--radius-lg)',
+        // The paper of the receipt: a slip with a heavy rule at its head. Colours
+        // and rules come from the shell stylesheet so every screen shares them.
         boxShadow: shadow,
         display: 'flex',
         flexDirection: 'column',

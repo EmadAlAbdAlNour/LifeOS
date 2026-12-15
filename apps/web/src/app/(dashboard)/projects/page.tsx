@@ -220,7 +220,8 @@ export default function ProjectsPage() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+    <div className="receipt-page">
+      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Page Header */}
       <div
         style={{
@@ -623,6 +624,7 @@ export default function ProjectsPage() {
           </Button>
         </div>
       </Dialog>
+      </div>
     </div>
   );
 }

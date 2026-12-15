@@ -989,3 +989,90 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ==========================================================================
+   The same language on every screen: a paper slip on the ground, ruled lines,
+   tabular numbers. Applied by giving a page root the `receipt-page` class.
+   ========================================================================== */
+
+.receipt-page h1 {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.receipt-page h2 {
+  letter-spacing: -0.01em;
+}
+
+.lifeos-card {
+  background-color: var(--color-receipt-paper);
+  color: var(--color-receipt-ink);
+  border: 0;
+  border-top: 2px solid var(--color-receipt-rule);
+  border-radius: var(--radius-xs);
+}
+
+.lifeos-card h1,
+.lifeos-card h2,
+.lifeos-card h3,
+.lifeos-card h4 {
+  color: var(--color-receipt-ink);
+}
+
+/* Buttons inside a slip keep their own contrast but sit on paper. */
+.lifeos-card .lifeos-card-divider {
+  border-top: 1px dashed var(--color-receipt-rule-dashed);
+}
+
+/* A ruled list, the receipt's line language, usable on any screen. */
+.sheet-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sheet-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px dashed var(--color-receipt-rule-dashed);
+  color: var(--color-receipt-ink);
+}
+
+.sheet-line:last-child {
+  border-bottom: 0;
+}
+
+.sheet-line-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheet-line-title {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sheet-line-meta {
+  color: var(--color-receipt-ink-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page header: the title block the receipt and review use. */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.page-head-sub {
+  color: var(--color-receipt-ground-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
