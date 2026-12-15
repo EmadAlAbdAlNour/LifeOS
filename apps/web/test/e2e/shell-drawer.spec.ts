@@ -6,6 +6,7 @@
 // that: the drawer overlays instead of squeezing, it is painted from the app's
 // theme tokens, and every label follows the locale and fits without truncation.
 
+import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
 
 const RECEIPT = {
@@ -18,6 +19,7 @@ const RECEIPT = {
   closedAt: null,
   tally: { itemsDone: 6, itemsTotal: 9, freeMinutes: 165, projectsMoved: 3 },
   nextDay: { date: '2026-12-16', readyCount: 3, firstDueTime: '12:30' },
+  week: WEEK_FIXTURE,
   lines: [
     { id: 't1', kind: 'TASK', title: 'جرد الصندوق قبل التسليم', durationMinutes: 20, isDone: true, dueTime: null, projectName: 'الشغل', isLate: false },
     { id: 't2', kind: 'TASK', title: 'كتابة وصف عربي لـ V500PRO', durationMinutes: 30, isDone: false, dueTime: null, projectName: 'H-Tech', isLate: false },

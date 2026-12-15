@@ -1,6 +1,7 @@
 // Life OS — Receipt home and weekly review (end-to-end)
 // Standards: FR-HOME-006, NFR-A11Y-002, NFR-L10N-001
 
+import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
 
 const RECEIPT = {
@@ -13,6 +14,7 @@ const RECEIPT = {
   closedAt: null,
   tally: { itemsDone: 1, itemsTotal: 3, freeMinutes: 800, projectsMoved: 1 },
   nextDay: { date: '2026-12-16', readyCount: 2, firstDueTime: '12:30' },
+  week: WEEK_FIXTURE,
   lines: [
     {
       id: 't1',
@@ -303,6 +305,47 @@ test.describe('Home receipt (direction A)', () => {
     await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
     await page.getByRole('button', { name: 'اقفل اليوم' }).click();
     await expect.poll(() => closeCalls).toBe(1);
+  });
+
+  test('the week strip runs seven days from today, between the slip and the stamp', async ({ page }) => {
+    await mockUser(page);
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
+    );
+
+    await page.goto('/');
+
+    const strip = page.getByRole('region', { name: 'الأسبوع الجاي' });
+    await expect(strip).toBeVisible();
+    const cells = strip.getByRole('listitem');
+    await expect(cells).toHaveCount(7);
+
+    // It starts at today, and today is the only cell marked as today.
+    await expect(cells.nth(0)).toHaveAttribute('aria-current', 'date');
+    await expect(cells.nth(0)).toContainText('ثلاثاء');
+    await expect(strip.locator('[aria-current="date"]')).toHaveCount(1);
+
+    // A day with nothing due shows the name and no number, never a zero.
+    await expect(cells.nth(1).locator('.receipt-week-count')).toHaveCount(0);
+    // A day with open work shows the count.
+    await expect(cells.nth(2).locator('.receipt-week-count')).toHaveText('١');
+    await expect(cells.nth(4).locator('.receipt-week-count')).toHaveText('٣');
+
+    // The achievement number is one quiet line beside the strip, in the dual.
+    await expect(strip.getByText('بندين اتقفلوا الأسبوع ده')).toBeVisible();
+
+    // Reading order down the page: the slip, then the week, then the stamp.
+    const slip = await page.locator('.receipt-paper').boundingBox();
+    const week = await strip.boundingBox();
+    const stamp = await page.locator('.receipt-stamp-button').boundingBox();
+    expect(slip && week && stamp).toBeTruthy();
+    if (slip && week && stamp) {
+      expect(week.y).toBeGreaterThanOrEqual(slip.y + slip.height - 1);
+      expect(stamp.y).toBeGreaterThanOrEqual(week.y + week.height - 1);
+    }
   });
 
   test('a single open line takes the singular in the ask and on the stamp', async ({ page }) => {

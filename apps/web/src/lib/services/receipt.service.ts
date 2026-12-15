@@ -5,12 +5,13 @@
 // stamped finished. The stamp is a single row per day, not a shift: nothing
 // opens, nothing closes, and stamping again is idempotent.
 
-import type { DayReceiptDto, ReceiptNextDayDto } from '@lifeos/contracts';
+import type { DayReceiptDto, ReceiptNextDayDto, ReceiptWeekDto } from '@lifeos/contracts';
 import { db } from '@lifeos/database';
 import {
   addCalendarDays,
   getLocalDateString,
   getLocalDayInfo,
+  localDateStartUtc,
   localDayEndUtc,
   localDayStartUtc,
   resolveTimeZone,
@@ -24,6 +25,9 @@ import {
   type ReceiptHabitLike,
   type ReceiptTaskLike,
 } from './receipt.logic';
+// The week strip and the review must answer "this week" the same way, so the
+// window and the completed count come from the review's own logic.
+import { computeActual, dayOfWeekOf, daysBetween, weekWindowFor, type TaskLike } from './review.logic';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -55,12 +59,19 @@ function toReceiptGoal(
   };
 }
 
-async function loadTimeZone(userId: string): Promise<string> {
+async function loadPreferences(userId: string): Promise<{ timeZone: string; weekStartsOn: number }> {
   const preferences = await db.userPreferences.findUnique({
     where: { userId },
-    select: { timezone: true },
+    select: { timezone: true, weekStartsOn: true },
   });
-  return resolveTimeZone(preferences?.timezone);
+  return {
+    timeZone: resolveTimeZone(preferences?.timezone),
+    weekStartsOn: preferences?.weekStartsOn ?? 1,
+  };
+}
+
+async function loadTimeZone(userId: string): Promise<string> {
+  return (await loadPreferences(userId)).timeZone;
 }
 
 export class ReceiptService {
@@ -72,20 +83,31 @@ export class ReceiptService {
       throw ServiceError.badRequest('date must be a YYYY-MM-DD date');
     }
 
-    const timeZone = await loadTimeZone(userId);
+    const { timeZone, weekStartsOn } = await loadPreferences(userId);
     const now = options.now ?? new Date();
     const { dateStr: todayStr, dayOfWeek } = getLocalDayInfo(timeZone, now);
     const date = options.date ?? todayStr;
     const isToday = date === todayStr;
     const nextDate = addCalendarDays(date, 1);
 
-    const [tasks, habits, receipt, nextDayTasks] = await Promise.all([
+    // The strip runs from today forward, so its window is the seven calendar
+    // dates starting today; the completed count uses the calendar week that
+    // contains today, exactly as the review does.
+    const stripDays = daysBetween(todayStr, addCalendarDays(todayStr, 6));
+    const weekWindow = weekWindowFor(todayStr, weekStartsOn);
+
+    const [tasks, habits, receipt, nextDayTasks, stripTasks, weekDoneTasks] = await Promise.all([
       db.task.findMany({
         where: {
           userId,
           status: { not: 'CANCELLED' },
           OR: [
-            { dueDate: localDayStartUtc(date, timeZone) },
+            // Task.dueDate is a date column stored at UTC midnight, so it is
+            // compared against the calendar date, never against the instant the
+            // local day begins. Using the instant here looked at the previous
+            // calendar date for every zone east of UTC, which hid today's due
+            // tasks from a Cairo user and showed yesterday's instead.
+            { dueDate: localDateStartUtc(date) },
             {
               completedAt: {
                 gte: localDayStartUtc(date, timeZone),
@@ -149,8 +171,44 @@ export class ReceiptService {
       }),
       db.dayReceipt.findUnique({ where: { userId_date: { userId, date: new Date(`${date}T00:00:00.000Z`) } } }),
       db.task.findMany({
-        where: { userId, dueDate: localDayStartUtc(nextDate, timeZone), status: { notIn: ['DONE', 'CANCELLED'] } },
+        where: { userId, dueDate: localDateStartUtc(nextDate), status: { notIn: ['DONE', 'CANCELLED'] } },
         select: { id: true, dueTime: true },
+      }),
+      // Open tasks due on any of the seven days the strip shows.
+      db.task.findMany({
+        where: {
+          userId,
+          status: { notIn: ['DONE', 'CANCELLED'] },
+          dueDate: {
+            gte: localDateStartUtc(stripDays[0]),
+            lte: localDateStartUtc(stripDays[stripDays.length - 1]),
+          },
+        },
+        select: { dueDate: true },
+      }),
+      // Finished tasks in the calendar week containing today, counted by the
+      // review's own rule so the two screens cannot disagree.
+      db.task.findMany({
+        where: {
+          userId,
+          status: 'DONE',
+          completedAt: {
+            gte: localDayStartUtc(weekWindow.start, timeZone),
+            lt: localDayEndUtc(weekWindow.end, timeZone),
+          },
+        },
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          priority: true,
+          dueDate: true,
+          dueTime: true,
+          completedAt: true,
+          projectId: true,
+          parentTaskId: true,
+          createdAt: true,
+        },
       }),
     ]);
 
@@ -196,6 +254,39 @@ export class ReceiptService {
           .sort()[0] ?? null,
     };
 
+    const openByDate = new Map<string, number>(stripDays.map((day) => [day, 0]));
+    for (const task of stripTasks) {
+      const dueOn = task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null;
+      if (dueOn && openByDate.has(dueOn)) {
+        openByDate.set(dueOn, (openByDate.get(dueOn) ?? 0) + 1);
+      }
+    }
+
+    const weekDoneLikes: TaskLike[] = weekDoneTasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      status: task.status,
+      priority: task.priority,
+      dueDate: task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null,
+      dueTime: task.dueTime ?? null,
+      completedAt: task.completedAt ? task.completedAt.toISOString() : null,
+      projectId: task.projectId ?? null,
+      parentTaskId: task.parentTaskId ?? null,
+      createdAt: task.createdAt.toISOString(),
+    }));
+
+    const week: ReceiptWeekDto = {
+      days: stripDays.map((day) => ({
+        date: day,
+        dayOfWeek: dayOfWeekOf(day),
+        openCount: openByDate.get(day) ?? 0,
+        isToday: day === todayStr,
+      })),
+      weekStart: weekWindow.start,
+      weekEnd: weekWindow.end,
+      doneThisWeek: computeActual(weekDoneLikes, weekWindow, timeZone).done,
+    };
+
     return {
       date,
       timezone: timeZone,
@@ -207,6 +298,7 @@ export class ReceiptService {
       closedAt: receipt ? receipt.closedAt.toISOString() : null,
       tally: computeTally(lines, projectIdsMoved),
       nextDay,
+      week,
     };
   }
 

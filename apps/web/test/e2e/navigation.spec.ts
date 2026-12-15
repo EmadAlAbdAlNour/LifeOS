@@ -4,6 +4,7 @@
 // Every destination in the shell is reachable, and every protected route sends
 // an unauthenticated visitor to /login with the page it was trying to open.
 
+import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
 
 
@@ -44,6 +45,7 @@ async function mockAuthenticated(page: import('@playwright/test').Page) {
           closedAt: null,
           tally: { itemsDone: 0, itemsTotal: 0, freeMinutes: 960, projectsMoved: 0 },
           nextDay: { date: '2026-12-16', readyCount: 0, firstDueTime: null },
+          week: WEEK_FIXTURE,
           priorities: [],
           overdueTasks: [],
           pendingHabits: [],

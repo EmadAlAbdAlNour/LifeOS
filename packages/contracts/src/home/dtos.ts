@@ -94,6 +94,32 @@ export interface ReceiptNextDayDto {
 }
 
 /**
+ * One cell of the week strip: how many open items are due on that day.
+ * A day with nothing due carries zero and no number is printed for it.
+ */
+export interface ReceiptWeekDayDto {
+  readonly date: ISODateString;
+  /** 0 = Sunday ... 6 = Saturday, in the user's timezone. */
+  readonly dayOfWeek: number;
+  /** Open (not done, not cancelled) tasks due on that day. */
+  readonly openCount: number;
+  readonly isToday: boolean;
+}
+
+/**
+ * The week the strip shows and what it already has to show for itself:
+ * seven days from today forward, and how many items were finished in the
+ * calendar week containing today (the same week the review reports on).
+ */
+export interface ReceiptWeekDto {
+  readonly days: readonly ReceiptWeekDayDto[];
+  readonly weekStart: ISODateString;
+  readonly weekEnd: ISODateString;
+  /** Tasks completed inside the week containing today. Same rule as the review's "done". */
+  readonly doneThisWeek: number;
+}
+
+/**
  * The home receipt for one local day. There is no shift and no start/stop
  * state: the receipt simply exists for the day and fills as items close.
  */
@@ -111,4 +137,5 @@ export interface DayReceiptDto {
   readonly closedAt: ISODateTimeString | null;
   readonly tally: ReceiptTallyDto;
   readonly nextDay: ReceiptNextDayDto;
+  readonly week: ReceiptWeekDto;
 }

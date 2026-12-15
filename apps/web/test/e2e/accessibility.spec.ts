@@ -1,3 +1,4 @@
+import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -228,6 +229,7 @@ async function setupMockRoutes(page: any, theme: 'LIGHT' | 'DARK' = 'LIGHT', loc
           closedAt: null,
           tally: { itemsDone: 1, itemsTotal: 2, freeMinutes: 900, projectsMoved: 1 },
           nextDay: { date: '2026-10-30', readyCount: 1, firstDueTime: '09:00' },
+          week: WEEK_FIXTURE,
           lines: [
             { id: 't1', kind: 'TASK', title: 'Submit Documentation', durationMinutes: 20, isDone: true, dueTime: null, projectName: null, isLate: false },
             { id: 't2', kind: 'TASK', title: 'Phase 6 Dashboard', durationMinutes: 30, isDone: false, dueTime: null, projectName: null, isLate: false },

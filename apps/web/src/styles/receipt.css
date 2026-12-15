@@ -374,6 +374,76 @@
   border-color: var(--color-receipt-ink);
 }
 
+/* The week strip. Seven cells from today forward, on the page ground rather
+   than on a card of their own, and one quiet number beside them. Today is
+   marked with ink weight and a solid rule, not with a second accent colour. */
+.receipt-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.receipt-week-days {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receipt-week-day {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-receipt-rule-dashed);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-receipt-ground-text);
+}
+
+.receipt-week-day[data-empty='true'] {
+  color: var(--color-receipt-ink-muted);
+}
+
+.receipt-week-day[data-today='true'] {
+  border-top: 2px solid var(--color-receipt-ink);
+  padding-top: calc(var(--space-1) - 1px);
+  font-weight: var(--font-weight-semibold);
+}
+
+.receipt-week-name {
+  white-space: nowrap;
+}
+
+.receipt-week-count {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.receipt-week-done {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-receipt-ink-muted);
+}
+
+@media (min-width: 768px) {
+  .receipt-week-days {
+    flex: 1 1 auto;
+  }
+
+  .receipt-week-done {
+    flex: 0 0 auto;
+  }
+}
+
 .receipt-quick-actions {
   display: flex;
   flex-wrap: wrap;

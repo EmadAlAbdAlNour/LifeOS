@@ -19,6 +19,7 @@ import {
   ReceiptSheet,
   SegmentedProgress,
 } from '@/components/receipt/receipt-sheet';
+import { WeekStrip } from '@/components/receipt/week-strip';
 import { QuickAddDialogs, type QuickAddKind } from '@/components/receipt/quick-add';
 import { useToast } from '@/components/ui/toast';
 import { Plus } from 'lucide-react';
@@ -321,7 +322,10 @@ export default function HomeReceiptPage() {
         ) : null}
 
         {receipt.isClosed ? (
-          <ClosingReceipt receipt={receipt} onReopen={handleReopen} busy={isStamping} />
+          <>
+            <ClosingReceipt receipt={receipt} onReopen={handleReopen} busy={isStamping} />
+            <WeekStrip week={receipt.week} />
+          </>
         ) : (
           <>
             {isDayEmpty ? null : (
@@ -332,6 +336,10 @@ export default function HomeReceiptPage() {
                 lines={slipLines}
               />
             )}
+
+            {/* Under the slip's foot row and above the stamp: the page reads
+                now, today, then the week. */}
+            <WeekStrip week={receipt.week} />
 
             {confirmStamp ? (
               <div className="receipt-confirm" role="group" aria-label={t('receipt.confirmTitle')}>

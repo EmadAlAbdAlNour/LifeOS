@@ -751,6 +751,23 @@
       "other": "of {total} items closed"
     },
     "closedOf": "of {total}",
-    "estimatedMinutes": "Duration (minutes)"
+    "estimatedMinutes": "Duration (minutes)",
+    "weekLabel": "The week ahead",
+    "weekDayOpen": {
+      "zero": "nothing open",
+      "one": "1 item open",
+      "two": "{count} items open",
+      "few": "{count} items open",
+      "many": "{count} items open",
+      "other": "{count} items open"
+    },
+    "weekDone": {
+      "zero": "Nothing finished this week yet",
+      "one": "1 item finished this week",
+      "two": "{count} items finished this week",
+      "few": "{count} items finished this week",
+      "many": "{count} items finished this week",
+      "other": "{count} items finished this week"
+    }
   }
 }

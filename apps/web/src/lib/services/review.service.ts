@@ -12,6 +12,7 @@ import {
   addCalendarDays,
   calendarDayDiff,
   getLocalDateString,
+  localDateStartUtc,
   localDayEndUtc,
   localDayStartUtc,
   resolveTimeZone,
@@ -64,8 +65,14 @@ export class WeeklyReviewService {
       end: addCalendarDays(window.end, 7),
     };
 
+    // Instants for anything timestamped (completedAt, due-date changes), and
+    // plain calendar dates for Task.dueDate, which is a date column stored at
+    // UTC midnight: comparing it to the instant the local day begins shifted the
+    // window a day early for every zone east of UTC.
     const windowStartUtc = localDayStartUtc(window.start, timeZone);
     const windowEndUtc = localDayEndUtc(window.end, timeZone);
+    const windowStartDate = localDateStartUtc(window.start);
+    const windowEndDate = localDateStartUtc(window.end);
 
     const [projects, tasks, milestones, dueDateChanges] = await Promise.all([
       db.project.findMany({
@@ -76,7 +83,7 @@ export class WeeklyReviewService {
         where: {
           userId,
           OR: [
-            { dueDate: { gte: windowStartUtc, lte: windowEndUtc } },
+            { dueDate: { gte: windowStartDate, lte: windowEndDate } },
             { completedAt: { gte: windowStartUtc, lt: windowEndUtc } },
             // Open work feeds next week's three items.
             { status: { notIn: ['DONE', 'CANCELLED'] } },

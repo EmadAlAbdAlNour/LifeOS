@@ -25,6 +25,8 @@ const BARE_COUNT_KEYS = [
   'review.nextWeek',
   'review.lostTimeUnplanned',
   'review.stalled',
+  'receipt.weekDayOpen',
+  'receipt.weekDone',
 ];
 
 function lookup(dict: unknown, path: string): unknown {
@@ -101,7 +103,7 @@ describe('counted nouns in the dictionaries', () => {
       [enDict, 'en'],
     ] as const) {
       const entries = pluralEntries(dict);
-      expect(entries.length, `${name} has counted nouns`).toBeGreaterThanOrEqual(13);
+      expect(entries.length, `${name} has counted nouns`).toBeGreaterThanOrEqual(15);
       for (const [path, forms] of entries) {
         for (const category of PLURAL_CATEGORIES) {
           expect(typeof forms[category], `${name}.${path}.${category}`).toBe('string');
