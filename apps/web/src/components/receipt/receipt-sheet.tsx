@@ -43,7 +43,8 @@ export function formatCountdown(
   remainingMs: number
 ): string {
   const { hours, minutes } = splitMinutes(Math.ceil(remainingMs / 60_000));
-  return t('receipt.countdownValue', { hours, minutes });
+  // "١٧ د" rather than "٠ س ١٧ د" in the last hour of the day.
+  return hours > 0 ? t('receipt.countdownValue', { hours, minutes }) : t('receipt.countdownMinutes', { minutes });
 }
 
 export function SegmentedProgress({ closed, total }: { closed: number; total: number }) {

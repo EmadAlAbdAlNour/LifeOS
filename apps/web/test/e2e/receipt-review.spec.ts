@@ -190,6 +190,57 @@ test.describe('Home receipt (direction A)', () => {
     await expect(hero.getByText('٦٢٬٠٠٠ / ١٠٠٬٠٠٠')).toBeVisible();
   });
 
+  test('the bar fills exactly the goal fraction, at both widths', async ({ page }) => {
+    await mockUser(page);
+    const withGoal = {
+      ...RECEIPT,
+      lines: RECEIPT.lines.map((line) =>
+        line.id === 't2'
+          ? {
+              ...line,
+              projectName: 'H-Tech',
+              goal: {
+                id: 'g2',
+                title: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech',
+                progressPercentage: 62,
+                currentValue: 62000,
+                targetValue: 100000,
+              },
+            }
+          : line
+      ),
+    };
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: withGoal }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
+      })
+    );
+
+    // The fill is a percentage of the track it sits in, so it has to hold at
+    // every width, not only the one it was built at.
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.waitForSelector('.home-hero-goal', { timeout: 20000 });
+      const measured = await page.evaluate(() => {
+        const track = document.querySelector('.home-hero-goal-bar') as HTMLElement;
+        const fill = document.querySelector('.home-hero-goal-fill') as HTMLElement;
+        return {
+          trackWidth: track.getBoundingClientRect().width,
+          fillWidth: fill.getBoundingClientRect().width,
+        };
+      });
+      const ratio = (measured.fillWidth / measured.trackWidth) * 100;
+      expect(measured.trackWidth).toBeGreaterThan(100);
+      expect(Math.abs(ratio - 62)).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('a line with no goal shows no goal tier', async ({ page }) => {
     await mockUser(page);
     await page.route('**/api/home/receipt', (route) =>

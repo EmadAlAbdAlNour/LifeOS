@@ -286,7 +286,9 @@
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-receipt-rule);
-  background-color: var(--color-receipt-paper-edge);
+  /* Quiet on purpose: closing the day is a door out, not the next thing to do.
+     The accent fill belongs to the one action on the screen. */
+  background-color: transparent;
   color: var(--color-receipt-ground-text);
   cursor: pointer;
   transition: border-color var(--motion-duration-fast) var(--motion-ease-out);
@@ -302,8 +304,8 @@
 }
 
 .receipt-stamp-button-label {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .receipt-stamp-button-hint {
