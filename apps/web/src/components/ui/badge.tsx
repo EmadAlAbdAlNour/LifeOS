@@ -85,6 +85,9 @@ export function Badge({ variant = 'neutral', size = 'md', style, children, class
         ...style,
       }}
       className={`lifeos-badge ${className}`}
+      // The variant is on the DOM so the paper styles can keep a filled
+      // primary pill filled: its ink is dark and needs its own background.
+      data-variant={variant}
       {...props}
     >
       {children}

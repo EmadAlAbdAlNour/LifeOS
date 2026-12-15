@@ -20,8 +20,13 @@
 
 .receipt-page-inner {
   width: 100%;
-  max-width: 720px;
+  max-width: 1200px;
   margin: 0 auto;
+}
+
+/* The receipt itself stays a narrow slip; the other screens use the width. */
+.receipt-page-inner--narrow {
+  max-width: 720px;
 }
 
 /* ---------- Header ---------- */
@@ -1075,4 +1080,42 @@
   color: var(--color-receipt-ground-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Filter bar ---------- */
+
+/* The filter bar is one ruled band across the page, not a boxed card: a heavy
+   rule at its head and a dashed rule beneath, with the fields laid in a row. */
+.filter-row {
+  border-radius: 0;
+  border-top: 2px solid var(--color-receipt-rule);
+  border-bottom: 1px dashed var(--color-receipt-rule-dashed);
+  box-shadow: none;
+}
+
+/* ---------- Pills and measures on paper ---------- */
+
+/* A status pill is a stamp on the slip: an outline, not a filled chip. Each
+   variant keeps its own ink colour; only the fill and the corners change. */
+.receipt-page .lifeos-badge:not([data-variant='primary']) {
+  background-color: transparent !important;
+  border-style: dashed !important;
+  border-radius: var(--radius-xs) !important;
+  letter-spacing: 0.04em;
+}
+
+/* A progress measure is a ruled bar, square at both ends. */
+.receipt-page [role='progressbar'] {
+  border-radius: 0 !important;
+  background-color: var(--color-receipt-rule-dashed) !important;
+}
+
+.receipt-page [role='progressbar'] > div {
+  border-radius: 0 !important;
+}
+
+/* Tiles inside a slip are ruled boxes rather than raised panels. */
+.receipt-page .lifeos-card div[style*='--color-bg-elevated']:not([role='progressbar']) {
+  background-color: transparent !important;
+  border: 1px dashed var(--color-receipt-rule-dashed);
 }

@@ -59,6 +59,7 @@ export default function DashboardLayout({
     <div
       style={{
         display: 'flex',
+        flexDirection: 'column',
         minHeight: '100vh',
         backgroundColor: 'var(--color-bg-canvas)',
       }}
@@ -87,24 +88,27 @@ export default function DashboardLayout({
         {t('common.skipToContent')}
       </a>
 
-      {/* Responsive Sidebar */}
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      {/* One frame: the header spans the width, the sidebar sits under it. */}
+      <Topbar
+        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+        userEmail={user?.email}
+        onLogout={logout}
+      />
 
-      {/* Main Content Area */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          flex: 1,
-          minWidth: 0,
-          overflow: 'hidden',
-        }}
-      >
-        <Topbar
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          userEmail={user?.email}
-          onLogout={logout}
-        />
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        {/* Responsive Sidebar */}
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+        {/* Main Content Area */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            flex: 1,
+            minWidth: 0,
+            overflow: 'hidden',
+          }}
+        >
         <main
           id="main-content"
           tabIndex={-1}
@@ -125,6 +129,7 @@ export default function DashboardLayout({
             {children}
           </div>
         </main>
+      </div>
       </div>
     </div>
   );

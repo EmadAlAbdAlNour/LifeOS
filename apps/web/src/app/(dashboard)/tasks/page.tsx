@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth/auth-context';
+import { getLocalDateString } from '@/lib/timezone';
 import type {
   TaskDto,
   TaskPriority,
@@ -341,14 +342,15 @@ export default function TasksPage() {
       </div>
 
       {/* Filters Bar */}
-      <Card>
+      <Card className="filter-row">
         <CardContent
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             gap: 'var(--space-4)',
             alignItems: 'center',
-            padding: 'var(--space-4)',
+            // One ruled band, so the fields sit on the rule, not in a box.
+            padding: 'var(--space-3) 0',
           }}
         >
           <div style={{ flex: 1, minWidth: '200px' }}>
@@ -427,7 +429,9 @@ export default function TasksPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {filteredTasks.map((task) => {
             const isDone = task.status === 'DONE';
-            const todayStr = '9999-99-99'; // Safe fallback string
+            // "Today" is the user's own calendar day, not the server's: a task
+            // due today is not late, and one due yesterday is.
+            const todayStr = getLocalDateString(userTimezone);
             const isOverdue =
               task.dueDate &&
               task.dueDate.split('T')[0] < todayStr &&
@@ -438,8 +442,9 @@ export default function TasksPage() {
               <Card
                 key={task.id}
                 style={{
+                  // A slip is paper: no colour on its edge. Priority lives in
+                  // its badge and an overdue date already prints in red ink.
                   opacity: isDone ? 0.7 : 1,
-                  borderInlineStart: isOverdue ? '4px solid var(--color-status-danger)' : undefined,
                 }}
               >
                 <div

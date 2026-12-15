@@ -260,7 +260,8 @@ export default function HabitsPage() {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+    <div className="receipt-page">
+      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Permanent Bilingual Medical Disclaimer Banner (FR-HABIT-015) */}
       <div
         role="region"
@@ -323,12 +324,12 @@ export default function HabitsPage() {
       </div>
 
       {/* Filter Tabs */}
-      <Card>
+      <Card className="filter-row">
         <CardContent
           style={{
             display: 'flex',
             gap: 'var(--space-2)',
-            padding: 'var(--space-3)',
+            padding: 'var(--space-3) 0',
             flexWrap: 'wrap',
           }}
         >
@@ -723,6 +724,7 @@ export default function HabitsPage() {
           </Button>
         </div>
       </Dialog>
+      </div>
     </div>
   );
 }

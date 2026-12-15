@@ -145,7 +145,7 @@ export default function HomeReceiptPage() {
   if (isLoading) {
     return (
       <div className="receipt-page">
-        <div className="receipt-page-inner">
+        <div className="receipt-page-inner receipt-page-inner--narrow">
           <div className="review-skeleton" />
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function HomeReceiptPage() {
   if (error || !receipt) {
     return (
       <div className="receipt-page">
-        <div className="receipt-page-inner">
+        <div className="receipt-page-inner receipt-page-inner--narrow">
           <p className="review-empty">{error ?? t('common.error')}</p>
           <button type="button" className="receipt-primary-link" onClick={() => void load()}>
             {t('common.retry')}
@@ -173,7 +173,7 @@ export default function HomeReceiptPage() {
 
   return (
     <div className="receipt-page">
-      <div className="receipt-page-inner">
+      <div className="receipt-page-inner receipt-page-inner--narrow">
         <h1 className="sr-only">{t('receipt.title')}</h1>
         <div className="receipt-topline">
           <span>{formatDate(receipt.date, locale)}</span>
