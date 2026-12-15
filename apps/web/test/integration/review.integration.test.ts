@@ -211,6 +211,58 @@ describe('Day receipt service (real database)', () => {
     expect(reopened.closedAt).toBeNull();
   });
 
+  it("carries the goal through the project, falls back to the task's own goal, and stays empty otherwise", async () => {
+    const goal = await db.goal.create({
+      data: {
+        userId: USER_ID,
+        title: 'Ship H-Tech to 100k',
+        metricType: 'NUMERIC',
+        initialValue: 0,
+        currentValue: 62000,
+        targetValue: 100000,
+        status: 'ACTIVE',
+      },
+    });
+    const linked = await db.project.create({
+      data: { userId: USER_ID, name: 'H-Tech', status: 'ACTIVE', goalId: goal.id },
+    });
+    // Closed on 2026-12-20 local time, which is how a line lands on that day's
+    // receipt regardless of the stored due date.
+    const doneThatDay = new Date('2026-12-20T09:00:00.000Z');
+    const viaProject = await db.task.create({
+      data: { userId: USER_ID, projectId: linked.id, title: 'Write the V500PRO description', status: 'DONE', dueDate: doneThatDay, completedAt: doneThatDay },
+    });
+    const viaOwnGoal = await db.task.create({
+      data: { userId: USER_ID, goalId: goal.id, title: 'Direct goal task', status: 'DONE', dueDate: doneThatDay, completedAt: doneThatDay },
+    });
+    const withoutGoal = await db.task.create({
+      data: { userId: USER_ID, title: 'Loose task', status: 'DONE', dueDate: doneThatDay, completedAt: doneThatDay },
+    });
+
+    const receipt = await ReceiptService.getDayReceipt(USER_ID, {
+      date: '2026-12-20',
+      now: new Date('2026-12-20T10:00:00.000Z'),
+    });
+    const line = (id: string) => receipt.lines.find((candidate) => candidate.id === id);
+
+    // Through the project.
+    expect(line(viaProject.id)?.goal).toMatchObject({
+      id: goal.id,
+      title: 'Ship H-Tech to 100k',
+      progressPercentage: 62,
+      currentValue: 62000,
+      targetValue: 100000,
+    });
+    // No project, so the task's own goal is used.
+    expect(line(viaOwnGoal.id)?.goal?.id).toBe(goal.id);
+    // Neither relation: no goal, no tier.
+    expect(line(withoutGoal.id)?.goal).toBeNull();
+
+    await db.task.deleteMany({ where: { id: { in: [viaProject.id, viaOwnGoal.id, withoutGoal.id] } } });
+    await db.project.deleteMany({ where: { id: linked.id } });
+    await db.goal.deleteMany({ where: { id: goal.id } });
+  });
+
   it('rejects a malformed date instead of guessing', async () => {
     await expect(ReceiptService.getDayReceipt(USER_ID, { date: '15/12/2026' })).rejects.toThrow();
   });

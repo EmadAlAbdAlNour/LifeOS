@@ -1212,7 +1212,10 @@
 
 .home-hero-goal-fraction {
   font-size: var(--font-size-xs);
-  color: var(--color-receipt-ink-muted);
+  /* The name says where, the fraction says how far: it is data, so it carries
+     the ink colour while the name stays muted. */
+  color: var(--color-receipt-ink);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 

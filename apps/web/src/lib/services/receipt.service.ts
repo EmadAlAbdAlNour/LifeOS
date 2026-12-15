@@ -27,6 +27,34 @@ import {
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The goal a line serves, in the shape the hero prints. Null when there is none. */
+function toReceiptGoal(
+  goal:
+    | {
+        id: string;
+        title: string;
+        metricType: string;
+        initialValue: unknown;
+        currentValue: unknown;
+        targetValue: unknown;
+        milestones: { isCompleted: boolean }[];
+        tasks: { id: string; status: string }[];
+        projects: { tasks: { id: string; status: string }[] }[];
+      }
+    | null
+): { id: string; title: string; progressPercentage: number; currentValue: number | null; targetValue: number | null } | null {
+  if (!goal) return null;
+  const toNumber = (value: unknown): number | null =>
+    value !== null && value !== undefined ? Number(value) : null;
+  return {
+    id: goal.id,
+    title: goal.title,
+    progressPercentage: computeGoalProgress(goal),
+    currentValue: toNumber(goal.currentValue),
+    targetValue: toNumber(goal.targetValue),
+  };
+}
+
 async function loadTimeZone(userId: string): Promise<string> {
   const preferences = await db.userPreferences.findUnique({
     where: { userId },
@@ -68,8 +96,21 @@ export class ReceiptService {
           ],
         },
         include: {
-          // The goal comes through the task's project, and only through it: no
-          // project, no goal, no tier on the hero.
+          // The goal comes through the task's project first, and falls back to
+          // the task's own goal. No invented links: both relations are real.
+          goal: {
+            select: {
+              id: true,
+              title: true,
+              metricType: true,
+              initialValue: true,
+              currentValue: true,
+              targetValue: true,
+              milestones: { select: { isCompleted: true } },
+              tasks: { select: { id: true, status: true } },
+              projects: { select: { tasks: { select: { id: true, status: true } } } },
+            },
+          },
           project: {
             select: {
               id: true,
@@ -120,21 +161,7 @@ export class ReceiptService {
       priority: task.priority,
       projectId: task.projectId ?? null,
       projectName: task.project?.name ?? null,
-      goal: task.project?.goal
-        ? {
-            id: task.project.goal.id,
-            title: task.project.goal.title,
-            progressPercentage: computeGoalProgress(task.project.goal),
-            currentValue:
-              task.project.goal.currentValue !== null && task.project.goal.currentValue !== undefined
-                ? Number(task.project.goal.currentValue)
-                : null,
-            targetValue:
-              task.project.goal.targetValue !== null && task.project.goal.targetValue !== undefined
-                ? Number(task.project.goal.targetValue)
-                : null,
-          }
-        : null,
+      goal: toReceiptGoal(task.project?.goal ?? task.goal ?? null),
       dueDate: task.dueDate ? task.dueDate.toISOString().slice(0, 10) : null,
       dueTime: task.dueTime ?? null,
       completedAt: task.completedAt ? task.completedAt.toISOString() : null,
