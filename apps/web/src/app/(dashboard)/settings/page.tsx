@@ -136,7 +136,7 @@ export default function SettingsPage() {
         
         <div>
           <form onSubmit={handleSavePreferences} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <div className="settings-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+            <div className="settings-fields">
               <div>
                 <label style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', marginBottom: 'var(--space-1)', color: 'var(--color-text-secondary)' }}>
                   {t('auth.email')}
@@ -156,7 +156,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="settings-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+            <div className="settings-fields">
               <Select
                 id="pref-locale-select"
                 label={t('settings.language')}
@@ -181,7 +181,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            <div className="settings-grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-4)' }}>
+            <div className="settings-fields">
               <Select
                 id="pref-currency-select"
                 label={t('settings.defaultCurrency')}
@@ -199,9 +199,9 @@ export default function SettingsPage() {
                 value={String(prefWeekStart)}
                 onChange={(e) => setPrefWeekStart(Number(e.target.value) as WeekStartsOn)}
                 options={[
-                  { value: '0', label: 'Sunday' },
-                  { value: '1', label: 'Monday' },
-                  { value: '6', label: 'Saturday' },
+                  { value: '0', label: t('enums.weekday.sun') },
+                  { value: '1', label: t('enums.weekday.mon') },
+                  { value: '6', label: t('enums.weekday.sat') },
                 ]}
               />
 

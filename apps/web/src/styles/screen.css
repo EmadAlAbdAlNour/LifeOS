@@ -185,3 +185,17 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
+
+/* One column count for a whole form, so every field is the same width and the
+   rows line up down the page. */
+.settings-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .settings-fields {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
