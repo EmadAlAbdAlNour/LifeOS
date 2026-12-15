@@ -3,6 +3,7 @@
 import React from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
+import { useAuth } from '@/lib/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { Sun, Moon, Monitor, Menu, LogOut, Globe } from 'lucide-react';
 
@@ -15,15 +16,29 @@ interface TopbarProps {
 export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
   const { locale, setLocale, t } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const { updatePreferences } = useAuth();
+
+  // The header applies the change immediately and persists it, so it cannot
+  // disagree with Settings after a reload. A failed save leaves the session
+  // preference in place rather than snapping the UI back.
+  const persistPreferences = async (preferences: { locale?: 'en' | 'ar'; theme?: 'LIGHT' | 'DARK' | 'SYSTEM' }) => {
+    try {
+      await updatePreferences(preferences);
+    } catch {
+      // Keep the local preference for this session.
+    }
+  };
 
   const toggleLanguage = () => {
-    setLocale(locale === 'en' ? 'ar' : 'en');
+    const nextLocale = locale === 'en' ? 'ar' : 'en';
+    setLocale(nextLocale);
+    void persistPreferences({ locale: nextLocale });
   };
 
   const cycleTheme = () => {
-    if (theme === 'LIGHT') setTheme('DARK');
-    else if (theme === 'DARK') setTheme('SYSTEM');
-    else setTheme('LIGHT');
+    const nextTheme = theme === 'LIGHT' ? 'DARK' : theme === 'DARK' ? 'SYSTEM' : 'LIGHT';
+    setTheme(nextTheme);
+    void persistPreferences({ theme: nextTheme });
   };
 
   const themeLabel =

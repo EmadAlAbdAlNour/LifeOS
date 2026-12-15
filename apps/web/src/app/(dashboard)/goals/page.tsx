@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatDate } from '@/lib/i18n/format-date';
+import { enumLabel, GOAL_STATUS_KEYS, GOAL_VELOCITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import type { GoalDto, GoalStatus, GoalMetricType } from '@lifeos/contracts';
 import { calculateNumericGoalProgress } from '@lifeos/contracts';
@@ -18,7 +20,7 @@ import { useToast } from '@/components/ui/toast';
 import { Tag, Calendar } from 'lucide-react';
 
 export default function GoalsPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
   const [goals, setGoals] = useState<GoalDto[]>([]);
@@ -371,14 +373,14 @@ export default function GoalsPage() {
                     <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
                       {goal.velocityStatus && (
                         <Badge variant={velocityVariant} size="sm">
-                          {goal.velocityStatus}
+                          {enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}
                         </Badge>
                       )}
                       <Badge
                         variant={goal.status === 'ACTIVE' ? 'primary' : goal.status === 'COMPLETED' ? 'success' : 'neutral'}
                         size="sm"
                       >
-                        {goal.status}
+                        {enumLabel(t, goal.status, GOAL_STATUS_KEYS)}
                       </Badge>
                     </div>
                   </div>
@@ -420,7 +422,7 @@ export default function GoalsPage() {
                       {goal.targetDate && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <Calendar size={12} />
-                          <span>{new Date(goal.targetDate).toLocaleDateString()}</span>
+                          <span>{formatDate(goal.targetDate, locale)}</span>
                         </span>
                       )}
                     </div>

@@ -38,6 +38,8 @@ import {
   type ProjectQueryFilter,
   type ProjectMilestone,
   type CreateMilestoneInput,
+  type UpdateMilestoneInput,
+  type UpdateChecklistItemInput,
   type HabitWithScheduleDto,
   type CreateHabitDefinitionInput,
   type UpdateHabitDefinitionInput,
@@ -596,6 +598,13 @@ export class LifeOsApiClient {
     complete: async (id: string): Promise<{ completedTask: TaskDto; nextTask: TaskDto | null }> => {
       return this.post<{ completedTask: TaskDto; nextTask: TaskDto | null }>(`/api/tasks/${id}/complete`);
     },
+    updateChecklistItem: async (
+      taskId: string,
+      itemId: string,
+      input: UpdateChecklistItemInput
+    ): Promise<TaskDto> => {
+      return this.patch<TaskDto>(`/api/tasks/${taskId}/checklist/${itemId}`, input);
+    },
   };
 
   /**
@@ -619,6 +628,21 @@ export class LifeOsApiClient {
     },
     addMilestone: async (projectId: string, input: CreateMilestoneInput): Promise<ProjectMilestone> => {
       return this.post<ProjectMilestone>(`/api/projects/${projectId}/milestones`, input);
+    },
+    updateMilestone: async (
+      projectId: string,
+      milestoneId: string,
+      input: UpdateMilestoneInput
+    ): Promise<ProjectMilestone> => {
+      return this.patch<ProjectMilestone>(
+        `/api/projects/${projectId}/milestones/${milestoneId}`,
+        input
+      );
+    },
+    deleteMilestone: async (projectId: string, milestoneId: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(
+        `/api/projects/${projectId}/milestones/${milestoneId}`
+      );
     },
   };
 

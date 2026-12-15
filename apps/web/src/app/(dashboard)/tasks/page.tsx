@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatDate } from '@/lib/i18n/format-date';
+import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import { useAuth } from '@/lib/auth/auth-context';
 import type {
@@ -25,7 +27,7 @@ import { useToast } from '@/components/ui/toast';
 import { Check, Calendar, Repeat, CheckSquare, X } from 'lucide-react';
 
 export default function TasksPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { showToast } = useToast();
   const { user } = useAuth();
   // Due times are wall-clock in the user's own timezone, so the task carries
@@ -232,6 +234,25 @@ export default function TasksPage() {
     }
   };
 
+  // Ticking a subtask straight from the card, without opening Edit.
+  const handleToggleChecklistItem = async (
+    task: TaskDto,
+    item: { id: string; isCompleted: boolean }
+  ) => {
+    try {
+      await apiClient.tasks.updateChecklistItem(task.id, item.id, {
+        isCompleted: !item.isCompleted,
+      });
+      fetchTasks();
+    } catch (err: unknown) {
+      showToast({
+        type: 'error',
+        title: t('common.error'),
+        message: err instanceof Error ? err.message : undefined,
+      });
+    }
+  };
+
   const handleDeleteTask = async () => {
     if (!activeTask) return;
 
@@ -364,10 +385,10 @@ export default function TasksPage() {
               onChange={(e) => setPriorityFilter(e.target.value)}
               options={[
                 { value: 'ALL', label: t('tasks.allPriorities') },
-                { value: 'P1_URGENT', label: 'P1 - Urgent' },
-                { value: 'P2_HIGH', label: 'P2 - High' },
-                { value: 'P3_MEDIUM', label: 'P3 - Medium' },
-                { value: 'P4_LOW', label: 'P4 - Low' },
+                ...(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
+                  value,
+                  label: enumLabel(t, value, TASK_PRIORITY_KEYS),
+                })),
               ]}
             />
           </div>
@@ -460,6 +481,7 @@ export default function TasksPage() {
 
                     <div>
                       <div
+                        dir="auto"
                         style={{
                           fontWeight: 'var(--font-weight-medium)',
                           fontSize: 'var(--font-size-base)',
@@ -472,6 +494,7 @@ export default function TasksPage() {
 
                       {task.description && (
                         <div
+                          dir="auto"
                           style={{
                             fontSize: 'var(--font-size-xs)',
                             color: 'var(--color-text-secondary)',
@@ -501,7 +524,7 @@ export default function TasksPage() {
                           }
                           size="sm"
                         >
-                          {task.priority}
+                          {enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}
                         </Badge>
 
                         {task.dueDate && (
@@ -516,7 +539,7 @@ export default function TasksPage() {
                             }}
                           >
                             <Calendar size={12} />
-                            <span>{new Date(task.dueDate).toLocaleDateString()}</span>
+                            <span>{formatDate(task.dueDate, locale)}</span>
                           </span>
                         )}
 
@@ -524,24 +547,60 @@ export default function TasksPage() {
                           <Badge variant="info" size="sm">
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                               <Repeat size={11} />
-                              <span>{task.recurrenceRule.frequency}</span>
+                              <span>{enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}</span>
                             </span>
                           </Badge>
                         )}
 
                         {task.checklist && task.checklist.length > 0 && (
-                          <span
+                          <div
                             style={{
-                              fontSize: 'var(--font-size-xs)',
-                              color: 'var(--color-text-tertiary)',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 'var(--space-1)',
+                              width: '100%',
                             }}
                           >
-                            <CheckSquare size={12} />
-                            <span>{task.checklist.filter((i) => i.isCompleted).length}/{task.checklist.length}</span>
-                          </span>
+                            <span
+                              style={{
+                                fontSize: 'var(--font-size-xs)',
+                                color: 'var(--color-text-tertiary)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              <CheckSquare size={12} />
+                              <span>{task.checklist.filter((i) => i.isCompleted).length}/{task.checklist.length}</span>
+                            </span>
+                            {task.checklist.map((item) => (
+                              <label
+                                key={item.id}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 'var(--space-2)',
+                                  fontSize: 'var(--font-size-xs)',
+                                  color: 'var(--color-text-secondary)',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={item.isCompleted}
+                                  onChange={() => handleToggleChecklistItem(task, item)}
+                                  aria-label={item.title}
+                                />
+                                <span
+                                  style={{
+                                    textDecoration: item.isCompleted ? 'line-through' : 'none',
+                                  }}
+                                >
+                                  {item.title}
+                                </span>
+                              </label>
+                            ))}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -625,12 +684,10 @@ export default function TasksPage() {
               label={t('tasks.priority')}
               value={formPriority}
               onChange={(e) => setFormPriority(e.target.value as TaskPriority)}
-              options={[
-                { value: 'P1_URGENT', label: 'P1 - Urgent' },
-                { value: 'P2_HIGH', label: 'P2 - High' },
-                { value: 'P3_MEDIUM', label: 'P3 - Medium' },
-                { value: 'P4_LOW', label: 'P4 - Low' },
-              ]}
+              options={(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
+                value,
+                label: enumLabel(t, value, TASK_PRIORITY_KEYS),
+              }))}
             />
 
             <Input

@@ -55,7 +55,7 @@
     "title": "المظهر",
     "light": "فاتح",
     "dark": "داكن",
-    "system": "تلقائي (النظام)",
+    "system": "تلقائي",
     "mode": "المظهر"
   },
   "language": {
@@ -481,7 +481,9 @@
     "passwordRequired": "كلمة المرور مطلوبة",
     "passwordLengthError": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
     "passwordHint": "استخدم 8 أحرف على الأقل مع مزيج من الأحرف والأرقام والرموز",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "registerSuccessDesc": "حسابك جاهز. كل ما تضيفه يبقى خاصاً بك.",
+    "continueToDashboard": "المتابعة إلى لوحة التحكم"
   },
   "download": {
     "pageTitle": "تحميل لايف أو إس لأندرويد",
@@ -513,5 +515,56 @@
     "backHome": "العودة للرئيسية",
     "privacyGuaranteed": "خالٍ تماماً من التتبع والمراقبة. خصوصية 100%.",
     "upgradeNotice": "ملاحظة لمستخدمي الإصدار 23 أو أقدم: نظراً لأن إصدارات الإنتاج بدءاً من الإصدار 24 موقّعة بمفتاح الإصدار الدائم لـ Life OS، يتطلب نظام أندرويد إلغاء تثبيت أي إصدار تجريبي سابق قبل تثبيت هذا التحديث."
+  },
+  "enums": {
+    "taskPriority": {
+      "P1_URGENT": "عاجلة",
+      "P2_HIGH": "عالية",
+      "P3_MEDIUM": "متوسطة",
+      "P4_LOW": "منخفضة"
+    },
+    "taskStatus": {
+      "TODO": "قيد الانتظار",
+      "IN_PROGRESS": "قيد التنفيذ",
+      "BLOCKED": "معلقة",
+      "DONE": "منجزة",
+      "CANCELLED": "ملغاة"
+    },
+    "recurrence": {
+      "DAILY": "يومي",
+      "WEEKLY": "أسبوعي",
+      "MONTHLY": "شهري",
+      "YEARLY": "سنوي"
+    },
+    "projectStatus": {
+      "PLANNING": "قيد التخطيط",
+      "ACTIVE": "نشط",
+      "ON_HOLD": "معلق",
+      "COMPLETED": "مكتمل",
+      "ARCHIVED": "مؤرشف"
+    },
+    "goalStatus": {
+      "ACTIVE": "نشط",
+      "COMPLETED": "مكتمل",
+      "ARCHIVED": "مؤرشف"
+    },
+    "goalVelocity": {
+      "ON_TRACK": "على المسار",
+      "AT_RISK": "معرض للخطر",
+      "BEHIND": "متأخر",
+      "EXPIRED": "منتهي"
+    },
+    "habitFrequency": {
+      "DAILY": "يومي",
+      "SPECIFIC_DAYS": "أيام محددة",
+      "TARGET_COUNT_PER_WEEK": "هدف أسبوعي"
+    },
+    "timeOfDay": {
+      "ANY_TIME": "أي وقت",
+      "MORNING": "صباحاً",
+      "AFTERNOON": "بعد الظهر",
+      "EVENING": "مساءً",
+      "NIGHT": "ليلاً"
+    }
   }
 }

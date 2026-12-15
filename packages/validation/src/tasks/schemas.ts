@@ -91,6 +91,14 @@ export const updateTaskSchema = z
   })
   .strip();
 
+export const updateChecklistItemSchema = z
+  .object({
+    title: z.string().trim().min(1, { message: 'VALIDATION_TITLE_REQUIRED' }).max(255).optional(),
+    isCompleted: z.boolean().optional(),
+    order: z.coerce.number().int().min(0).optional(),
+  })
+  .strip();
+
 export const taskQueryFilterSchema = paginationParamsSchema
   .extend({
     status: z.union([taskStatusSchema, z.array(taskStatusSchema)]).optional(),

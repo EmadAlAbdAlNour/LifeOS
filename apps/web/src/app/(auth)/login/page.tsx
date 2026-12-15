@@ -2,7 +2,7 @@
 
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useToast } from '@/components/ui/toast';
@@ -14,15 +14,18 @@ function LoginFormContent() {
   const { t } = useTranslation();
   const { user, isLoading, login } = useAuth();
   const { showToast } = useToast();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get('from') || '/';
 
+  // Navigating with the client router after sign-in landed back on /login:
+  // the router cache still held the pre-auth redirect it had prefetched for
+  // the target route, so the push was answered from cache instead of the
+  // server. A document load goes through the proxy with the new cookie.
   React.useEffect(() => {
     if (!isLoading && user) {
-      router.replace(redirectTo);
+      window.location.replace(redirectTo);
     }
-  }, [isLoading, user, router, redirectTo]);
+  }, [isLoading, user, redirectTo]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,7 +58,7 @@ function LoginFormContent() {
         type: 'success',
         title: t('auth.loginSuccess'),
       });
-      router.push(redirectTo);
+      // Navigation happens once, in the effect above, when `user` is set.
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t('auth.loginFailed');
       setGeneralError(msg);

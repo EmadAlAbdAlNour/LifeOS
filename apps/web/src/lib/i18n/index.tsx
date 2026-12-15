@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 import enDict from '../../locales/en.json';
 import arDict from '../../locales/ar.json';
 
@@ -67,9 +67,12 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
     }
   }, [locale, isRtl]);
 
-  const setLocale = (newLocale: SupportedLocale) => {
+  // Stable identity: consumers sync preferences from this in effects, and a
+  // new function on every render made those effects re-run and undo the
+  // header's language switch.
+  const setLocale = useCallback((newLocale: SupportedLocale) => {
     setLocaleState(newLocale);
-  };
+  }, []);
 
   const t = useMemo(() => {
     return (path: string, params?: Record<string, string | number>): string => {

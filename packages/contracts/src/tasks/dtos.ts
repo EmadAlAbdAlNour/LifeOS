@@ -12,6 +12,12 @@ export interface ChecklistItemInput {
   readonly order?: number;
 }
 
+export interface UpdateChecklistItemInput {
+  readonly title?: string;
+  readonly isCompleted?: boolean;
+  readonly order?: number;
+}
+
 export interface TaskRecurrenceRuleInput {
   readonly frequency: RecurrenceFrequency;
   readonly interval?: number;

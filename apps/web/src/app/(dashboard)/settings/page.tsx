@@ -253,7 +253,7 @@ export default function SettingsPage() {
 
           <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
             <Button variant="secondary" onClick={handleExportData} isLoading={isExporting}>
-              ⬇ {t('settings.exportData')} (JSON)
+              ⬇ {t('settings.exportData')}
             </Button>
           </div>
         </CardContent>

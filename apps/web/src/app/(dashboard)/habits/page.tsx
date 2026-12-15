@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { enumLabel, HABIT_FREQUENCY_KEYS, TIME_OF_DAY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import type {
   HabitWithScheduleDto,
@@ -394,7 +395,10 @@ export default function HabitsPage() {
                       <CardTitle>{habit.title}</CardTitle>
                       {habit.schedule && (
                         <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)' }}>
-                          ⏰ {habit.schedule.frequency} ({habit.schedule.preferredTimeOfDay})
+                          ⏰ {enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}
+                          {habit.schedule.preferredTimeOfDay
+                            ? ` (${enumLabel(t, habit.schedule.preferredTimeOfDay, TIME_OF_DAY_KEYS)})`
+                            : ''}
                         </div>
                       )}
                     </div>

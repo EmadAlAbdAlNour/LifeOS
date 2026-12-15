@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useSyncExternalStore, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, ReactNode } from 'react';
 
 export type ThemePreference = 'LIGHT' | 'DARK' | 'SYSTEM';
 export type ResolvedTheme = 'LIGHT' | 'DARK';
@@ -70,9 +70,11 @@ export function ThemeProvider({ children, initialTheme = 'SYSTEM' }: ThemeProvid
     }
   }, [theme]);
 
-  const setTheme = (newTheme: ThemePreference) => {
+  // Stable identity for the same reason as setLocale: an unstable setter
+  // re-triggered the auth provider's preference sync and reverted the switch.
+  const setTheme = useCallback((newTheme: ThemePreference) => {
     setThemeState(newTheme);
-  };
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>

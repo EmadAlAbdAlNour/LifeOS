@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatDate } from '@/lib/i18n/format-date';
 import { apiClient } from '@/lib/api';
 import type { DailyPlanningSnapshotDto, TaskDto, HabitWithScheduleDto, TaskPriority } from '@lifeos/contracts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -371,7 +372,7 @@ export default function HomeDashboardPage() {
                     {task.title}
                   </div>
                   <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-status-danger)' }}>
-                    {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : ''}
+                    {task.dueDate ? formatDate(task.dueDate, locale) : ''}
                   </div>
                 </div>
                 <Button variant="secondary" size="sm" onClick={() => handleCompleteTask(task.id)}>
@@ -517,7 +518,7 @@ export default function HomeDashboardPage() {
                     </span>
                   </div>
                   <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                    {new Date(item.dueDate).toLocaleDateString()}
+                    {formatDate(item.dueDate, locale)}
                   </span>
                 </div>
               ))}

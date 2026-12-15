@@ -7,6 +7,7 @@ import { USER_A, USER_B, createAuthenticatedRequest } from '../helpers/test-auth
 import { GET as getProjects, POST as postProjects } from '../../src/app/api/projects/route';
 import { GET as getProject, DELETE as deleteProject } from '../../src/app/api/projects/[id]/route';
 import { POST as postMilestone } from '../../src/app/api/projects/[id]/milestones/route';
+import { PATCH as patchMilestone } from '../../src/app/api/projects/[id]/milestones/[milestoneId]/route';
 
 vi.mock('@lifeos/database', () => {
   return {
@@ -38,6 +39,7 @@ vi.mock('@lifeos/database', () => {
 describe('Projects API Routes & Dynamic Progress', () => {
   const projectId = 'b2222222-2222-4222-8222-222222222222';
   const goalId = 'c3333333-3333-4333-8333-333333333333';
+  const milestoneId = 'd4444444-4444-4444-8444-444444444444';
 
   const mockDbProject = {
     id: projectId,
@@ -81,6 +83,43 @@ describe('Projects API Routes & Dynamic Progress', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  describe('Milestone completion (FR-PROJ-005)', () => {
+    it('marks a milestone complete so the counter can move', async () => {
+      vi.mocked(db.project.findFirst).mockResolvedValueOnce(mockDbProject as never);
+      vi.mocked(db.projectMilestone.findFirst).mockResolvedValueOnce({
+        id: milestoneId,
+        projectId,
+        title: 'Ship beta',
+        targetDate: null,
+        isCompleted: false,
+        order: 0,
+      } as never);
+      vi.mocked(db.projectMilestone.update).mockResolvedValueOnce({
+        id: milestoneId,
+        projectId,
+        title: 'Ship beta',
+        targetDate: null,
+        isCompleted: true,
+        order: 0,
+        createdAt: new Date('2026-10-01T00:00:00.000Z'),
+        updatedAt: new Date('2026-10-02T00:00:00.000Z'),
+      } as never);
+
+      const req = await createAuthenticatedRequest(
+        `http://localhost:3000/api/projects/${projectId}/milestones/${milestoneId}`,
+        USER_A,
+        { method: 'PATCH', body: JSON.stringify({ isCompleted: true }) }
+      );
+      const res = await patchMilestone(req, {
+        params: Promise.resolve({ id: projectId, milestoneId }),
+      });
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.data.isCompleted).toBe(true);
+    });
   });
 
   describe('GET /api/projects & Dynamic Progress', () => {

@@ -3,7 +3,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { apiClient } from '@/lib/api';
-import type { ProjectDto, ProjectStatus, GoalDto } from '@lifeos/contracts';
+import type { ProjectDto, ProjectMilestone, ProjectStatus, GoalDto } from '@lifeos/contracts';
+import { formatDate } from '@/lib/i18n/format-date';
+import { enumLabel, PROJECT_STATUS_KEYS } from '@/lib/i18n/enums';
 import { calculateProjectProgress } from '@lifeos/contracts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,7 +20,7 @@ import { useToast } from '@/components/ui/toast';
 import { Calendar, CheckSquare, Flag } from 'lucide-react';
 
 export default function ProjectsPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
   const [projects, setProjects] = useState<ProjectDto[]>([]);
@@ -156,6 +158,22 @@ export default function ProjectsPage() {
     }
   };
 
+  // Milestones had no control at all, so the counter could never move.
+  const handleToggleMilestone = async (projectId: string, milestone: ProjectMilestone) => {
+    try {
+      await apiClient.projects.updateMilestone(projectId, milestone.id, {
+        isCompleted: !milestone.isCompleted,
+      });
+      fetchProjects();
+    } catch (err: unknown) {
+      showToast({
+        type: 'error',
+        title: t('common.error'),
+        message: err instanceof Error ? err.message : undefined,
+      });
+    }
+  };
+
   const handleAddMilestone = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeProject || !milestoneTitle.trim()) return;
@@ -258,11 +276,10 @@ export default function ProjectsPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[
                 { value: 'ALL', label: t('projects.allStatuses') },
-                { value: 'PLANNING', label: 'Planning' },
-                { value: 'ACTIVE', label: 'Active' },
-                { value: 'ON_HOLD', label: 'On Hold' },
-                { value: 'COMPLETED', label: 'Completed' },
-                { value: 'ARCHIVED', label: 'Archived' },
+                ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
+                  value,
+                  label: enumLabel(t, value, PROJECT_STATUS_KEYS),
+                })),
               ]}
             />
           </div>
@@ -315,7 +332,7 @@ export default function ProjectsPage() {
                       {project.targetDate && (
                         <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Calendar size={12} />
-                          <span>{new Date(project.targetDate).toLocaleDateString()}</span>
+                          <span>{formatDate(project.targetDate, locale)}</span>
                         </div>
                       )}
                     </div>
@@ -329,14 +346,17 @@ export default function ProjectsPage() {
                       }
                       size="sm"
                     >
-                      {project.status}
+                      {enumLabel(t, project.status, PROJECT_STATUS_KEYS)}
                     </Badge>
                   </div>
                 </CardHeader>
 
                 <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
                   {project.description && (
-                    <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
+                    <p
+                      dir="auto"
+                      style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}
+                    >
                       {project.description}
                     </p>
                   )}
@@ -390,12 +410,27 @@ export default function ProjectsPage() {
                               borderRadius: 'var(--radius-sm)',
                             }}
                           >
-                            <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
-                              {m.title}
-                            </span>
+                            <label
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 'var(--space-2)',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={m.isCompleted}
+                                onChange={() => handleToggleMilestone(project.id, m)}
+                                aria-label={m.title}
+                              />
+                              <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
+                                {m.title}
+                              </span>
+                            </label>
                             {m.targetDate && (
                               <span style={{ color: 'var(--color-text-tertiary)' }}>
-                                {new Date(m.targetDate).toLocaleDateString()}
+                                {formatDate(m.targetDate, locale)}
                               </span>
                             )}
                           </div>
@@ -496,13 +531,9 @@ export default function ProjectsPage() {
               label={t('projects.status')}
               value={projectStatus}
               onChange={(e) => setProjectStatus(e.target.value as ProjectStatus)}
-              options={[
-                { value: 'PLANNING', label: 'Planning' },
-                { value: 'ACTIVE', label: 'Active' },
-                { value: 'ON_HOLD', label: 'On Hold' },
-                { value: 'COMPLETED', label: 'Completed' },
-                { value: 'ARCHIVED', label: 'Archived' },
-              ]}
+              options={(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map(
+                (value) => ({ value, label: enumLabel(t, value, PROJECT_STATUS_KEYS) })
+              )}
             />
 
             <Input

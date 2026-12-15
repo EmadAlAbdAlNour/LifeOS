@@ -7,6 +7,8 @@ import { USER_A, USER_B, createAuthenticatedRequest } from '../helpers/test-auth
 import { GET as getTasks, POST as postTasks } from '../../src/app/api/tasks/route';
 import { GET as getTask, DELETE as deleteTask } from '../../src/app/api/tasks/[id]/route';
 import { POST as completeTask } from '../../src/app/api/tasks/[id]/complete/route';
+import { PATCH as patchTask } from '../../src/app/api/tasks/[id]/route';
+import { PATCH as patchChecklistItem } from '../../src/app/api/tasks/[id]/checklist/[itemId]/route';
 
 vi.mock('@lifeos/database', () => {
   return {
@@ -18,11 +20,19 @@ vi.mock('@lifeos/database', () => {
         findMany: vi.fn(),
         findFirst: vi.fn(),
         findUnique: vi.fn(),
+        findUniqueOrThrow: vi.fn(),
         create: vi.fn(),
         update: vi.fn(),
         delete: vi.fn(),
         count: vi.fn(),
       },
+      checklistItem: {
+        findFirst: vi.fn(),
+        create: vi.fn(),
+        update: vi.fn(),
+        deleteMany: vi.fn(),
+      },
+      $transaction: vi.fn(),
       project: {
         findFirst: vi.fn(),
       },
@@ -41,6 +51,8 @@ describe('Tasks API Routes & Cross-User Security', () => {
   const projectId = 'b2222222-2222-4222-8222-222222222222';
   const goalId = 'c3333333-3333-4333-8333-333333333333';
   const parentTaskId = 'd4444444-4444-4444-8444-444444444444';
+
+  const checklistItemId = 'a9999999-9999-4999-8999-999999999999';
 
   const mockDbTask = {
     id: taskId,
@@ -61,12 +73,104 @@ describe('Tasks API Routes & Cross-User Security', () => {
     createdAt: new Date('2026-10-29T00:00:00.000Z'),
     updatedAt: new Date('2026-10-29T00:00:00.000Z'),
     checklist: [
-      { id: 'item-1', title: 'Verify tests', isCompleted: false, order: 0 },
+      { id: checklistItemId, title: 'Verify tests', isCompleted: false, order: 0 },
     ],
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
+    // updateTask reconciles checklist rows inside a transaction.
+    vi.mocked(db.$transaction).mockImplementation(((
+      cb: (client: unknown) => Promise<unknown>
+    ) => cb(db)) as never);
+  });
+
+  describe('Checklist persistence (FR-TASK-004)', () => {
+    it('persists a ticked subtask on PATCH /api/tasks/[id]', async () => {
+      vi.mocked(db.task.findFirst).mockResolvedValueOnce(mockDbTask as never);
+      vi.mocked(db.task.update).mockResolvedValueOnce(mockDbTask as never);
+      vi.mocked(db.task.findUniqueOrThrow).mockResolvedValueOnce({
+        ...mockDbTask,
+        checklist: [{ id: checklistItemId, title: 'Verify tests', isCompleted: true, order: 0 }],
+      } as never);
+
+      const req = await createAuthenticatedRequest(`http://localhost:3000/api/tasks/${taskId}`, USER_A, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          checklist: [{ id: checklistItemId, title: 'Verify tests', isCompleted: true, order: 0 }],
+        }),
+      });
+      const res = await patchTask(req, { params: Promise.resolve({ id: taskId }) });
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(vi.mocked(db.checklistItem.update)).toHaveBeenCalledTimes(1);
+      const updateArgs = vi.mocked(db.checklistItem.update).mock.calls[0][0] as {
+        where: { id: string };
+        data: { isCompleted: boolean };
+      };
+      expect(updateArgs.where.id).toBe(checklistItemId);
+      expect(updateArgs.data.isCompleted).toBe(true);
+      expect(json.data.checklist[0].isCompleted).toBe(true);
+    });
+
+    it('creates new subtasks and drops removed ones on save', async () => {
+      vi.mocked(db.task.findFirst).mockResolvedValueOnce(mockDbTask as never);
+      vi.mocked(db.task.update).mockResolvedValueOnce(mockDbTask as never);
+      vi.mocked(db.checklistItem.create).mockResolvedValueOnce({ id: 'item-2' } as never);
+      vi.mocked(db.task.findUniqueOrThrow).mockResolvedValueOnce({
+        ...mockDbTask,
+        checklist: [{ id: 'item-2', title: 'Ship it', isCompleted: false, order: 0 }],
+      } as never);
+
+      const req = await createAuthenticatedRequest(`http://localhost:3000/api/tasks/${taskId}`, USER_A, {
+        method: 'PATCH',
+        body: JSON.stringify({ checklist: [{ title: 'Ship it', isCompleted: false }] }),
+      });
+      const res = await patchTask(req, { params: Promise.resolve({ id: taskId }) });
+
+      expect(res.status).toBe(200);
+      expect(vi.mocked(db.checklistItem.create)).toHaveBeenCalledTimes(1);
+      // The old item-1 was not in the payload, so it is deleted.
+      const deleteArgs = vi.mocked(db.checklistItem.deleteMany).mock.calls[0][0] as {
+        where: { id: { in: string[] } };
+      };
+      expect(deleteArgs.where.id.in).toEqual([checklistItemId]);
+    });
+
+    it('toggles a single subtask from the task card', async () => {
+      vi.mocked(db.task.findFirst)
+        .mockResolvedValueOnce({ id: taskId } as never) // ownership check
+        .mockResolvedValueOnce({
+          ...mockDbTask,
+          checklist: [{ id: checklistItemId, title: 'Verify tests', isCompleted: true, order: 0 }],
+        } as never); // getTask read back
+      vi.mocked(db.checklistItem.findFirst).mockResolvedValueOnce({
+        id: checklistItemId,
+        taskId,
+        title: 'Verify tests',
+        isCompleted: false,
+        order: 0,
+      } as never);
+      vi.mocked(db.checklistItem.update).mockResolvedValueOnce({} as never);
+
+      const req = await createAuthenticatedRequest(
+        `http://localhost:3000/api/tasks/${taskId}/checklist/${checklistItemId}`,
+        USER_A,
+        { method: 'PATCH', body: JSON.stringify({ isCompleted: true }) }
+      );
+      const res = await patchChecklistItem(req, {
+        params: Promise.resolve({ id: taskId, itemId: checklistItemId }),
+      });
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      const updateArgs = vi.mocked(db.checklistItem.update).mock.calls[0][0] as {
+        data: { isCompleted: boolean };
+      };
+      expect(updateArgs.data.isCompleted).toBe(true);
+      expect(json.data.checklist[0].isCompleted).toBe(true);
+    });
   });
 
   describe('GET /api/tasks & /api/tasks/[id]', () => {

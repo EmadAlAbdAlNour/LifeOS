@@ -5,7 +5,6 @@ import type { UserDto, LoginInput, RegisterInput, UpdateUserPreferencesInput } f
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
-import { useRouter } from 'next/navigation';
 
 interface AuthContextValue {
   user: UserDto | null;
@@ -22,7 +21,6 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
   const { setLocale } = useTranslation();
   const { setTheme } = useTheme();
 
@@ -103,9 +101,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Continue to clear local state even if server logout errored
     } finally {
       setUser(null);
-      router.push('/login');
+      // A document load, so the router cache cannot serve an authenticated
+      // page from before the logout.
+      if (typeof window !== 'undefined') {
+        window.location.assign('/login');
+      }
     }
-  }, [router]);
+  }, []);
 
   const updatePreferences = useCallback(
     async (prefs: UpdateUserPreferencesInput): Promise<UserDto> => {

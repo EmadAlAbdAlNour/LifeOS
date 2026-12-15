@@ -481,7 +481,9 @@
     "passwordRequired": "Password is required",
     "passwordLengthError": "Password must be at least 8 characters",
     "passwordHint": "Use at least 8 characters with a mix of letters, numbers, and symbols",
-    "logout": "Log Out"
+    "logout": "Log Out",
+    "registerSuccessDesc": "Your account is ready. Everything you add stays private to you.",
+    "continueToDashboard": "Continue to dashboard"
   },
   "download": {
     "pageTitle": "Download Life OS for Android",
@@ -513,5 +515,56 @@
     "backHome": "Back to Home",
     "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private.",
     "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update."
+  },
+  "enums": {
+    "taskPriority": {
+      "P1_URGENT": "Urgent",
+      "P2_HIGH": "High",
+      "P3_MEDIUM": "Medium",
+      "P4_LOW": "Low"
+    },
+    "taskStatus": {
+      "TODO": "To do",
+      "IN_PROGRESS": "In progress",
+      "BLOCKED": "Blocked",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "recurrence": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "YEARLY": "Yearly"
+    },
+    "projectStatus": {
+      "PLANNING": "Planning",
+      "ACTIVE": "Active",
+      "ON_HOLD": "On hold",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "goalStatus": {
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "goalVelocity": {
+      "ON_TRACK": "On track",
+      "AT_RISK": "At risk",
+      "BEHIND": "Behind",
+      "EXPIRED": "Expired"
+    },
+    "habitFrequency": {
+      "DAILY": "Daily",
+      "SPECIFIC_DAYS": "Specific days",
+      "TARGET_COUNT_PER_WEEK": "Weekly target"
+    },
+    "timeOfDay": {
+      "ANY_TIME": "Any time",
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening",
+      "NIGHT": "Night"
+    }
   }
 }

@@ -9,6 +9,7 @@ import {
   type TaskRecurrenceRule,
   type TaskStatus,
   type UpdateTaskInput,
+  type UpdateChecklistItemInput,
 } from '@lifeos/contracts';
 import { db, Prisma, type Task, type ChecklistItem } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
@@ -209,9 +210,7 @@ export class TasksService {
       }
     }
 
-    const updated = await db.task.update({
-      where: { id },
-      data: {
+    const taskData = {
         ...(input.title !== undefined && { title: input.title }),
         ...(input.description !== undefined && { description: input.description }),
         ...(input.priority !== undefined && { priority: input.priority }),
@@ -227,13 +226,86 @@ export class TasksService {
             : Prisma.JsonNull,
         }),
         ...(input.isPinnedForToday !== undefined && { isPinnedForToday: input.isPinnedForToday }),
-      },
-      include: {
-        checklist: { orderBy: { order: 'asc' } },
-      },
+    };
+
+    // Checklist edits used to be silently dropped: only createTask ever wrote
+    // checklist rows. Reconcile the submitted list inside one transaction so a
+    // ticked subtask survives the save and removed rows disappear.
+    const updated = await db.$transaction(async (tx) => {
+      await tx.task.update({ where: { id }, data: taskData });
+
+      if (input.checklist !== undefined) {
+        const existingIds = new Set(existing.checklist.map((item) => item.id));
+        const keptIds: string[] = [];
+
+        for (const [index, item] of input.checklist.entries()) {
+          const order = item.order ?? index;
+          if (item.id && existingIds.has(item.id)) {
+            await tx.checklistItem.update({
+              where: { id: item.id },
+              data: {
+                title: item.title,
+                isCompleted: item.isCompleted ?? false,
+                order,
+              },
+            });
+            keptIds.push(item.id);
+          } else {
+            const created = await tx.checklistItem.create({
+              data: {
+                taskId: id,
+                title: item.title,
+                isCompleted: item.isCompleted ?? false,
+                order,
+              },
+            });
+            keptIds.push(created.id);
+          }
+        }
+
+        const removedIds = existing.checklist
+          .map((item) => item.id)
+          .filter((itemId) => !keptIds.includes(itemId));
+        if (removedIds.length > 0) {
+          await tx.checklistItem.deleteMany({ where: { id: { in: removedIds }, taskId: id } });
+        }
+      }
+
+      return tx.task.findUniqueOrThrow({
+        where: { id },
+        include: { checklist: { orderBy: { order: 'asc' } } },
+      });
     });
 
     return serializeTask(updated);
+  }
+
+  static async updateChecklistItem(
+    userId: string,
+    taskId: string,
+    itemId: string,
+    input: UpdateChecklistItemInput
+  ): Promise<TaskDto> {
+    const task = await db.task.findFirst({ where: { id: taskId, userId }, select: { id: true } });
+    if (!task) {
+      throw ServiceError.notFound('Task not found');
+    }
+
+    const item = await db.checklistItem.findFirst({ where: { id: itemId, taskId } });
+    if (!item) {
+      throw ServiceError.notFound('Checklist item not found');
+    }
+
+    await db.checklistItem.update({
+      where: { id: itemId },
+      data: {
+        ...(input.title !== undefined && { title: input.title }),
+        ...(input.isCompleted !== undefined && { isCompleted: input.isCompleted }),
+        ...(input.order !== undefined && { order: input.order }),
+      },
+    });
+
+    return this.getTask(userId, taskId);
   }
 
   static async deleteTask(userId: string, id: string): Promise<void> {

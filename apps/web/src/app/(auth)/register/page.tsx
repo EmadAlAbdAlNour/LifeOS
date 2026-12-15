@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useToast } from '@/components/ui/toast';
@@ -12,15 +11,8 @@ import { Button } from '@/components/ui/button';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
-  const { user, isLoading, register } = useAuth();
+  const { register } = useAuth();
   const { showToast } = useToast();
-  const router = useRouter();
-
-  React.useEffect(() => {
-    if (!isLoading && user) {
-      router.replace('/');
-    }
-  }, [isLoading, user, router]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -29,6 +21,7 @@ export default function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRegistered, setIsRegistered] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +57,10 @@ export default function RegisterPage() {
         type: 'success',
         title: t('auth.registerSuccess'),
       });
-      router.push('/');
+      // Show the confirmation instead of dropping the user straight into the
+      // app; the dashboard button below is a document load, so the proxy sees
+      // the new session cookie.
+      setIsRegistered(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t('auth.registerFailed');
       setGeneralError(msg);
@@ -77,6 +73,32 @@ export default function RegisterPage() {
       setIsSubmitting(false);
     }
   };
+
+  if (isRegistered) {
+    return (
+      <Card elevation="elevated" style={{ width: '100%' }}>
+        <CardHeader>
+          <CardTitle as="h1" style={{ textAlign: 'center' }}>
+            {t('auth.registerSuccess')}
+          </CardTitle>
+          <CardDescription style={{ textAlign: 'center' }}>
+            {t('auth.registerSuccessDesc')}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            style={{ width: '100%' }}
+            onClick={() => window.location.assign('/')}
+          >
+            {t('auth.continueToDashboard')}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card elevation="elevated" style={{ width: '100%' }}>
