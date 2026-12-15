@@ -4,6 +4,21 @@ This log records the chronological history of milestones, architectural decision
 
 ---
 
+## 2026-12-15: Deploy Pipeline — Migrations Run During the Vercel Build
+
+### Problem
+The receipt/review release added columns and tables (`tasks.estimated_minutes`, `projects.dropped_at`, `task_due_date_changes`, `day_receipts`) through migration `20261215194822_receipt_review`. Vercel does not run migrations, and the build command only ran `next build`, so production shipped code querying columns its database did not have: `/api/health` stayed green while every real query failed with "An unexpected internal error occurred".
+
+### Fix
+- `apps/web/package.json` build is now `pnpm --filter @lifeos/database run migrate:deploy && next build`, so the schema is applied on every deploy and a failed migration stops the build before a broken artifact is published.
+- `apps/web/vercel.json` pins `buildCommand` to `pnpm run build` so the migration step cannot be bypassed by a bare `next build`.
+- Verified locally: `migrate deploy` applies both migrations to a clean database; with an unreachable database the build stops at the migration step and `next build` never runs.
+
+### Consequence
+Any future migration must be committed with the release that needs it, and a deploy only succeeds when its migration succeeded. `DIRECT_URL` (or `DATABASE_URL_UNPOOLED`) must stay configured in the hosting environment, because migrations need an unpooled connection.
+
+---
+
 ## 2026-10-28: Phase 0 — Initial Documentation Baseline
 
 ### Objective
