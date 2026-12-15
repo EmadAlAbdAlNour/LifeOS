@@ -337,8 +337,8 @@
   gap: var(--space-2);
 }
 
-.receipt-confirm-primary,
-.receipt-confirm-cancel {
+.receipt-confirm-close,
+.receipt-confirm-safe {
   flex: 1;
   min-height: 44px;
   padding: 0 var(--space-4);
@@ -349,20 +349,29 @@
   cursor: pointer;
 }
 
-.receipt-confirm-primary {
+/* The ask exists because closing over open work is the risky path, so the
+   bright control is the one that keeps the day open and the close stays a
+   bordered, quieter press. Emphasis is not decoration here: it points at the
+   action that loses nothing. */
+.receipt-confirm-safe {
+  border: 1px solid var(--color-receipt-accent);
+  background-color: var(--color-receipt-accent);
+  color: var(--color-receipt-accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.receipt-confirm-close {
   border: 1px solid var(--color-receipt-rule);
   background-color: transparent;
   color: var(--color-receipt-ground-text);
 }
 
-.receipt-confirm-cancel {
-  border: 1px solid transparent;
-  background-color: transparent;
-  color: var(--color-receipt-ground-muted);
+.receipt-confirm-close:hover {
+  border-color: var(--color-receipt-accent);
 }
 
-.receipt-confirm-primary:hover {
-  border-color: var(--color-receipt-accent);
+.receipt-confirm-safe:hover {
+  border-color: var(--color-receipt-ink);
 }
 
 .receipt-quick-actions {

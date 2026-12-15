@@ -341,7 +341,7 @@ export default function HomeReceiptPage() {
                 <div className="receipt-confirm-actions">
                   <button
                     type="button"
-                    className="receipt-confirm-primary"
+                    className="receipt-confirm-close"
                     disabled={isStamping}
                     onClick={() => {
                       setConfirmStamp(false);
@@ -352,7 +352,7 @@ export default function HomeReceiptPage() {
                   </button>
                   <button
                     type="button"
-                    className="receipt-confirm-cancel"
+                    className="receipt-confirm-safe"
                     onClick={() => setConfirmStamp(false)}
                   >
                     {t('receipt.confirmCancel')}

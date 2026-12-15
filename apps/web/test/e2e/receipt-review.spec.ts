@@ -278,14 +278,24 @@ test.describe('Home receipt (direction A)', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
 
-    // Nothing was written, and the ask names the open count (two open lines).
+    // Nothing was written, and the ask names the open count. Two open lines
+    // take the Arabic dual: "بندين مفتوحين", not "٢ بنود مفتوحة".
     const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
     await expect(confirm).toBeVisible();
-    await expect(confirm.getByText(/٢ بنود مفتوحة/)).toBeVisible();
+    await expect(confirm.getByText(/بندين مفتوحين/)).toBeVisible();
     expect(closeCalls).toBe(0);
 
+    // The bright control is the safe one: keeping the day open is filled, and
+    // closing over unfinished work stays a bordered, quieter press.
+    const safe = confirm.getByRole('button', { name: 'لسه فيه شغل' });
+    const close = confirm.getByRole('button', { name: 'اقفل اليوم' });
+    const background = (button: typeof safe) =>
+      button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await background(safe)).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await background(close)).toBe('rgba(0, 0, 0, 0)');
+
     // Backing out leaves the day open and writes nothing.
-    await confirm.getByRole('button', { name: 'لسه فيه شغل' }).click();
+    await safe.click();
     await expect(confirm).toHaveCount(0);
     expect(closeCalls).toBe(0);
 
@@ -293,6 +303,32 @@ test.describe('Home receipt (direction A)', () => {
     await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
     await page.getByRole('button', { name: 'اقفل اليوم' }).click();
     await expect.poll(() => closeCalls).toBe(1);
+  });
+
+  test('a single open line takes the singular in the ask and on the stamp', async ({ page }) => {
+    await mockUser(page);
+    const oneOpen = {
+      ...RECEIPT,
+      closedCount: 2,
+      lines: RECEIPT.lines.map((line, index) => ({ ...line, isDone: index !== 1 })),
+    };
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: oneOpen }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 2, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 67 } }) })
+    );
+
+    await page.goto('/');
+
+    // One open line is written in the noun: "باقي بند واحد", not "باقي ١ بنود".
+    const stamp = page.getByRole('button', { name: /أنهيت اليوم/ });
+    await expect(stamp.getByText('باقي بند واحد')).toBeVisible();
+
+    await stamp.click();
+    const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
+    await expect(confirm.getByText(/بند واحد مفتوح/)).toBeVisible();
+    await expect(confirm.getByText(/١ بنود/)).toHaveCount(0);
   });
 
   test('closing a finished day is one press with no ask', async ({ page }) => {

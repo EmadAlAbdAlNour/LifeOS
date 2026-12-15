@@ -594,7 +594,14 @@
   },
   "review": {
     "title": "كشف الأسبوع",
-    "subtitle": "{start} - {end} · أُقفل {closed} من {total} أيام",
+    "subtitle": {
+      "zero": "{start} - {end} · أُقفل {closed} من {total}",
+      "one": "{start} - {end} · أُقفل {closed} من {total} يوم",
+      "two": "{start} - {end} · أُقفل {closed} من {total} يومين",
+      "few": "{start} - {end} · أُقفل {closed} من {total} أيام",
+      "many": "{start} - {end} · أُقفل {closed} من {total} يوم",
+      "other": "{start} - {end} · أُقفل {closed} من {total} يوم"
+    },
     "back": "رجوع",
     "actual": "اللي حصل فعلاً",
     "actualHint": "أرقام من بياناتك، مش من الخطة",
@@ -603,16 +610,44 @@
     "late": "تأخر",
     "movement": "حركة المشاريع",
     "movementHint": "أُنجز من المخطط",
-    "stalled": "لم يتحرك · {days} أيام",
+    "stalled": {
+      "zero": "لم يتحرك",
+      "one": "لم يتحرك · يوم واحد",
+      "two": "لم يتحرك · يومين",
+      "few": "لم يتحرك · {days} أيام",
+      "many": "لم يتحرك · {days} يوم",
+      "other": "لم يتحرك · {days} يوم"
+    },
     "archive": "أرشفه",
     "drop": "أسقطه",
     "archiveSuccess": "تم أرشفة المشروع",
     "dropSuccess": "تم إسقاط المشروع",
     "slipped": "تأخر أكثر من مرة",
-    "slippedCount": "{count} بنود",
-    "slipTimes": "{count} مرات",
+    "slippedCount": {
+      "zero": "مفيش بنود",
+      "one": "بند واحد",
+      "two": "بندين",
+      "few": "{count} بنود",
+      "many": "{count} بند",
+      "other": "{count} بند"
+    },
+    "slipTimes": {
+      "zero": "مفيش",
+      "one": "مرة واحدة",
+      "two": "مرتين",
+      "few": "{count} مرات",
+      "many": "{count} مرة",
+      "other": "{count} مرة"
+    },
     "slipTwice": "مرتين",
-    "nextWeek": "الأسبوع القادم · {count} بنود",
+    "nextWeek": {
+      "zero": "الأسبوع القادم · مفيش بنود",
+      "one": "الأسبوع القادم · بند واحد",
+      "two": "الأسبوع القادم · بندين",
+      "few": "الأسبوع القادم · {count} بنود",
+      "many": "الأسبوع القادم · {count} بند",
+      "other": "الأسبوع القادم · {count} بند"
+    },
     "nextWeekRange": "{start} - {end}",
     "noSlipped": "لا شيء تأخر أكثر من مرة. أسبوع نظيف.",
     "noStalled": "كل المشاريع تحركت هذا الأسبوع.",
@@ -621,7 +656,14 @@
     "noProjects": "لا توجد مشاريع نشطة.",
     "lostTime": "الوقت اللي ضاع",
     "lostTimeReschedules": "{minutes} د في بنود تأجلت",
-    "lostTimeUnplanned": "{count} بنود اتفتحت بدون تنفيذ",
+    "lostTimeUnplanned": {
+      "zero": "مفيش بنود اتفتحت بدون تنفيذ",
+      "one": "بند واحد اتفتح بدون تنفيذ",
+      "two": "بندين اتفتحوا بدون تنفيذ",
+      "few": "{count} بنود اتفتحت بدون تنفيذ",
+      "many": "{count} بند اتفتح بدون تنفيذ",
+      "other": "{count} بند اتفتح بدون تنفيذ"
+    },
     "weekRate": "{rate}% من المخطط أُنجز هذا الأسبوع",
     "navLabel": "الكشف",
     "error": "تعذر تحميل الكشف.",
@@ -630,35 +672,84 @@
   },
   "receipt": {
     "title": "دفتر اليوم",
-    "closedCount": "{closed} من {total} بنود مغلقة",
-    "remaining": "باقي {count} بنود على دفتر النهاردة",
+    "closedCount": {
+      "zero": "{closed} من {total}",
+      "one": "{closed} من {total} بند",
+      "two": "{closed} من {total} بندين",
+      "few": "{closed} من {total} بنود مغلقة",
+      "many": "{closed} من {total} بند مغلق",
+      "other": "{closed} من {total} بند مغلق"
+    },
+    "remaining": {
+      "zero": "مفيش بنود على دفتر النهاردة",
+      "one": "باقي بند واحد على دفتر النهاردة",
+      "two": "باقي بندين على دفتر النهاردة",
+      "few": "باقي {count} بنود على دفتر النهاردة",
+      "many": "باقي {count} بند على دفتر النهاردة",
+      "other": "باقي {count} بند على دفتر النهاردة"
+    },
     "allClosed": "كل بنود النهاردة مغلقة.",
     "empty": "لا توجد بنود على الدفتر بعد. أضف أول بند.",
     "restAbove": "اللي فاضل فوق",
     "confirmTitle": "تأكيد إقفال اليوم",
-    "confirmBody": "لسه فيه {count} بنود مفتوحة على الدفتر. تقفل اليوم برضو؟",
+    "confirmBody": {
+      "zero": "لسه فيه بنود مفتوحة على الدفتر. تقفل اليوم برضو؟",
+      "one": "لسه فيه بند واحد مفتوح على الدفتر. تقفل اليوم برضو؟",
+      "two": "لسه فيه بندين مفتوحين على الدفتر. تقفل اليوم برضو؟",
+      "few": "لسه فيه {count} بنود مفتوحة على الدفتر. تقفل اليوم برضو؟",
+      "many": "لسه فيه {count} بند مفتوح على الدفتر. تقفل اليوم برضو؟",
+      "other": "لسه فيه {count} بند مفتوح على الدفتر. تقفل اليوم برضو؟"
+    },
     "confirmAction": "اقفل اليوم",
     "confirmCancel": "لسه فيه شغل",
     "countdownLabel": "باقي على آخر اليوم",
     "countdownValue": "{hours} س {minutes} د",
     "countdownMinutes": "{minutes} د",
     "stampAction": "أنهيت اليوم",
-    "stampHint": "باقي {count} بنود",
+    "stampHint": {
+      "zero": "مفيش حاجة باقية",
+      "one": "باقي بند واحد",
+      "two": "باقي بندين",
+      "few": "باقي {count} بنود",
+      "many": "باقي {count} بند",
+      "other": "باقي {count} بند"
+    },
     "stamped": "أنهيت",
     "dayClosed": "أنهيت · {date}",
     "tallyDone": "أنهيت",
-    "tallyDoneValue": "{count} بنود",
+    "tallyDoneValue": {
+      "zero": "مفيش بنود",
+      "one": "بند واحد",
+      "two": "بندين",
+      "few": "{count} بنود",
+      "many": "{count} بند",
+      "other": "{count} بند"
+    },
     "tallyFree": "من وقتك الحر",
     "tallyProjects": "مشاريع تحركت",
     "nextDay": "دفتر الغد · {date}",
-    "nextDayReady": "{count} بنود جاهزة",
+    "nextDayReady": {
+      "zero": "مفيش بنود جاهزة",
+      "one": "بند واحد جاهز",
+      "two": "بندين جاهزين",
+      "few": "{count} بنود جاهزة",
+      "many": "{count} بند جاهز",
+      "other": "{count} بند جاهز"
+    },
     "viewReview": "شوف كشف الأسبوع",
     "undoStamp": "افتح اليوم تاني",
     "minutesShort": "د",
     "hoursShort": "س",
     "quickAdd": "أضف بند",
     "doneToday": "أنهيت النهاردة {time}",
-    "ofTotal": "من {total} بنود مقفلة",
+    "ofTotal": {
+      "zero": "من {total}",
+      "one": "من {total} بند مقفل",
+      "two": "من {total} بندين مقفلين",
+      "few": "من {total} بنود مقفلة",
+      "many": "من {total} بند مقفل",
+      "other": "من {total} بند مقفل"
+    },
     "closedOf": "من {total}",
     "estimatedMinutes": "المدة (دقائق)"
   }

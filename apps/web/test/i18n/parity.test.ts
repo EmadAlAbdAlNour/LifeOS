@@ -4,13 +4,25 @@ import { describe, it, expect } from 'vitest';
 import enDict from '../../src/locales/en.json';
 import arDict from '../../src/locales/ar.json';
 
+const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
+
+// A counted noun is stored as a map of CLDR category to form rather than a
+// single string, so its path is a key in its own right ("receipt.remaining")
+// on top of its per-category leaves ("receipt.remaining.two"). Recording both
+// keeps parity and the t()-coverage check honest without special-casing them
+// at every call site.
 function flattenKeys(obj: Record<string, unknown>, prefix = ''): Record<string, string> {
   const result: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(obj)) {
     const fullPath = prefix ? `${prefix}.${key}` : key;
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(result, flattenKeys(value as Record<string, unknown>, fullPath));
+      const nested = value as Record<string, unknown>;
+      const nestedKeys = Object.keys(nested);
+      if (nestedKeys.length > 0 && nestedKeys.every((k) => PLURAL_CATEGORIES.includes(k))) {
+        result[fullPath] = '(plural)';
+      }
+      Object.assign(result, flattenKeys(nested, fullPath));
     } else if (typeof value === 'string') {
       result[fullPath] = value;
     }
