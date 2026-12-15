@@ -130,6 +130,12 @@
   min-width: 0;
 }
 
+/* Stacked, the field and its toggle keep their own height: a 220px flex basis
+   in a column is 220px of empty space between them. */
+.screen-filters[data-stack='true'] > * {
+  flex: 0 0 auto;
+}
+
 .screen-row-meta[data-late='true'] {
   color: var(--color-status-danger);
   font-weight: var(--font-weight-semibold);
@@ -153,6 +159,16 @@
     justify-content: flex-start;
     padding-top: var(--space-1);
   }
+
+  /* Tighter padding at phone width so all five actions stay on the one line
+     they now have; a wrapped action starts its line with a separator. */
+  .screen-row[data-stack='true'] .screen-row-action {
+    padding-inline: var(--space-1);
+  }
+
+  .screen-row[data-stack='true'] .screen-row-actions > * + *::before {
+    margin-inline-end: var(--space-1);
+  }
 }
 
 .screen-row-action {
@@ -171,6 +187,28 @@
 
 .screen-row-action[data-danger='true']:hover {
   color: var(--color-status-danger);
+}
+
+/* Five text actions in a row read as one sentence: "pin export archive edit
+   delete". A separator turns each one into something you can aim at. */
+.screen-row-actions > * + *::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-tertiary);
+}
+
+/* The filled action is the widest thing on the hero, never the narrowest: on a
+   phone it takes its own line and the text actions sit under it, so a two-word
+   label never breaks while its neighbours stay whole. */
+@media (max-width: 560px) {
+  .home-hero-actions[data-stack='true'] {
+    flex-wrap: wrap;
+  }
+
+  .home-hero-actions[data-stack='true'] .home-hero-primary {
+    flex-basis: 100%;
+    white-space: nowrap;
+  }
 }
 
 /* A milestone checkbox is a touch target before it is a control: 24px is the

@@ -320,17 +320,13 @@ export default function NotesPage() {
         </div>
       </div>
 
-      {/* Search and the archive toggle size to their controls: a full-width
-          rule around two controls is a box with nothing in it. */}
-      <div className="screen-filters">
-        <div>
-          <Input
-            id="notes-search-input"
-            placeholder={t('common.search')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+      {/* The archive toggle sits above the field at every width, so it is in
+          the same place at 390 and 1440 instead of moving to the far side. */}
+      <div
+        className="screen-filters"
+        data-stack="true"
+        style={{ flexDirection: 'column', alignItems: 'flex-start' }}
+      >
         <div>
           <Button
             variant={showArchived ? 'secondary' : 'ghost'}
@@ -339,6 +335,14 @@ export default function NotesPage() {
           >
             {showArchived ? t('notes.hideArchived') : t('notes.showArchived')}
           </Button>
+        </div>
+        <div>
+          <Input
+            id="notes-search-input"
+            placeholder={t('common.search')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
       </div>
 
@@ -349,6 +353,7 @@ export default function NotesPage() {
             variant={selectedTag === 'ALL' ? 'primary' : 'ghost'}
             size="sm"
             onClick={() => setSelectedTag('ALL')}
+            style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
           >
             {t('notes.allTags')}
           </Button>
@@ -358,8 +363,9 @@ export default function NotesPage() {
               variant={selectedTag === tag ? 'primary' : 'ghost'}
               size="sm"
               onClick={() => setSelectedTag(tag)}
+              style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
             >
-              #{tag}
+              <bdi>#{tag}</bdi>
             </Button>
           ))}
         </div>
@@ -374,10 +380,17 @@ export default function NotesPage() {
             {focusNote.isPinned ? <span>{t('notes.isPinned')}</span> : null}
             <span className="receipt-numeric">{formatDate(focusNote.updatedAt, locale)}</span>
             {focusNote.tags && focusNote.tags.length > 0 ? (
-              <span>{focusNote.tags.map((tag) => `#${tag}`).join(' ')}</span>
+              <span>
+                {focusNote.tags.map((tag, index) => (
+                  <React.Fragment key={tag}>
+                    {index > 0 ? ' ' : null}
+                    <bdi>#{tag}</bdi>
+                  </React.Fragment>
+                ))}
+              </span>
             ) : null}
           </span>
-          <div className="home-hero-actions">
+          <div className="home-hero-actions" data-stack="true">
             <button
               type="button"
               className="home-hero-primary"
@@ -442,7 +455,14 @@ export default function NotesPage() {
                     {note.isPinned ? <span>{t('notes.isPinned')}</span> : null}
                     <span className="receipt-numeric">{formatDate(note.updatedAt, locale)}</span>
                     {note.tags && note.tags.length > 0 ? (
-                      <span>{note.tags.map((tag) => `#${tag}`).join(' ')}</span>
+                      <span>
+                        {note.tags.map((tag, index) => (
+                          <React.Fragment key={tag}>
+                            {index > 0 ? ' ' : null}
+                            <bdi>#{tag}</bdi>
+                          </React.Fragment>
+                        ))}
+                      </span>
                     ) : null}
                     {note.detachedParentTitle ? (
                       <span>
