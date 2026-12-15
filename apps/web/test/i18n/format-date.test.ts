@@ -2,7 +2,7 @@
 // Standards: NFR-L10N-001
 
 import { describe, it, expect } from 'vitest';
-import { formatDate } from '../../src/lib/i18n/format-date';
+import { formatDate, formatDateTime } from '../../src/lib/i18n/format-date';
 
 describe('formatDate', () => {
   it('formats every date year first, in one order for both languages', () => {
@@ -32,5 +32,11 @@ describe('formatDate', () => {
   it('returns an empty string for missing values', () => {
     expect(formatDate(null, 'en')).toBe('');
     expect(formatDate(undefined, 'ar')).toBe('');
+  });
+
+  it('formats a moment with the same order and the 24-hour clock', () => {
+    expect(formatDateTime('2026-12-15T21:05:00.000Z', 'en')).toBe('2026/12/15 21:05');
+    expect(formatDateTime('2026-12-15T21:05:00.000Z', 'ar')).toBe('٢٠٢٦/١٢/١٥ ٢١:٠٥');
+    expect(formatDateTime(null, 'en')).toBe('');
   });
 });

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation, SupportedLocale } from '@/lib/i18n';
+import { formatDateTime } from '@/lib/i18n/format-date';
 import { useTheme } from '@/lib/theme';
 import type { ReleaseMetadata } from '@/lib/release/types';
 import { Badge } from '@/components/ui/badge';
@@ -51,17 +52,6 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
 
   const formatFileSize = (bytes: number): string => {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  };
-
-  const formatDate = (isoString: string): string => {
-    try {
-      return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date(isoString));
-    } catch {
-      return isoString;
-    }
   };
 
   const psCommand = latestRelease
@@ -265,7 +255,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                     Life OS v{latestRelease.version}
                   </CardTitle>
                   <CardDescription>
-                    {t('download.build')} #{latestRelease.buildNumber} • {t('download.releaseDate')}: {formatDate(latestRelease.uploadedAt)}
+                    {t('download.build')} #{latestRelease.buildNumber} • {t('download.releaseDate')}: {formatDateTime(latestRelease.uploadedAt, locale)}
                   </CardDescription>
                 </div>
 
@@ -639,7 +629,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                       <span style={{ color: 'var(--color-text-tertiary)' }}>
                         (Build #{rel.buildNumber})
                       </span>{' '}
-                      • <span style={{ color: 'var(--color-text-secondary)' }}>{formatDate(rel.uploadedAt)}</span>
+                      • <span style={{ color: 'var(--color-text-secondary)' }}>{formatDateTime(rel.uploadedAt, locale)}</span>
                     </div>
                     <a
                       href={rel.downloadUrl}

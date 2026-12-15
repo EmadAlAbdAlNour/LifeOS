@@ -43,3 +43,33 @@ export function formatDate(
 
   return `${part('year')}/${part('month')}/${part('day')}`;
 }
+
+/**
+ * A date and a clock time, built the same way as formatDate: one order
+ * (year/month/day), then the 24-hour clock, in the locale's digits and with no
+ * invisible direction marks. Used where the moment matters, like a release
+ * upload, so the page does not carry a second date formatter of its own.
+ */
+export function formatDateTime(
+  isoTimestamp: string | null | undefined,
+  locale: SupportedLocale
+): string {
+  if (!isoTimestamp) return '';
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return String(isoTimestamp);
+
+  const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const part = (type: 'year' | 'month' | 'day' | 'hour' | 'minute'): string =>
+    parts.find((piece) => piece.type === type)?.value ?? '';
+
+  const hour = part('hour') === '24' ? '00' : part('hour');
+  return `${part('year')}/${part('month')}/${part('day')} ${hour}:${part('minute')}`;
+}
