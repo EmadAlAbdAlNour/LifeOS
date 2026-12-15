@@ -8,7 +8,6 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { apiClient } from '@/lib/api';
 import { formatCurrencyLabel, SUPPORTED_CURRENCIES, type SupportedCurrency, type ThemeMode, type Locale } from '@lifeos/contracts';
 type WeekStartsOn = 0 | 1 | 6;
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -126,35 +125,16 @@ export default function SettingsPage() {
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '800px' }}>
-      {/* Header */}
-      <div>
-        <h1
-          style={{
-            fontSize: 'var(--font-size-2xl)',
-            fontWeight: 'var(--font-weight-bold)',
-            letterSpacing: '-0.02em',
-            color: 'var(--color-text-primary)',
-          }}
-        >
-          {t('settings.title')}
-        </h1>
-        <p
-          style={{
-            fontSize: 'var(--font-size-sm)',
-            color: 'var(--color-text-secondary)',
-            marginTop: 'var(--space-1)',
-          }}
-        >
-          {t('settings.subtitle')}
-        </p>
+      {/* The title, and nothing competing with the preferences below. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('settings.title')}</h1>
       </div>
 
-      {/* User Preferences Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('settings.preferences')}</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <section className="screen-section">
+        
+          <h2 className="screen-section-title">{t('settings.preferences')}</h2>
+        
+        <div>
           <form onSubmit={handleSavePreferences} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
             <div className="settings-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
               <div>
@@ -239,15 +219,15 @@ export default function SettingsPage() {
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Data Ownership & Export Card (FR-DATA-001, FR-DATA-002) */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('settings.dataOwnership')}</CardTitle>
-        </CardHeader>
-        <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      <section className="screen-section">
+        
+          <h2 className="screen-section-title">{t('settings.dataOwnership')}</h2>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
             {t('settings.dataOwnershipDesc')}
           </p>
@@ -257,25 +237,26 @@ export default function SettingsPage() {
               ⬇ {t('settings.exportData')}
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Danger Zone: Account Erasure (FR-DATA-003) */}
-      <Card style={{ border: '1px solid var(--color-status-danger)', backgroundColor: 'rgba(255, 69, 58, 0.03)' }}>
-        <CardHeader>
-          <CardTitle style={{ color: 'var(--color-status-danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <section className="screen-section" style={{ borderColor: 'var(--color-status-danger)' }}>
+        
+          <h2 className="screen-section-title" style={{ color: 'var(--color-status-danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <AlertTriangle size={18} />
             <span>{t('settings.dangerZone')}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          </h2>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
             {t('settings.dangerZoneDesc')}
           </p>
 
           <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
             <Button
-              variant="danger"
+              variant="secondary"
+              style={{ color: 'var(--color-status-danger)', borderColor: 'var(--color-status-danger)' }}
               onClick={() => {
                 setWipeConfirmationInput('');
                 setIsWipeModalOpen(true);
@@ -284,8 +265,8 @@ export default function SettingsPage() {
               {t('settings.deleteAccount')}
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Account Erasure Confirmation Dialog */}
       <Dialog
