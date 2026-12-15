@@ -66,6 +66,7 @@ export const createTaskSchema = z
     parentTaskId: uuidSchema.nullable().optional(),
     recurrenceRule: taskRecurrenceRuleSchema.nullable().optional(),
     checklist: z.array(checklistItemInputSchema).default([]),
+    estimatedMinutes: z.coerce.number().int().min(1).max(1440).nullable().optional(),
     isPinnedForToday: z.boolean().default(false),
   })
   .strip();
@@ -87,6 +88,7 @@ export const updateTaskSchema = z
     goalId: uuidSchema.nullable().optional(),
     recurrenceRule: taskRecurrenceRuleSchema.nullable().optional(),
     checklist: z.array(checklistItemInputSchema).optional(),
+    estimatedMinutes: z.coerce.number().int().min(1).max(1440).nullable().optional(),
     isPinnedForToday: z.boolean().optional(),
   })
   .strip();

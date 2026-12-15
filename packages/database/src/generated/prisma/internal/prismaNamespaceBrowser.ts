@@ -68,7 +68,9 @@ export const ModelName = {
   Transaction: 'Transaction',
   Budget: 'Budget',
   SavingsTarget: 'SavingsTarget',
-  Note: 'Note'
+  Note: 'Note',
+  TaskDueDateChange: 'TaskDueDateChange',
+  DayReceipt: 'DayReceipt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -153,6 +155,7 @@ export const TaskScalarFieldEnum = {
   parentTaskId: 'parentTaskId',
   recurrenceRule: 'recurrenceRule',
   isPinnedForToday: 'isPinnedForToday',
+  estimatedMinutes: 'estimatedMinutes',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -184,6 +187,7 @@ export const ProjectScalarFieldEnum = {
   colorTag: 'colorTag',
   iconTag: 'iconTag',
   goalId: 'goalId',
+  droppedAt: 'droppedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -371,6 +375,29 @@ export const NoteScalarFieldEnum = {
 } as const
 
 export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const TaskDueDateChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  taskId: 'taskId',
+  fromDueDate: 'fromDueDate',
+  toDueDate: 'toDueDate',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskDueDateChangeScalarFieldEnum = (typeof TaskDueDateChangeScalarFieldEnum)[keyof typeof TaskDueDateChangeScalarFieldEnum]
+
+
+export const DayReceiptScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DayReceiptScalarFieldEnum = (typeof DayReceiptScalarFieldEnum)[keyof typeof DayReceiptScalarFieldEnum]
 
 
 export const SortOrder = {

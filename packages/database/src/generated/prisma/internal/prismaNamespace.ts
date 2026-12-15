@@ -414,7 +414,9 @@ export const ModelName = {
   Transaction: 'Transaction',
   Budget: 'Budget',
   SavingsTarget: 'SavingsTarget',
-  Note: 'Note'
+  Note: 'Note',
+  TaskDueDateChange: 'TaskDueDateChange',
+  DayReceipt: 'DayReceipt'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userPreferences" | "refreshToken" | "rateLimit" | "task" | "checklistItem" | "project" | "projectMilestone" | "goal" | "goalMilestone" | "habitDefinition" | "habitSchedule" | "habitRecord" | "financeCategory" | "transaction" | "budget" | "savingsTarget" | "note"
+    modelProps: "user" | "userPreferences" | "refreshToken" | "rateLimit" | "task" | "checklistItem" | "project" | "projectMilestone" | "goal" | "goalMilestone" | "habitDefinition" | "habitSchedule" | "habitRecord" | "financeCategory" | "transaction" | "budget" | "savingsTarget" | "note" | "taskDueDateChange" | "dayReceipt"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1768,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TaskDueDateChange: {
+      payload: Prisma.$TaskDueDateChangePayload<ExtArgs>
+      fields: Prisma.TaskDueDateChangeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TaskDueDateChangeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TaskDueDateChangeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        findFirst: {
+          args: Prisma.TaskDueDateChangeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TaskDueDateChangeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        findMany: {
+          args: Prisma.TaskDueDateChangeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>[]
+        }
+        create: {
+          args: Prisma.TaskDueDateChangeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        createMany: {
+          args: Prisma.TaskDueDateChangeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TaskDueDateChangeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>[]
+        }
+        delete: {
+          args: Prisma.TaskDueDateChangeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        update: {
+          args: Prisma.TaskDueDateChangeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        deleteMany: {
+          args: Prisma.TaskDueDateChangeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TaskDueDateChangeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaskDueDateChangeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>[]
+        }
+        upsert: {
+          args: Prisma.TaskDueDateChangeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskDueDateChangePayload>
+        }
+        aggregate: {
+          args: Prisma.TaskDueDateChangeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTaskDueDateChange>
+        }
+        groupBy: {
+          args: Prisma.TaskDueDateChangeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskDueDateChangeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TaskDueDateChangeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskDueDateChangeCountAggregateOutputType> | number
+        }
+      }
+    }
+    DayReceipt: {
+      payload: Prisma.$DayReceiptPayload<ExtArgs>
+      fields: Prisma.DayReceiptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DayReceiptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DayReceiptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        findFirst: {
+          args: Prisma.DayReceiptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DayReceiptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        findMany: {
+          args: Prisma.DayReceiptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>[]
+        }
+        create: {
+          args: Prisma.DayReceiptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        createMany: {
+          args: Prisma.DayReceiptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DayReceiptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>[]
+        }
+        delete: {
+          args: Prisma.DayReceiptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        update: {
+          args: Prisma.DayReceiptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        deleteMany: {
+          args: Prisma.DayReceiptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DayReceiptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DayReceiptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>[]
+        }
+        upsert: {
+          args: Prisma.DayReceiptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DayReceiptPayload>
+        }
+        aggregate: {
+          args: Prisma.DayReceiptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDayReceipt>
+        }
+        groupBy: {
+          args: Prisma.DayReceiptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DayReceiptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DayReceiptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DayReceiptCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1871,6 +2021,7 @@ export const TaskScalarFieldEnum = {
   parentTaskId: 'parentTaskId',
   recurrenceRule: 'recurrenceRule',
   isPinnedForToday: 'isPinnedForToday',
+  estimatedMinutes: 'estimatedMinutes',
   completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1902,6 +2053,7 @@ export const ProjectScalarFieldEnum = {
   colorTag: 'colorTag',
   iconTag: 'iconTag',
   goalId: 'goalId',
+  droppedAt: 'droppedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2089,6 +2241,29 @@ export const NoteScalarFieldEnum = {
 } as const
 
 export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const TaskDueDateChangeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  taskId: 'taskId',
+  fromDueDate: 'fromDueDate',
+  toDueDate: 'toDueDate',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskDueDateChangeScalarFieldEnum = (typeof TaskDueDateChangeScalarFieldEnum)[keyof typeof TaskDueDateChangeScalarFieldEnum]
+
+
+export const DayReceiptScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  date: 'date',
+  closedAt: 'closedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DayReceiptScalarFieldEnum = (typeof DayReceiptScalarFieldEnum)[keyof typeof DayReceiptScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2397,6 +2572,8 @@ export type GlobalOmitConfig = {
   budget?: Prisma.BudgetOmit
   savingsTarget?: Prisma.SavingsTargetOmit
   note?: Prisma.NoteOmit
+  taskDueDateChange?: Prisma.TaskDueDateChangeOmit
+  dayReceipt?: Prisma.DayReceiptOmit
 }
 
 /* Types for Logging */

@@ -33,6 +33,7 @@ export const PROJECT_STATUS_KEYS: Record<string, string> = {
   ON_HOLD: 'enums.projectStatus.ON_HOLD',
   COMPLETED: 'enums.projectStatus.COMPLETED',
   ARCHIVED: 'enums.projectStatus.ARCHIVED',
+  DROPPED: 'enums.projectStatus.DROPPED',
 };
 
 export const GOAL_STATUS_KEYS: Record<string, string> = {

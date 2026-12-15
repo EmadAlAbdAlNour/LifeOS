@@ -44,6 +44,7 @@ function serializeProject(p: Project & { milestones?: DbProjectMilestone[]; task
     colorTag: p.colorTag ?? null,
     iconTag: p.iconTag ?? null,
     goalId: p.goalId ?? null,
+    droppedAt: p.droppedAt ? p.droppedAt.toISOString() : null,
     milestones,
     progressPercentage,
     taskCounts: {
@@ -70,7 +71,7 @@ export class ProjectsService {
           : { status: filter.status as string }
         : filter?.includeArchived
         ? {}
-        : { status: { not: 'ARCHIVED' } }),
+        : { status: { notIn: ['ARCHIVED', 'DROPPED'] } }),
       ...(filter?.goalId ? { goalId: filter.goalId } : {}),
     };
 
@@ -175,6 +176,12 @@ export class ProjectsService {
         name: input.name ?? existing.name,
         description: input.description !== undefined ? input.description : existing.description,
         status: input.status ?? existing.status,
+        droppedAt:
+          input.status === 'DROPPED'
+            ? existing.droppedAt ?? new Date()
+            : input.status !== undefined
+              ? null
+              : existing.droppedAt,
         targetDate: input.targetDate !== undefined ? (input.targetDate ? new Date(input.targetDate) : null) : existing.targetDate,
         colorTag: input.colorTag !== undefined ? input.colorTag : existing.colorTag,
         iconTag: input.iconTag !== undefined ? input.iconTag : existing.iconTag,

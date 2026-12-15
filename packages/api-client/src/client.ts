@@ -58,6 +58,8 @@ import {
   type UpdateNoteInput,
   type NoteQueryFilter,
   type DailyPlanningSnapshotDto,
+  type DayReceiptDto,
+  type WeeklyReviewDto,
   type UserDataExportDto,
   type AccountWipeInput,
 } from '@lifeos/contracts';
@@ -736,6 +738,33 @@ export class LifeOsApiClient {
     getSnapshot: async (date?: string): Promise<DailyPlanningSnapshotDto> => {
       return this.get<DailyPlanningSnapshotDto>('/api/home/snapshot', {
         params: date ? { date } : undefined,
+      });
+    },
+    /** The day's receipt: one line per item, the countdown target and the closing tally. */
+    getReceipt: async (date?: string): Promise<DayReceiptDto> => {
+      return this.get<DayReceiptDto>('/api/home/receipt', {
+        params: date ? { date } : undefined,
+      });
+    },
+    /** Stamps the day as finished ("أنهيت اليوم"). Idempotent. */
+    closeDay: async (date?: string): Promise<DayReceiptDto> => {
+      return this.post<DayReceiptDto>('/api/home/receipt/close', date ? { date } : {});
+    },
+    /** Lifts the stamp so the receipt is open again. */
+    reopenDay: async (date?: string): Promise<DayReceiptDto> => {
+      return this.delete<DayReceiptDto>('/api/home/receipt/close', {
+        params: date ? { date } : undefined,
+      });
+    },
+  };
+
+  /**
+   * Weekly Review namespace (FR-HOME-006)
+   */
+  readonly review = {
+    getWeekly: async (weekStart?: string): Promise<WeeklyReviewDto> => {
+      return this.get<WeeklyReviewDto>('/api/review/weekly', {
+        params: weekStart ? { weekStart } : undefined,
       });
     },
   };

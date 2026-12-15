@@ -202,6 +202,7 @@ export type UserWhereInput = {
   budgets?: Prisma.BudgetListRelationFilter
   savingsTargets?: Prisma.SavingsTargetListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  dayReceipts?: Prisma.DayReceiptListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -223,6 +224,7 @@ export type UserOrderByWithRelationInput = {
   budgets?: Prisma.BudgetOrderByRelationAggregateInput
   savingsTargets?: Prisma.SavingsTargetOrderByRelationAggregateInput
   notes?: Prisma.NoteOrderByRelationAggregateInput
+  dayReceipts?: Prisma.DayReceiptOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -247,6 +249,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   budgets?: Prisma.BudgetListRelationFilter
   savingsTargets?: Prisma.SavingsTargetListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  dayReceipts?: Prisma.DayReceiptListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -292,6 +295,7 @@ export type UserCreateInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -313,6 +317,7 @@ export type UserUncheckedCreateInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -334,6 +339,7 @@ export type UserUpdateInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -355,6 +361,7 @@ export type UserUncheckedUpdateInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -596,6 +603,20 @@ export type UserUpdateOneRequiredWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotesInput, Prisma.UserUpdateWithoutNotesInput>, Prisma.UserUncheckedUpdateWithoutNotesInput>
 }
 
+export type UserCreateNestedOneWithoutDayReceiptsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDayReceiptsInput, Prisma.UserUncheckedCreateWithoutDayReceiptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDayReceiptsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDayReceiptsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDayReceiptsInput, Prisma.UserUncheckedCreateWithoutDayReceiptsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDayReceiptsInput
+  upsert?: Prisma.UserUpsertWithoutDayReceiptsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDayReceiptsInput, Prisma.UserUpdateWithoutDayReceiptsInput>, Prisma.UserUncheckedUpdateWithoutDayReceiptsInput>
+}
+
 export type UserCreateWithoutPreferencesInput = {
   id?: string
   email: string
@@ -614,6 +635,7 @@ export type UserCreateWithoutPreferencesInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -634,6 +656,7 @@ export type UserUncheckedCreateWithoutPreferencesInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -670,6 +693,7 @@ export type UserUpdateWithoutPreferencesInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -690,6 +714,7 @@ export type UserUncheckedUpdateWithoutPreferencesInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRefreshTokensInput = {
@@ -710,6 +735,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -730,6 +756,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -766,6 +793,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -786,6 +814,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTasksInput = {
@@ -806,6 +835,7 @@ export type UserCreateWithoutTasksInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTasksInput = {
@@ -826,6 +856,7 @@ export type UserUncheckedCreateWithoutTasksInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTasksInput = {
@@ -862,6 +893,7 @@ export type UserUpdateWithoutTasksInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTasksInput = {
@@ -882,6 +914,7 @@ export type UserUncheckedUpdateWithoutTasksInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProjectsInput = {
@@ -902,6 +935,7 @@ export type UserCreateWithoutProjectsInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProjectsInput = {
@@ -922,6 +956,7 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProjectsInput = {
@@ -958,6 +993,7 @@ export type UserUpdateWithoutProjectsInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsInput = {
@@ -978,6 +1014,7 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalsInput = {
@@ -998,6 +1035,7 @@ export type UserCreateWithoutGoalsInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalsInput = {
@@ -1018,6 +1056,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalsInput = {
@@ -1054,6 +1093,7 @@ export type UserUpdateWithoutGoalsInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalsInput = {
@@ -1074,6 +1114,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHabitDefinitionsInput = {
@@ -1094,6 +1135,7 @@ export type UserCreateWithoutHabitDefinitionsInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHabitDefinitionsInput = {
@@ -1114,6 +1156,7 @@ export type UserUncheckedCreateWithoutHabitDefinitionsInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHabitDefinitionsInput = {
@@ -1150,6 +1193,7 @@ export type UserUpdateWithoutHabitDefinitionsInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHabitDefinitionsInput = {
@@ -1170,6 +1214,7 @@ export type UserUncheckedUpdateWithoutHabitDefinitionsInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHabitRecordsInput = {
@@ -1190,6 +1235,7 @@ export type UserCreateWithoutHabitRecordsInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHabitRecordsInput = {
@@ -1210,6 +1256,7 @@ export type UserUncheckedCreateWithoutHabitRecordsInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHabitRecordsInput = {
@@ -1246,6 +1293,7 @@ export type UserUpdateWithoutHabitRecordsInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHabitRecordsInput = {
@@ -1266,6 +1314,7 @@ export type UserUncheckedUpdateWithoutHabitRecordsInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFinanceCategoriesInput = {
@@ -1286,6 +1335,7 @@ export type UserCreateWithoutFinanceCategoriesInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFinanceCategoriesInput = {
@@ -1306,6 +1356,7 @@ export type UserUncheckedCreateWithoutFinanceCategoriesInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFinanceCategoriesInput = {
@@ -1342,6 +1393,7 @@ export type UserUpdateWithoutFinanceCategoriesInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFinanceCategoriesInput = {
@@ -1362,6 +1414,7 @@ export type UserUncheckedUpdateWithoutFinanceCategoriesInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTransactionsInput = {
@@ -1382,6 +1435,7 @@ export type UserCreateWithoutTransactionsInput = {
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTransactionsInput = {
@@ -1402,6 +1456,7 @@ export type UserUncheckedCreateWithoutTransactionsInput = {
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTransactionsInput = {
@@ -1438,6 +1493,7 @@ export type UserUpdateWithoutTransactionsInput = {
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransactionsInput = {
@@ -1458,6 +1514,7 @@ export type UserUncheckedUpdateWithoutTransactionsInput = {
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBudgetsInput = {
@@ -1478,6 +1535,7 @@ export type UserCreateWithoutBudgetsInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBudgetsInput = {
@@ -1498,6 +1556,7 @@ export type UserUncheckedCreateWithoutBudgetsInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBudgetsInput = {
@@ -1534,6 +1593,7 @@ export type UserUpdateWithoutBudgetsInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBudgetsInput = {
@@ -1554,6 +1614,7 @@ export type UserUncheckedUpdateWithoutBudgetsInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavingsTargetsInput = {
@@ -1574,6 +1635,7 @@ export type UserCreateWithoutSavingsTargetsInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavingsTargetsInput = {
@@ -1594,6 +1656,7 @@ export type UserUncheckedCreateWithoutSavingsTargetsInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavingsTargetsInput = {
@@ -1630,6 +1693,7 @@ export type UserUpdateWithoutSavingsTargetsInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavingsTargetsInput = {
@@ -1650,6 +1714,7 @@ export type UserUncheckedUpdateWithoutSavingsTargetsInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotesInput = {
@@ -1670,6 +1735,7 @@ export type UserCreateWithoutNotesInput = {
   transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
   budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotesInput = {
@@ -1690,6 +1756,7 @@ export type UserUncheckedCreateWithoutNotesInput = {
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
   budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
   savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
+  dayReceipts?: Prisma.DayReceiptUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotesInput = {
@@ -1726,6 +1793,7 @@ export type UserUpdateWithoutNotesInput = {
   transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
   budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotesInput = {
@@ -1746,6 +1814,107 @@ export type UserUncheckedUpdateWithoutNotesInput = {
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
   budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
   savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
+  dayReceipts?: Prisma.DayReceiptUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutDayReceiptsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesCreateNestedOneWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutUserInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutUserInput
+  habitRecords?: Prisma.HabitRecordCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.FinanceCategoryCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetCreateNestedManyWithoutUserInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutDayReceiptsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  preferences?: Prisma.UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutUserInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutUserInput
+  habitRecords?: Prisma.HabitRecordUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.FinanceCategoryUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  budgets?: Prisma.BudgetUncheckedCreateNestedManyWithoutUserInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutUserInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutDayReceiptsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDayReceiptsInput, Prisma.UserUncheckedCreateWithoutDayReceiptsInput>
+}
+
+export type UserUpsertWithoutDayReceiptsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDayReceiptsInput, Prisma.UserUncheckedUpdateWithoutDayReceiptsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDayReceiptsInput, Prisma.UserUncheckedCreateWithoutDayReceiptsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDayReceiptsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDayReceiptsInput, Prisma.UserUncheckedUpdateWithoutDayReceiptsInput>
+}
+
+export type UserUpdateWithoutDayReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUpdateOneWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutUserNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutUserNestedInput
+  habitRecords?: Prisma.HabitRecordUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.FinanceCategoryUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUpdateManyWithoutUserNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDayReceiptsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  preferences?: Prisma.UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutUserNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutUserNestedInput
+  habitRecords?: Prisma.HabitRecordUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.FinanceCategoryUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  budgets?: Prisma.BudgetUncheckedUpdateManyWithoutUserNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutUserNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1765,6 +1934,7 @@ export type UserCountOutputType = {
   budgets: number
   savingsTargets: number
   notes: number
+  dayReceipts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1779,6 +1949,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   budgets?: boolean | UserCountOutputTypeCountBudgetsArgs
   savingsTargets?: boolean | UserCountOutputTypeCountSavingsTargetsArgs
   notes?: boolean | UserCountOutputTypeCountNotesArgs
+  dayReceipts?: boolean | UserCountOutputTypeCountDayReceiptsArgs
 }
 
 /**
@@ -1868,6 +2039,13 @@ export type UserCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.NoteWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDayReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DayReceiptWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1888,6 +2066,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   budgets?: boolean | Prisma.User$budgetsArgs<ExtArgs>
   savingsTargets?: boolean | Prisma.User$savingsTargetsArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
+  dayReceipts?: boolean | Prisma.User$dayReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1932,6 +2111,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   budgets?: boolean | Prisma.User$budgetsArgs<ExtArgs>
   savingsTargets?: boolean | Prisma.User$savingsTargetsArgs<ExtArgs>
   notes?: boolean | Prisma.User$notesArgs<ExtArgs>
+  dayReceipts?: boolean | Prisma.User$dayReceiptsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1952,6 +2132,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     budgets: Prisma.$BudgetPayload<ExtArgs>[]
     savingsTargets: Prisma.$SavingsTargetPayload<ExtArgs>[]
     notes: Prisma.$NotePayload<ExtArgs>[]
+    dayReceipts: Prisma.$DayReceiptPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2366,6 +2547,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   budgets<T extends Prisma.User$budgetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$budgetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BudgetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savingsTargets<T extends Prisma.User$savingsTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$savingsTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavingsTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.User$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dayReceipts<T extends Prisma.User$dayReceiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dayReceiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DayReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3074,6 +3256,30 @@ export type User$notesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.NoteScalarFieldEnum | Prisma.NoteScalarFieldEnum[]
+}
+
+/**
+ * User.dayReceipts
+ */
+export type User$dayReceiptsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DayReceipt
+   */
+  select?: Prisma.DayReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DayReceipt
+   */
+  omit?: Prisma.DayReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DayReceiptInclude<ExtArgs> | null
+  where?: Prisma.DayReceiptWhereInput
+  orderBy?: Prisma.DayReceiptOrderByWithRelationInput | Prisma.DayReceiptOrderByWithRelationInput[]
+  cursor?: Prisma.DayReceiptWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DayReceiptScalarFieldEnum | Prisma.DayReceiptScalarFieldEnum[]
 }
 
 /**

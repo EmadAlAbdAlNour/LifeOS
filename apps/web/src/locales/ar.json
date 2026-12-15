@@ -41,6 +41,7 @@
   },
   "nav": {
     "home": "الرئيسية",
+    "review": "الكشف",
     "tasks": "المهام",
     "projects": "المشاريع",
     "goals": "الأهداف",
@@ -291,7 +292,8 @@
     "deleteConfirmTitle": "حذف العادة",
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه العادة؟ سيتم الاحتفاظ بسجل الإنجازات في السجلات.",
     "emptyTitle": "لم يتم العثور على عادات",
-    "emptyDescription": "ابنِ عادات يومية إيجابية أو تتبع استبدال العادات غير المرغوبة بمقاييس تقدم غير عقابية."
+    "emptyDescription": "ابنِ عادات يومية إيجابية أو تتبع استبدال العادات غير المرغوبة بمقاييس تقدم غير عقابية.",
+    "recordsLocked": "لا يمكن إلغاء تسجيل العادة"
   },
   "finances": {
     "title": "المالية الشخصية",
@@ -362,7 +364,8 @@
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا السجل المالي؟ لا يمكن التراجع عن هذا الإجراء.",
     "categoryName": "اسم الفئة",
     "categoryCreated": "تم إنشاء الفئة بنجاح",
-    "selectCategory": "اختر فئة"
+    "selectCategory": "اختر فئة",
+    "noCategories": "لا يوجد تصنيف مالي. أنشئ تصنيفاً من صفحة المالية أولاً."
   },
   "notes": {
     "title": "الملاحظات",
@@ -541,7 +544,8 @@
       "ACTIVE": "نشط",
       "ON_HOLD": "معلق",
       "COMPLETED": "مكتمل",
-      "ARCHIVED": "مؤرشف"
+      "ARCHIVED": "مؤرشف",
+      "DROPPED": "مُسقَط"
     },
     "goalStatus": {
       "ACTIVE": "نشط",
@@ -565,6 +569,79 @@
       "AFTERNOON": "بعد الظهر",
       "EVENING": "مساءً",
       "NIGHT": "ليلاً"
+    },
+    "weekday": {
+      "sun": "أحد",
+      "mon": "اثنين",
+      "tue": "ثلاثاء",
+      "wed": "أربعاء",
+      "thu": "خميس",
+      "fri": "جمعة",
+      "sat": "سبت"
     }
+  },
+  "review": {
+    "title": "كشف الأسبوع",
+    "subtitle": "{{start}} - {{end}} · أُقفل {{closed}} من {{total}} أيام",
+    "back": "رجوع",
+    "actual": "اللي حصل فعلاً",
+    "actualHint": "أرقام من بياناتك، مش من الخطة",
+    "planned": "خططت",
+    "done": "أنجزت",
+    "late": "تأخر",
+    "movement": "حركة المشاريع",
+    "movementHint": "أُنجز من المخطط",
+    "stalled": "لم يتحرك · {{days}} أيام",
+    "archive": "أرشفه",
+    "drop": "أسقطه",
+    "archiveSuccess": "تم أرشفة المشروع",
+    "dropSuccess": "تم إسقاط المشروع",
+    "slipped": "تأخر أكثر من مرة",
+    "slippedCount": "{{count}} بنود",
+    "slipTimes": "{{count}} مرات",
+    "slipTwice": "مرتين",
+    "nextWeek": "الأسبوع القادم · {{count}} بنود",
+    "nextWeekRange": "{{start}} - {{end}}",
+    "noSlipped": "لا شيء تأخر أكثر من مرة. أسبوع نظيف.",
+    "noStalled": "كل المشاريع تحركت هذا الأسبوع.",
+    "noNextWeek": "لا توجد بنود جاهزة للأسبوع القادم.",
+    "empty": "لا توجد بيانات لهذا الأسبوع بعد.",
+    "noProjects": "لا توجد مشاريع نشطة.",
+    "lostTime": "الوقت اللي ضاع",
+    "lostTimeReschedules": "{{minutes}} د في بنود تأجلت",
+    "lostTimeUnplanned": "{{count}} بنود اتفتحت بدون تنفيذ",
+    "weekRate": "{{rate}}% من المخطط أُنجز هذا الأسبوع",
+    "navLabel": "الكشف",
+    "error": "تعذر تحميل الكشف.",
+    "retry": "حاول تاني",
+    "doneOfPlanned": "{{done}} من {{planned}}"
+  },
+  "receipt": {
+    "title": "دفتر اليوم",
+    "closedCount": "{{closed}} من {{total}} بنود مقفلة",
+    "remaining": "باقي {{count}} بنود على دفتر النهاردة",
+    "allClosed": "كل بنود النهاردة مقفلة.",
+    "empty": "لا توجد بنود على الدفتر بعد. أضف أول بند.",
+    "countdownLabel": "باقي على آخر اليوم",
+    "countdownValue": "{{hours}}س {{minutes}}د",
+    "stampAction": "أنهيت اليوم",
+    "stampHint": "باقي {{count}} بنود · {{time}}",
+    "stamped": "أنهيت",
+    "dayClosed": "أنهيت · {{date}}",
+    "tallyDone": "أنهيت",
+    "tallyDoneValue": "{{count}} بنود",
+    "tallyFree": "من وقتك الحر",
+    "tallyProjects": "مشاريع تحركت",
+    "nextDay": "دفتر الغد · {{date}}",
+    "nextDayReady": "{{count}} بنود جاهزة",
+    "viewReview": "شوف كشف الأسبوع",
+    "undoStamp": "افتح اليوم تاني",
+    "minutesShort": "د",
+    "hoursShort": "س",
+    "quickAdd": "أضف بند",
+    "doneToday": "أنهيت النهاردة {{time}}",
+    "ofTotal": "من {{total}} بنود مقفلة",
+    "closedOf": "من {{total}}",
+    "estimatedMinutes": "المدة (دقائق)"
   }
 }

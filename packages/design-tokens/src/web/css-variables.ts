@@ -69,6 +69,26 @@ export const cssVariableNames = {
   colorInteractiveDisabled: '--color-interactive-disabled',
   colorInteractiveDisabledText: '--color-interactive-disabled-text',
 
+  // Receipt (direction A: the day as a receipt)
+  colorReceiptGround: '--color-receipt-ground',
+  colorReceiptGroundText: '--color-receipt-ground-text',
+  colorReceiptGroundMuted: '--color-receipt-ground-muted',
+  colorReceiptPaper: '--color-receipt-paper',
+  colorReceiptPaperEdge: '--color-receipt-paper-edge',
+  colorReceiptInk: '--color-receipt-ink',
+  colorReceiptInkMuted: '--color-receipt-ink-muted',
+  colorReceiptRule: '--color-receipt-rule',
+  colorReceiptRuleDashed: '--color-receipt-rule-dashed',
+  colorReceiptAccent: '--color-receipt-accent',
+  colorReceiptAccentText: '--color-receipt-accent-text',
+  colorReceiptStamp: '--color-receipt-stamp',
+  colorReceiptStampInk: '--color-receipt-stamp-ink',
+  colorReceiptDone: '--color-receipt-done',
+  colorReceiptLate: '--color-receipt-late',
+  colorReceiptDoneInk: '--color-receipt-done-ink',
+  colorReceiptLateInk: '--color-receipt-late-ink',
+  colorReceiptStalledBg: '--color-receipt-stalled-bg',
+
   // Typography
   fontSans: '--font-sans',
   fontArabic: '--font-arabic',
@@ -140,6 +160,25 @@ export function getSemanticColorCssVariables(colors: SemanticColors): Record<str
     [cssVariableNames.colorInteractiveActive]: colors.interactive.active,
     [cssVariableNames.colorInteractiveDisabled]: colors.interactive.disabled,
     [cssVariableNames.colorInteractiveDisabledText]: colors.interactive.disabledText,
+
+    [cssVariableNames.colorReceiptGround]: colors.receipt.ground,
+    [cssVariableNames.colorReceiptGroundText]: colors.receipt.groundText,
+    [cssVariableNames.colorReceiptGroundMuted]: colors.receipt.groundMuted,
+    [cssVariableNames.colorReceiptPaper]: colors.receipt.paper,
+    [cssVariableNames.colorReceiptPaperEdge]: colors.receipt.paperEdge,
+    [cssVariableNames.colorReceiptInk]: colors.receipt.ink,
+    [cssVariableNames.colorReceiptInkMuted]: colors.receipt.inkMuted,
+    [cssVariableNames.colorReceiptRule]: colors.receipt.rule,
+    [cssVariableNames.colorReceiptRuleDashed]: colors.receipt.ruleDashed,
+    [cssVariableNames.colorReceiptAccent]: colors.receipt.accent,
+    [cssVariableNames.colorReceiptAccentText]: colors.receipt.accentText,
+    [cssVariableNames.colorReceiptStamp]: colors.receipt.stamp,
+    [cssVariableNames.colorReceiptStampInk]: colors.receipt.stampInk,
+    [cssVariableNames.colorReceiptDone]: colors.receipt.done,
+    [cssVariableNames.colorReceiptLate]: colors.receipt.late,
+    [cssVariableNames.colorReceiptDoneInk]: colors.receipt.doneInk,
+    [cssVariableNames.colorReceiptLateInk]: colors.receipt.lateInk,
+    [cssVariableNames.colorReceiptStalledBg]: colors.receipt.stalledBg,
   };
 }
 

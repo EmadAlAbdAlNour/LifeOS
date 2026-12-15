@@ -67,6 +67,41 @@ export interface SemanticColors {
     readonly disabled: string;
     readonly disabledText: string;
   };
+  /**
+   * Direction A ("the day as a receipt"): a paper slip on a dark ground.
+   * Their own group because the receipt is a physical object with its own ink,
+   * rules and stamp, not a surface of the app chrome.
+   */
+  readonly receipt: {
+    /** The ground the receipt lies on. */
+    readonly ground: string;
+    readonly groundText: string;
+    readonly groundMuted: string;
+    /** The paper itself and its bottom edge. */
+    readonly paper: string;
+    readonly paperEdge: string;
+    /** Ink on the paper. */
+    readonly ink: string;
+    readonly inkMuted: string;
+    /** The heavy rule above and below the line items. */
+    readonly rule: string;
+    /** The dashed rule between line items. */
+    readonly ruleDashed: string;
+    /** Amber highlight: the closed count and the primary stamp action. */
+    readonly accent: string;
+    readonly accentText: string;
+    /** The red closing stamp. */
+    readonly stamp: string;
+    readonly stampInk: string;
+    /** Tally colours read on the dark ground. */
+    readonly done: string;
+    readonly late: string;
+    /** The same two, dark enough to read on paper. */
+    readonly doneInk: string;
+    readonly lateInk: string;
+    /** Row highlight for a project that stopped moving. */
+    readonly stalledBg: string;
+  };
 }
 
 export const lightSemanticColors: SemanticColors = {
@@ -133,6 +168,26 @@ export const lightSemanticColors: SemanticColors = {
     disabled: palette.slate[200], // #E5E7EB
     disabledText: palette.slate[400], // #9CA3AF
   },
+  receipt: {
+    ground: '#EDE7DC',
+    groundText: '#1A1713',
+    groundMuted: '#6B6459',
+    paper: '#FBF6EA',
+    paperEdge: '#E4DAC4',
+    ink: '#1A1713',
+    inkMuted: '#6F685C',
+    rule: '#2A2520',
+    ruleDashed: '#C9BFA9',
+    accent: '#B87718',
+    accentText: '#FFFFFF',
+    stamp: '#A63A28',
+    stampInk: '#FBF6EA',
+    done: '#2E6B47',
+    late: '#A63A28',
+    doneInk: '#2E6B47',
+    lateInk: '#A63A28',
+    stalledBg: '#F3DFD8',
+  },
 } as const;
 
 export const darkSemanticColors: SemanticColors = {
@@ -198,5 +253,25 @@ export const darkSemanticColors: SemanticColors = {
     active: 'rgba(249, 250, 251, 0.12)',
     disabled: '#27354A',
     disabledText: '#5A6B85',
+  },
+  receipt: {
+    ground: '#121110',
+    groundText: '#F3EDE3',
+    groundMuted: '#8C8579',
+    paper: '#F2EAD8',
+    paperEdge: '#DCD0B6',
+    ink: '#1A1713',
+    inkMuted: '#6F685C',
+    rule: '#2A2520',
+    ruleDashed: '#C9BFA9',
+    accent: '#E0A34A',
+    accentText: '#1A1713',
+    stamp: '#B23A2E',
+    stampInk: '#F2EAD8',
+    done: '#6FBF8E',
+    late: '#E0674F',
+    doneInk: '#2E6B47',
+    lateInk: '#A63A28',
+    stalledBg: '#F3DFD8',
   },
 } as const;

@@ -1,0 +1,231 @@
+// Life OS — Receipt home and weekly review (end-to-end)
+// Standards: FR-HOME-006, NFR-A11Y-002, NFR-L10N-001
+
+import { test, expect } from '@playwright/test';
+
+const RECEIPT = {
+  date: '2026-12-15',
+  timezone: 'Africa/Cairo',
+  closedCount: 1,
+  totalCount: 3,
+  dayEndsAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
+  isClosed: false,
+  closedAt: null,
+  tally: { itemsDone: 1, itemsTotal: 3, freeMinutes: 800, projectsMoved: 1 },
+  nextDay: { date: '2026-12-16', readyCount: 2, firstDueTime: '12:30' },
+  lines: [
+    {
+      id: 't1',
+      kind: 'TASK',
+      title: 'جرد الصندوق قبل التسليم',
+      durationMinutes: 20,
+      isDone: true,
+      dueTime: null,
+      projectName: 'الشغل',
+      isLate: false,
+    },
+    {
+      id: 't2',
+      kind: 'TASK',
+      title: 'مراجعة 3 طلبات واتساب',
+      durationMinutes: 20,
+      isDone: false,
+      dueTime: null,
+      projectName: null,
+      isLate: false,
+    },
+    {
+      id: 'h1',
+      kind: 'HABIT',
+      title: 'قراءة 10 صفحات',
+      durationMinutes: 10,
+      isDone: false,
+      dueTime: null,
+      projectName: null,
+      isLate: false,
+    },
+  ],
+};
+
+const REVIEW = {
+  weekStart: '2026-12-14',
+  weekEnd: '2026-12-20',
+  timezone: 'Africa/Cairo',
+  daysInWeek: 7,
+  daysClosed: 3,
+  days: [
+    { date: '2026-12-14', dayOfWeek: 1, completedCount: 4 },
+    { date: '2026-12-15', dayOfWeek: 2, completedCount: 3 },
+    { date: '2026-12-16', dayOfWeek: 3, completedCount: 0 },
+    { date: '2026-12-17', dayOfWeek: 4, completedCount: 2 },
+    { date: '2026-12-18', dayOfWeek: 5, completedCount: 0 },
+    { date: '2026-12-19', dayOfWeek: 6, completedCount: 0 },
+    { date: '2026-12-20', dayOfWeek: 0, completedCount: 0 },
+  ],
+  actual: { planned: 31, done: 18, late: 13 },
+  projects: [
+    {
+      id: 'p1',
+      name: 'الشغل',
+      status: 'ACTIVE',
+      planned: 13,
+      done: 12,
+      progressPercentage: 92,
+      stallDays: 0,
+      isStalled: false,
+      lastActivityAt: '2026-12-17T00:00:00.000Z',
+    },
+    {
+      id: 'p2',
+      name: 'LifeOS',
+      status: 'ACTIVE',
+      planned: 1,
+      done: 0,
+      progressPercentage: 0,
+      stallDays: 6,
+      isStalled: true,
+      lastActivityAt: null,
+    },
+  ],
+  slipped: [
+    { id: 's1', title: 'مراجعة درس JavaScript', projectName: 'تعلم', slipCount: 3, rescheduleCount: 0, lateCount: 3 },
+    { id: 's2', title: 'جرد الصندوق', projectName: null, slipCount: 2, rescheduleCount: 1, lateCount: 1 },
+  ],
+  nextWeek: [
+    { rank: 1, taskId: 'n1', title: 'رفع 12 منتج رابو', projectName: 'H-Tech', date: '2026-12-21', dayOfWeek: 1, slot: 'MORNING', startTime: '09:00' },
+    { rank: 2, taskId: 'n2', title: 'إقفال جرد الشهر', projectName: 'الشغل', date: '2026-12-24', dayOfWeek: 4, slot: 'MORNING', startTime: '09:00' },
+    { rank: 3, taskId: 'n3', title: 'JavaScript: الدوال', projectName: 'تعلم', date: '2026-12-23', dayOfWeek: 3, slot: 'MIDDAY', startTime: '13:00' },
+  ],
+};
+
+async function mockUser(page: import('@playwright/test').Page) {
+  await page.context().addCookies([
+    { name: 'lifeos_access_token', value: 'mock_jwt_access_token', url: 'http://localhost:3000' },
+  ]);
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: {
+          id: 'usr_mock_123',
+          email: 'test@lifeos.local',
+          name: 'Life OS User',
+          preferences: { locale: 'ar', theme: 'DARK', defaultCurrency: 'EGP', weekStartsOn: 1, timezone: 'Africa/Cairo' },
+        },
+      }),
+    })
+  );
+}
+
+test.describe('Home receipt (direction A)', () => {
+  test('shows the day as a receipt with a countdown and the stamp action', async ({ page }) => {
+    await mockUser(page);
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 },
+        }),
+      })
+    );
+
+    await page.goto('/');
+
+    await expect(page.getByText('دفتر اليوم')).toBeVisible();
+    await expect(page.getByText('جرد الصندوق قبل التسليم')).toBeVisible();
+    await expect(page.getByRole('button', { name: /أنهيت اليوم/ })).toBeVisible();
+    await expect(page.getByText('باقي على آخر اليوم')).toBeVisible();
+    // No shift language anywhere on the screen.
+    await expect(page.getByText(/وردية/)).toHaveCount(0);
+  });
+
+  test('stamping the day shows the closing state with the tally', async ({ page }) => {
+    await mockUser(page);
+    let stamped = false;
+    await page.route('**/api/home/receipt', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: stamped ? { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } : RECEIPT }),
+      })
+    );
+    await page.route('**/api/home/snapshot', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
+    );
+    await page.route('**/api/home/receipt/close', async (route) => {
+      stamped = true;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } }),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
+
+    await expect(page.getByText('أنهيت', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/من وقتك الحر/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'شوف كشف الأسبوع' })).toBeVisible();
+  });
+});
+
+test.describe('Weekly review', () => {
+  test('answers the four questions with the exact Arabic labels', async ({ page }) => {
+    await mockUser(page);
+    await page.route('**/api/review/weekly**', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: REVIEW }) })
+    );
+
+    await page.goto('/review');
+
+    await expect(page.getByRole('heading', { name: 'كشف الأسبوع' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'اللي حصل فعلاً' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'حركة المشاريع' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'تأخر أكثر من مرة' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /الأسبوع القادم · 3 بنود/ })).toBeVisible();
+
+    await expect(page.getByText('خططت')).toBeVisible();
+    await expect(page.getByText('أنجزت')).toBeVisible();
+    await expect(page.getByText('تأخر')).toBeVisible();
+    await expect(page.getByText('لم يتحرك · 6 أيام')).toBeVisible();
+    await expect(page.getByText('3 مرات')).toBeVisible();
+    await expect(page.getByText('مرتين')).toBeVisible();
+  });
+
+  test('archiving a stalled project calls the project endpoint and drops it from the list', async ({ page }) => {
+    await mockUser(page);
+    let archived = false;
+    await page.route('**/api/review/weekly**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          success: true,
+          data: { ...REVIEW, projects: archived ? REVIEW.projects.filter((project) => project.id !== 'p2') : REVIEW.projects },
+        }),
+      })
+    );
+    const patch = page.waitForRequest(
+      (request) => request.url().includes('/api/projects/p2') && request.method() === 'PATCH'
+    );
+    await page.route('**/api/projects/p2', async (route) => {
+      archived = true;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: {} }) });
+    });
+
+    await page.goto('/review');
+    await page.getByRole('button', { name: 'أرشفه' }).click();
+
+    const request = await patch;
+    expect(request.postDataJSON()).toEqual({ status: 'ARCHIVED' });
+    await expect(page.getByText('LifeOS')).toHaveCount(0);
+  });
+});

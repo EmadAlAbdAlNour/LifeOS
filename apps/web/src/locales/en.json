@@ -41,6 +41,7 @@
   },
   "nav": {
     "home": "Home",
+    "review": "Review",
     "tasks": "Tasks",
     "projects": "Projects",
     "goals": "Goals",
@@ -291,7 +292,8 @@
     "deleteConfirmTitle": "Delete Habit",
     "deleteConfirmDesc": "Are you sure you want to delete this habit? All recorded check-in history will be preserved in logs.",
     "emptyTitle": "No habits found",
-    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics."
+    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics.",
+    "recordsLocked": "Habit records cannot be unchecked"
   },
   "finances": {
     "title": "Finances",
@@ -362,7 +364,8 @@
     "deleteConfirmDesc": "Are you sure you want to delete this financial record? This action cannot be undone.",
     "categoryName": "Category name",
     "categoryCreated": "Category created successfully",
-    "selectCategory": "Select a category"
+    "selectCategory": "Select a category",
+    "noCategories": "No finance category found. Create one in Finances first."
   },
   "notes": {
     "title": "Notes",
@@ -541,7 +544,8 @@
       "ACTIVE": "Active",
       "ON_HOLD": "On hold",
       "COMPLETED": "Completed",
-      "ARCHIVED": "Archived"
+      "ARCHIVED": "Archived",
+      "DROPPED": "Dropped"
     },
     "goalStatus": {
       "ACTIVE": "Active",
@@ -565,6 +569,79 @@
       "AFTERNOON": "Afternoon",
       "EVENING": "Evening",
       "NIGHT": "Night"
+    },
+    "weekday": {
+      "sun": "Sun",
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat"
     }
+  },
+  "review": {
+    "title": "Weekly review",
+    "subtitle": "{{start}} - {{end}} · {{closed}} of {{total}} days closed",
+    "back": "Back",
+    "actual": "What actually happened",
+    "actualHint": "Counted from your data, not from the plan",
+    "planned": "Planned",
+    "done": "Done",
+    "late": "Late",
+    "movement": "Project movement",
+    "movementHint": "Done of planned",
+    "stalled": "No movement · {{days}} days",
+    "archive": "Archive it",
+    "drop": "Drop it",
+    "archiveSuccess": "Project archived",
+    "dropSuccess": "Project dropped",
+    "slipped": "Slipped more than once",
+    "slippedCount": "{{count}} items",
+    "slipTimes": "{{count}} times",
+    "slipTwice": "twice",
+    "nextWeek": "Next week · {{count}} items",
+    "nextWeekRange": "{{start}} - {{end}}",
+    "noSlipped": "Nothing slipped more than once. Clean week.",
+    "noStalled": "Every project moved this week.",
+    "noNextWeek": "No items lined up for next week yet.",
+    "empty": "No data for this week yet.",
+    "noProjects": "No active projects.",
+    "lostTime": "Time that slipped",
+    "lostTimeReschedules": "{{minutes}} min on pushed items",
+    "lostTimeUnplanned": "{{count}} items opened, none finished",
+    "weekRate": "{{rate}}% of the plan done this week",
+    "navLabel": "Review",
+    "error": "Could not load the review.",
+    "retry": "Try again",
+    "doneOfPlanned": "{{done}} of {{planned}}"
+  },
+  "receipt": {
+    "title": "The day's receipt",
+    "closedCount": "{{closed}} of {{total}} items closed",
+    "remaining": "{{count}} items left on today's receipt",
+    "allClosed": "Every item on today's receipt is closed.",
+    "empty": "Nothing on the receipt yet. Add the first item.",
+    "countdownLabel": "Left in the day",
+    "countdownValue": "{{hours}}h {{minutes}}m",
+    "stampAction": "I'm done for today",
+    "stampHint": "{{count}} items left · {{time}}",
+    "stamped": "Done",
+    "dayClosed": "Finished · {{date}}",
+    "tallyDone": "Closed",
+    "tallyDoneValue": "{{count}} items",
+    "tallyFree": "Of your free time",
+    "tallyProjects": "Projects moved",
+    "nextDay": "Tomorrow's receipt · {{date}}",
+    "nextDayReady": "{{count}} items ready",
+    "viewReview": "See the weekly review",
+    "undoStamp": "Open the day again",
+    "minutesShort": "m",
+    "hoursShort": "h",
+    "quickAdd": "Add an item",
+    "doneToday": "Finished today at {{time}}",
+    "ofTotal": "of {{total}} items closed",
+    "closedOf": "of {{total}}",
+    "estimatedMinutes": "Duration (minutes)"
   }
 }

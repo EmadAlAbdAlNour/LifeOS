@@ -8,6 +8,7 @@ export * from './goals';
 export * from './habits';
 export * from './finances';
 export * from './notes';
+export * from './review';
 export * from './user';
 export * from './auth';
 

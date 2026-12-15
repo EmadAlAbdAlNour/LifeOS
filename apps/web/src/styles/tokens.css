@@ -283,3 +283,89 @@
     --color-input-placeholder: var(--color-text-muted);
   }
 }
+
+/* ==========================================================================
+   Receipt tokens — design direction A, "the day as a receipt"
+   A paper slip on a dark ground. Kept in their own section so the receipt can
+   be restyled without touching app chrome, and appended last so the cascade
+   resolves them after the base blocks above.
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --color-receipt-ground: #EDE7DC;
+  --color-receipt-ground-text: #1A1713;
+  --color-receipt-ground-muted: #6B6459;
+  --color-receipt-paper: #FBF6EA;
+  --color-receipt-paper-edge: #E4DAC4;
+  --color-receipt-ink: #1A1713;
+  --color-receipt-ink-muted: #6F685C;
+  --color-receipt-rule: #2A2520;
+  --color-receipt-rule-dashed: #C9BFA9;
+  --color-receipt-accent: #B87718;
+  --color-receipt-accent-text: #FFFFFF;
+  --color-receipt-stamp: #A63A28;
+  --color-receipt-stamp-ink: #FBF6EA;
+  --color-receipt-done: #2E6B47;
+  --color-receipt-late: #A63A28;
+  --color-receipt-done-ink: #2E6B47;
+  --color-receipt-late-ink: #A63A28;
+  --color-receipt-stalled-bg: #F3DFD8;
+}
+
+:root[data-theme="dark"] {
+  --color-receipt-ground: #121110;
+  --color-receipt-ground-text: #F3EDE3;
+  --color-receipt-ground-muted: #8C8579;
+  --color-receipt-paper: #F2EAD8;
+  --color-receipt-paper-edge: #DCD0B6;
+  --color-receipt-ink: #1A1713;
+  --color-receipt-ink-muted: #6F685C;
+  --color-receipt-rule: #2A2520;
+  --color-receipt-rule-dashed: #C9BFA9;
+  --color-receipt-accent: #E0A34A;
+  --color-receipt-accent-text: #1A1713;
+  --color-receipt-stamp: #B23A2E;
+  --color-receipt-stamp-ink: #F2EAD8;
+  --color-receipt-done: #6FBF8E;
+  --color-receipt-late: #E0674F;
+  --color-receipt-done-ink: #2E6B47;
+  --color-receipt-late-ink: #A63A28;
+  --color-receipt-stalled-bg: #F3DFD8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-receipt-ground: #121110;
+    --color-receipt-ground-text: #F3EDE3;
+    --color-receipt-ground-muted: #8C8579;
+    --color-receipt-paper: #F2EAD8;
+    --color-receipt-paper-edge: #DCD0B6;
+    --color-receipt-ink: #1A1713;
+    --color-receipt-ink-muted: #6F685C;
+    --color-receipt-rule: #2A2520;
+    --color-receipt-rule-dashed: #C9BFA9;
+    --color-receipt-accent: #E0A34A;
+    --color-receipt-accent-text: #1A1713;
+    --color-receipt-stamp: #B23A2E;
+    --color-receipt-stamp-ink: #F2EAD8;
+    --color-receipt-done: #6FBF8E;
+    --color-receipt-late: #E0674F;
+    --color-receipt-done-ink: #2E6B47;
+    --color-receipt-late-ink: #A63A28;
+    --color-receipt-stalled-bg: #F3DFD8;
+  }
+}
+
+/* Tabular numerals and the mono-ish feel of a printed receipt. */
+.receipt-numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+.receipt-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}

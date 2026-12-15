@@ -34,6 +34,7 @@ export type ProjectMinAggregateOutputType = {
   colorTag: string | null
   iconTag: string | null
   goalId: string | null
+  droppedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type ProjectMaxAggregateOutputType = {
   colorTag: string | null
   iconTag: string | null
   goalId: string | null
+  droppedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +64,7 @@ export type ProjectCountAggregateOutputType = {
   colorTag: number
   iconTag: number
   goalId: number
+  droppedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -78,6 +81,7 @@ export type ProjectMinAggregateInputType = {
   colorTag?: true
   iconTag?: true
   goalId?: true
+  droppedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -92,6 +96,7 @@ export type ProjectMaxAggregateInputType = {
   colorTag?: true
   iconTag?: true
   goalId?: true
+  droppedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type ProjectCountAggregateInputType = {
   colorTag?: true
   iconTag?: true
   goalId?: true
+  droppedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -193,6 +199,7 @@ export type ProjectGroupByOutputType = {
   colorTag: string | null
   iconTag: string | null
   goalId: string | null
+  droppedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ProjectCountAggregateOutputType | null
@@ -228,6 +235,7 @@ export type ProjectWhereInput = {
   colorTag?: Prisma.StringNullableFilter<"Project"> | string | null
   iconTag?: Prisma.StringNullableFilter<"Project"> | string | null
   goalId?: Prisma.StringNullableFilter<"Project"> | string | null
+  droppedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -247,6 +255,7 @@ export type ProjectOrderByWithRelationInput = {
   colorTag?: Prisma.SortOrderInput | Prisma.SortOrder
   iconTag?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  droppedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -269,6 +278,7 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   colorTag?: Prisma.StringNullableFilter<"Project"> | string | null
   iconTag?: Prisma.StringNullableFilter<"Project"> | string | null
   goalId?: Prisma.StringNullableFilter<"Project"> | string | null
+  droppedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -288,6 +298,7 @@ export type ProjectOrderByWithAggregationInput = {
   colorTag?: Prisma.SortOrderInput | Prisma.SortOrder
   iconTag?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  droppedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCountOrderByAggregateInput
@@ -308,6 +319,7 @@ export type ProjectScalarWhereWithAggregatesInput = {
   colorTag?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   iconTag?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   goalId?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
+  droppedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Project"> | Date | string
 }
@@ -320,6 +332,7 @@ export type ProjectCreateInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -339,6 +352,7 @@ export type ProjectUncheckedCreateInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -354,6 +368,7 @@ export type ProjectUpdateInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -373,6 +388,7 @@ export type ProjectUncheckedUpdateInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -390,6 +406,7 @@ export type ProjectCreateManyInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -402,6 +419,7 @@ export type ProjectUpdateManyMutationInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,6 +434,7 @@ export type ProjectUncheckedUpdateManyInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -445,6 +464,7 @@ export type ProjectCountOrderByAggregateInput = {
   colorTag?: Prisma.SortOrder
   iconTag?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  droppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -459,6 +479,7 @@ export type ProjectMaxOrderByAggregateInput = {
   colorTag?: Prisma.SortOrder
   iconTag?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  droppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -473,6 +494,7 @@ export type ProjectMinOrderByAggregateInput = {
   colorTag?: Prisma.SortOrder
   iconTag?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
+  droppedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -620,6 +642,7 @@ export type ProjectCreateWithoutUserInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   goal?: Prisma.GoalCreateNestedOneWithoutProjectsInput
@@ -637,6 +660,7 @@ export type ProjectUncheckedCreateWithoutUserInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -683,6 +707,7 @@ export type ProjectScalarWhereInput = {
   colorTag?: Prisma.StringNullableFilter<"Project"> | string | null
   iconTag?: Prisma.StringNullableFilter<"Project"> | string | null
   goalId?: Prisma.StringNullableFilter<"Project"> | string | null
+  droppedAt?: Prisma.DateTimeNullableFilter<"Project"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Project"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Project"> | Date | string
 }
@@ -695,6 +720,7 @@ export type ProjectCreateWithoutTasksInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -713,6 +739,7 @@ export type ProjectUncheckedCreateWithoutTasksInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   milestones?: Prisma.ProjectMilestoneUncheckedCreateNestedManyWithoutProjectInput
@@ -743,6 +770,7 @@ export type ProjectUpdateWithoutTasksInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -761,6 +789,7 @@ export type ProjectUncheckedUpdateWithoutTasksInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   milestones?: Prisma.ProjectMilestoneUncheckedUpdateManyWithoutProjectNestedInput
@@ -775,6 +804,7 @@ export type ProjectCreateWithoutMilestonesInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -793,6 +823,7 @@ export type ProjectUncheckedCreateWithoutMilestonesInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -823,6 +854,7 @@ export type ProjectUpdateWithoutMilestonesInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -841,6 +873,7 @@ export type ProjectUncheckedUpdateWithoutMilestonesInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -855,6 +888,7 @@ export type ProjectCreateWithoutGoalInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -872,6 +906,7 @@ export type ProjectUncheckedCreateWithoutGoalInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -913,6 +948,7 @@ export type ProjectCreateWithoutNotesInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProjectsInput
@@ -931,6 +967,7 @@ export type ProjectUncheckedCreateWithoutNotesInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutProjectInput
@@ -961,6 +998,7 @@ export type ProjectUpdateWithoutNotesInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -979,6 +1017,7 @@ export type ProjectUncheckedUpdateWithoutNotesInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -994,6 +1033,7 @@ export type ProjectCreateManyUserInput = {
   colorTag?: string | null
   iconTag?: string | null
   goalId?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1006,6 +1046,7 @@ export type ProjectUpdateWithoutUserInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   goal?: Prisma.GoalUpdateOneWithoutProjectsNestedInput
@@ -1023,6 +1064,7 @@ export type ProjectUncheckedUpdateWithoutUserInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -1039,6 +1081,7 @@ export type ProjectUncheckedUpdateManyWithoutUserInput = {
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1052,6 +1095,7 @@ export type ProjectCreateManyGoalInput = {
   targetDate?: Date | string | null
   colorTag?: string | null
   iconTag?: string | null
+  droppedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1064,6 +1108,7 @@ export type ProjectUpdateWithoutGoalInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProjectsNestedInput
@@ -1081,6 +1126,7 @@ export type ProjectUncheckedUpdateWithoutGoalInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutProjectNestedInput
@@ -1097,6 +1143,7 @@ export type ProjectUncheckedUpdateManyWithoutGoalInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   colorTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   iconTag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  droppedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1160,6 +1207,7 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   colorTag?: boolean
   iconTag?: boolean
   goalId?: boolean
+  droppedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1180,6 +1228,7 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   colorTag?: boolean
   iconTag?: boolean
   goalId?: boolean
+  droppedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1196,6 +1245,7 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   colorTag?: boolean
   iconTag?: boolean
   goalId?: boolean
+  droppedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1212,11 +1262,12 @@ export type ProjectSelectScalar = {
   colorTag?: boolean
   iconTag?: boolean
   goalId?: boolean
+  droppedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "description" | "status" | "targetDate" | "colorTag" | "iconTag" | "goalId" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "description" | "status" | "targetDate" | "colorTag" | "iconTag" | "goalId" | "droppedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   goal?: boolean | Prisma.Project$goalArgs<ExtArgs>
@@ -1253,6 +1304,7 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     colorTag: string | null
     iconTag: string | null
     goalId: string | null
+    droppedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["project"]>
@@ -1692,6 +1744,7 @@ export interface ProjectFieldRefs {
   readonly colorTag: Prisma.FieldRef<"Project", 'String'>
   readonly iconTag: Prisma.FieldRef<"Project", 'String'>
   readonly goalId: Prisma.FieldRef<"Project", 'String'>
+  readonly droppedAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Project", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Project", 'DateTime'>
 }

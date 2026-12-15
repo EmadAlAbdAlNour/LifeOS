@@ -31,6 +31,7 @@ model User {
   budgets           Budget[]
   savingsTargets    SavingsTarget[]
   notes             Note[]
+  dayReceipts       DayReceipt[]
 
   @@map("users")
 }
@@ -93,6 +94,7 @@ model Task {
   parentTaskId     String?   @map("parent_task_id")
   recurrenceRule   Json?     @map("recurrence_rule")
   isPinnedForToday Boolean   @default(false) @map("is_pinned_for_today")
+  estimatedMinutes Int?      @map("estimated_minutes")
   completedAt      DateTime? @map("completed_at")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
@@ -104,6 +106,7 @@ model Task {
   instances  Task[]          @relation("RecurringTaskInstances")
   checklist  ChecklistItem[]
   notes      Note[]
+  dueDateChanges TaskDueDateChange[]
 
   @@unique([parentTaskId, dueDate])
   @@index([userId, status])
@@ -136,6 +139,7 @@ model Project {
   colorTag    String?   @map("color_tag")
   iconTag     String?   @map("icon_tag")
   goalId      String?   @map("goal_id")
+  droppedAt   DateTime? @map("dropped_at")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
@@ -379,4 +383,38 @@ model Note {
   @@index([goalId])
   @@index([habitDefinitionId])
   @@map("notes")
+}
+
+/// Ledger of task due-date pushes. The weekly review counts these as slips, so
+/// "this keeps slipping" is answerable for one-off tasks too, not only for
+/// recurring series that happen to be late several times.
+model TaskDueDateChange {
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  taskId         String   @map("task_id")
+  fromDueDate    DateTime? @map("from_due_date") @db.Date
+  toDueDate      DateTime? @map("to_due_date") @db.Date
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([taskId, createdAt])
+  @@map("task_due_date_changes")
+}
+
+/// One row per local day the user stamped as finished ("أنهيت اليوم").
+/// Deliberately not a shift: there is no open/closed state machine, only the
+/// moment the day was marked done.
+model DayReceipt {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  closedAt  DateTime @default(now()) @map("closed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("day_receipts")
 }

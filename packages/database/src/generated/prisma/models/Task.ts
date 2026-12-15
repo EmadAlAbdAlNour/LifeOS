@@ -20,8 +20,18 @@ export type TaskModel = runtime.Types.Result.DefaultSelection<Prisma.$TaskPayloa
 
 export type AggregateTask = {
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
+}
+
+export type TaskAvgAggregateOutputType = {
+  estimatedMinutes: number | null
+}
+
+export type TaskSumAggregateOutputType = {
+  estimatedMinutes: number | null
 }
 
 export type TaskMinAggregateOutputType = {
@@ -38,6 +48,7 @@ export type TaskMinAggregateOutputType = {
   goalId: string | null
   parentTaskId: string | null
   isPinnedForToday: boolean | null
+  estimatedMinutes: number | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -57,6 +68,7 @@ export type TaskMaxAggregateOutputType = {
   goalId: string | null
   parentTaskId: string | null
   isPinnedForToday: boolean | null
+  estimatedMinutes: number | null
   completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -77,12 +89,21 @@ export type TaskCountAggregateOutputType = {
   parentTaskId: number
   recurrenceRule: number
   isPinnedForToday: number
+  estimatedMinutes: number
   completedAt: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type TaskAvgAggregateInputType = {
+  estimatedMinutes?: true
+}
+
+export type TaskSumAggregateInputType = {
+  estimatedMinutes?: true
+}
 
 export type TaskMinAggregateInputType = {
   id?: true
@@ -98,6 +119,7 @@ export type TaskMinAggregateInputType = {
   goalId?: true
   parentTaskId?: true
   isPinnedForToday?: true
+  estimatedMinutes?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -117,6 +139,7 @@ export type TaskMaxAggregateInputType = {
   goalId?: true
   parentTaskId?: true
   isPinnedForToday?: true
+  estimatedMinutes?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -137,6 +160,7 @@ export type TaskCountAggregateInputType = {
   parentTaskId?: true
   recurrenceRule?: true
   isPinnedForToday?: true
+  estimatedMinutes?: true
   completedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -181,6 +205,18 @@ export type TaskAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TaskAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TaskSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TaskMinAggregateInputType
@@ -211,6 +247,8 @@ export type TaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TaskCountAggregateInputType | true
+  _avg?: TaskAvgAggregateInputType
+  _sum?: TaskSumAggregateInputType
   _min?: TaskMinAggregateInputType
   _max?: TaskMaxAggregateInputType
 }
@@ -230,10 +268,13 @@ export type TaskGroupByOutputType = {
   parentTaskId: string | null
   recurrenceRule: runtime.JsonValue | null
   isPinnedForToday: boolean
+  estimatedMinutes: number | null
   completedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
 }
@@ -271,6 +312,7 @@ export type TaskWhereInput = {
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   recurrenceRule?: Prisma.JsonNullableFilter<"Task">
   isPinnedForToday?: Prisma.BoolFilter<"Task"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Task"> | number | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -281,6 +323,7 @@ export type TaskWhereInput = {
   instances?: Prisma.TaskListRelationFilter
   checklist?: Prisma.ChecklistItemListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  dueDateChanges?: Prisma.TaskDueDateChangeListRelationFilter
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -298,6 +341,7 @@ export type TaskOrderByWithRelationInput = {
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
   isPinnedForToday?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -308,6 +352,7 @@ export type TaskOrderByWithRelationInput = {
   instances?: Prisma.TaskOrderByRelationAggregateInput
   checklist?: Prisma.ChecklistItemOrderByRelationAggregateInput
   notes?: Prisma.NoteOrderByRelationAggregateInput
+  dueDateChanges?: Prisma.TaskDueDateChangeOrderByRelationAggregateInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -329,6 +374,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   recurrenceRule?: Prisma.JsonNullableFilter<"Task">
   isPinnedForToday?: Prisma.BoolFilter<"Task"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Task"> | number | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -339,6 +385,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   instances?: Prisma.TaskListRelationFilter
   checklist?: Prisma.ChecklistItemListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  dueDateChanges?: Prisma.TaskDueDateChangeListRelationFilter
 }, "id" | "parentTaskId_dueDate">
 
 export type TaskOrderByWithAggregationInput = {
@@ -356,12 +403,15 @@ export type TaskOrderByWithAggregationInput = {
   parentTaskId?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrenceRule?: Prisma.SortOrderInput | Prisma.SortOrder
   isPinnedForToday?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
+  _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
+  _sum?: Prisma.TaskSumOrderByAggregateInput
 }
 
 export type TaskScalarWhereWithAggregatesInput = {
@@ -382,6 +432,7 @@ export type TaskScalarWhereWithAggregatesInput = {
   parentTaskId?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   recurrenceRule?: Prisma.JsonNullableWithAggregatesFilter<"Task">
   isPinnedForToday?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
+  estimatedMinutes?: Prisma.IntNullableWithAggregatesFilter<"Task"> | number | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Task"> | Date | string
@@ -398,6 +449,7 @@ export type TaskCreateInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -408,6 +460,7 @@ export type TaskCreateInput = {
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
@@ -425,12 +478,14 @@ export type TaskUncheckedCreateInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUpdateInput = {
@@ -444,6 +499,7 @@ export type TaskUpdateInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -454,6 +510,7 @@ export type TaskUpdateInput = {
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -471,12 +528,14 @@ export type TaskUncheckedUpdateInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
@@ -494,6 +553,7 @@ export type TaskCreateManyInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -510,6 +570,7 @@ export type TaskUpdateManyMutationInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -530,6 +591,7 @@ export type TaskUncheckedUpdateManyInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -570,9 +632,14 @@ export type TaskCountOrderByAggregateInput = {
   parentTaskId?: Prisma.SortOrder
   recurrenceRule?: Prisma.SortOrder
   isPinnedForToday?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TaskAvgOrderByAggregateInput = {
+  estimatedMinutes?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -589,6 +656,7 @@ export type TaskMaxOrderByAggregateInput = {
   goalId?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
   isPinnedForToday?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -608,9 +676,14 @@ export type TaskMinOrderByAggregateInput = {
   goalId?: Prisma.SortOrder
   parentTaskId?: Prisma.SortOrder
   isPinnedForToday?: Prisma.SortOrder
+  estimatedMinutes?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TaskSumOrderByAggregateInput = {
+  estimatedMinutes?: Prisma.SortOrder
 }
 
 export type TaskScalarRelationFilter = {
@@ -682,6 +755,14 @@ export type TaskUncheckedCreateNestedManyWithoutParentTaskInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type TaskUpdateOneWithoutInstancesNestedInput = {
@@ -836,6 +917,20 @@ export type TaskUpdateOneWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutNotesInput, Prisma.TaskUpdateWithoutNotesInput>, Prisma.TaskUncheckedUpdateWithoutNotesInput>
 }
 
+export type TaskCreateNestedOneWithoutDueDateChangesInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutDueDateChangesInput, Prisma.TaskUncheckedCreateWithoutDueDateChangesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutDueDateChangesInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutDueDateChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutDueDateChangesInput, Prisma.TaskUncheckedCreateWithoutDueDateChangesInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutDueDateChangesInput
+  upsert?: Prisma.TaskUpsertWithoutDueDateChangesInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutDueDateChangesInput, Prisma.TaskUpdateWithoutDueDateChangesInput>, Prisma.TaskUncheckedUpdateWithoutDueDateChangesInput>
+}
+
 export type TaskCreateWithoutUserInput = {
   id?: string
   title: string
@@ -847,6 +942,7 @@ export type TaskCreateWithoutUserInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -856,6 +952,7 @@ export type TaskCreateWithoutUserInput = {
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutUserInput = {
@@ -872,12 +969,14 @@ export type TaskUncheckedCreateWithoutUserInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutUserInput = {
@@ -924,6 +1023,7 @@ export type TaskScalarWhereInput = {
   parentTaskId?: Prisma.StringNullableFilter<"Task"> | string | null
   recurrenceRule?: Prisma.JsonNullableFilter<"Task">
   isPinnedForToday?: Prisma.BoolFilter<"Task"> | boolean
+  estimatedMinutes?: Prisma.IntNullableFilter<"Task"> | number | null
   completedAt?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Task"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Task"> | Date | string
@@ -940,6 +1040,7 @@ export type TaskCreateWithoutInstancesInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -949,6 +1050,7 @@ export type TaskCreateWithoutInstancesInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutInstancesInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutInstancesInput = {
@@ -966,11 +1068,13 @@ export type TaskUncheckedCreateWithoutInstancesInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutInstancesInput = {
@@ -989,6 +1093,7 @@ export type TaskCreateWithoutParentTaskInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -998,6 +1103,7 @@ export type TaskCreateWithoutParentTaskInput = {
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutParentTaskInput = {
@@ -1014,12 +1120,14 @@ export type TaskUncheckedCreateWithoutParentTaskInput = {
   goalId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutParentTaskInput = {
@@ -1054,6 +1162,7 @@ export type TaskUpdateWithoutInstancesInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1063,6 +1172,7 @@ export type TaskUpdateWithoutInstancesInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutInstancesNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutInstancesInput = {
@@ -1080,11 +1190,13 @@ export type TaskUncheckedUpdateWithoutInstancesInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUpsertWithWhereUniqueWithoutParentTaskInput = {
@@ -1114,6 +1226,7 @@ export type TaskCreateWithoutChecklistInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1123,6 +1236,7 @@ export type TaskCreateWithoutChecklistInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutInstancesInput
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutChecklistInput = {
@@ -1140,11 +1254,13 @@ export type TaskUncheckedCreateWithoutChecklistInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutChecklistInput = {
@@ -1174,6 +1290,7 @@ export type TaskUpdateWithoutChecklistInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1183,6 +1300,7 @@ export type TaskUpdateWithoutChecklistInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutInstancesNestedInput
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutChecklistInput = {
@@ -1200,11 +1318,13 @@ export type TaskUncheckedUpdateWithoutChecklistInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateWithoutProjectInput = {
@@ -1218,6 +1338,7 @@ export type TaskCreateWithoutProjectInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1227,6 +1348,7 @@ export type TaskCreateWithoutProjectInput = {
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutProjectInput = {
@@ -1243,12 +1365,14 @@ export type TaskUncheckedCreateWithoutProjectInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutProjectInput = {
@@ -1288,6 +1412,7 @@ export type TaskCreateWithoutGoalInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1297,6 +1422,7 @@ export type TaskCreateWithoutGoalInput = {
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutGoalInput = {
@@ -1313,12 +1439,14 @@ export type TaskUncheckedCreateWithoutGoalInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutGoalInput = {
@@ -1358,6 +1486,7 @@ export type TaskCreateWithoutNotesInput = {
   timezone?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1367,6 +1496,7 @@ export type TaskCreateWithoutNotesInput = {
   parentTask?: Prisma.TaskCreateNestedOneWithoutInstancesInput
   instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutNotesInput = {
@@ -1384,11 +1514,13 @@ export type TaskUncheckedCreateWithoutNotesInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
   checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutNotesInput = {
@@ -1418,6 +1550,7 @@ export type TaskUpdateWithoutNotesInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1427,6 +1560,7 @@ export type TaskUpdateWithoutNotesInput = {
   parentTask?: Prisma.TaskUpdateOneWithoutInstancesNestedInput
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutNotesInput = {
@@ -1444,11 +1578,125 @@ export type TaskUncheckedUpdateWithoutNotesInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskCreateWithoutDueDateChangesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  priority?: string
+  status?: string
+  dueDate?: Date | string | null
+  dueTime?: string | null
+  timezone?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutTasksInput
+  project?: Prisma.ProjectCreateNestedOneWithoutTasksInput
+  goal?: Prisma.GoalCreateNestedOneWithoutTasksInput
+  parentTask?: Prisma.TaskCreateNestedOneWithoutInstancesInput
+  instances?: Prisma.TaskCreateNestedManyWithoutParentTaskInput
+  checklist?: Prisma.ChecklistItemCreateNestedManyWithoutTaskInput
+  notes?: Prisma.NoteCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutDueDateChangesInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  priority?: string
+  status?: string
+  dueDate?: Date | string | null
+  dueTime?: string | null
+  timezone?: string | null
+  projectId?: string | null
+  goalId?: string | null
+  parentTaskId?: string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  instances?: Prisma.TaskUncheckedCreateNestedManyWithoutParentTaskInput
+  checklist?: Prisma.ChecklistItemUncheckedCreateNestedManyWithoutTaskInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutDueDateChangesInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutDueDateChangesInput, Prisma.TaskUncheckedCreateWithoutDueDateChangesInput>
+}
+
+export type TaskUpsertWithoutDueDateChangesInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutDueDateChangesInput, Prisma.TaskUncheckedUpdateWithoutDueDateChangesInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutDueDateChangesInput, Prisma.TaskUncheckedCreateWithoutDueDateChangesInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutDueDateChangesInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutDueDateChangesInput, Prisma.TaskUncheckedUpdateWithoutDueDateChangesInput>
+}
+
+export type TaskUpdateWithoutDueDateChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dueTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutTasksNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutTasksNestedInput
+  parentTask?: Prisma.TaskUpdateOneWithoutInstancesNestedInput
+  instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
+  checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutDueDateChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dueTime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
+  checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyUserInput = {
@@ -1465,6 +1713,7 @@ export type TaskCreateManyUserInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1481,6 +1730,7 @@ export type TaskUpdateWithoutUserInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1490,6 +1740,7 @@ export type TaskUpdateWithoutUserInput = {
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutUserInput = {
@@ -1506,12 +1757,14 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutUserInput = {
@@ -1528,6 +1781,7 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1547,6 +1801,7 @@ export type TaskCreateManyParentTaskInput = {
   goalId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1563,6 +1818,7 @@ export type TaskUpdateWithoutParentTaskInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1572,6 +1828,7 @@ export type TaskUpdateWithoutParentTaskInput = {
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutParentTaskInput = {
@@ -1588,12 +1845,14 @@ export type TaskUncheckedUpdateWithoutParentTaskInput = {
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutParentTaskInput = {
@@ -1610,6 +1869,7 @@ export type TaskUncheckedUpdateManyWithoutParentTaskInput = {
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1629,6 +1889,7 @@ export type TaskCreateManyProjectInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1645,6 +1906,7 @@ export type TaskUpdateWithoutProjectInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1654,6 +1916,7 @@ export type TaskUpdateWithoutProjectInput = {
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutProjectInput = {
@@ -1670,12 +1933,14 @@ export type TaskUncheckedUpdateWithoutProjectInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutProjectInput = {
@@ -1692,6 +1957,7 @@ export type TaskUncheckedUpdateManyWithoutProjectInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1711,6 +1977,7 @@ export type TaskCreateManyGoalInput = {
   parentTaskId?: string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: boolean
+  estimatedMinutes?: number | null
   completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1727,6 +1994,7 @@ export type TaskUpdateWithoutGoalInput = {
   timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1736,6 +2004,7 @@ export type TaskUpdateWithoutGoalInput = {
   instances?: Prisma.TaskUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutGoalInput = {
@@ -1752,12 +2021,14 @@ export type TaskUncheckedUpdateWithoutGoalInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   instances?: Prisma.TaskUncheckedUpdateManyWithoutParentTaskNestedInput
   checklist?: Prisma.ChecklistItemUncheckedUpdateManyWithoutTaskNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutTaskNestedInput
+  dueDateChanges?: Prisma.TaskDueDateChangeUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutGoalInput = {
@@ -1774,6 +2045,7 @@ export type TaskUncheckedUpdateManyWithoutGoalInput = {
   parentTaskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recurrenceRule?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   isPinnedForToday?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  estimatedMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1788,12 +2060,14 @@ export type TaskCountOutputType = {
   instances: number
   checklist: number
   notes: number
+  dueDateChanges: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   instances?: boolean | TaskCountOutputTypeCountInstancesArgs
   checklist?: boolean | TaskCountOutputTypeCountChecklistArgs
   notes?: boolean | TaskCountOutputTypeCountNotesArgs
+  dueDateChanges?: boolean | TaskCountOutputTypeCountDueDateChangesArgs
 }
 
 /**
@@ -1827,6 +2101,13 @@ export type TaskCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.NoteWhereInput
 }
 
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountDueDateChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskDueDateChangeWhereInput
+}
+
 
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1843,6 +2124,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   parentTaskId?: boolean
   recurrenceRule?: boolean
   isPinnedForToday?: boolean
+  estimatedMinutes?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1853,6 +2135,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   instances?: boolean | Prisma.Task$instancesArgs<ExtArgs>
   checklist?: boolean | Prisma.Task$checklistArgs<ExtArgs>
   notes?: boolean | Prisma.Task$notesArgs<ExtArgs>
+  dueDateChanges?: boolean | Prisma.Task$dueDateChangesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -1871,6 +2154,7 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   parentTaskId?: boolean
   recurrenceRule?: boolean
   isPinnedForToday?: boolean
+  estimatedMinutes?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1895,6 +2179,7 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   parentTaskId?: boolean
   recurrenceRule?: boolean
   isPinnedForToday?: boolean
+  estimatedMinutes?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1919,12 +2204,13 @@ export type TaskSelectScalar = {
   parentTaskId?: boolean
   recurrenceRule?: boolean
   isPinnedForToday?: boolean
+  estimatedMinutes?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "priority" | "status" | "dueDate" | "dueTime" | "timezone" | "projectId" | "goalId" | "parentTaskId" | "recurrenceRule" | "isPinnedForToday" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "priority" | "status" | "dueDate" | "dueTime" | "timezone" | "projectId" | "goalId" | "parentTaskId" | "recurrenceRule" | "isPinnedForToday" | "estimatedMinutes" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   project?: boolean | Prisma.Task$projectArgs<ExtArgs>
@@ -1933,6 +2219,7 @@ export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   instances?: boolean | Prisma.Task$instancesArgs<ExtArgs>
   checklist?: boolean | Prisma.Task$checklistArgs<ExtArgs>
   notes?: boolean | Prisma.Task$notesArgs<ExtArgs>
+  dueDateChanges?: boolean | Prisma.Task$dueDateChangesArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1958,6 +2245,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     instances: Prisma.$TaskPayload<ExtArgs>[]
     checklist: Prisma.$ChecklistItemPayload<ExtArgs>[]
     notes: Prisma.$NotePayload<ExtArgs>[]
+    dueDateChanges: Prisma.$TaskDueDateChangePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1974,6 +2262,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     parentTaskId: string | null
     recurrenceRule: runtime.JsonValue | null
     isPinnedForToday: boolean
+    estimatedMinutes: number | null
     completedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -2378,6 +2667,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   instances<T extends Prisma.Task$instancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$instancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   checklist<T extends Prisma.Task$checklistArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$checklistArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChecklistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.Task$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dueDateChanges<T extends Prisma.Task$dueDateChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$dueDateChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskDueDateChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2421,6 +2711,7 @@ export interface TaskFieldRefs {
   readonly parentTaskId: Prisma.FieldRef<"Task", 'String'>
   readonly recurrenceRule: Prisma.FieldRef<"Task", 'Json'>
   readonly isPinnedForToday: Prisma.FieldRef<"Task", 'Boolean'>
+  readonly estimatedMinutes: Prisma.FieldRef<"Task", 'Int'>
   readonly completedAt: Prisma.FieldRef<"Task", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Task", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Task", 'DateTime'>
@@ -2951,6 +3242,30 @@ export type Task$notesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.NoteScalarFieldEnum | Prisma.NoteScalarFieldEnum[]
+}
+
+/**
+ * Task.dueDateChanges
+ */
+export type Task$dueDateChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskDueDateChange
+   */
+  select?: Prisma.TaskDueDateChangeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskDueDateChange
+   */
+  omit?: Prisma.TaskDueDateChangeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskDueDateChangeInclude<ExtArgs> | null
+  where?: Prisma.TaskDueDateChangeWhereInput
+  orderBy?: Prisma.TaskDueDateChangeOrderByWithRelationInput | Prisma.TaskDueDateChangeOrderByWithRelationInput[]
+  cursor?: Prisma.TaskDueDateChangeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskDueDateChangeScalarFieldEnum | Prisma.TaskDueDateChangeScalarFieldEnum[]
 }
 
 /**

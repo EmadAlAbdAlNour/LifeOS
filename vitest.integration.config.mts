@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['packages/database/test/integration/**/*.test.ts'],
+    include: ['packages/database/test/integration/**/*.test.ts', 'apps/web/test/integration/**/*.test.ts'],
     testTimeout: 30000,
     hookTimeout: 30000,
     env: {

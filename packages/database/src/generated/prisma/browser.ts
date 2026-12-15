@@ -107,3 +107,17 @@ export type SavingsTarget = Prisma.SavingsTargetModel
  * 
  */
 export type Note = Prisma.NoteModel
+/**
+ * Model TaskDueDateChange
+ * Ledger of task due-date pushes. The weekly review counts these as slips, so
+ * "this keeps slipping" is answerable for one-off tasks too, not only for
+ * recurring series that happen to be late several times.
+ */
+export type TaskDueDateChange = Prisma.TaskDueDateChangeModel
+/**
+ * Model DayReceipt
+ * One row per local day the user stamped as finished ("أنهيت اليوم").
+ * Deliberately not a shift: there is no open/closed state machine, only the
+ * moment the day was marked done.
+ */
+export type DayReceipt = Prisma.DayReceiptModel

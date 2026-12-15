@@ -51,6 +51,11 @@ export interface Task {
   readonly parentTaskId?: UUID | null;
   readonly recurrenceRule?: TaskRecurrenceRule | null;
   readonly checklist: readonly ChecklistItem[];
+  /**
+   * How long the task is expected to take, in minutes. Null means unset, and
+   * the receipt falls back to a priority-based estimate.
+   */
+  readonly estimatedMinutes?: number | null;
   readonly isPinnedForToday: boolean;
   readonly completedAt?: ISODateTimeString | null;
   readonly createdAt: ISODateTimeString;

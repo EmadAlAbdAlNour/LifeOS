@@ -73,3 +73,84 @@ export function getLocalDayInfo(
 export function localDateStartUtc(dateStr: string): Date {
   return new Date(`${dateStr}T00:00:00.000Z`);
 }
+
+/** Minutes that `timeZone` is ahead of UTC at the instant `at`. */
+function zoneOffsetMinutes(timeZone: string, at: Date): number {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const parts = formatter.formatToParts(at);
+  const value = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? '0');
+  // Intl renders midnight as hour 24 in some ICU builds.
+  const hour = value('hour') % 24;
+  const asUtc = Date.UTC(value('year'), value('month') - 1, value('day'), hour, value('minute'), value('second'));
+  return (asUtc - at.getTime()) / 60000;
+}
+
+/**
+ * The UTC instant of a wall-clock time in `timeZone`.
+ * Two passes so a daylight-saving boundary does not shift the result by an hour.
+ */
+export function zonedDateTimeToUtc(dateStr: string, timeStr: string, timeZone: string): Date {
+  const resolved = resolveTimeZone(timeZone);
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const [hour, minute] = timeStr.split(':').map(Number);
+  const naive = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+
+  const firstOffset = zoneOffsetMinutes(resolved, new Date(naive));
+  let instant = naive - firstOffset * 60000;
+  const secondOffset = zoneOffsetMinutes(resolved, new Date(instant));
+  if (secondOffset !== firstOffset) {
+    instant = naive - secondOffset * 60000;
+  }
+  return new Date(instant);
+}
+
+/** The UTC instant the local day `dateStr` begins. */
+export function localDayStartUtc(dateStr: string, timeZone: string): Date {
+  return zonedDateTimeToUtc(dateStr, '00:00', timeZone);
+}
+
+/** The UTC instant the local day `dateStr` ends (the next local midnight). */
+export function localDayEndUtc(dateStr: string, timeZone: string): Date {
+  return zonedDateTimeToUtc(addCalendarDays(dateStr, 1), '00:00', timeZone);
+}
+
+/** "HH:MM" local time of an instant in `timeZone`. */
+export function getLocalTimeString(timeZone: string | null | undefined, at: Date): string {
+  const resolved = resolveTimeZone(timeZone);
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: resolved,
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const parts = formatter.formatToParts(at);
+  const hour = (parts.find((p) => p.type === 'hour')?.value ?? '00').padStart(2, '0');
+  const minute = (parts.find((p) => p.type === 'minute')?.value ?? '00').padStart(2, '0');
+  return `${hour === '24' ? '00' : hour}:${minute}`;
+}
+
+/** Adds calendar days to a YYYY-MM-DD string, staying on the calendar (no DST drift). */
+export function addCalendarDays(dateStr: string, days: number): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1, day));
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}
+
+/** Whole calendar days from `fromStr` to `toStr` (positive when `toStr` is later). */
+export function calendarDayDiff(fromStr: string, toStr: string): number {
+  const toUtcMidnight = (dateStr: string): number => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((toUtcMidnight(toStr) - toUtcMidnight(fromStr)) / 86400000);
+}

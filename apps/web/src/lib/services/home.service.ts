@@ -32,6 +32,7 @@ function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
       isCompleted: c.isCompleted,
       order: c.order,
     })),
+    estimatedMinutes: t.estimatedMinutes ?? null,
     isPinnedForToday: t.isPinnedForToday ?? false,
     completedAt: t.completedAt ? t.completedAt.toISOString() : null,
     createdAt: t.createdAt.toISOString(),

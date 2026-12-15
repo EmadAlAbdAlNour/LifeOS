@@ -36,6 +36,7 @@ function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
       isCompleted: c.isCompleted,
       order: c.order,
     })),
+    estimatedMinutes: t.estimatedMinutes ?? null,
     isPinnedForToday: t.isPinnedForToday ?? false,
     completedAt: t.completedAt ? t.completedAt.toISOString() : null,
     createdAt: t.createdAt.toISOString(),
@@ -165,6 +166,7 @@ export class TasksService {
         parentTaskId: input.parentTaskId ?? null,
         recurrenceRule: input.recurrenceRule ? (input.recurrenceRule as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
         isPinnedForToday: input.isPinnedForToday ?? false,
+        estimatedMinutes: input.estimatedMinutes ?? null,
         checklist: input.checklist && input.checklist.length > 0
           ? {
               create: input.checklist.map((item, index) => ({
@@ -226,6 +228,7 @@ export class TasksService {
             : Prisma.JsonNull,
         }),
         ...(input.isPinnedForToday !== undefined && { isPinnedForToday: input.isPinnedForToday }),
+        ...(input.estimatedMinutes !== undefined && { estimatedMinutes: input.estimatedMinutes }),
     };
 
     // Checklist edits used to be silently dropped: only createTask ever wrote
@@ -233,6 +236,23 @@ export class TasksService {
     // ticked subtask survives the save and removed rows disappear.
     const updated = await db.$transaction(async (tx) => {
       await tx.task.update({ where: { id }, data: taskData });
+
+      // Ledger of due-date moves: the weekly review counts pushes as slips, so
+      // "this keeps slipping" stays answerable for one-off tasks too.
+      if (input.dueDate !== undefined) {
+        const previousDue = existing.dueDate ? existing.dueDate.toISOString().slice(0, 10) : null;
+        const nextDue = input.dueDate ?? null;
+        if (previousDue !== nextDue) {
+          await tx.taskDueDateChange.create({
+            data: {
+              userId,
+              taskId: id,
+              fromDueDate: previousDue ? new Date(`${previousDue}T00:00:00.000Z`) : null,
+              toDueDate: nextDue ? new Date(`${nextDue}T00:00:00.000Z`) : null,
+            },
+          });
+        }
+      }
 
       if (input.checklist !== undefined) {
         const existingIds = new Set(existing.checklist.map((item) => item.id));

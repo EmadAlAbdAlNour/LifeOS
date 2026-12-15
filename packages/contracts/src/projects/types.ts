@@ -3,7 +3,7 @@
 
 import type { ISODateString, ISODateTimeString, UUID } from '../common/types';
 
-export const PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const;
+export const PROJECT_STATUSES = ['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED', 'DROPPED'] as const;
 export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
 
 export interface ProjectMilestone {
@@ -27,6 +27,8 @@ export interface Project {
   readonly colorTag?: string | null;
   readonly iconTag?: string | null;
   readonly goalId?: UUID | null;
+  /** Set when the project was dropped; null otherwise. */
+  readonly droppedAt?: ISODateTimeString | null;
   readonly milestones: readonly ProjectMilestone[];
   readonly createdAt: ISODateTimeString;
   readonly updatedAt: ISODateTimeString;

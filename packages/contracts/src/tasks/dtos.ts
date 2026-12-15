@@ -41,6 +41,7 @@ export interface CreateTaskInput {
   readonly parentTaskId?: UUID | null;
   readonly recurrenceRule?: TaskRecurrenceRuleInput | null;
   readonly checklist?: readonly ChecklistItemInput[];
+  readonly estimatedMinutes?: number | null;
   readonly isPinnedForToday?: boolean;
 }
 
@@ -56,6 +57,7 @@ export interface UpdateTaskInput {
   readonly goalId?: UUID | null;
   readonly recurrenceRule?: TaskRecurrenceRuleInput | null;
   readonly checklist?: readonly ChecklistItemInput[];
+  readonly estimatedMinutes?: number | null;
   readonly isPinnedForToday?: boolean;
 }
 
