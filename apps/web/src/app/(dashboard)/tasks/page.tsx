@@ -363,7 +363,7 @@ export default function TasksPage() {
             />
           </div>
 
-          <div style={{ width: '180px' }}>
+          <div style={{ flex: '1 1 150px', minWidth: '150px' }}>
             <Select
               id="tasks-status-filter"
               aria-label={t('tasks.filterByStatus') || 'Filter by status'}
@@ -380,7 +380,7 @@ export default function TasksPage() {
             />
           </div>
 
-          <div style={{ width: '180px' }}>
+          <div style={{ flex: '1 1 150px', minWidth: '150px' }}>
             <Select
               id="tasks-priority-filter"
               aria-label={t('tasks.filterByPriority') || 'Filter by priority'}
@@ -522,7 +522,9 @@ export default function TasksPage() {
                       >
                         <Badge
                           variant={
-                            task.priority === 'P1_URGENT'
+                            isDone || task.status === 'CANCELLED'
+                              ? 'neutral'
+                              : task.priority === 'P1_URGENT'
                               ? 'danger'
                               : task.priority === 'P2_HIGH'
                               ? 'warning'

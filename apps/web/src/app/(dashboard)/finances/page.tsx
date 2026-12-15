@@ -610,7 +610,8 @@ export default function FinancesPage() {
               }
             />
           ) : (
-            <div style={{ overflowX: 'auto' }}>
+            <>
+              <div className="fin-table-wide" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', minWidth: '560px', borderCollapse: 'collapse', textAlign: locale === 'ar' ? 'right' : 'left' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>
@@ -671,7 +672,59 @@ export default function FinancesPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+
+              {/* Below 600px the table cannot show an amount and its actions at
+                  once, so each transaction prints as a slip line instead. The
+                  amount is the point of the row, so it goes on the top line. */}
+              <div className="fin-stack">
+                {transactions.map((tx) => {
+                  const isExpense = tx.type === 'EXPENSE';
+                  return (
+                    <div key={tx.id} className="fin-stack-line">
+                      <div className="fin-stack-top">
+                        <span style={{ fontWeight: 'var(--font-weight-medium)' }}>
+                          {categoryMap.get(tx.categoryId) || tx.description || '—'}
+                        </span>
+                        <span
+                          style={{
+                            fontWeight: 'var(--font-weight-bold)',
+                            fontVariantNumeric: 'tabular-nums',
+                            color: isExpense ? 'var(--color-status-danger)' : 'var(--color-status-success)',
+                          }}
+                        >
+                          {isExpense ? '-' : '+'}
+                          {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                        </span>
+                      </div>
+                      <div className="fin-stack-meta">
+                        <span>{tx.date}</span>
+                        <Badge variant={isExpense ? 'danger' : 'success'} size="sm">
+                          {isExpense ? t('finances.expense') : t('finances.income')}
+                        </Badge>
+                        {tx.description && categoryMap.get(tx.categoryId) ? <span>{tx.description}</span> : null}
+                      </div>
+                      <div className="fin-stack-actions">
+                        <Button variant="ghost" size="sm" onClick={() => openEditTxModal(tx)}>
+                          {t('common.edit')}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setActiveTx(tx);
+                            setIsDeleteTxModalOpen(true);
+                          }}
+                          style={{ color: 'var(--color-status-danger)' }}
+                        >
+                          {t('common.delete')}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

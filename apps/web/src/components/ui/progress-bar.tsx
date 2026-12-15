@@ -75,6 +75,11 @@ export function ProgressBar({
             height: '100%',
             backgroundColor: fillColor,
             borderRadius: 'var(--radius-full)',
+            // Fill from the inline start, so a bar fills from the right in
+            // Arabic and from the left in English - the same rule for every
+            // bar in the app, whichever card it sits in.
+            marginInlineStart: 0,
+            marginInlineEnd: 'auto',
             transition: 'width var(--motion-duration-normal) var(--motion-ease-out)',
           }}
         />

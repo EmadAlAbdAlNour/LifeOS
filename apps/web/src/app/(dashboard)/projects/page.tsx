@@ -5,6 +5,7 @@ import { useTranslation } from '@/lib/i18n';
 import { apiClient } from '@/lib/api';
 import type { ProjectDto, ProjectMilestone, ProjectStatus, GoalDto } from '@lifeos/contracts';
 import { formatDate } from '@/lib/i18n/format-date';
+import { keepWordHyphens } from '@/lib/text';
 import { enumLabel, PROJECT_STATUS_KEYS } from '@/lib/i18n/enums';
 import { calculateProjectProgress } from '@lifeos/contracts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -329,7 +330,7 @@ export default function ProjectsPage() {
                 <CardHeader>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <CardTitle>{project.name}</CardTitle>
+                      <CardTitle>{keepWordHyphens(project.name)}</CardTitle>
                       {project.targetDate && (
                         <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Calendar size={12} />

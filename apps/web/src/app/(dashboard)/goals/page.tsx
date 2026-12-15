@@ -5,6 +5,7 @@ import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, GOAL_STATUS_KEYS, GOAL_VELOCITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
+import { keepWordHyphens } from '@/lib/text';
 import type { GoalDto, GoalStatus, GoalMetricType } from '@lifeos/contracts';
 import { calculateNumericGoalProgress } from '@lifeos/contracts';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -363,7 +364,7 @@ export default function GoalsPage() {
                 <CardHeader>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
-                      <CardTitle>{goal.title}</CardTitle>
+                      <CardTitle>{keepWordHyphens(goal.title)}</CardTitle>
                       {goal.category && (
                         <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                           <Tag size={12} />
@@ -399,7 +400,6 @@ export default function GoalsPage() {
                     <ProgressBar
                       value={progress}
                       label={`${progress}%`}
-                      showValueLabel
                       variant={progress === 100 ? 'success' : 'primary'}
                     />
                     <div
@@ -443,14 +443,17 @@ export default function GoalsPage() {
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
+                              gap: 'var(--space-2)',
                               fontSize: 'var(--font-size-xs)',
                               padding: 'var(--space-1) var(--space-2)',
                               backgroundColor: 'var(--color-bg-elevated)',
                               borderRadius: 'var(--radius-sm)',
+                              color: m.isCompleted ? 'var(--color-text-secondary)' : undefined,
                             }}
                           >
-                            <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
-                              {m.title}
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+                              {m.isCompleted && <span aria-hidden="true">✓</span>}
+                              <bdi>{m.title}</bdi>
                             </span>
                             {m.targetValue !== undefined && m.targetValue !== null && (
                               <span style={{ color: 'var(--color-text-tertiary)' }}>
