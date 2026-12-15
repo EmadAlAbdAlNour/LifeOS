@@ -374,7 +374,8 @@ export default function FinancesPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+    <div className="receipt-page">
+      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Strict Currency Selector Pill Bar (FR-FIN-003, AGENTS.md §5) */}
       <div
         style={{
@@ -408,7 +409,8 @@ export default function FinancesPage() {
         </div>
 
         {/* Currency Switcher */}
-        <div style={{ display: 'flex', gap: 'var(--space-2)', backgroundColor: 'var(--color-bg-surface)', padding: 'var(--space-1)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border-subtle)' }}>
+        {/* The currency switch is a ruled band on the paper, like the filter rows. */}
+        <div style={{ display: 'flex', gap: 'var(--space-2)', backgroundColor: 'transparent', padding: 'var(--space-1) 0', borderBottom: '1px dashed var(--color-receipt-rule-dashed)' }}>
           {(['USD', 'EGP', 'SYP'] as const).map((curr) => {
             const isActive = selectedCurrency === curr;
             return (
@@ -609,7 +611,7 @@ export default function FinancesPage() {
             />
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: locale === 'ar' ? 'right' : 'left' }}>
+              <table style={{ width: '100%', minWidth: '560px', borderCollapse: 'collapse', textAlign: locale === 'ar' ? 'right' : 'left' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>
                     <th style={{ padding: 'var(--space-3)' }}>{t('finances.date')}</th>
@@ -959,6 +961,7 @@ export default function FinancesPage() {
           </Button>
         </div>
       </Dialog>
+      </div>
     </div>
   );
 }

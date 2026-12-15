@@ -294,7 +294,8 @@ export default function NotesPage() {
   });
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+    <div className="receipt-page">
+      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
       {/* Header */}
       <div
         style={{
@@ -338,13 +339,13 @@ export default function NotesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <Card>
+      <Card className="filter-row">
         <CardContent
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 'var(--space-4)',
-            padding: 'var(--space-4)',
+            padding: 'var(--space-3) 0',
             flexWrap: 'wrap',
           }}
         >
@@ -681,6 +682,7 @@ export default function NotesPage() {
           </Button>
         </div>
       </Dialog>
+      </div>
     </div>
   );
 }
