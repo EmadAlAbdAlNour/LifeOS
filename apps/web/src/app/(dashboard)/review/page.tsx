@@ -149,7 +149,15 @@ export default function WeeklyReviewPage() {
               type="button"
               className="review-back"
               aria-label={t('review.back')}
-              onClick={() => router.back()}
+              onClick={() => {
+                // A deep link has no history to go back to; send it home instead
+                // of leaving the app.
+                if (typeof window !== 'undefined' && window.history.length > 1) {
+                  router.back();
+                } else {
+                  router.push('/');
+                }
+              }}
             >
               {isRtl ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
             </button>

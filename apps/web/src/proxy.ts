@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { ACCESS_COOKIE_NAME, REFRESH_COOKIE_NAME } from './lib/auth/cookies';
 
 const PROTECTED_PREFIXES = [
+  '/review',
   '/tasks',
   '/projects',
   '/goals',
@@ -49,6 +50,7 @@ export default proxy;
 export const config = {
   matcher: [
     '/',
+    '/review',
     '/tasks/:path*',
     '/projects/:path*',
     '/goals/:path*',

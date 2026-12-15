@@ -527,6 +527,21 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* On a phone the title gets two lines before it ellipsises: one line cut the
+   product name off the end of a line item, which is the part that matters. */
+@media (max-width: 899px) {
+  .receipt-line-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .receipt-line-meta {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    Weekly review — "كشف الأسبوع"
    ========================================================================== */

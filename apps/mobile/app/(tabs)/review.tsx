@@ -16,16 +16,13 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { Icon } from '../../src/components/ui/Icon';
 import { formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
 
 export default function WeeklyReviewScreen() {
-  const router = useRouter();
   const { colors, spacing, radii, typography } = useTheme();
   const { t, rowDirection, textAlign } = useTranslation();
 
@@ -108,14 +105,6 @@ export default function WeeklyReviewScreen() {
             })}
           </Text>
         </View>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel={t('review.back')}
-          style={[styles.back, { borderColor: colors.border.subtle, borderRadius: radii.md }]}
-        >
-          <Icon name="chevronRight" size={18} color={colors.receipt.groundText} />
-        </Pressable>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing[4] }}>

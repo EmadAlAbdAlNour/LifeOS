@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Life OS — Application shell
+   Desktop keeps the sticky 260px sidebar. Below the tablet breakpoint the same
+   sidebar becomes an overlay drawer, so the page gets the full width and the
+   header's menu button is the only way in.
+   ========================================================================== */
+
+.app-sidebar {
+  width: 260px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background-color: var(--color-bg-surface);
+  border-inline-end: 1px solid var(--color-border-subtle);
+  padding: var(--space-6) var(--space-4);
+  overflow-y: auto;
+  z-index: var(--z-drawer, 95);
+}
+
+.app-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .app-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 280px;
+    max-width: 86vw;
+    height: 100%;
+    transform: translateX(-100%);
+    /* Hidden while closed so its links stay out of the tab order and away from
+       screen readers; on desktop the sidebar is always visible. */
+    visibility: hidden;
+    transition: transform var(--motion-duration-normal) var(--motion-ease-out);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+  }
+
+  /* RTL mirrors the drawer, so it waits off the right edge instead. */
+  [dir='rtl'] .app-sidebar {
+    transform: translateX(100%);
+  }
+
+  .app-sidebar[data-open='true'] {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .app-sidebar-backdrop {
+    display: block;
+  }
+
+  .app-topbar {
+    padding-inline: var(--space-3);
+  }
+
+  /* The email is the first thing to give up on a narrow header. */
+  .app-topbar-email {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none;
+  }
+}

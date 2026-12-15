@@ -52,6 +52,7 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
 
   return (
     <header
+      className="app-topbar"
       style={{
         height: '64px',
         borderBottom: '1px solid var(--color-border-subtle)',
@@ -140,6 +141,7 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
                 whiteSpace: 'nowrap',
               }}
               title={userEmail}
+              className="app-topbar-email"
             >
               {userEmail}
             </span>

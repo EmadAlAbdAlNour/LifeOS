@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import {
   Home,
+  BarChart3,
   CheckSquare,
   FolderKanban,
   Target,
@@ -25,6 +26,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: '/', translationKey: 'nav.home', icon: Home },
+  { href: '/review', translationKey: 'nav.review', icon: BarChart3 },
   { href: '/tasks', translationKey: 'nav.tasks', icon: CheckSquare },
   { href: '/projects', translationKey: 'nav.projects', icon: FolderKanban },
   { href: '/goals', translationKey: 'nav.goals', icon: Target },
@@ -37,6 +39,13 @@ const NAV_ITEMS: NavItem[] = [
 export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const { t } = useTranslation();
+
+  // Navigation closes the drawer: a link click, a back gesture and a redirect
+  // all land here, so the overlay never stays over the page it just opened.
+  useEffect(() => {
+    onClose?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <>
@@ -51,26 +60,14 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
             backdropFilter: 'blur(4px)',
             zIndex: 'var(--z-drawer-backdrop, 90)',
           }}
-          className="md:hidden"
+          className="app-sidebar-backdrop"
           aria-hidden="true"
         />
       )}
 
       <aside
-        style={{
-          width: '260px',
-          height: '100vh',
-          position: 'sticky',
-          top: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--color-bg-surface)',
-          borderInlineEnd: '1px solid var(--color-border-subtle)',
-          padding: 'var(--space-6) var(--space-4)',
-          zIndex: 'var(--z-drawer, 95)',
-          overflowY: 'auto',
-          flexShrink: 0,
-        }}
+        className="app-sidebar"
+        data-open={isOpen ? 'true' : 'false'}
         aria-label={t('common.navigation')}
       >
         {/* Brand / Logo */}

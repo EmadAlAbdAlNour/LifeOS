@@ -1,6 +1,7 @@
 /* Life OS — Web Global Styles (Phase 3) */
 @import '../styles/tokens.css';
 @import '../styles/receipt.css';
+@import '../styles/shell.css';
 
 *, *::before, *::after {
   box-sizing: border-box;
