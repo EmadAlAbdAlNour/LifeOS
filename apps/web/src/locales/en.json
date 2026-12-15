@@ -95,7 +95,18 @@
     "quickNote": "New Note",
     "quickTransaction": "New Transaction",
     "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones.",
-    "noPendingHabits": "All scheduled habit check-ins for today are complete."
+    "noPendingHabits": "All scheduled habit check-ins for today are complete.",
+    "nextUp": "Right now",
+    "markDone": "Done",
+    "markHabit": "Log it",
+    "allTasks": "All tasks",
+    "nothingOpen": "Nothing left on the receipt",
+    "emptyTitle": "The receipt is empty",
+    "emptyBody": "Start with one task for today and the first habit you want to hold. Both show up here on the receipt.",
+    "addFirstTask": "Add the first task",
+    "addFirstHabit": "Add a habit",
+    "chipLate": "Late",
+    "chipSoon": "Due soon"
   },
   "tasks": {
     "title": "Tasks",

@@ -333,9 +333,12 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByText('The day\'s receipt').first()).toBeVisible();
 
-    // A closed line is on the receipt, and so is an open one.
-    await expect(page.getByText('Submit Documentation')).toBeVisible();
-    await expect(page.getByText('Phase 6 Dashboard')).toBeVisible();
+    // A closed line is on the receipt, and so is an open one. The open one also
+    // sits in the "right now" block above the slip, so this reads the slip.
+    const slip = page.locator('.receipt-paper');
+    await expect(slip.getByText('Submit Documentation')).toBeVisible();
+    await expect(slip.getByText('Phase 6 Dashboard')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Right now' }).getByText('Phase 6 Dashboard')).toBeVisible();
 
     // The countdown to the end of the day replaced the old progress card.
     await expect(page.getByText(/Left in the day/i)).toBeVisible();

@@ -12,6 +12,7 @@ import type { DailyPlanningSnapshotDto, DayReceiptDto, ReceiptLineDto } from '@l
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { formatClock, millisecondsUntil, splitMinutes } from '@/lib/i18n/format-duration';
+import { getLocalTimeString } from '@/lib/timezone';
 import { apiClient } from '@/lib/api';
 import {
   ClosingReceipt,
@@ -171,6 +172,19 @@ export default function HomeReceiptPage() {
   const openCount = receipt.totalCount - receipt.closedCount;
   const overdueCount = snapshot?.overdueTasks.length ?? 0;
 
+  // One question: what do I do now? The first open line is the answer, and it
+  // gets the only filled button on the screen. Everything else is context.
+  const nextLine = receipt.lines.find((line) => !line.isDone) ?? null;
+  const isDayEmpty = receipt.lines.length === 0;
+  const nowClock = getLocalTimeString(receipt.timezone, now);
+  const minutesToDue = (dueTime: string): number => {
+    const [dueHour, dueMinute] = dueTime.split(':').map(Number);
+    const [nowHour, nowMinute] = nowClock.split(':').map(Number);
+    return dueHour * 60 + dueMinute - (nowHour * 60 + nowMinute);
+  };
+  const nextIsSoon =
+    nextLine?.dueTime != null && !nextLine.isLate && minutesToDue(nextLine.dueTime) >= 0 && minutesToDue(nextLine.dueTime) <= 120;
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner receipt-page-inner--narrow">
@@ -180,67 +194,135 @@ export default function HomeReceiptPage() {
           <span className="receipt-wordmark">LifeOS</span>
         </div>
 
-        <div className="receipt-clock">
-          <span className="receipt-clock-time receipt-numeric">
-            {formatClock(now, locale, receipt.timezone)}
-          </span>
-        </div>
+        {/* One focal point: the thing to do now, with the only filled button
+            on the screen. Everything below it is context. */}
+        {receipt.isClosed ? (
+          <section className="home-hero home-hero--closed" aria-label={t('home.nextUp')}>
+            <span className="home-hero-label">{t('receipt.stamped')}</span>
+            <span className="home-hero-title">{t('home.nothingOpen')}</span>
+          </section>
+        ) : isDayEmpty ? (
+          <section className="home-hero" aria-label={t('home.emptyTitle')}>
+            <span className="home-hero-label">{t('home.nextUp')}</span>
+            <span className="home-hero-title">{t('home.emptyTitle')}</span>
+            <p className="home-hero-body">{t('home.emptyBody')}</p>
+            <div className="home-hero-actions">
+              <button type="button" className="home-hero-primary" onClick={() => setQuickAdd('task')}>
+                {t('home.addFirstTask')}
+              </button>
+              <a className="home-hero-link" href="/habits">
+                {t('home.addFirstHabit')}
+              </a>
+            </div>
+          </section>
+        ) : nextLine ? (
+          <section className="home-hero" aria-label={t('home.nextUp')}>
+            <span className="home-hero-label">{t('home.nextUp')}</span>
+            <span className="home-hero-title">{nextLine.title}</span>
+            <span className="home-hero-meta">
+              {nextLine.projectName ? <span>{nextLine.projectName}</span> : null}
+              {nextLine.dueTime ? <span className="receipt-numeric">{nextLine.dueTime}</span> : null}
+              {nextLine.isLate ? (
+                <span className="home-chip home-chip--late">{t('home.chipLate')}</span>
+              ) : nextIsSoon ? (
+                <span className="home-chip home-chip--soon">{t('home.chipSoon')}</span>
+              ) : null}
+            </span>
+            <div className="home-hero-actions">
+              <button
+                type="button"
+                className="home-hero-primary"
+                disabled={busyLineId === nextLine.id}
+                onClick={() => void handleToggleLine(nextLine)}
+              >
+                {nextLine.kind === 'HABIT' ? t('home.markHabit') : t('home.markDone')}
+              </button>
+              <a className="home-hero-link" href="/tasks">
+                {t('home.allTasks')}
+              </a>
+            </div>
+          </section>
+        ) : (
+          <section className="home-hero" aria-label={t('home.nextUp')}>
+            <span className="home-hero-label">{t('receipt.tallyDone')}</span>
+            <span className="home-hero-title">{t('home.nothingOpen')}</span>
+            <div className="home-hero-actions">
+              <button
+                type="button"
+                className="home-hero-primary"
+                onClick={() => void handleStamp()}
+                disabled={isStamping}
+              >
+                {t('receipt.stampAction')}
+              </button>
+              <a className="home-hero-link" href="/review">
+                {t('receipt.viewReview')}
+              </a>
+            </div>
+          </section>
+        )}
+
+        {!receipt.isClosed && !isDayEmpty ? (
+          <div className="home-meta">
+            <span className="home-meta-count">
+              {t('receipt.closedCount', { closed: receipt.closedCount, total: receipt.totalCount })}
+            </span>
+            {/* The countdown belongs to the slip's foot, once. The hero only
+                says what time it is now. */}
+            <span className="home-meta-clock receipt-numeric">
+              {formatClock(now, locale, receipt.timezone)}
+            </span>
+          </div>
+        ) : null}
+
+        {!receipt.isClosed && !isDayEmpty ? (
+          <SegmentedProgress closed={receipt.closedCount} total={receipt.totalCount} />
+        ) : null}
+
+        {overdueCount > 0 ? (
+          <div className="receipt-overdue">
+            <span>{t('home.overdueTasks')} · {overdueCount}</span>
+            <a href="/tasks">{t('nav.tasks')}</a>
+          </div>
+        ) : null}
 
         {receipt.isClosed ? (
           <ClosingReceipt receipt={receipt} onReopen={handleReopen} busy={isStamping} />
         ) : (
           <>
-            <div className="receipt-count">
-              <div className="receipt-count-line">
-                <span className="receipt-count-number">{receipt.closedCount}</span>{' '}
-                {t('receipt.ofTotal', { total: receipt.totalCount })}
+            {isDayEmpty ? null : (
+              <ReceiptSheet receipt={receipt} onToggleLine={handleToggleLine} busyLineId={busyLineId} />
+            )}
+
+            {isDayEmpty ? null : (
+              <div className="receipt-actions">
+                <button
+                  type="button"
+                  className="receipt-add"
+                  aria-label={t('receipt.quickAdd')}
+                  onClick={() => setQuickAdd('task')}
+                >
+                  <Plus size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="receipt-stamp-button"
+                  onClick={() => void handleStamp()}
+                  disabled={isStamping}
+                >
+                  <span className="receipt-stamp-button-label">{t('receipt.stampAction')}</span>
+                  <span className="receipt-stamp-button-hint">
+                    {t('receipt.stampHint', {
+                      count: openCount,
+                      time: t('receipt.countdownValue', {
+                        hours: remainingSplit.hours,
+                        minutes: remainingSplit.minutes,
+                      }),
+                    })}
+                  </span>
+                </button>
               </div>
-              <div className="receipt-count-sub">
-                {openCount > 0
-                  ? t('receipt.remaining', { count: openCount })
-                  : t('receipt.allClosed')}
-              </div>
-            </div>
-
-            <SegmentedProgress closed={receipt.closedCount} total={receipt.totalCount} />
-
-            {overdueCount > 0 ? (
-              <div className="receipt-overdue">
-                <span>{t('home.overdueTasks')} · {overdueCount}</span>
-                <a href="/tasks">{t('nav.tasks')}</a>
-              </div>
-            ) : null}
-
-            <ReceiptSheet receipt={receipt} onToggleLine={handleToggleLine} busyLineId={busyLineId} />
-
-            <div className="receipt-actions">
-              <button
-                type="button"
-                className="receipt-add"
-                aria-label={t('receipt.quickAdd')}
-                onClick={() => setQuickAdd('task')}
-              >
-                <Plus size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="receipt-stamp-button"
-                onClick={() => void handleStamp()}
-                disabled={isStamping}
-              >
-                <span className="receipt-stamp-button-label">{t('receipt.stampAction')}</span>
-                <span className="receipt-stamp-button-hint">
-                  {t('receipt.stampHint', {
-                    count: openCount,
-                    time: t('receipt.countdownValue', {
-                      hours: remainingSplit.hours,
-                      minutes: remainingSplit.minutes,
-                    }),
-                  })}
-                </span>
-              </button>
-            </div>
-
+            )}
 
             <div className="receipt-quick-actions">
               <button type="button" className="receipt-quick-action" onClick={() => setQuickAdd('task')}>
