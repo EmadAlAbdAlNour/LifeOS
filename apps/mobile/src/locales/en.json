@@ -213,6 +213,12 @@
     "updateProgress": "Update progress"
   },
   "habits": {
+    "span7": "7d",
+    "span30": "30d",
+    "focusLabel": "Needs attention today",
+    "doneToday": "Done today",
+    "rowsHeading": { "zero": "No other habits", "one": "{count} other habit", "two": "{count} other habits", "few": "{count} other habits", "many": "{count} other habits", "other": "{count} other habits" },
+    "total": { "zero": "No habits yet", "one": "{count} habit", "two": "{count} habits", "few": "{count} habits", "many": "{count} habits", "other": "{count} habits" },
     "title": "Habits",
     "subtitle": "Build positive routines and constructively replace unwanted behaviors without shame.",
     "positiveHabits": "Positive Routines",

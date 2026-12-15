@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatNumber } from '@/lib/i18n/format-duration';
-import { enumLabel, HABIT_FREQUENCY_KEYS, TIME_OF_DAY_KEYS } from '@/lib/i18n/enums';
+import { keepWordHyphens } from '@/lib/text';
+import { enumLabel, HABIT_FREQUENCY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import type {
   HabitWithScheduleDto,
@@ -11,9 +12,7 @@ import type {
   HabitFrequency,
   TimeOfDay,
 } from '@lifeos/contracts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -21,7 +20,6 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
-import { Target, Zap, Repeat, Check, Shield, FileEdit } from 'lucide-react';
 
 export default function HabitsPage() {
   const { t, locale } = useTranslation();
@@ -260,103 +258,119 @@ export default function HabitsPage() {
     return true;
   });
 
+  // The habit that most needs attention today leads: the one not checked in yet
+  // with the weakest week behind it. The rest are rows, and the medical notice
+  // is a line of small print rather than a banner competing with them.
+  const doneToday = (habit: HabitWithScheduleDto): boolean => Boolean(habit.todayRecord);
+  const isPositiveHabit = (habit: HabitWithScheduleDto): boolean => habit.type === 'POSITIVE';
+  const pendingHabits = filteredHabits.filter((habit) => !doneToday(habit));
+  const focusHabit =
+    (pendingHabits.length > 0 ? pendingHabits : filteredHabits)
+      .slice()
+      .sort((a, b) => (a.trends?.consistency7Days ?? 0) - (b.trends?.consistency7Days ?? 0))[0] ?? null;
+  const listHabits = focusHabit
+    ? filteredHabits.filter((habit) => habit.id !== focusHabit.id)
+    : filteredHabits;
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Permanent Bilingual Medical Disclaimer Banner (FR-HABIT-015) */}
-      <div
+      {/* Permanent Medical Disclaimer (FR-HABIT-015): present on the page, but
+          a line of small print instead of a banner that competes with the habit
+          it sits above. */}
+      <p
         role="region"
         aria-label="Medical Disclaimer"
         style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 'var(--space-3)',
-          padding: 'var(--space-4)',
-          backgroundColor: 'rgba(10, 132, 255, 0.08)',
-          border: '1px solid rgba(10, 132, 255, 0.25)',
-          borderRadius: 'var(--radius-lg)',
-          color: 'var(--color-text-primary)',
+          margin: 0,
+          fontSize: 'var(--font-size-xs)',
+          lineHeight: 1.6,
+          color: 'var(--color-text-tertiary)',
         }}
       >
-        <span style={{ fontSize: '1.25rem', lineHeight: 1 }} aria-hidden="true">
-          ℹ️
-        </span>
-        <div style={{ fontSize: 'var(--font-size-xs)', lineHeight: 1.5 }}>
-          <strong>Medical Disclaimer: </strong>
-          {t('habits.medicalDisclaimer')}
-        </div>
-      </div>
+        {t('habits.medicalDisclaimer')}
+      </p>
 
-      {/* Page Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('habits.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('habits.subtitle')}
-          </p>
-        </div>
-
-        <Button variant="primary" onClick={openCreateHabitModal}>
+      <div className="screen-head">
+        <h1 className="screen-title">{t('habits.title')}</h1>
+        <button type="button" className="screen-head-action" onClick={openCreateHabitModal}>
           + {t('habits.create')}
-        </Button>
+        </button>
       </div>
 
-      {/* Filter Tabs */}
-      <Card className="filter-row">
-        <CardContent
-          style={{
-            display: 'flex',
-            gap: 'var(--space-2)',
-            padding: 'var(--space-3) 0',
-            flexWrap: 'wrap',
-          }}
-        >
-          <Button
-            variant={typeFilter === 'ALL' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => setTypeFilter('ALL')}
+      {/* The type filter is three chips; the counts live in the heading above
+          the rows, so a number here cannot drift from what is under it. */}
+      <div className="screen-filters">
+        {([
+          ['ALL', t('habits.allHabits')],
+          ['POSITIVE', t('habits.positiveHabits')],
+          ['UNWANTED', t('habits.unwantedHabits')],
+        ] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className="screen-head-action"
+            aria-pressed={typeFilter === value}
+            onClick={() => setTypeFilter(value)}
+            style={{
+              flex: '0 0 auto',
+              ...(typeFilter === value
+                ? { borderColor: 'var(--color-receipt-accent)', color: 'var(--color-receipt-accent)' }
+                : {}),
+            }}
           >
-            {t('habits.allHabits')} ({habits.length})
-          </Button>
-          <Button
-            variant={typeFilter === 'POSITIVE' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => setTypeFilter('POSITIVE')}
-          >
-            {t('habits.positiveHabits')} ({habits.filter((h) => h.type === 'POSITIVE').length})
-          </Button>
-          <Button
-            variant={typeFilter === 'UNWANTED' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => setTypeFilter('UNWANTED')}
-          >
-            {t('habits.unwantedHabits')} ({habits.filter((h) => h.type === 'UNWANTED').length})
-          </Button>
-        </CardContent>
-      </Card>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {focusHabit ? (
+        <section className="home-hero" aria-label={t('habits.focusLabel')}>
+          <span className="home-hero-label">{t('habits.focusLabel')}</span>
+          <span className="home-hero-title">{keepWordHyphens(focusHabit.title)}</span>
+          <span className="home-hero-meta">
+            <span>{isPositiveHabit(focusHabit) ? t('habits.positive') : t('habits.unwanted')}</span>
+            {focusHabit.schedule ? (
+              <span>{enumLabel(t, focusHabit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
+            ) : null}
+            {focusHabit.trends ? (
+              <bdi className="receipt-numeric">
+                {t('habits.span7')} {formatNumber(focusHabit.trends.consistency7Days, locale)}%
+              </bdi>
+            ) : null}
+            {doneToday(focusHabit) ? <span>{t('habits.doneToday')}</span> : null}
+          </span>
+          {!isPositiveHabit(focusHabit) &&
+          focusHabit.trends?.triggerResiliencePercentage !== undefined ? (
+            <ProgressBar
+              value={focusHabit.trends.triggerResiliencePercentage}
+              label={`${t('habits.triggerResilience')}: ${formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%`}
+              variant={focusHabit.trends.triggerResiliencePercentage >= 70 ? 'success' : 'warning'}
+            />
+          ) : null}
+          <div className="home-hero-actions" data-stack="true">
+            <button
+              type="button"
+              className="home-hero-primary"
+              onClick={() =>
+                isPositiveHabit(focusHabit)
+                  ? handlePositiveCheckIn(focusHabit)
+                  : handleResistedTrigger(focusHabit)
+              }
+            >
+              {isPositiveHabit(focusHabit) ? t('habits.checkIn') : t('habits.resisted')}
+            </button>
+            {!isPositiveHabit(focusHabit) ? (
+              <button type="button" className="home-hero-link" onClick={() => openSlipModal(focusHabit)}>
+                {t('habits.logSlip')}
+              </button>
+            ) : null}
+            <button type="button" className="home-hero-link" onClick={() => openEditHabitModal(focusHabit)}>
+              {t('common.edit')}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {/* Habits Grid */}
       {isLoading ? (
@@ -383,175 +397,89 @@ export default function HabitsPage() {
             </Button>
           }
         />
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          {filteredHabits.map((habit) => {
-            const isPositive = habit.type === 'POSITIVE';
-            const trends = habit.trends;
+      ) : listHabits.length === 0 ? null : (
+        <div className="screen-section">
+          <h2 className="screen-section-title">
+            {t('habits.rowsHeading', { count: listHabits.length })}
+          </h2>
+          <ul className="screen-rows">
+            {listHabits.map((habit) => {
+              const positive = isPositiveHabit(habit);
+              const trends = habit.trends;
 
-            return (
-              <Card key={habit.id} style={{ display: 'flex', flexDirection: 'column' }}>
-                <CardHeader>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <CardTitle>{habit.title}</CardTitle>
-                      {habit.schedule && (
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)' }}>
-                          ⏰ {enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}
-                          {habit.schedule.preferredTimeOfDay
-                            ? ` (${enumLabel(t, habit.schedule.preferredTimeOfDay, TIME_OF_DAY_KEYS)})`
-                            : ''}
-                        </div>
-                      )}
-                    </div>
-                    <Badge variant={isPositive ? 'success' : 'warning'} size="sm">
-                      {isPositive ? t('habits.positive') : t('habits.unwanted')}
-                    </Badge>
+              return (
+                <li
+                  key={habit.id}
+                  className="screen-row"
+                  data-done={doneToday(habit) ? 'true' : undefined}
+                  data-stack="true"
+                >
+                  <div className="screen-row-main">
+                    <span className="screen-row-title">{keepWordHyphens(habit.title)}</span>
+                    <span className="screen-row-meta">
+                      <span>{positive ? t('habits.positive') : t('habits.unwanted')}</span>
+                      {habit.schedule ? (
+                        <span>{enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
+                      ) : null}
+                      {trends ? (
+                        <bdi className="receipt-numeric">
+                          {t('habits.span7')} {formatNumber(trends.consistency7Days, locale)}%
+                        </bdi>
+                      ) : null}
+                      {trends ? (
+                        <bdi className="receipt-numeric">
+                          {t('habits.span30')} {formatNumber(trends.consistency30Days, locale)}%
+                        </bdi>
+                      ) : null}
+                      {doneToday(habit) ? <span>{t('habits.doneToday')}</span> : null}
+                    </span>
                   </div>
-                </CardHeader>
 
-                <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                  {isPositive && habit.desiredOutcome && (
-                    <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <Target size={14} style={{ flexShrink: 0 }} />
-                      <span><strong>{t('habits.desiredOutcome')}:</strong> {habit.desiredOutcome}</span>
-                    </p>
-                  )}
-
-                  {!isPositive && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                      {habit.cues && (
-                        <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <Zap size={14} style={{ flexShrink: 0 }} />
-                          <span><strong>{t('habits.cues')}:</strong> {habit.cues}</span>
-                        </p>
-                      )}
-                      {habit.replacementHabit && (
-                        <div
-                          style={{
-                            padding: 'var(--space-2)',
-                            backgroundColor: 'rgba(52, 199, 89, 0.1)',
-                            border: '1px solid rgba(52, 199, 89, 0.3)',
-                            borderRadius: 'var(--radius-sm)',
-                            fontSize: 'var(--font-size-xs)',
-                            color: 'var(--color-status-success)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                          }}
-                        >
-                          <Repeat size={14} style={{ flexShrink: 0 }} />
-                          <span><strong>{t('habits.replacement')}:</strong> {habit.replacementHabit.title}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Rolling Trends (FR-HABIT-009, FR-HABIT-014) */}
-                  {trends && (
-                    <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-3)' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-2)', textAlign: 'center' }}>
-                        <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-2)', borderRadius: 'var(--radius-sm)' }}>
-                          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                            7d
-                          </div>
-                          <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {formatNumber(trends.consistency7Days, locale)}%
-                          </div>
-                        </div>
-                        <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-2)', borderRadius: 'var(--radius-sm)' }}>
-                          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                            30d
-                          </div>
-                          <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {formatNumber(trends.consistency30Days, locale)}%
-                          </div>
-                        </div>
-                        <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-2)', borderRadius: 'var(--radius-sm)' }}>
-                          <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
-                            90d
-                          </div>
-                          <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {formatNumber(trends.consistency90Days, locale)}%
-                          </div>
-                        </div>
-                      </div>
-
-                      {!isPositive && trends.triggerResiliencePercentage !== undefined && (
-                        <div style={{ marginTop: 'var(--space-3)' }}>
-                          <ProgressBar
-                            value={trends.triggerResiliencePercentage}
-                            label={`${t('habits.triggerResilience')}: ${formatNumber(trends.triggerResiliencePercentage, locale)}%`}
-                            variant={trends.triggerResiliencePercentage >= 70 ? 'success' : 'warning'}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Check-In Action Buttons */}
                   <div
-                    style={{
-                      display: 'flex',
-                      gap: 'var(--space-2)',
-                      marginTop: 'auto',
-                      paddingTop: 'var(--space-4)',
-                      borderTop: '1px solid var(--color-border-subtle)',
-                      flexWrap: 'wrap',
-                    }}
+                    className="screen-row-actions"
+                    style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}
                   >
-                    {isPositive ? (
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => handlePositiveCheckIn(habit)}
-                        style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    <button
+                      type="button"
+                      className="screen-row-action"
+                      onClick={() =>
+                        positive ? handlePositiveCheckIn(habit) : handleResistedTrigger(habit)
+                      }
+                    >
+                      {positive ? t('habits.checkIn') : t('habits.resisted')}
+                    </button>
+                    {!positive ? (
+                      <button
+                        type="button"
+                        className="screen-row-action"
+                        onClick={() => openSlipModal(habit)}
                       >
-                        <Check size={14} />
-                        <span>{t('habits.checkIn')}</span>
-                      </Button>
-                    ) : (
-                      <>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleResistedTrigger(habit)}
-                          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                        >
-                          <Shield size={14} />
-                          <span>{t('habits.resisted')}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openSlipModal(habit)}
-                          style={{ flex: 1, color: 'var(--color-status-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                        >
-                          <FileEdit size={14} />
-                          <span>{t('habits.logSlip')}</span>
-                        </Button>
-                      </>
-                    )}
-
-                    <Button variant="ghost" size="sm" onClick={() => openEditHabitModal(habit)}>
+                        {t('habits.logSlip')}
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="screen-row-action"
+                      onClick={() => openEditHabitModal(habit)}
+                    >
                       {t('common.edit')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                    </button>
+                    <button
+                      type="button"
+                      className="screen-row-action"
+                      data-danger="true"
                       onClick={() => {
                         setActiveHabit(habit);
                         setIsDeleteModalOpen(true);
                       }}
-                      style={{ color: 'var(--color-status-danger)' }}
                     >
                       {t('common.delete')}
-                    </Button>
+                    </button>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 

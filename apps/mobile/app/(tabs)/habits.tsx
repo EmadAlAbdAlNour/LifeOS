@@ -19,15 +19,12 @@ import type {
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { Card } from '../../src/components/ui/Card';
-import { Badge } from '../../src/components/ui/Badge';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
-import { ProgressBar } from '../../src/components/ui/ProgressBar';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
-import { Icon } from '../../src/components/ui/Icon';
+import { FocusCard } from '../../src/components/ui/FocusCard';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -138,6 +135,18 @@ export default function HabitsScreen() {
     return h.type === filterType;
   });
 
+  // The habit that most needs attention today leads: not checked in yet, and
+  // the weakest week behind it. The rest are rows under it.
+  const doneToday = (habit: HabitWithScheduleDto): boolean => Boolean(habit.todayRecord);
+  const pendingHabits = filteredHabits.filter((habit) => !doneToday(habit));
+  const focusHabit =
+    (pendingHabits.length > 0 ? pendingHabits : filteredHabits)
+      .slice()
+      .sort((a, b) => (a.trends?.consistency7Days ?? 0) - (b.trends?.consistency7Days ?? 0))[0] ?? null;
+  const listHabits = focusHabit
+    ? filteredHabits.filter((habit) => habit.id !== focusHabit.id)
+    : filteredHabits;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
       <ScrollView
@@ -162,7 +171,7 @@ export default function HabitsScreen() {
                 { color: colors.text.secondary, textAlign, marginTop: 2 },
               ]}
             >
-              {habits.length} {t('habits.title').toLowerCase()}
+              {t('habits.total', { count: habits.length })}
             </Text>
           </View>
           <Button
@@ -175,34 +184,16 @@ export default function HabitsScreen() {
           </Button>
         </View>
 
-        {/* Permanent Medical Disclaimer Banner (FR-HABIT-015) — Compact & Balanced */}
-        <View
+        {/* Permanent Medical Disclaimer (FR-HABIT-015): present, but small print
+            rather than a card that competes with the habit under it. */}
+        <Text
           style={[
-            styles.disclaimerCard,
-            {
-              backgroundColor: isDark ? 'rgba(56, 189, 248, 0.08)' : 'rgba(2, 132, 199, 0.05)',
-              borderColor: isDark ? 'rgba(56, 189, 248, 0.2)' : 'rgba(2, 132, 199, 0.15)',
-              borderRadius: radii.md,
-              borderWidth: 1,
-              padding: spacing[2.5],
-              marginBottom: spacing[3],
-            },
+            styles.disclaimerText,
+            { color: colors.text.tertiary, textAlign, fontSize: 11.5, lineHeight: 16, marginBottom: spacing[3] },
           ]}
         >
-          <View style={[styles.disclaimerRow, { flexDirection: rowDirection, alignItems: 'flex-start' }]}>
-            <View style={{ marginEnd: spacing[2], marginTop: 2 }}>
-              <Icon name="info" size={14} color={colors.feedback.info} />
-            </View>
-            <Text
-              style={[
-                styles.disclaimerText,
-                { color: colors.text.secondary, textAlign, flex: 1, fontSize: 11.5, lineHeight: 16 },
-              ]}
-            >
-              {t('habits.medicalDisclaimer')}
-            </Text>
-          </View>
-        </View>
+          {t('habits.medicalDisclaimer')}
+        </Text>
 
         {/* Filter */}
         <SegmentedControl
@@ -216,7 +207,31 @@ export default function HabitsScreen() {
           style={{ marginBottom: spacing[3] }}
         />
 
-        {/* Habit Cards */}
+        {focusHabit ? (
+          <FocusCard
+            label={t('habits.focusLabel')}
+            title={focusHabit.title}
+            meta={[
+              focusHabit.type === 'POSITIVE' ? t('habits.positive') : t('habits.unwanted'),
+              focusHabit.trends
+                ? `${t('habits.span7')} ${Math.round(focusHabit.trends.consistency7Days)}%`
+                : null,
+              doneToday(focusHabit) ? t('habits.doneToday') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            actionLabel={
+              focusHabit.type === 'POSITIVE' ? t('habits.regularCompletion') : t('habits.resisted')
+            }
+            onAction={() =>
+              handleRecord(
+                focusHabit.id,
+                focusHabit.type === 'POSITIVE' ? 'REGULAR_COMPLETION' : 'RESISTED_TRIGGER'
+              )
+            }
+          />
+        ) : null}
+
         {habits.length === 0 ? (
           <EmptyState
             iconName="habits"
@@ -233,107 +248,82 @@ export default function HabitsScreen() {
             actionLabel={t('common.all')}
             onAction={() => setFilterType('ALL')}
           />
-        ) : (
-          filteredHabits.map((habit) => {
-            const isPositive = habit.type === 'POSITIVE';
-            const tr = habit.trends;
+        ) : listHabits.length > 0 ? (
+          <View>
+            <Text
+              style={[
+                styles.sectionLabel,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[2] },
+              ]}
+            >
+              {t('habits.rowsHeading', { count: listHabits.length })}
+            </Text>
+            {listHabits.map((habit) => {
+              const isPositive = habit.type === 'POSITIVE';
+              const tr = habit.trends;
 
-            return (
-              <Card key={habit.id} style={{ marginBottom: spacing[2.5] }}>
-                <View style={[styles.habitHeader, { flexDirection: rowDirection }]}>
-                  <View style={{ flex: 1, marginEnd: spacing[2] }}>
-                    <Text
-                      style={[
-                        styles.habitTitle,
-                        { color: colors.text.primary, textAlign, fontWeight: '600' },
-                      ]}
-                    >
-                      {habit.title}
-                    </Text>
-                    {habit.desiredOutcome ? (
-                      <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 4 }]}>
-                        <Icon name="target" size={11} color={colors.text.secondary} />
-                        <Text
-                          style={[
-                            styles.outcomeText,
-                            { color: colors.text.secondary, marginStart: 4 },
-                          ]}
-                        >
-                          {habit.desiredOutcome}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Badge
-                    label={isPositive ? t('habits.positive') : t('habits.unwanted')}
-                    variant={isPositive ? 'success' : 'warning'}
-                  />
-                </View>
-
-                {/* Rolling Trends (FR-HABIT-009) */}
-                {tr ? (
+              return (
+                <View
+                  key={habit.id}
+                  style={{
+                    borderBottomWidth: 1,
+                    borderBottomColor: colors.border.subtle,
+                    paddingVertical: spacing[3],
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.habitTitle,
+                      { color: colors.text.primary, textAlign, fontWeight: '600' },
+                    ]}
+                    numberOfLines={2}
+                  >
+                    {habit.title}
+                  </Text>
                   <View
                     style={[
-                      styles.trendContainer,
-                      {
-                        backgroundColor: colors.bg.surfaceRaised,
-                        borderRadius: radii.md,
-                        padding: spacing[3],
-                        marginVertical: spacing[3],
-                      },
+                      styles.actionRow,
+                      { flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] },
                     ]}
                   >
-                    <View style={[styles.trendRow, { flexDirection: rowDirection }]}>
-                      <Text style={[styles.trendLabel, { color: colors.text.secondary }]}>
-                        {t('habits.consistency30d')}
-                      </Text>
+                    <Text style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}>
+                      {isPositive ? t('habits.positive') : t('habits.unwanted')}
+                    </Text>
+                    {tr ? (
                       <Text
-                        style={[
-                          styles.trendValue,
-                          { color: colors.text.primary, fontWeight: '700' },
-                        ]}
+                        style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}
                       >
+                        {t('habits.span7')} {Math.round(tr.consistency7Days)}% · {t('habits.span30')}{' '}
                         {Math.round(tr.consistency30Days)}%
                       </Text>
-                    </View>
-                    <ProgressBar
-                      progress={tr.consistency30Days}
-                      height={6}
-                      style={{ marginTop: spacing[1] }}
-                    />
+                    ) : null}
+                    {doneToday(habit) ? (
+                      <Text style={[styles.rowMeta, { color: colors.action.primary }]}>
+                        {t('habits.doneToday')}
+                      </Text>
+                    ) : null}
                   </View>
-                ) : null}
 
-                {/* Fast Action Buttons (<= 30s) */}
-                <View
-                  style={[
-                    styles.actionRow,
-                    { flexDirection: rowDirection, marginTop: spacing[2] },
-                  ]}
-                >
-                  {isPositive ? (
+                  <View
+                    style={[
+                      styles.actionRow,
+                      { flexDirection: rowDirection, marginTop: spacing[2] },
+                    ]}
+                  >
                     <Button
-                      variant="primary"
+                      variant={isPositive ? 'primary' : 'secondary'}
                       size="sm"
                       onPress={() =>
-                        handleRecord(habit.id, 'REGULAR_COMPLETION')
+                        handleRecord(
+                          habit.id,
+                          isPositive ? 'REGULAR_COMPLETION' : 'RESISTED_TRIGGER'
+                        )
                       }
-                      style={{ flex: 1 }}
+                      style={{ flex: 1, marginEnd: isPositive ? 0 : spacing[2] }}
                     >
-                      {t('habits.regularCompletion')}
+                      {isPositive ? t('habits.regularCompletion') : t('habits.resisted')}
                     </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onPress={() =>
-                          handleRecord(habit.id, 'RESISTED_TRIGGER')
-                        }
-                        style={{ flex: 1, marginEnd: spacing[2] }}
-                      >
-                        {t('habits.resisted')}
-                      </Button>
+                    {!isPositive ? (
                       <Button
                         variant="outline"
                         size="sm"
@@ -345,13 +335,13 @@ export default function HabitsScreen() {
                       >
                         {t('habits.slip')}
                       </Button>
-                    </>
-                  )}
+                    ) : null}
+                  </View>
                 </View>
-              </Card>
-            );
-          })
-        )}
+              );
+            })}
+          </View>
+        ) : null}
       </ScrollView>
 
       {/* Constructive Slip Reflection Modal (FR-HABIT-007, FR-HABIT-008 - No Shame) */}
@@ -498,6 +488,13 @@ const styles = StyleSheet.create({
   },
   disclaimerRow: {
     alignItems: 'center',
+  },
+  rowMeta: {
+    fontSize: 12,
+  },
+  sectionLabel: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   disclaimerText: {
     fontSize: 12,
