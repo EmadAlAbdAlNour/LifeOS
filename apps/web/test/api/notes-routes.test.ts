@@ -180,6 +180,24 @@ describe('Notes API Routes & Relational Integrity', () => {
       expect(text).toContain('# Architecture');
     });
 
+    it('exports a note whose title is Arabic instead of failing on the header', async () => {
+      vi.mocked(db.note.findFirst).mockResolvedValueOnce({
+        ...mockDbNote,
+        title: 'ملاحظة اختبار',
+      } as any);
+
+      const req = await createAuthenticatedRequest(`http://localhost:3000/api/notes/${noteId}/export`, USER_A);
+      const res = await exportNoteMarkdown(req, { params: Promise.resolve({ id: noteId }) });
+      const disposition = res.headers.get('content-disposition') ?? '';
+      const text = await res.text();
+
+      expect(res.status).toBe(200);
+      expect(disposition).toMatch(/^[\x20-\x7E]+$/);
+      expect(disposition).toContain("filename*=UTF-8''");
+      expect(decodeURIComponent(disposition.split("filename*=UTF-8''")[1])).toContain('ملاحظة');
+      expect(text).toContain('# Architecture');
+    });
+
     it('exports batch notes matching query filter', async () => {
       vi.mocked(db.note.findMany).mockResolvedValueOnce([mockDbNote as any]);
       vi.mocked(db.note.count).mockResolvedValueOnce(1);

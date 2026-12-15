@@ -4,6 +4,7 @@
 import { requireAuthenticatedUser } from '../../../../../lib/auth/session';
 import { handleServiceError } from '../../../../../lib/services/base.service';
 import { NotesService } from '../../../../../lib/services/notes.service';
+import { contentDispositionAttachment } from '../../../../../lib/export/filename';
 
 export async function GET(
   request: Request,
@@ -19,7 +20,7 @@ export async function GET(
       status: 200,
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Disposition': contentDispositionAttachment(filename),
       },
     });
   } catch (error) {

@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
+import { sanitizeDownloadFilename } from '@/lib/export/filename';
 import { Pin, PinOff, AlertTriangle } from 'lucide-react';
 
 export default function NotesPage() {
@@ -226,7 +227,7 @@ export default function NotesPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.setAttribute('href', url);
-      link.setAttribute('download', `${note.title.toLowerCase().replace(/[^a-z0-9]/g, '-')}.md`);
+      link.setAttribute('download', sanitizeDownloadFilename(note.title));
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
