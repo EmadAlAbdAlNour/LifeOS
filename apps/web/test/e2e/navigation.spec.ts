@@ -6,17 +6,6 @@
 
 import { test, expect } from '@playwright/test';
 
-const ROUTES: Array<{ path: string; heading: RegExp }> = [
-  { path: '/', heading: /The day's receipt|Receipt/i },
-  { path: '/review', heading: /Weekly review/i },
-  { path: '/tasks', heading: /Tasks/i },
-  { path: '/projects', heading: /Projects/i },
-  { path: '/goals', heading: /Goals/i },
-  { path: '/habits', heading: /Habits/i },
-  { path: '/finances', heading: /Finances/i },
-  { path: '/notes', heading: /Notes/i },
-  { path: '/settings', heading: /Settings/i },
-];
 
 async function mockAuthenticated(page: import('@playwright/test').Page) {
   await page.context().addCookies([

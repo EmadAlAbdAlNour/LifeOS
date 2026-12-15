@@ -104,7 +104,7 @@ export interface SemanticColors {
   };
 }
 
-export const lightSemanticColors: SemanticColors = {
+const lightCore = {
   bg: {
     canvas: palette.slate[50], // #F8F9FA
     surface: palette.pure.white, // #FFFFFF
@@ -168,29 +168,9 @@ export const lightSemanticColors: SemanticColors = {
     disabled: palette.slate[200], // #E5E7EB
     disabledText: palette.slate[400], // #9CA3AF
   },
-  receipt: {
-    ground: '#EDE7DC',
-    groundText: '#1A1713',
-    groundMuted: '#5A5348',
-    paper: '#FBF6EA',
-    paperEdge: '#E4DAC4',
-    ink: '#1A1713',
-    inkMuted: '#6F685C',
-    rule: '#2A2520',
-    ruleDashed: '#C9BFA9',
-    accent: '#7A4A08',
-    accentText: '#FFFFFF',
-    stamp: '#A63A28',
-    stampInk: '#FBF6EA',
-    done: '#2E6B47',
-    late: '#A63A28',
-    doneInk: '#2E6B47',
-    lateInk: '#A63A28',
-    stalledBg: '#F3DFD8',
-  },
 } as const;
 
-export const darkSemanticColors: SemanticColors = {
+const darkCore = {
   bg: {
     canvas: palette.slate[950], // #0B0F17
     surface: '#161E2E', // Subtle slate elevation
@@ -254,24 +234,53 @@ export const darkSemanticColors: SemanticColors = {
     disabled: '#27354A',
     disabledText: '#5A6B85',
   },
-  receipt: {
-    ground: '#121110',
-    groundText: '#F3EDE3',
-    groundMuted: '#8C8579',
-    paper: '#F2EAD8',
-    paperEdge: '#DCD0B6',
-    ink: '#1A1713',
-    inkMuted: '#6F685C',
-    rule: '#2A2520',
-    ruleDashed: '#C9BFA9',
-    accent: '#E0A34A',
-    accentText: '#1A1713',
-    stamp: '#B23A2E',
-    stampInk: '#F2EAD8',
-    done: '#6FBF8E',
-    late: '#E0674F',
-    doneInk: '#2E6B47',
-    lateInk: '#A63A28',
-    stalledBg: '#F3DFD8',
-  },
 } as const;
+
+/**
+ * The receipt and review surfaces are painted from the existing palette only.
+ * Nothing here is a new colour: each name points at a token that already
+ * existed, so the receipt inherits his palette and both themes for free.
+ *
+ *   ground      -> bg.canvas             the page behind the slip
+ *   paper       -> bg.surface            the slip itself, a raised card
+ *   ink         -> text.primary          type on the slip
+ *   inkMuted    -> text.secondary        meta, struck-through lines, durations
+ *   rule        -> border.strong         the heavy rules above and below the lines
+ *   ruleDashed  -> border.subtle         the dashed rules between lines
+ *   accent      -> action.primaryBg      the closed count and the stamp action
+ *   stamp       -> status.danger.text    the closing stamp
+ *   done / late -> status.success.text / status.danger.text
+ *   stalledBg   -> status.danger.bgSubtle
+ */
+export function receiptColorsFrom(core: Omit<SemanticColors, 'receipt'>): SemanticColors['receipt'] {
+  return {
+    ground: core.bg.canvas,
+    groundText: core.text.primary,
+    groundMuted: core.text.secondary,
+    paper: core.bg.surface,
+    paperEdge: core.border.subtle,
+    ink: core.text.primary,
+    inkMuted: core.text.secondary,
+    rule: core.border.strong,
+    ruleDashed: core.border.subtle,
+    accent: core.action.primaryBg,
+    accentText: core.action.primaryText,
+    stamp: core.status.danger.text,
+    stampInk: core.bg.surface,
+    done: core.status.success.text,
+    late: core.status.danger.text,
+    doneInk: core.status.success.text,
+    lateInk: core.status.danger.text,
+    stalledBg: core.status.danger.bgSubtle,
+  };
+}
+
+export const lightSemanticColors: SemanticColors = {
+  ...lightCore,
+  receipt: receiptColorsFrom(lightCore),
+};
+
+export const darkSemanticColors: SemanticColors = {
+  ...darkCore,
+  receipt: receiptColorsFrom(darkCore),
+};

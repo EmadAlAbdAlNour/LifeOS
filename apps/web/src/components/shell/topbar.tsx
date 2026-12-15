@@ -80,8 +80,9 @@ export function Topbar({ onToggleSidebar, userEmail, onLogout }: TopbarProps) {
         )}
       </div>
 
-      {/* Actions: Language, Theme, User */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+      {/* Actions: Language, Theme, User. Below the tablet breakpoint this
+          whole group moves into the drawer so nothing clips on a 320px phone. */}
+      <div className="app-topbar-actions" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
         {/* Language Switcher */}
         <Button
           variant="ghost"

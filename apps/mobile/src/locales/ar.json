@@ -48,7 +48,9 @@
     "notes": "الملاحظات",
     "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "today": "اليوم",
+    "more": "المزيد"
   },
   "theme": {
     "title": "المظهر",
@@ -463,5 +465,9 @@
     "projectStatus": {
       "DROPPED": "مُسقَط"
     }
+  },
+  "more": {
+    "title": "المزيد",
+    "subtitle": "كل ما تبقى من Life OS على بعد لمسة."
   }
 }

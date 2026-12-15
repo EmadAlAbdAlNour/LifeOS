@@ -48,7 +48,9 @@
     "notes": "Notes",
     "settings": "Settings",
     "logout": "Log Out",
-    "profile": "Profile"
+    "profile": "Profile",
+    "today": "Today",
+    "more": "More"
   },
   "theme": {
     "title": "Theme",
@@ -463,5 +465,9 @@
     "projectStatus": {
       "DROPPED": "Dropped"
     }
+  },
+  "more": {
+    "title": "More",
+    "subtitle": "Everything else in Life OS, one tap away."
   }
 }

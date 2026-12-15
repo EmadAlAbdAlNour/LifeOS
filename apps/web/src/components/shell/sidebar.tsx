@@ -5,6 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
+import { useAuth } from '@/lib/auth/auth-context';
 import {
   Home,
   BarChart3,
@@ -15,6 +17,11 @@ import {
   Wallet,
   FileText,
   Settings,
+  Globe,
+  Sun,
+  Moon,
+  Monitor,
+  LogOut,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -38,7 +45,34 @@ const NAV_ITEMS: NavItem[] = [
 
 export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
-  const { t } = useTranslation();
+  const { t, locale, setLocale } = useTranslation();
+  const { theme, setTheme } = useTheme();
+  const { updatePreferences, logout } = useAuth();
+
+  // On a phone the header keeps only the menu button, so the language, theme
+  // and sign-out controls live here instead, at the bottom of the drawer.
+  const persistPreferences = async (preferences: { locale?: 'en' | 'ar'; theme?: 'LIGHT' | 'DARK' | 'SYSTEM' }) => {
+    try {
+      await updatePreferences(preferences);
+    } catch {
+      // Keep the local preference for this session.
+    }
+  };
+
+  const toggleLanguage = () => {
+    const nextLocale = locale === 'en' ? 'ar' : 'en';
+    setLocale(nextLocale);
+    void persistPreferences({ locale: nextLocale });
+  };
+
+  const cycleTheme = () => {
+    const nextTheme = theme === 'LIGHT' ? 'DARK' : theme === 'DARK' ? 'SYSTEM' : 'LIGHT';
+    setTheme(nextTheme);
+    void persistPreferences({ theme: nextTheme });
+  };
+
+  const ThemeIcon = theme === 'LIGHT' ? Sun : theme === 'DARK' ? Moon : Monitor;
+  const themeLabel = theme === 'LIGHT' ? t('theme.light') : theme === 'DARK' ? t('theme.dark') : t('theme.system');
 
   // Navigation closes the drawer: a link click, a back gesture and a redirect
   // all land here, so the overlay never stays over the page it just opened.
@@ -162,6 +196,23 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
             );
           })}
         </nav>
+
+        <div className="app-sidebar-actions">
+          <button type="button" className="app-sidebar-action" onClick={toggleLanguage}>
+            <Globe size={18} aria-hidden="true" />
+            <span>{locale === 'en' ? 'العربية' : 'English'}</span>
+          </button>
+          <button type="button" className="app-sidebar-action" onClick={cycleTheme}>
+            <ThemeIcon size={18} aria-hidden="true" />
+            <span>{themeLabel}</span>
+          </button>
+          {logout ? (
+            <button type="button" className="app-sidebar-action" onClick={() => void logout()}>
+              <LogOut size={18} aria-hidden="true" />
+              <span>{t('nav.logout')}</span>
+            </button>
+          ) : null}
+        </div>
       </aside>
     </>
   );

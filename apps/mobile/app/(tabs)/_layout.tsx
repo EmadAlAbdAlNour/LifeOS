@@ -53,7 +53,9 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.action.primary,
         tabBarInactiveTintColor: colors.text.secondary,
         tabBarLabelStyle: {
-          fontSize: 11,
+          // Four labels of five characters fit at 320px in 12px type, so the
+          // bar gets the more legible size instead of truncating anything.
+          fontSize: 12,
           fontWeight: '600',
           marginTop: 2,
         },
@@ -62,8 +64,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('nav.home'),
-          tabBarLabel: t('nav.home'),
+          title: t('nav.today'),
+          tabBarLabel: t('nav.today'),
           tabBarIcon: ({ color, focused }) => (
             <Icon name="home" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
           ),
@@ -90,45 +92,20 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="habits"
+        name="more"
         options={{
-          title: t('nav.habits'),
-          tabBarLabel: t('nav.habits'),
-          tabBarIcon: ({ color, focused }) => (
-            <Icon name="habits" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="finances"
-        options={{
-          title: t('nav.finances'),
-          tabBarLabel: t('nav.finances'),
-          tabBarIcon: ({ color, focused }) => (
-            <Icon name="finances" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="notes"
-        options={{
-          title: t('nav.notes'),
-          tabBarLabel: t('nav.notes'),
-          tabBarIcon: ({ color, focused }) => (
-            <Icon name="notes" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: t('nav.settings'),
-          tabBarLabel: t('nav.settings'),
+          title: t('nav.more'),
+          tabBarLabel: t('nav.more'),
           tabBarIcon: ({ color, focused }) => (
             <Icon name="settings" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
           ),
         }}
       />
+      {/* Reachable from More, kept out of the bar. */}
+      <Tabs.Screen name="habits" options={{ href: null }} />
+      <Tabs.Screen name="finances" options={{ href: null }} />
+      <Tabs.Screen name="notes" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -37,7 +37,8 @@
     "overdue": "Overdue",
     "navigation": "Main Navigation",
     "skipToContent": "Skip to main content",
-    "add": "Add"
+    "add": "Add",
+    "unexpectedError": "Something went wrong loading this screen. Your data is untouched."
   },
   "nav": {
     "home": "Home",
