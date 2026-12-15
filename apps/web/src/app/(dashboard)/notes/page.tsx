@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatDate } from '@/lib/i18n/format-date';
+import { keepWordHyphens } from '@/lib/text';
 import { apiClient } from '@/lib/api';
 import type { NoteDto, ProjectDto, GoalDto, TaskDto, HabitWithScheduleDto } from '@lifeos/contracts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog } from '@/components/ui/dialog';
@@ -15,10 +15,9 @@ import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
-import { Pin, PinOff, AlertTriangle } from 'lucide-react';
 
 export default function NotesPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
@@ -293,82 +292,55 @@ export default function NotesPage() {
     return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
   });
 
+  // The note touched most recently leads; the rest are rows under it, so the
+  // page has one thing to read first instead of a wall of equal cards.
+  const focusNote = sortedNotes[0] ?? null;
+  const listNotes = focusNote ? sortedNotes.slice(1) : sortedNotes;
+  const excerptOf = (note: NoteDto): string =>
+    note.content
+      .replace(/[#>*_~`-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 180);
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('notes.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('notes.subtitle')}
-          </p>
-        </div>
-
+      {/* The title and the two ways to act on the whole page, both quieter
+          than the note itself. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('notes.title')}</h1>
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <Button variant="outline" size="sm" onClick={handleBatchExport}>
-            ⬇ {t('notes.exportBatch')}
-          </Button>
-          <Button variant="primary" onClick={openCreateNoteModal}>
+          <button type="button" className="screen-head-action" onClick={handleBatchExport}>
+            {t('notes.exportBatch')}
+          </button>
+          <button type="button" className="screen-head-action" onClick={openCreateNoteModal}>
             + {t('notes.create')}
-          </Button>
+          </button>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <Card className="filter-row">
-        <CardContent
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--space-4)',
-            padding: 'var(--space-3) 0',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ flex: 1, minWidth: '220px' }}>
-            <Input
-              id="notes-search-input"
-              placeholder={t('common.search')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
-            <Button
-              variant={showArchived ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setShowArchived(!showArchived)}
-            >
-              {showArchived ? t('notes.hideArchived') : t('notes.showArchived')}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Search and the archive toggle size to their controls: a full-width
+          rule around two controls is a box with nothing in it. */}
+      <div className="screen-filters">
+        <div>
+          <Input
+            id="notes-search-input"
+            placeholder={t('common.search')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <div>
+          <Button
+            variant={showArchived ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setShowArchived(!showArchived)}
+          >
+            {showArchived ? t('notes.hideArchived') : t('notes.showArchived')}
+          </Button>
+        </div>
+      </div>
 
       {/* Tags Filter Pill Strip */}
       {allTags.length > 0 && (
@@ -392,6 +364,36 @@ export default function NotesPage() {
           ))}
         </div>
       )}
+
+      {focusNote ? (
+        <section className="home-hero" aria-label={t('notes.focusLabel')}>
+          <span className="home-hero-label">{t('notes.focusLabel')}</span>
+          <span className="home-hero-title">{keepWordHyphens(focusNote.title)}</span>
+          {excerptOf(focusNote) ? <p className="home-hero-body">{excerptOf(focusNote)}</p> : null}
+          <span className="home-hero-meta">
+            {focusNote.isPinned ? <span>{t('notes.isPinned')}</span> : null}
+            <span className="receipt-numeric">{formatDate(focusNote.updatedAt, locale)}</span>
+            {focusNote.tags && focusNote.tags.length > 0 ? (
+              <span>{focusNote.tags.map((tag) => `#${tag}`).join(' ')}</span>
+            ) : null}
+          </span>
+          <div className="home-hero-actions">
+            <button
+              type="button"
+              className="home-hero-primary"
+              onClick={() => openEditNoteModal(focusNote)}
+            >
+              {t('notes.open')}
+            </button>
+            <button type="button" className="home-hero-link" onClick={() => handleSingleExport(focusNote)}>
+              {t('notes.exportOne')}
+            </button>
+            <button type="button" className="home-hero-link" onClick={() => handleTogglePin(focusNote)}>
+              {focusNote.isPinned ? t('notes.unpin') : t('notes.pin')}
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {/* Notes Grid */}
       {isLoading ? (
@@ -419,110 +421,65 @@ export default function NotesPage() {
             </Button>
           }
         />
+      ) : listNotes.length === 0 ? (
+        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+          {t('notes.onlyOne')}
+        </p>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-6)' }}>
-          {sortedNotes.map((note) => (
-            <Card key={note.id} style={{ display: 'flex', flexDirection: 'column' }}>
-              <CardHeader>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                    {note.isPinned && <Pin size={15} color="var(--color-accent-primary)" style={{ flexShrink: 0 }} aria-label="Pinned" />}
-                    <CardTitle>{note.title}</CardTitle>
-                  </div>
-                  <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleTogglePin(note)}
-                      aria-label={note.isPinned ? 'Unpin' : 'Pin'}
-                      style={{ padding: 'var(--space-1)' }}
-                    >
-                      {note.isPinned ? <PinOff size={15} /> : <Pin size={15} />}
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-                {/* Safe Markdown Snippet */}
-                <div
-                  style={{
-                    maxHeight: '160px',
-                    overflow: 'hidden',
-                    position: 'relative',
-                  }}
-                >
-                  <SafeMarkdown content={note.content} />
+        <div className="screen-section">
+          <h2 className="screen-section-title">{t('notes.otherNotes', { count: listNotes.length })}</h2>
+          <ul className="screen-rows">
+            {listNotes.map((note) => (
+              <li
+                key={note.id}
+                className="screen-row"
+                data-done={note.isArchived ? 'true' : undefined}
+                data-stack="true"
+              >
+                <div className="screen-row-main">
+                  <span className="screen-row-title">{keepWordHyphens(note.title)}</span>
+                  <span className="screen-row-meta">
+                    {note.isPinned ? <span>{t('notes.isPinned')}</span> : null}
+                    <span className="receipt-numeric">{formatDate(note.updatedAt, locale)}</span>
+                    {note.tags && note.tags.length > 0 ? (
+                      <span>{note.tags.map((tag) => `#${tag}`).join(' ')}</span>
+                    ) : null}
+                    {note.detachedParentTitle ? (
+                      <span>
+                        {t('notes.detachedNotice')} {note.detachedParentTitle}
+                      </span>
+                    ) : null}
+                  </span>
                 </div>
 
-                {/* Detachment Warning (FR-NOTE-002) */}
-                {note.detachedParentTitle && (
-                  <div
-                    style={{
-                      padding: 'var(--space-2)',
-                      backgroundColor: 'rgba(255, 159, 10, 0.1)',
-                      border: '1px solid rgba(255, 159, 10, 0.3)',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: 'var(--font-size-xs)',
-                      color: 'var(--color-status-warning)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
+                <div className="screen-row-actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                  <button type="button" className="screen-row-action" onClick={() => handleTogglePin(note)}>
+                    {note.isPinned ? t('notes.unpin') : t('notes.pin')}
+                  </button>
+                  <button type="button" className="screen-row-action" onClick={() => handleSingleExport(note)}>
+                    {t('notes.exportOne')}
+                  </button>
+                  <button type="button" className="screen-row-action" onClick={() => handleToggleArchive(note)}>
+                    {note.isArchived ? t('notes.unarchive') : t('notes.archive')}
+                  </button>
+                  <button type="button" className="screen-row-action" onClick={() => openEditNoteModal(note)}>
+                    {t('common.edit')}
+                  </button>
+                  <button
+                    type="button"
+                    className="screen-row-action"
+                    data-danger="true"
+                    onClick={() => {
+                      setActiveNote(note);
+                      setIsDeleteModalOpen(true);
                     }}
                   >
-                    <AlertTriangle size={14} style={{ flexShrink: 0 }} />
-                    <span>Formerly linked to: <strong>{note.detachedParentTitle}</strong> (now detached)</span>
-                  </div>
-                )}
-
-                {/* Tags */}
-                {note.tags && note.tags.length > 0 && (
-                  <div style={{ display: 'flex', gap: 'var(--space-1)', flexWrap: 'wrap' }}>
-                    {note.tags.map((tag) => (
-                      <Badge key={tag} variant="neutral" size="sm">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-
-                {/* Actions Footer */}
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginTop: 'auto',
-                    paddingTop: 'var(--space-3)',
-                    borderTop: '1px solid var(--color-border-subtle)',
-                  }}
-                >
-                  <Button variant="ghost" size="sm" onClick={() => handleSingleExport(note)}>
-                    ⬇ .md
-                  </Button>
-                  <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
-                    <Button variant="ghost" size="sm" onClick={() => handleToggleArchive(note)}>
-                      {note.isArchived ? t('notes.unarchive') : t('notes.archive')}
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => openEditNoteModal(note)}>
-                      {t('common.edit')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        setActiveNote(note);
-                        setIsDeleteModalOpen(true);
-                      }}
-                      style={{ color: 'var(--color-status-danger)' }}
-                    >
-                      {t('common.delete')}
-                    </Button>
-                  </div>
+                    {t('common.delete')}
+                  </button>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

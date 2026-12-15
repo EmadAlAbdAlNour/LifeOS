@@ -18,16 +18,14 @@ import { useAuth } from '../../src/context/auth-context';
 import { apiClient } from '../../src/services/api';
 import { biometricService } from '../../src/services/biometrics';
 import { notificationService } from '../../src/services/notifications';
-import { Card } from '../../src/components/ui/Card';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { Modal } from '../../src/components/ui/Modal';
-import { Icon } from '../../src/components/ui/Icon';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { colors, spacing, radii, mode, setMode } = useTheme();
+  const { colors, spacing, mode, setMode } = useTheme();
   const { t, locale, setLocale, textAlign, rowDirection } = useTranslation();
   const { user, logout, updatePreferences } = useAuth();
 
@@ -67,17 +65,15 @@ export default function SettingsScreen() {
   const handleDataExport = async () => {
     try {
       const data = await apiClient.data.export();
-      setExportSuccessMessage(
-        `Export generated successfully: ${Object.keys(data).length} data domains exported.`
-      );
+      setExportSuccessMessage(t('settings.exportSuccess'));
     } catch (err: unknown) {
-      setExportSuccessMessage('Export failed. Check connection.');
+      setExportSuccessMessage(t('settings.exportFailed'));
     }
   };
 
   const handleAccountWipe = async () => {
     if (wipeConfirmationInput.trim() !== 'DELETE_ACCOUNT') {
-      setWipeError('Please type DELETE_ACCOUNT exactly to confirm');
+      setWipeError(t('settings.wipeConfirmMismatch'));
       return;
     }
     setWipeError('');
@@ -91,7 +87,7 @@ export default function SettingsScreen() {
       router.replace('/(auth)/login');
     } catch (err: unknown) {
       setIsWiping(false);
-      setWipeError(err instanceof Error ? err.message : 'Wipe failed');
+      setWipeError(err instanceof Error ? err.message : t('common.error'));
     }
   };
 
@@ -118,19 +114,13 @@ export default function SettingsScreen() {
           </Text>
         </View>
 
-        {/* Interface Language (FR-I18N-001..004) */}
-        <Card>
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
-            <Icon name="globe" size={18} color={colors.action.primary} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.text.primary, marginStart: spacing[2] },
-              ]}
-            >
-              {t('language.title')}
-            </Text>
-          </View>
+        {/* The decisions are the page: a rule, a small heading, its controls.
+            No card per setting, and the only colour on the screen is the
+            danger rule at the bottom. */}
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('language.title')}
+          </Text>
           <SegmentedControl
             options={[
               { value: 'en', label: t('language.english') },
@@ -139,21 +129,12 @@ export default function SettingsScreen() {
             value={locale}
             onChange={(val) => setLocale(val as SupportedLocale)}
           />
-        </Card>
+        </View>
 
-        {/* Theme Mode (FR-THEME-001..003) */}
-        <Card>
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
-            <Icon name="palette" size={18} color={colors.action.primary} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.text.primary, marginStart: spacing[2] },
-              ]}
-            >
-              {t('theme.title')}
-            </Text>
-          </View>
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('theme.title')}
+          </Text>
           <SegmentedControl
             options={[
               { value: 'LIGHT', label: t('theme.light') },
@@ -163,26 +144,17 @@ export default function SettingsScreen() {
             value={mode}
             onChange={(val) => setMode(val as ThemeMode)}
           />
-        </Card>
+        </View>
 
-        {/* Default Wallet Currency (FR-FIN-003) */}
-        <Card>
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[2] }]}>
-            <Icon name="dollar" size={18} color={colors.action.primary} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.text.primary, marginStart: spacing[2] },
-              ]}
-            >
-              {t('currency.defaultCurrency')}
-            </Text>
-          </View>
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('currency.defaultCurrency')}
+          </Text>
           <SegmentedControl
             options={[
-              { value: 'USD', label: 'USD ($)' },
-              { value: 'EGP', label: 'EGP (E£)' },
-              { value: 'SYP', label: 'New SYP (LS)' },
+              { value: 'USD', label: t('currency.usd') },
+              { value: 'EGP', label: t('currency.egp') },
+              { value: 'SYP', label: t('currency.syp') },
             ]}
             value={defaultCurrency}
             onChange={(val) => handleCurrencyChange(val as SupportedCurrency)}
@@ -195,29 +167,20 @@ export default function SettingsScreen() {
           >
             {t('currency.newSypOnly')}
           </Text>
-        </Card>
+        </View>
 
-        {/* Device Features (Biometrics & Notifications) */}
-        <Card>
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
-            <Icon name="shield" size={18} color={colors.action.primary} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.text.primary, marginStart: spacing[2] },
-              ]}
-            >
-              Device Security & Alerts
-            </Text>
-          </View>
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('settings.deviceSecurity')}
+          </Text>
 
           <View style={[styles.switchRow, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
             <View style={{ flex: 1, marginEnd: spacing[2] }}>
               <Text style={[styles.switchLabel, { color: colors.text.primary, textAlign }]}>
-                Biometric App Lock
+                {t('settings.biometricsLabel')}
               </Text>
               <Text style={[styles.switchDesc, { color: colors.text.secondary, textAlign }]}>
-                Require fingerprint or face recognition when opening Life OS
+                {t('settings.biometricsDesc')}
               </Text>
             </View>
             <Switch
@@ -230,10 +193,10 @@ export default function SettingsScreen() {
           <View style={[styles.switchRow, { flexDirection: rowDirection }]}>
             <View style={{ flex: 1, marginEnd: spacing[2] }}>
               <Text style={[styles.switchLabel, { color: colors.text.primary, textAlign }]}>
-                Daily Android Reminders
+                {t('settings.notificationsLabel')}
               </Text>
               <Text style={[styles.switchDesc, { color: colors.text.secondary, textAlign }]}>
-                Receive scheduled morning planning and evening habit check-in notifications
+                {t('settings.notificationsDesc')}
               </Text>
             </View>
             <Switch
@@ -242,21 +205,12 @@ export default function SettingsScreen() {
               trackColor={{ false: colors.border.default, true: colors.action.primary }}
             />
           </View>
-        </Card>
+        </View>
 
-        {/* Data Ownership & Full Export (FR-DATA-001) */}
-        <Card>
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[1] }]}>
-            <Icon name="archive" size={18} color={colors.action.primary} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.text.primary, marginStart: spacing[2] },
-              ]}
-            >
-              {t('settings.dataOwnership')}
-            </Text>
-          </View>
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[2] }]}>
+            {t('settings.dataOwnership')}
+          </Text>
           <Text
             style={[
               styles.switchDesc,
@@ -266,10 +220,7 @@ export default function SettingsScreen() {
             {t('settings.dataOwnershipDesc')}
           </Text>
           <Button variant="secondary" size="md" onPress={handleDataExport}>
-            <Icon name="download" size={16} color={colors.text.primary} />
-            <Text style={{ marginStart: 8, color: colors.text.primary, fontWeight: '600' }}>
-              {t('settings.exportData')}
-            </Text>
+            {t('settings.exportData')}
           </Button>
           {exportSuccessMessage ? (
             <Text
@@ -281,26 +232,12 @@ export default function SettingsScreen() {
               {exportSuccessMessage}
             </Text>
           ) : null}
-        </Card>
+        </View>
 
-        {/* Danger Zone: Account & Data Erasure (FR-DATA-003) */}
-        <Card
-          style={[
-            styles.dangerCard,
-            { borderColor: colors.feedback.error, borderWidth: 1 },
-          ]}
-        >
-          <View style={[styles.cardHeaderRow, { flexDirection: rowDirection, marginBottom: spacing[1] }]}>
-            <Icon name="alertTriangle" size={18} color={colors.feedback.error} />
-            <Text
-              style={[
-                styles.cardTitle,
-                { color: colors.feedback.error, marginStart: spacing[2] },
-              ]}
-            >
-              {t('settings.dangerZone')}
-            </Text>
-          </View>
+        <View style={[styles.section, { borderTopColor: colors.feedback.error, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.feedback.error, textAlign, marginBottom: spacing[2] }]}>
+            {t('settings.dangerZone')}
+          </Text>
           <Text
             style={[
               styles.switchDesc,
@@ -309,29 +246,18 @@ export default function SettingsScreen() {
           >
             {t('settings.dangerZoneDesc')}
           </Text>
-          <Button
-            variant="danger"
-            size="md"
-            onPress={() => setWipeModalVisible(true)}
-          >
-            <Icon name="trash" size={16} color="#FFFFFF" />
-            <Text style={{ marginStart: 8, color: '#FFFFFF', fontWeight: '600' }}>
-              {t('settings.deleteAccount')}
-            </Text>
+          <Button variant="danger" size="md" onPress={() => setWipeModalVisible(true)}>
+            {t('settings.deleteAccount')}
           </Button>
-        </Card>
+        </View>
 
-        {/* Logout */}
         <Button
           variant="outline"
           size="lg"
           onPress={handleLogout}
-          style={{ marginTop: spacing[3], marginBottom: spacing[6] }}
+          style={{ marginTop: spacing[2], marginBottom: spacing[6] }}
         >
-          <Icon name="logout" size={18} color={colors.text.primary} />
-          <Text style={{ marginStart: 8, color: colors.text.primary, fontWeight: '600' }}>
-            {t('nav.logout')}
-          </Text>
+          {t('nav.logout')}
         </Button>
       </ScrollView>
 
@@ -397,10 +323,11 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
   },
-  cardHeaderRow: {
-    alignItems: 'center',
+  section: {
+    borderTopWidth: 1,
+    marginBottom: 24,
   },
-  cardTitle: {
+  sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
   },
@@ -422,9 +349,6 @@ const styles = StyleSheet.create({
   successText: {
     fontSize: 13,
     fontWeight: '500',
-  },
-  dangerCard: {
-    marginTop: 8,
   },
   warningText: {
     fontSize: 14,

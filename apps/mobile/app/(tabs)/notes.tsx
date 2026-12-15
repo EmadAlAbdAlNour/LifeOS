@@ -14,17 +14,16 @@ import type { NoteDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { Card } from '../../src/components/ui/Card';
-import { Badge } from '../../src/components/ui/Badge';
+import { FocusCard } from '../../src/components/ui/FocusCard';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
-import { Icon } from '../../src/components/ui/Icon';
+import { formatDate } from '../../src/lib/receipt-format';
 
 export default function NotesScreen() {
   const { colors, spacing, radii } = useTheme();
-  const { t, textAlign, rowDirection } = useTranslation();
+  const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,6 +37,7 @@ export default function NotesScreen() {
   const [noteContent, setNoteContent] = useState('');
   const [noteTags, setNoteTags] = useState('');
   const [formError, setFormError] = useState('');
+  const [viewingNote, setViewingNote] = useState<NoteDto | null>(null);
 
   const loadNotes = useCallback(async () => {
     try {
@@ -105,8 +105,14 @@ export default function NotesScreen() {
     return true;
   });
 
-  const pinnedNotes = filteredNotes.filter((n) => n.isPinned);
-  const regularNotes = filteredNotes.filter((n) => !n.isPinned);
+  // The same order the web app uses: pinned first, then the note touched most
+  // recently. The first one leads the screen, the rest are rows under it.
+  const sortedNotes = [...filteredNotes].sort((a, b) => {
+    if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
+  const focusNote = sortedNotes[0] ?? null;
+  const listNotes = focusNote ? sortedNotes.slice(1) : sortedNotes;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
@@ -132,7 +138,7 @@ export default function NotesScreen() {
                 { color: colors.text.secondary, textAlign, marginTop: 2 },
               ]}
             >
-              {notes.length} {t('notes.title').toLowerCase()}
+              {t('notes.total', { count: notes.length })}
             </Text>
           </View>
           <Button
@@ -218,59 +224,19 @@ export default function NotesScreen() {
           </ScrollView>
         ) : null}
 
-        {/* Pinned Notes Section (FR-NOTE-005) */}
-        {pinnedNotes.length > 0 ? (
-          <View style={{ marginBottom: spacing[3] }}>
-            <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginBottom: spacing[2] }]}>
-              <Icon name="pin" size={13} color={colors.text.secondary} />
-              <Text
-                style={[
-                  styles.sectionLabel,
-                  { color: colors.text.secondary, marginStart: 4 },
-                ]}
-              >
-                {t('notes.pinned')}
-              </Text>
-            </View>
-            {pinnedNotes.map((note) => (
-              <Card key={note.id} style={{ marginBottom: spacing[2] }}>
-                <Text
-                  style={[
-                    styles.noteTitle,
-                    { color: colors.text.primary, textAlign, fontWeight: '600' },
-                  ]}
-                >
-                  {note.title}
-                </Text>
-                {note.content ? (
-                  <Text
-                    style={[
-                      styles.noteContent,
-                      { color: colors.text.secondary, textAlign, marginTop: spacing[1] },
-                    ]}
-                    numberOfLines={3}
-                  >
-                    {note.content}
-                  </Text>
-                ) : null}
-                {note.tags && note.tags.length > 0 ? (
-                  <View
-                    style={[
-                      styles.noteTagsRow,
-                      { flexDirection: rowDirection, marginTop: spacing[2] },
-                    ]}
-                  >
-                    {note.tags.map((tag) => (
-                      <Badge key={tag} label={`#${tag}`} style={{ marginEnd: spacing[1] }} />
-                    ))}
-                  </View>
-                ) : null}
-              </Card>
-            ))}
-          </View>
+        {/* One focus per screen: the note touched most recently. */}
+        {focusNote ? (
+          <FocusCard
+            label={t('notes.focusLabel')}
+            title={focusNote.title}
+            meta={[focusNote.isPinned ? t('notes.isPinned') : null, formatDate(focusNote.updatedAt, locale)]
+              .filter(Boolean)
+              .join(' · ')}
+            actionLabel={t('notes.open')}
+            onAction={() => setViewingNote(focusNote)}
+          />
         ) : null}
 
-        {/* Regular Notes Section */}
         {notes.length === 0 ? (
           <EmptyState
             iconName="notes"
@@ -279,7 +245,7 @@ export default function NotesScreen() {
             actionLabel={t('notes.newNote')}
             onAction={() => setCreateModalVisible(true)}
           />
-        ) : regularNotes.length === 0 && pinnedNotes.length === 0 ? (
+        ) : sortedNotes.length === 0 ? (
           <EmptyState
             iconName="search"
             title={t('notes.noNotes')}
@@ -290,44 +256,81 @@ export default function NotesScreen() {
               setSelectedTag(null);
             }}
           />
-        ) : (
-          regularNotes.map((note) => (
-            <Card key={note.id} style={{ marginBottom: spacing[2] }}>
-              <Text
-                style={[
-                  styles.noteTitle,
-                  { color: colors.text.primary, textAlign, fontWeight: '600' },
-                ]}
+        ) : listNotes.length > 0 ? (
+          <View>
+            <Text
+              style={[
+                styles.sectionLabel,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[2] },
+              ]}
+            >
+              {t('notes.otherNotes', { count: listNotes.length })}
+            </Text>
+            {listNotes.map((note) => (
+              <Pressable
+                key={note.id}
+                onPress={() => setViewingNote(note)}
+                accessibilityRole="button"
+                accessibilityLabel={note.title}
+                style={{
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border.subtle,
+                  paddingVertical: spacing[3],
+                }}
               >
-                {note.title}
-              </Text>
-              {note.content ? (
                 <Text
-                  style={[
-                    styles.noteContent,
-                    { color: colors.text.secondary, textAlign, marginTop: spacing[1] },
-                  ]}
-                  numberOfLines={3}
+                  style={[styles.noteTitle, { color: colors.text.primary, textAlign }]}
+                  numberOfLines={2}
                 >
-                  {note.content}
+                  {note.title}
                 </Text>
-              ) : null}
-              {note.tags && note.tags.length > 0 ? (
                 <View
                   style={[
                     styles.noteTagsRow,
-                    { flexDirection: rowDirection, marginTop: spacing[2] },
+                    { flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] },
                   ]}
                 >
-                  {note.tags.map((tag) => (
-                    <Badge key={tag} label={`#${tag}`} style={{ marginEnd: spacing[1] }} />
-                  ))}
+                  {note.isPinned ? (
+                    <Text
+                      style={[
+                        styles.rowMeta,
+                        { color: colors.action.primary, marginEnd: spacing[2] },
+                      ]}
+                    >
+                      {t('notes.isPinned')}
+                    </Text>
+                  ) : null}
+                  <Text style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}>
+                    {formatDate(note.updatedAt, locale)}
+                  </Text>
+                  {note.tags && note.tags.length > 0 ? (
+                    <Text style={[styles.rowMeta, { color: colors.text.secondary }]}>
+                      {note.tags.map((tag) => `#${tag}`).join(' ')}
+                    </Text>
+                  ) : null}
                 </View>
-              ) : null}
-            </Card>
-          ))
-        )}
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
+
+      {/* The note itself, read-only: the mobile app has no editor, so the
+          focus and the rows open the text instead of a dead control. */}
+      <Modal
+        visible={viewingNote !== null}
+        onClose={() => setViewingNote(null)}
+        title={viewingNote?.title ?? ''}
+      >
+        <Text style={{ color: colors.text.secondary, textAlign, lineHeight: 22 }}>
+          {viewingNote?.content}
+        </Text>
+        {viewingNote?.tags && viewingNote.tags.length > 0 ? (
+          <Text style={{ color: colors.text.tertiary, textAlign, marginTop: spacing[3] }}>
+            {viewingNote.tags.map((tag) => `#${tag}`).join(' ')}
+          </Text>
+        ) : null}
+      </Modal>
 
       {/* Create Note Modal */}
       <Modal
@@ -416,5 +419,8 @@ const styles = StyleSheet.create({
   },
   noteTagsRow: {
     flexWrap: 'wrap',
+  },
+  rowMeta: {
+    fontSize: 12,
   },
 });

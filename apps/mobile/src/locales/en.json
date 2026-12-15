@@ -314,6 +314,12 @@
     "noSavingsTargets": "No savings targets defined for this currency."
   },
   "notes": {
+    "focusLabel": "Most recent note",
+    "open": "Open note",
+    "isPinned": "Pinned",
+    "onlyOne": "That is the only note here.",
+    "otherNotes": { "zero": "Nothing else written", "one": "{count} other note", "two": "{count} other notes", "few": "{count} other notes", "many": "{count} other notes", "other": "{count} other notes" },
+    "total": { "zero": "No notes yet", "one": "{count} note", "two": "{count} notes", "few": "{count} notes", "many": "{count} notes", "other": "{count} notes" },
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
@@ -344,6 +350,13 @@
     "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown."
   },
   "settings": {
+    "deviceSecurity": "Device Security & Alerts",
+    "biometricsLabel": "Biometric app lock",
+    "biometricsDesc": "Ask for fingerprint or face when Life OS opens",
+    "notificationsLabel": "Daily reminders",
+    "notificationsDesc": "A morning planning reminder and an evening habit check-in",
+    "wipeConfirmMismatch": "Type DELETE_ACCOUNT exactly to confirm",
+    "exportFailed": "Export failed. Check the connection.",
     "title": "Settings",
     "subtitle": "Manage application appearance, language, default currency, and data ownership.",
     "preferences": "User Preferences",

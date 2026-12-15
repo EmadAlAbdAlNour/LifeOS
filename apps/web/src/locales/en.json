@@ -399,6 +399,14 @@
     "noCategories": "No finance category found. Create one in Finances first."
   },
   "notes": {
+    "focusLabel": "Most recent note",
+    "open": "Open note",
+    "isPinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "exportOne": "Export .md",
+    "onlyOne": "That is the only note here.",
+    "otherNotes": { "zero": "Nothing else written", "one": "{count} other note", "two": "{count} other notes", "few": "{count} other notes", "many": "{count} other notes", "other": "{count} other notes" },
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
