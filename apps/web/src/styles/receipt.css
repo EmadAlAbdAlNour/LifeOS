@@ -279,7 +279,7 @@
   width: 56px;
   flex: 0 0 auto;
   border-radius: var(--radius-md);
-  border: 1px dashed var(--color-receipt-ground-muted);
+  border: 1px solid var(--color-receipt-rule);
   background: transparent;
   color: var(--color-receipt-ground-text);
   cursor: pointer;
@@ -300,15 +300,15 @@
   min-height: 56px;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1.5px dashed var(--color-receipt-accent);
-  background: transparent;
-  color: var(--color-receipt-accent);
+  border: 1px solid var(--color-receipt-rule);
+  background-color: var(--color-receipt-paper-edge);
+  color: var(--color-receipt-ground-text);
   cursor: pointer;
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-out);
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-out);
 }
 
 .receipt-stamp-button:hover {
-  background-color: rgba(224, 163, 74, 0.12);
+  border-color: var(--color-receipt-accent);
 }
 
 .receipt-stamp-button:disabled {
@@ -1251,7 +1251,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px dashed var(--color-receipt-rule);
+  border: 1px solid var(--color-receipt-rule);
   border-radius: var(--radius-xs);
   background-color: transparent;
   color: var(--color-receipt-ink-muted);
@@ -1270,7 +1270,7 @@
 /* Three meanings, three inks, all from the existing status tokens. */
 .home-chip {
   padding: 1px 6px;
-  border: 1px dashed currentColor;
+  border: 1px solid currentColor;
   border-radius: var(--radius-xs);
   font-size: 0.6875rem;
   font-weight: var(--font-weight-semibold);
@@ -1298,8 +1298,4 @@
 .home-meta-count {
   font-weight: var(--font-weight-semibold);
   color: var(--color-receipt-ground-text);
-}
-
-.home-meta-clock {
-  font-variant-numeric: tabular-nums;
 }

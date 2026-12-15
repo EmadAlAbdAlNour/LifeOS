@@ -11,7 +11,8 @@
 import React, { useEffect, useState } from 'react';
 import type { DayReceiptDto, ReceiptLineDto } from '@lifeos/contracts';
 import { useTranslation } from '@/lib/i18n';
-import { formatClock, millisecondsUntil, splitMinutes } from '@/lib/i18n/format-duration';
+import { formatClock, formatClockTime, formatNumber, millisecondsUntil, splitMinutes } from '@/lib/i18n/format-duration';
+import { displayText } from '@/lib/text';
 import { formatDate } from '@/lib/i18n/format-date';
 import { Check } from 'lucide-react';
 
@@ -19,6 +20,8 @@ interface ReceiptSheetProps {
   receipt: DayReceiptDto;
   onToggleLine?: (line: ReceiptLineDto) => void;
   busyLineId?: string | null;
+  /** The line the hero already shows, so the slip does not repeat it. */
+  hiddenLineId?: string | null;
 }
 
 /** "1س 15د" — the countdown to the end of the local day, ticking once a minute. */
@@ -63,12 +66,10 @@ export function ReceiptLineRow({
   onToggle?: (line: ReceiptLineDto) => void;
   busy?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { hours, minutes } = splitMinutes(line.durationMinutes);
   const duration =
-    hours > 0
-      ? t('receipt.countdownValue', { hours, minutes })
-      : `${minutes} ${t('receipt.minutesShort')}`;
+    hours > 0 ? t('receipt.countdownValue', { hours, minutes }) : t('receipt.countdownMinutes', { minutes });
 
   return (
     <li className="receipt-line" data-done={line.isDone} data-kind={line.kind}>
@@ -76,10 +77,12 @@ export function ReceiptLineRow({
       <span className="receipt-line-main">
         {line.kind === 'HABIT' ? <span className="receipt-line-kind">{t('nav.habits')}</span> : null}
         <span className="receipt-line-title" title={line.title}>
-          {line.title}
+          {displayText(line.title)}
         </span>
         {line.projectName ? <span className="receipt-line-meta">{line.projectName}</span> : null}
-        {line.dueTime ? <span className="receipt-line-meta receipt-numeric">{line.dueTime}</span> : null}
+        {line.dueTime ? (
+          <span className="receipt-line-meta receipt-numeric">{formatClockTime(line.dueTime, locale)}</span>
+        ) : null}
       </span>
       <button
         type="button"
@@ -96,27 +99,34 @@ export function ReceiptLineRow({
   );
 }
 
-export function ReceiptSheet({ receipt, onToggleLine, busyLineId }: ReceiptSheetProps) {
+export function ReceiptSheet({ receipt, onToggleLine, busyLineId, hiddenLineId }: ReceiptSheetProps) {
   const { t, locale } = useTranslation();
   const remaining = useCountdown(receipt.dayEndsAt);
   const closedAt = receipt.closedAt ? new Date(receipt.closedAt) : null;
+  // The tick already re-renders this component every 30s, so the clock in the
+  // slip's header stays honest without a second timer.
+  const now = new Date(new Date(receipt.dayEndsAt).getTime() - remaining);
+  // One task may not appear twice on one screen: the hero carries the next
+  // open line, so the slip shows the rest of the day.
+  const lines = hiddenLineId ? receipt.lines.filter((line) => line.id !== hiddenLineId) : receipt.lines;
 
   return (
     <section className="receipt-paper" aria-label={t('receipt.title')}>
       <div className="receipt-paper-head">
         <span className="receipt-paper-title">{t('receipt.title')}</span>
-        <span className="receipt-paper-meta">
-          {formatDate(receipt.date, locale)}
-          {closedAt ? ` · ${formatClock(closedAt, locale, receipt.timezone)}` : ''}
+        <span className="receipt-paper-meta receipt-numeric">
+          <bdi>{formatDate(receipt.date, locale)}</bdi>
+          {' · '}
+          <bdi>{formatClock(closedAt ?? now, locale, receipt.timezone)}</bdi>
         </span>
       </div>
       <hr className="receipt-rule" />
 
-      {receipt.lines.length === 0 ? (
+      {lines.length === 0 ? (
         <p className="review-empty">{t('receipt.empty')}</p>
       ) : (
         <ul className="receipt-lines">
-          {receipt.lines.map((line) => (
+          {lines.map((line) => (
             <ReceiptLineRow
               key={`${line.kind}-${line.id}`}
               line={line}
@@ -168,7 +178,7 @@ export function ClosingReceipt({
         <div className="receipt-closed-head">
           <span className="receipt-closed-eyebrow">{t('receipt.title')}</span>
           <div className="receipt-closed-score">
-            <span className="receipt-closed-number">{receipt.closedCount}</span>
+            <span className="receipt-closed-number">{formatNumber(receipt.closedCount, locale)}</span>
             <span className="receipt-closed-of">{t('receipt.closedOf', { total: receipt.totalCount })}</span>
           </div>
           <p className="receipt-closed-time">
@@ -192,7 +202,9 @@ export function ClosingReceipt({
           </li>
           <li className="receipt-tally-row">
             <span className="receipt-tally-label">{t('receipt.tallyProjects')}</span>
-            <span className="receipt-tally-value receipt-numeric">{receipt.tally.projectsMoved}</span>
+            <span className="receipt-tally-value receipt-numeric">
+              {formatNumber(receipt.tally.projectsMoved, locale)}
+            </span>
           </li>
         </ul>
       </section>
@@ -203,7 +215,9 @@ export function ClosingReceipt({
             {t('receipt.nextDay', { date: formatDate(nextDate, locale) })}
           </div>
           <div className="receipt-next-day-time receipt-numeric">
-            {receipt.nextDay.firstDueTime ?? formatClock(closedAt, locale, receipt.timezone)}
+            {receipt.nextDay.firstDueTime
+              ? formatClockTime(receipt.nextDay.firstDueTime, locale)
+              : formatClock(closedAt, locale, receipt.timezone)}
           </div>
         </div>
         <span className="receipt-next-day-ready">

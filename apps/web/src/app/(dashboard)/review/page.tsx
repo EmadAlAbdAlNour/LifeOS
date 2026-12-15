@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ProjectMovementDto, SlippedItemDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useTranslation } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n/format-duration';
 import { formatDate } from '@/lib/i18n/format-date';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/toast';
@@ -140,7 +141,7 @@ export default function WeeklyReviewPage() {
                     className="review-week-day-count"
                     data-zero={day.completedCount === 0}
                   >
-                    {day.completedCount}
+                    {formatNumber(day.completedCount, locale)}
                   </div>
                 </li>
               ))}

@@ -10,8 +10,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { DailyPlanningSnapshotDto, DayReceiptDto, ReceiptLineDto } from '@lifeos/contracts';
 import { useTranslation } from '@/lib/i18n';
-import { formatDate } from '@/lib/i18n/format-date';
-import { formatClock, millisecondsUntil, splitMinutes } from '@/lib/i18n/format-duration';
+import { formatNumber, millisecondsUntil } from '@/lib/i18n/format-duration';
+import { displayText } from '@/lib/text';
 import { getLocalTimeString } from '@/lib/timezone';
 import { apiClient } from '@/lib/api';
 import {
@@ -167,8 +167,6 @@ export default function HomeReceiptPage() {
   }
 
   const now = new Date();
-  const remaining = millisecondsUntil(receipt.dayEndsAt, now);
-  const remainingSplit = splitMinutes(Math.ceil(remaining / 60_000));
   const openCount = receipt.totalCount - receipt.closedCount;
   const overdueCount = snapshot?.overdueTasks.length ?? 0;
 
@@ -190,7 +188,6 @@ export default function HomeReceiptPage() {
       <div className="receipt-page-inner receipt-page-inner--narrow">
         <h1 className="sr-only">{t('receipt.title')}</h1>
         <div className="receipt-topline">
-          <span>{formatDate(receipt.date, locale)}</span>
           <span className="receipt-wordmark">LifeOS</span>
         </div>
 
@@ -218,7 +215,7 @@ export default function HomeReceiptPage() {
         ) : nextLine ? (
           <section className="home-hero" aria-label={t('home.nextUp')}>
             <span className="home-hero-label">{t('home.nextUp')}</span>
-            <span className="home-hero-title">{nextLine.title}</span>
+            <span className="home-hero-title">{displayText(nextLine.title)}</span>
             <span className="home-hero-meta">
               {nextLine.projectName ? <span>{nextLine.projectName}</span> : null}
               {nextLine.dueTime ? <span className="receipt-numeric">{nextLine.dueTime}</span> : null}
@@ -267,11 +264,6 @@ export default function HomeReceiptPage() {
             <span className="home-meta-count">
               {t('receipt.closedCount', { closed: receipt.closedCount, total: receipt.totalCount })}
             </span>
-            {/* The countdown belongs to the slip's foot, once. The hero only
-                says what time it is now. */}
-            <span className="home-meta-clock receipt-numeric">
-              {formatClock(now, locale, receipt.timezone)}
-            </span>
           </div>
         ) : null}
 
@@ -281,7 +273,9 @@ export default function HomeReceiptPage() {
 
         {overdueCount > 0 ? (
           <div className="receipt-overdue">
-            <span>{t('home.overdueTasks')} · {overdueCount}</span>
+            <span>
+              {t('home.overdueTasks')} · {formatNumber(overdueCount, locale)}
+            </span>
             <a href="/tasks">{t('nav.tasks')}</a>
           </div>
         ) : null}
@@ -291,7 +285,12 @@ export default function HomeReceiptPage() {
         ) : (
           <>
             {isDayEmpty ? null : (
-              <ReceiptSheet receipt={receipt} onToggleLine={handleToggleLine} busyLineId={busyLineId} />
+              <ReceiptSheet
+                receipt={receipt}
+                onToggleLine={handleToggleLine}
+                busyLineId={busyLineId}
+                hiddenLineId={nextLine?.id ?? null}
+              />
             )}
 
             {isDayEmpty ? null : (
@@ -312,13 +311,7 @@ export default function HomeReceiptPage() {
                 >
                   <span className="receipt-stamp-button-label">{t('receipt.stampAction')}</span>
                   <span className="receipt-stamp-button-hint">
-                    {t('receipt.stampHint', {
-                      count: openCount,
-                      time: t('receipt.countdownValue', {
-                        hours: remainingSplit.hours,
-                        minutes: remainingSplit.minutes,
-                      }),
-                    })}
+                    {t('receipt.stampHint', { count: openCount })}
                   </span>
                 </button>
               </div>

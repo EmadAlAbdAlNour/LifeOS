@@ -9,3 +9,18 @@
 export function keepWordHyphens(text: string): string {
   return text.replace(/(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])/gu, '\u2011');
 }
+
+/**
+ * A short preposition written with a tatweel ("لـ", "بـ", "كـ") belongs to the
+ * word after it. A space lets a narrow column break between them, which leaves
+ * "لـ" alone at the end of a line. A non-breaking space keeps them together and
+ * looks the same.
+ */
+export function keepArabicPrepositions(text: string): string {
+  return text.replace(/([لبك]ـ)\s+/gu, '$1\u00A0');
+}
+
+/** Every display-only text fix in one place, for titles shown in tight columns. */
+export function displayText(text: string): string {
+  return keepArabicPrepositions(keepWordHyphens(text));
+}

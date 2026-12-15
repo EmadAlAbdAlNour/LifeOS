@@ -15,6 +15,11 @@ interface TranslationContextType {
   isRtl: boolean;
 }
 
+// One numeral system per locale, everywhere: Arabic strings carry Arabic-Indic
+// digits, English strings carry Latin ones. Interpolated numbers used to go in
+// as raw JS numbers, which is why one screen mixed "6", "\u0666" and "\u0661".
+const NUMBER_LOCALE_TAGS: Record<SupportedLocale, string> = { en: 'en-GB', ar: 'ar-EG' };
+
 const dictionaries: Record<SupportedLocale, Record<string, unknown>> = {
   en: enDict as Record<string, unknown>,
   ar: arDict as Record<string, unknown>,
@@ -89,8 +94,10 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
       }
 
       if (params) {
+        const numbers = new Intl.NumberFormat(NUMBER_LOCALE_TAGS[locale] ?? 'en-GB', { useGrouping: false });
         for (const [k, v] of Object.entries(params)) {
-          template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+          const rendered = typeof v === 'number' ? numbers.format(v) : String(v);
+          template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), rendered);
         }
       }
 
@@ -105,7 +112,7 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
       t,
       isRtl,
     }),
-    [locale, isRtl, t]
+    [locale, isRtl, t, setLocale]
   );
 
   return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>;

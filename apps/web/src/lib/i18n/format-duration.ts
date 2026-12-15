@@ -8,6 +8,11 @@ const LOCALE_TAGS: Record<SupportedLocale, string> = {
   ar: 'ar-EG',
 };
 
+/** "9" / "\u0669" — a bare number rendered outside a translated string. */
+export function formatNumber(value: number, locale: SupportedLocale): string {
+  return new Intl.NumberFormat(LOCALE_TAGS[locale] ?? 'en-GB', { useGrouping: false }).format(value);
+}
+
 /** "9:21 م" / "9:21 pm" — the clock in the receipt header. */
 export function formatClock(date: Date, locale: SupportedLocale, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE_TAGS[locale] ?? 'en-GB', {
@@ -16,6 +21,13 @@ export function formatClock(date: Date, locale: SupportedLocale, timeZone?: stri
     hour12: true,
     ...(timeZone ? { timeZone } : {}),
   }).format(date);
+}
+
+/** "12:30" -> "١٢:٣٠ م" — a wall-clock time the API sends as a plain string. */
+export function formatClockTime(time: string, locale: SupportedLocale): string {
+  const [hour, minute] = time.split(':').map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return time;
+  return formatClock(new Date(2000, 0, 1, hour, minute, 0, 0), locale);
 }
 
 /** "2:04 ص" — a timestamp shown under the closing stamp. */

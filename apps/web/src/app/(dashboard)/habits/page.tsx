@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n/format-duration';
 import { enumLabel, HABIT_FREQUENCY_KEYS, TIME_OF_DAY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import type {
@@ -23,7 +24,7 @@ import { useToast } from '@/components/ui/toast';
 import { Target, Zap, Repeat, Check, Shield, FileEdit } from 'lucide-react';
 
 export default function HabitsPage() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
@@ -455,7 +456,7 @@ export default function HabitsPage() {
                             7d
                           </div>
                           <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {trends.consistency7Days}%
+                            {formatNumber(trends.consistency7Days, locale)}%
                           </div>
                         </div>
                         <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-2)', borderRadius: 'var(--radius-sm)' }}>
@@ -463,7 +464,7 @@ export default function HabitsPage() {
                             30d
                           </div>
                           <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {trends.consistency30Days}%
+                            {formatNumber(trends.consistency30Days, locale)}%
                           </div>
                         </div>
                         <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-2)', borderRadius: 'var(--radius-sm)' }}>
@@ -471,7 +472,7 @@ export default function HabitsPage() {
                             90d
                           </div>
                           <div style={{ fontWeight: 'var(--font-weight-bold)', fontSize: 'var(--font-size-sm)' }}>
-                            {trends.consistency90Days}%
+                            {formatNumber(trends.consistency90Days, locale)}%
                           </div>
                         </div>
                       </div>
@@ -480,7 +481,7 @@ export default function HabitsPage() {
                         <div style={{ marginTop: 'var(--space-3)' }}>
                           <ProgressBar
                             value={trends.triggerResiliencePercentage}
-                            label={`${t('habits.triggerResilience')}: ${trends.triggerResiliencePercentage}%`}
+                            label={`${t('habits.triggerResilience')}: ${formatNumber(trends.triggerResiliencePercentage, locale)}%`}
                             variant={trends.triggerResiliencePercentage >= 70 ? 'success' : 'warning'}
                           />
                         </div>
