@@ -286,12 +286,11 @@ export default function SettingsPage() {
               lineHeight: 1.5,
             }}
           >
-            <strong>Warning: </strong>
-            This action cannot be undone. All tasks, projects, goals, habits, transactions, budgets, savings, notes, and profile settings will be permanently wiped.
+            {t('settings.wipeConfirmWarning')}
           </div>
 
           <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-            To confirm permanent deletion, type <strong>DELETE_ACCOUNT</strong> below:
+            {t('settings.wipeConfirmInputPrompt')}
           </p>
 
           <Input
