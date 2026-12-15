@@ -26,10 +26,20 @@ export function formatDate(
   // avoid a timezone shift moving them a day.
   const date = new Date(Date.UTC(year, month - 1, day));
 
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+  // One order everywhere: year, month, day. Intl's own order follows the
+  // locale (day first for both ar-EG and en-GB), and its Arabic output also
+  // carries right-to-left marks between the parts, which made the same date
+  // read in two directions depending on where it sat on the page. Reading the
+  // parts and joining them ourselves fixes the order and drops the marks while
+  // keeping the locale's digits.
+  const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone: 'UTC',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).format(date);
+  }).formatToParts(date);
+  const part = (type: 'year' | 'month' | 'day'): string =>
+    parts.find((piece) => piece.type === type)?.value ?? '';
+
+  return `${part('year')}/${part('month')}/${part('day')}`;
 }

@@ -18,14 +18,13 @@ import type {
 } from '@lifeos/contracts';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
-import { Check, Calendar, Repeat, CheckSquare, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
 export default function TasksPage() {
   const { t, locale } = useTranslation();
@@ -301,44 +300,40 @@ export default function TasksPage() {
     task.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // One focus per screen: the task that most needs doing now, and the only
+  // filled button on the page. Overdue beats due today beats everything else,
+  // and priority breaks the tie inside a bucket.
+  const todayStr = getLocalDateString(userTimezone);
+  const isOpen = (task: TaskDto) => task.status !== 'DONE' && task.status !== 'CANCELLED';
+  const PRIORITY_RANK: Record<string, number> = { P1_URGENT: 0, P2_HIGH: 1, P3_MEDIUM: 2, P4_LOW: 3 };
+  const urgency = (task: TaskDto): number => {
+    const due = task.dueDate ? task.dueDate.split('T')[0] : null;
+    const bucket = due && due < todayStr ? 0 : due === todayStr ? 1 : 2;
+    return bucket * 10 + (PRIORITY_RANK[task.priority] ?? 3);
+  };
+  const focusTask = filteredTasks.filter(isOpen).sort((a, b) => urgency(a) - urgency(b))[0] ?? null;
+  // The rows describe what is left once the focus carries the next thing.
+  const listTasks = filteredTasks
+    .filter((task) => task.id !== focusTask?.id)
+    .sort((a, b) => {
+      const openA = isOpen(a) ? 0 : 1;
+      const openB = isOpen(b) ? 0 : 1;
+      if (openA !== openB) return openA - openB;
+      return urgency(a) - urgency(b);
+    });
+  const projectNameOf = (task: TaskDto): string | null =>
+    projects.find((project) => project.id === task.projectId)?.name ?? null;
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Page Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('tasks.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('tasks.subtitle')}
-          </p>
-        </div>
-
-        <Button variant="primary" onClick={openCreateModal}>
+      {/* The title and the one way to add. Everything else on the page is
+          quieter than the focus below. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('tasks.title')}</h1>
+        <button type="button" className="screen-head-action" onClick={openCreateModal}>
           + {t('tasks.create')}
-        </Button>
+        </button>
       </div>
 
       {/* Filters Bar */}
@@ -398,6 +393,39 @@ export default function TasksPage() {
         </CardContent>
       </Card>
 
+      {focusTask ? (
+        <section className="home-hero" aria-label={t('home.nextUp')}>
+          <span className="home-hero-label">{t('home.nextUp')}</span>
+          <span className="home-hero-title">{focusTask.title}</span>
+          <span className="home-hero-meta">
+            {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
+            {focusTask.dueDate ? (
+              <span
+                className="receipt-numeric"
+                style={{
+                  color:
+                    focusTask.dueDate.split('T')[0] < todayStr
+                      ? 'var(--color-status-danger)'
+                      : undefined,
+                }}
+              >
+                {formatDate(focusTask.dueDate, locale)}
+              </span>
+            ) : null}
+            <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
+          </span>
+          <div className="home-hero-actions">
+            <button
+              type="button"
+              className="home-hero-primary"
+              onClick={() => handleCompleteTask(focusTask)}
+            >
+              {t('home.markDone')}
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {/* Tasks List */}
       {isLoading ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
@@ -427,213 +455,88 @@ export default function TasksPage() {
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          {filteredTasks.map((task) => {
-            const isDone = task.status === 'DONE';
-            // "Today" is the user's own calendar day, not the server's: a task
-            // due today is not late, and one due yesterday is.
-            const todayStr = getLocalDateString(userTimezone);
-            const isOverdue =
-              task.dueDate &&
-              task.dueDate.split('T')[0] < todayStr &&
-              !isDone &&
-              task.status !== 'CANCELLED';
+          <ul className="screen-rows">
+            {listTasks.map((task) => {
+              const isDone = task.status === 'DONE';
+              const dueOn = task.dueDate ? task.dueDate.split('T')[0] : null;
+              const isOverdue = Boolean(dueOn && dueOn < todayStr && !isDone && task.status !== 'CANCELLED');
+              const projectName = projectNameOf(task);
 
-            return (
-              <Card
-                key={task.id}
-                style={{
-                  // A slip is paper: no colour on its edge. Priority lives in
-                  // its badge and an overdue date already prints in red ink.
-                  opacity: isDone ? 0.7 : 1,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: 'var(--space-4) var(--space-5)',
-                    gap: 'var(--space-4)',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flex: 1 }}>
-                    <button
-                      type="button"
-                      onClick={() => handleCompleteTask(task)}
-                      disabled={isDone}
-                      aria-label={isDone ? 'Completed' : 'Mark complete'}
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: 'var(--radius-full)',
-                        border: isDone
-                          ? 'none'
-                          : '2px solid var(--color-border-subtle)',
-                        backgroundColor: isDone
-                          ? 'var(--color-status-success)'
-                          : 'transparent',
-                        color: '#FFFFFF',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '0.8rem',
-                        cursor: isDone ? 'default' : 'pointer',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {isDone && <Check size={12} strokeWidth={3} />}
-                    </button>
+              return (
+                <li key={task.id} className="screen-row" data-done={isDone ? 'true' : undefined}>
+                  <button
+                    type="button"
+                    className="screen-row-check"
+                    onClick={() => handleCompleteTask(task)}
+                    disabled={isDone}
+                    aria-label={isDone ? t('tasks.completed') : t('home.markDone')}
+                  >
+                    {isDone ? <Check size={12} strokeWidth={3} /> : null}
+                  </button>
 
-                    <div>
-                      <div
-                        dir="auto"
-                        style={{
-                          fontWeight: 'var(--font-weight-medium)',
-                          fontSize: 'var(--font-size-base)',
-                          textDecoration: isDone ? 'line-through' : 'none',
-                          color: isDone ? 'var(--color-text-secondary)' : 'var(--color-text-primary)',
-                        }}
-                      >
-                        {task.title}
-                      </div>
+                  <div className="screen-row-main">
+                    <span className="screen-row-title">{task.title}</span>
+                    <span className="screen-row-meta" data-late={isOverdue ? 'true' : undefined}>
+                      {projectName ? <span>{projectName}</span> : null}
+                      {task.dueDate ? (
+                        <span className="receipt-numeric">{formatDate(task.dueDate, locale)}</span>
+                      ) : null}
+                      {isOverdue ? <span>{t('home.chipLate')}</span> : null}
+                      <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
+                      {task.recurrenceRule ? (
+                        <span>{enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}</span>
+                      ) : null}
+                    </span>
 
-                      {task.description && (
-                        <div
-                          dir="auto"
-                          style={{
-                            fontSize: 'var(--font-size-xs)',
-                            color: 'var(--color-text-secondary)',
-                            marginTop: 'var(--space-1)',
-                          }}
-                        >
-                          {task.description}
-                        </div>
-                      )}
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 'var(--space-2)',
-                          marginTop: 'var(--space-2)',
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <Badge
-                          variant={
-                            isDone || task.status === 'CANCELLED'
-                              ? 'neutral'
-                              : task.priority === 'P1_URGENT'
-                              ? 'danger'
-                              : task.priority === 'P2_HIGH'
-                              ? 'warning'
-                              : 'neutral'
-                          }
-                          size="sm"
-                        >
-                          {enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}
-                        </Badge>
-
-                        {task.dueDate && (
-                          <span
-                            style={{
-                              fontSize: 'var(--font-size-xs)',
-                              color: isOverdue ? 'var(--color-status-danger)' : 'var(--color-text-secondary)',
-                              fontWeight: isOverdue ? 'var(--font-weight-semibold)' : 'normal',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            <Calendar size={12} />
-                            <span>{formatDate(task.dueDate, locale)}</span>
-                          </span>
-                        )}
-
-                        {task.recurrenceRule && (
-                          <Badge variant="info" size="sm">
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                              <Repeat size={11} />
-                              <span>{enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}</span>
-                            </span>
-                          </Badge>
-                        )}
-
-                        {task.checklist && task.checklist.length > 0 && (
-                          <div
+                    {task.checklist && task.checklist.length > 0 ? (
+                      <div className="screen-row-main">
+                        {task.checklist.map((item) => (
+                          <label
+                            key={item.id}
                             style={{
                               display: 'flex',
-                              flexDirection: 'column',
-                              gap: 'var(--space-1)',
-                              width: '100%',
+                              alignItems: 'center',
+                              gap: 'var(--space-2)',
+                              fontSize: 'var(--font-size-xs)',
+                              color: 'var(--color-text-secondary)',
+                              cursor: 'pointer',
                             }}
                           >
-                            <span
-                              style={{
-                                fontSize: 'var(--font-size-xs)',
-                                color: 'var(--color-text-tertiary)',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                              }}
-                            >
-                              <CheckSquare size={12} />
-                              <span>{task.checklist.filter((i) => i.isCompleted).length}/{task.checklist.length}</span>
+                            <input
+                              type="checkbox"
+                              checked={item.isCompleted}
+                              onChange={() => handleToggleChecklistItem(task, item)}
+                              aria-label={item.title}
+                            />
+                            <span style={{ textDecoration: item.isCompleted ? 'line-through' : 'none' }}>
+                              {item.title}
                             </span>
-                            {task.checklist.map((item) => (
-                              <label
-                                key={item.id}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: 'var(--space-2)',
-                                  fontSize: 'var(--font-size-xs)',
-                                  color: 'var(--color-text-secondary)',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={item.isCompleted}
-                                  onChange={() => handleToggleChecklistItem(task, item)}
-                                  aria-label={item.title}
-                                />
-                                <span
-                                  style={{
-                                    textDecoration: item.isCompleted ? 'line-through' : 'none',
-                                  }}
-                                >
-                                  {item.title}
-                                </span>
-                              </label>
-                            ))}
-                          </div>
-                        )}
+                          </label>
+                        ))}
                       </div>
-                    </div>
+                    ) : null}
                   </div>
 
-                  <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                    <Button variant="ghost" size="sm" onClick={() => openEditModal(task)}>
+                  <div className="screen-row-actions">
+                    <button type="button" className="screen-row-action" onClick={() => openEditModal(task)}>
                       {t('common.edit')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
+                    </button>
+                    <button
+                      type="button"
+                      className="screen-row-action"
+                      data-danger="true"
                       onClick={() => {
                         setActiveTask(task);
                         setIsDeleteModalOpen(true);
                       }}
-                      style={{ color: 'var(--color-status-danger)' }}
                     >
                       {t('common.delete')}
-                    </Button>
+                    </button>
                   </div>
-                </div>
-              </Card>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
 

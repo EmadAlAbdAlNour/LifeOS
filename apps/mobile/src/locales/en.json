@@ -93,7 +93,10 @@
     "quickHabit": "Habit Check-In",
     "quickNote": "New Note",
     "quickTransaction": "New Transaction",
-    "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones."
+    "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones.",
+    "nextUp": "Next up",
+    "markDone": "Mark done",
+    "chipLate": "Late"
   },
   "tasks": {
     "title": "Tasks",
@@ -164,7 +167,16 @@
     "noProjects": "No projects found.",
     "confirmDelete": "Are you sure? Associated tasks will be detached, not deleted.",
     "archived": "Archived Projects",
-    "filterByStatus": "Filter by status"
+    "filterByStatus": "Filter by status",
+    "focusLabel": "Nearest project",
+    "tasksDone": {
+      "zero": "{done} of {total}",
+      "one": "{done} of {total} task",
+      "two": "{done} of {total} tasks",
+      "few": "{done} of {total} tasks",
+      "many": "{done} of {total} tasks",
+      "other": "{done} of {total} tasks"
+    }
   },
   "goals": {
     "title": "Goals",
@@ -196,7 +208,9 @@
     "habitConsistency": "Habit Consistency",
     "emptyTitle": "No goals found",
     "emptyDescription": "Define long-term personal or professional targets to track your milestones and forward momentum.",
-    "filterByMetricType": "Filter by metric type"
+    "filterByMetricType": "Filter by metric type",
+    "focusLabel": "Closest goal",
+    "updateProgress": "Update progress"
   },
   "habits": {
     "title": "Habits",

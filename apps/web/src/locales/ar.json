@@ -202,7 +202,24 @@
     "linkedGoal": "الهدف المرتبط",
     "deleteConfirmTitle": "حذف المشروع",
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا المشروع؟ سيتم الاحتفاظ بالمهام المرتبطة.",
-    "deleteDisassociateNotice": "ستبقى المهام المرتبطة سابقاً بهذا المشروع في نظامك دون تخصيص مشروع."
+    "deleteDisassociateNotice": "ستبقى المهام المرتبطة سابقاً بهذا المشروع في نظامك دون تخصيص مشروع.",
+    "focusLabel": "أقرب مشروع",
+    "tasksDone": {
+      "zero": "{done} من {total}",
+      "one": "{done} من {total} مهمة",
+      "two": "{done} من {total} مهمتين",
+      "few": "{done} من {total} مهام",
+      "many": "{done} من {total} مهمة",
+      "other": "{done} من {total} مهمة"
+    },
+    "milestonesDone": {
+      "zero": "{done} من {total}",
+      "one": "{done} من {total} مرحلة",
+      "two": "{done} من {total} مرحلتين",
+      "few": "{done} من {total} مراحل",
+      "many": "{done} من {total} مرحلة",
+      "other": "{done} من {total} مرحلة"
+    }
   },
   "goals": {
     "title": "الأهداف",
@@ -249,7 +266,9 @@
     "status": "الحالة",
     "milestoneTitle": "عنوان المرحلة",
     "deleteConfirmTitle": "حذف الهدف",
-    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا الهدف؟ لا يمكن التراجع عن هذا الإجراء."
+    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا الهدف؟ لا يمكن التراجع عن هذا الإجراء.",
+    "focusLabel": "أقرب هدف للخلاص",
+    "updateProgress": "حدّث التقدّم"
   },
   "habits": {
     "title": "العادات",

@@ -22,6 +22,8 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { Card } from '../../src/components/ui/Card';
+import { FocusCard } from '../../src/components/ui/FocusCard';
+import { formatDate } from '../../src/lib/receipt-format';
 import { Badge } from '../../src/components/ui/Badge';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
@@ -35,7 +37,7 @@ import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/che
 export default function TasksScreen() {
   const router = useRouter();
   const { colors, spacing, radii } = useTheme();
-  const { t, textAlign, rowDirection } = useTranslation();
+  const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'TODO' | 'IN_PROGRESS' | 'DONE'>('ALL');
@@ -134,6 +136,27 @@ export default function TasksScreen() {
     return true;
   });
 
+  // One focus per screen: the task that most needs doing now. Overdue first,
+  // then due today, then priority. The rows below carry the rest.
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const isOpen = (task: TaskDto) => task.status !== 'DONE' && task.status !== 'CANCELLED';
+  const priorityRank: Record<string, number> = { P1_URGENT: 0, P2_HIGH: 1, P3_MEDIUM: 2, P4_LOW: 3 };
+  const urgency = (task: TaskDto): number => {
+    const due = task.dueDate ? String(task.dueDate).slice(0, 10) : null;
+    const bucket = due && due < todayStr ? 0 : due === todayStr ? 1 : 2;
+    return bucket * 10 + (priorityRank[task.priority] ?? 3);
+  };
+  const focusTask = filteredTasks.filter(isOpen).slice().sort((a, b) => urgency(a) - urgency(b))[0] ?? null;
+  const focusMeta = focusTask
+    ? [
+        focusTask.dueDate ? formatDate(focusTask.dueDate, locale) : null,
+        enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS),
+        focusTask.dueDate && String(focusTask.dueDate).slice(0, 10) < todayStr ? t('home.chipLate') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
       <ScrollView
@@ -152,17 +175,9 @@ export default function TasksScreen() {
             <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
               {t('tasks.title')}
             </Text>
-            <Text
-              style={[
-                styles.subtitle,
-                { color: colors.text.secondary, textAlign, marginTop: 2 },
-              ]}
-            >
-              {tasks.length} {t('tasks.title').toLowerCase()}
-            </Text>
           </View>
           <Button
-            variant="primary"
+            variant="secondary"
             size="sm"
             onPress={() => setCreateModalVisible(true)}
             accessibilityLabel={t('tasks.newTask')}
@@ -204,6 +219,16 @@ export default function TasksScreen() {
           style={{ marginBottom: spacing[3] }}
         />
 
+        {focusTask ? (
+          <FocusCard
+            label={t('home.nextUp')}
+            title={focusTask.title}
+            meta={focusMeta}
+            actionLabel={t('home.markDone')}
+            onAction={() => toggleTaskStatus(focusTask)}
+          />
+        ) : null}
+
         {/* Task List */}
         {tasks.length === 0 ? (
           <EmptyState
@@ -228,7 +253,19 @@ export default function TasksScreen() {
           filteredTasks.map((task) => {
             const isDone = task.status === 'DONE';
             return (
-              <Card key={task.id} onPress={() => toggleTaskStatus(task)} style={{ marginBottom: spacing[2] }}>
+              <View
+                key={task.id}
+                style={{
+                  backgroundColor: 'transparent',
+                  borderWidth: 0,
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border.subtle,
+                  borderRadius: 0,
+                  paddingHorizontal: 0,
+                  paddingVertical: spacing[3],
+                  marginBottom: 0,
+                }}
+              >
                 <View style={[styles.taskRow, { flexDirection: rowDirection }]}>
                   <Pressable
                     onPress={() => toggleTaskStatus(task)}
@@ -256,7 +293,6 @@ export default function TasksScreen() {
                         styles.taskTitle,
                         {
                           color: isDone ? colors.text.tertiary : colors.text.primary,
-                          textDecorationLine: isDone ? 'line-through' : 'none',
                           textAlign,
                         },
                       ]}
@@ -290,7 +326,7 @@ export default function TasksScreen() {
                               { color: colors.text.tertiary, marginStart: 4 },
                             ]}
                           >
-                            {task.dueDate}
+                            {formatDate(task.dueDate, locale)}
                           </Text>
                         </View>
                       ) : null}
@@ -381,7 +417,7 @@ export default function TasksScreen() {
                     }
                   />
                 </View>
-              </Card>
+              </View>
             );
           })
         )}

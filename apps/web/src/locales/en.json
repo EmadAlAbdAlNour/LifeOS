@@ -202,7 +202,24 @@
     "linkedGoal": "Linked Goal",
     "deleteConfirmTitle": "Delete Project",
     "deleteConfirmDesc": "Are you sure you want to delete this project? Associated tasks will be preserved.",
-    "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment."
+    "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment.",
+    "focusLabel": "Nearest project",
+    "tasksDone": {
+      "zero": "{done} of {total}",
+      "one": "{done} of {total} task",
+      "two": "{done} of {total} tasks",
+      "few": "{done} of {total} tasks",
+      "many": "{done} of {total} tasks",
+      "other": "{done} of {total} tasks"
+    },
+    "milestonesDone": {
+      "zero": "{done} of {total}",
+      "one": "{done} of {total} milestone",
+      "two": "{done} of {total} milestones",
+      "few": "{done} of {total} milestones",
+      "many": "{done} of {total} milestones",
+      "other": "{done} of {total} milestones"
+    }
   },
   "goals": {
     "title": "Goals",
@@ -249,7 +266,9 @@
     "status": "Status",
     "milestoneTitle": "Milestone Title",
     "deleteConfirmTitle": "Delete Goal",
-    "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone."
+    "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone.",
+    "focusLabel": "Closest goal",
+    "updateProgress": "Update progress"
   },
   "habits": {
     "title": "Habits",

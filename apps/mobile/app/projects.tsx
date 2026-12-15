@@ -22,6 +22,8 @@ import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
 import { Card } from '../src/components/ui/Card';
+import { FocusCard } from '../src/components/ui/FocusCard';
+import { formatDate } from '../src/lib/receipt-format';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
@@ -35,7 +37,7 @@ import { enumLabel, PROJECT_STATUS_KEYS } from '../src/lib/enums';
 export default function ProjectsScreen() {
   const router = useRouter();
   const { colors, spacing, radii } = useTheme();
-  const { t, textAlign, rowDirection, isRTL } = useTranslation();
+  const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
 
   const [projects, setProjects] = useState<ProjectDto[]>([]);
   const [tasks, setTasks] = useState<TaskDto[]>([]);
@@ -155,6 +157,34 @@ export default function ProjectsScreen() {
     return project.status === statusFilter;
   });
 
+  const progressOfProject = (project: (typeof projects)[number]): number => {
+    const linked = tasks.filter((task) => task.projectId === project.id);
+    return calculateProjectProgress(
+      linked.filter((task) => task.status === 'DONE').length,
+      linked.length,
+      project.milestones
+    );
+  };
+  const metaForProject = (project: (typeof projects)[number]): string => {
+    const linked = tasks.filter((task) => task.projectId === project.id);
+    const done = linked.filter((task) => task.status === 'DONE').length;
+    return [
+      enumLabel(t, project.status, PROJECT_STATUS_KEYS),
+      t('projects.tasksDone', { done, total: linked.length }),
+      project.targetDate ? formatDate(project.targetDate, locale) : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
+  // One focus per screen: the active project whose target date is nearest, and
+  // failing a date, the one furthest from done.
+  const activeProjects = projects.filter((project) => project.status === 'ACTIVE');
+  const dated = activeProjects.filter((project) => project.targetDate);
+  const focusProject =
+    (dated.length
+      ? dated.slice().sort((a, b) => String(a.targetDate).localeCompare(String(b.targetDate)))[0]
+      : activeProjects.slice().sort((a, b) => progressOfProject(a) - progressOfProject(b))[0]) ?? null;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
       {/* Top Bar with Back Button */}
@@ -171,7 +201,7 @@ export default function ProjectsScreen() {
           {t('projects.title')}
         </Text>
         <Button
-          variant="primary"
+          variant="secondary"
           size="sm"
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('projects.newProject')}
@@ -202,6 +232,19 @@ export default function ProjectsScreen() {
           onChange={(val) => setStatusFilter(val as typeof statusFilter)}
           style={{ marginBottom: spacing[4] }}
         />
+
+        {focusProject ? (
+          <FocusCard
+            label={t('projects.focusLabel')}
+            title={focusProject.name}
+            meta={metaForProject(focusProject)}
+            actionLabel={t('projects.addMilestone')}
+            onAction={() => {
+              setSelectedProjectForMilestone(focusProject);
+              setMilestoneModalVisible(true);
+            }}
+          />
+        ) : null}
 
         {/* Project List */}
         {projects.length === 0 ? (

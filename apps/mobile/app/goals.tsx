@@ -21,6 +21,8 @@ import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
 import { Card } from '../src/components/ui/Card';
+import { FocusCard } from '../src/components/ui/FocusCard';
+import { formatDate } from '../src/lib/receipt-format';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
@@ -33,7 +35,7 @@ import { Icon } from '../src/components/ui/Icon';
 export default function GoalsScreen() {
   const router = useRouter();
   const { colors, spacing, radii } = useTheme();
-  const { t, textAlign, rowDirection, isRTL } = useTranslation();
+  const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
 
   const [goals, setGoals] = useState<GoalDto[]>([]);
   const [metricFilter, setMetricFilter] = useState<'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY'>('ALL');
@@ -132,6 +134,28 @@ export default function GoalsScreen() {
     return g.metricType === metricFilter;
   });
 
+  const progressOfGoal = (goal: (typeof goals)[number]): number =>
+    goal.metricType === 'NUMERIC'
+      ? calculateNumericGoalProgress(goal.currentValue ?? 0, goal.initialValue ?? 0, goal.targetValue ?? 100)
+      : goal.progressPercentage;
+
+  const fractionOfGoal = (goal: (typeof goals)[number]): string | null =>
+    goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
+      ? `${goal.currentValue ?? 0} / ${goal.targetValue} ${goal.unit || ''}`.trim()
+      : null;
+
+  const metaForGoal = (goal: (typeof goals)[number]): string =>
+    [fractionOfGoal(goal), goal.targetDate ? formatDate(goal.targetDate, locale) : null]
+      .filter(Boolean)
+      .join(' · ');
+
+  // One focus per screen: the active goal closest to being reached.
+  const reachable = goals
+    .filter((goal) => goal.status === 'ACTIVE' && progressOfGoal(goal) < 100)
+    .slice()
+    .sort((a, b) => progressOfGoal(b) - progressOfGoal(a));
+  const focusGoal = reachable[0] ?? goals.filter((goal) => goal.status === 'ACTIVE')[0] ?? null;
+
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
       {/* Top Bar with Back Button */}
@@ -148,7 +172,7 @@ export default function GoalsScreen() {
           {t('goals.title')}
         </Text>
         <Button
-          variant="primary"
+          variant="secondary"
           size="sm"
           onPress={() => setCreateModalVisible(true)}
           accessibilityLabel={t('goals.newGoal')}
@@ -181,6 +205,19 @@ export default function GoalsScreen() {
         />
 
         {/* Goals List */}
+        {focusGoal ? (
+          <FocusCard
+            label={t('goals.focusLabel')}
+            title={focusGoal.title}
+            meta={metaForGoal(focusGoal)}
+            actionLabel={t('goals.updateProgress')}
+            onAction={() => {
+              setSelectedGoalForUpdate(focusGoal);
+              setUpdateModalVisible(true);
+            }}
+          />
+        ) : null}
+
         {goals.length === 0 ? (
           <EmptyState
             iconName="target"

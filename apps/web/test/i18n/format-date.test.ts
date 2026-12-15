@@ -5,8 +5,18 @@ import { describe, it, expect } from 'vitest';
 import { formatDate } from '../../src/lib/i18n/format-date';
 
 describe('formatDate', () => {
-  it('formats English dates as day first, not the US M/D/YYYY default', () => {
-    expect(formatDate('2026-12-15', 'en')).toBe('15/12/2026');
+  it('formats every date year first, in one order for both languages', () => {
+    expect(formatDate('2026-12-15', 'en')).toBe('2026/12/15');
+    expect(formatDate('2026-12-15', 'ar')).toBe('٢٠٢٦/١٢/١٥');
+  });
+
+  it('pads month and day so the parts line up', () => {
+    expect(formatDate('2026-01-05', 'en')).toBe('2026/01/05');
+    expect(formatDate('2026-01-05', 'ar')).toBe('٢٠٢٦/٠١/٠٥');
+  });
+
+  it('carries no right-to-left marks, which flipped the order in context', () => {
+    expect(formatDate('2026-12-15', 'ar')).not.toContain('\u200f');
   });
 
   it('formats Arabic dates in Arabic with Arabic-Indic digits', () => {
@@ -16,7 +26,7 @@ describe('formatDate', () => {
   });
 
   it('accepts full ISO timestamps and keeps the calendar date', () => {
-    expect(formatDate('2026-12-15T23:30:00.000Z', 'en')).toBe('15/12/2026');
+    expect(formatDate('2026-12-15T23:30:00.000Z', 'en')).toBe('2026/12/15');
   });
 
   it('returns an empty string for missing values', () => {

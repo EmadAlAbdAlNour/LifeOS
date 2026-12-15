@@ -6,11 +6,10 @@ import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, GOAL_STATUS_KEYS, GOAL_VELOCITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import { keepWordHyphens } from '@/lib/text';
+import { formatNumber } from '@/lib/i18n/format-duration';
 import type { GoalDto, GoalStatus, GoalMetricType } from '@lifeos/contracts';
 import { calculateNumericGoalProgress } from '@lifeos/contracts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -18,7 +17,6 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
-import { Tag, Calendar } from 'lucide-react';
 
 export default function GoalsPage() {
   const { t, locale } = useTranslation();
@@ -229,59 +227,39 @@ export default function GoalsPage() {
     }
   };
 
+  const progressOf = (goal: GoalDto): number =>
+    goal.metricType === 'NUMERIC'
+      ? calculateNumericGoalProgress(goal.currentValue ?? 0, goal.initialValue ?? 0, goal.targetValue ?? 100)
+      : goal.progressPercentage;
+
+  // One focus per screen: the goal closest to being reached, so the screen
+  // answers "what is nearly done" instead of listing everything equally loud.
+  const reachable = goals
+    .filter((goal) => goal.status === 'ACTIVE')
+    .filter((goal) => progressOf(goal) < 100)
+    .sort((a, b) => progressOf(b) - progressOf(a));
+  const focusGoal = reachable[0] ?? goals.filter((goal) => goal.status === 'ACTIVE')[0] ?? null;
+  const listGoals = goals.filter((goal) => goal.id !== focusGoal?.id);
+  const fractionOf = (goal: GoalDto): string | null =>
+    goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
+      ? `${formatNumber(goal.currentValue ?? 0, locale, { grouping: true })} / ${formatNumber(goal.targetValue, locale, { grouping: true })} ${goal.unit || ''}`.trim()
+      : null;
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Page Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('goals.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('goals.subtitle')}
-          </p>
-        </div>
-
-        <Button variant="primary" onClick={openCreateGoalModal}>
+      {/* The title and the one way to add, both quieter than the focus. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('goals.title')}</h1>
+        <button type="button" className="screen-head-action" onClick={openCreateGoalModal}>
           + {t('goals.create')}
-        </Button>
+        </button>
       </div>
 
-      {/* Filter Bar */}
-      <Card className="filter-row">
-        <CardContent
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--space-4)',
-            padding: 'var(--space-3) 0',
-            flexWrap: 'wrap',
-          }}
-        >
-          <div style={{ width: '200px' }}>
-            <Select
+      {/* Filters size to their controls: a full-width rule around two selects
+          is a box with nothing in it. */}
+      <div className="screen-filters">
+        <div><Select
               id="goals-status-filter"
               aria-label={t('goals.filterByStatus') || 'Filter by status'}
               value={statusFilter}
@@ -292,11 +270,8 @@ export default function GoalsPage() {
                 { value: 'COMPLETED', label: 'Completed' },
                 { value: 'ARCHIVED', label: 'Archived' },
               ]}
-            />
-          </div>
-
-          <div style={{ width: '220px' }}>
-            <Select
+            /></div>
+        <div><Select
               id="goals-metric-filter"
               aria-label={t('goals.filterByMetricType') || 'Filter by metric type'}
               value={metricFilter}
@@ -307,10 +282,41 @@ export default function GoalsPage() {
                 { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
                 { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
               ]}
-            />
+            /></div>
+      </div>
+
+      {focusGoal ? (
+        <section className="home-hero" aria-label={t('goals.focusLabel')}>
+          <span className="home-hero-label">{t('goals.focusLabel')}</span>
+          <span className="home-hero-title">{keepWordHyphens(focusGoal.title)}</span>
+          <span className="home-hero-meta">
+            <span>{enumLabel(t, focusGoal.status, GOAL_STATUS_KEYS)}</span>
+            {focusGoal.velocityStatus ? (
+              <span>{enumLabel(t, focusGoal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
+            ) : null}
+            {fractionOf(focusGoal) ? (
+              <bdi className="receipt-numeric">{fractionOf(focusGoal)}</bdi>
+            ) : null}
+            {focusGoal.targetDate ? (
+              <span className="receipt-numeric">{formatDate(focusGoal.targetDate, locale)}</span>
+            ) : null}
+          </span>
+          <ProgressBar
+            value={progressOf(focusGoal)}
+            label={`${formatNumber(progressOf(focusGoal), locale)}%`}
+            variant="primary"
+          />
+          <div className="home-hero-actions">
+            <button
+              type="button"
+              className="home-hero-primary"
+              onClick={() => openEditGoalModal(focusGoal)}
+            >
+              {t('goals.updateProgress')}
+            </button>
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      ) : null}
 
       {/* Goals Grid */}
       {isLoading ? (
@@ -339,169 +345,82 @@ export default function GoalsPage() {
           }
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          {goals.map((goal) => {
-            let progress = goal.progressPercentage;
-            if (goal.metricType === 'NUMERIC') {
-              progress = calculateNumericGoalProgress(
-                goal.currentValue ?? 0,
-                goal.initialValue ?? 0,
-                goal.targetValue ?? 100
-              );
-            }
-
-            const velocityVariant =
-              goal.velocityStatus === 'ON_TRACK'
-                ? 'success'
-                : goal.velocityStatus === 'AT_RISK'
-                ? 'warning'
-                : goal.velocityStatus === 'BEHIND'
-                ? 'danger'
-                : 'neutral';
+        <ul className="screen-rows">
+          {listGoals.map((goal) => {
+            const progress = progressOf(goal);
+            const fraction = fractionOf(goal);
+            const milestones = goal.milestones ?? [];
 
             return (
-              <Card key={goal.id} style={{ display: 'flex', flexDirection: 'column' }}>
-                <CardHeader>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <CardTitle>{keepWordHyphens(goal.title)}</CardTitle>
-                      {goal.category && (
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Tag size={12} />
-                          <span>{goal.category}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', gap: 'var(--space-1)', alignItems: 'center' }}>
-                      {goal.velocityStatus && (
-                        <Badge variant={velocityVariant} size="sm">
-                          {enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}
-                        </Badge>
-                      )}
-                      <Badge
-                        variant={goal.status === 'ACTIVE' ? 'primary' : goal.status === 'COMPLETED' ? 'success' : 'neutral'}
-                        size="sm"
-                      >
-                        {enumLabel(t, goal.status, GOAL_STATUS_KEYS)}
-                      </Badge>
-                    </div>
-                  </div>
-                </CardHeader>
+              <li key={goal.id} className="screen-row">
+                <div className="screen-row-main">
+                  <span className="screen-row-title">{keepWordHyphens(goal.title)}</span>
+                  <span className="screen-row-meta">
+                    <span>{enumLabel(t, goal.status, GOAL_STATUS_KEYS)}</span>
+                    {goal.velocityStatus ? (
+                      <span>{enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
+                    ) : null}
+                    {fraction ? <bdi className="receipt-numeric">{fraction}</bdi> : null}
+                    {goal.targetDate ? (
+                      <span className="receipt-numeric">{formatDate(goal.targetDate, locale)}</span>
+                    ) : null}
+                  </span>
 
-                <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                  {goal.description && (
-                    <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
-                      {goal.description}
-                    </p>
-                  )}
+                  <ProgressBar
+                    value={progress}
+                    label={`${formatNumber(progress, locale)}%`}
+                    variant={progress === 100 ? 'success' : 'primary'}
+                  />
 
-                  {/* Metric-Specific Progress Presentation */}
-                  <div>
-                    <ProgressBar
-                      value={progress}
-                      label={`${progress}%`}
-                      variant={progress === 100 ? 'success' : 'primary'}
-                    />
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        marginTop: 'var(--space-2)',
-                        fontSize: 'var(--font-size-xs)',
-                        color: 'var(--color-text-secondary)',
-                      }}
-                    >
-                      <span>
-                        {goal.metricType === 'NUMERIC' && (
-                          <>
-                            {goal.currentValue ?? 0} / {goal.targetValue ?? 100} {goal.unit || ''}
-                          </>
-                        )}
-                        {goal.metricType === 'TASK_AGGREGATE' && t('goals.taskAggregate')}
-                        {goal.metricType === 'HABIT_CONSISTENCY' && t('goals.habitConsistency')}
-                      </span>
-                      {goal.targetDate && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <Calendar size={12} />
-                          <span>{formatDate(goal.targetDate, locale)}</span>
+                  {milestones.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                      {milestones.map((m) => (
+                        <span
+                          key={m.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 'var(--space-2)',
+                            fontSize: 'var(--font-size-xs)',
+                            color: m.isCompleted ? 'var(--color-text-tertiary)' : 'var(--color-text-secondary)',
+                            textDecoration: m.isCompleted ? 'line-through' : 'none',
+                          }}
+                        >
+                          {m.isCompleted ? <span aria-hidden="true">✓</span> : null}
+                          <bdi>{m.title}</bdi>
                         </span>
-                      )}
+                      ))}
                     </div>
-                  </div>
+                  ) : null}
+                </div>
 
-                  {/* Milestones */}
-                  {goal.milestones && goal.milestones.length > 0 && (
-                    <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-3)' }}>
-                      <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-secondary)', display: 'block', marginBottom: 'var(--space-2)' }}>
-                        {t('goals.milestones')}:
-                      </span>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                        {goal.milestones.map((m) => (
-                          <div
-                            key={m.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 'var(--space-2)',
-                              fontSize: 'var(--font-size-xs)',
-                              padding: 'var(--space-1) var(--space-2)',
-                              backgroundColor: 'var(--color-bg-elevated)',
-                              borderRadius: 'var(--radius-sm)',
-                              color: m.isCompleted ? 'var(--color-text-secondary)' : undefined,
-                            }}
-                          >
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)' }}>
-                              {m.isCompleted && <span aria-hidden="true">✓</span>}
-                              <bdi>{m.title}</bdi>
-                            </span>
-                            {m.targetValue !== undefined && m.targetValue !== null && (
-                              <span style={{ color: 'var(--color-text-tertiary)' }}>
-                                {m.targetValue} {goal.unit || ''}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Actions */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginTop: 'auto',
-                      paddingTop: 'var(--space-4)',
-                      borderTop: '1px solid var(--color-border-subtle)',
+                <div className="screen-row-actions">
+                  <button
+                    type="button"
+                    className="screen-row-action"
+                    onClick={() => openAddMilestoneModal(goal)}
+                  >
+                    + {t('goals.addMilestone')}
+                  </button>
+                  <button type="button" className="screen-row-action" onClick={() => openEditGoalModal(goal)}>
+                    {t('common.edit')}
+                  </button>
+                  <button
+                    type="button"
+                    className="screen-row-action"
+                    data-danger="true"
+                    onClick={() => {
+                      setActiveGoal(goal);
+                      setIsDeleteModalOpen(true);
                     }}
                   >
-                    <Button variant="ghost" size="sm" onClick={() => openAddMilestoneModal(goal)}>
-                      + {t('goals.addMilestone')}
-                    </Button>
-                    <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
-                      <Button variant="ghost" size="sm" onClick={() => openEditGoalModal(goal)}>
-                        {t('common.edit')}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setActiveGoal(goal);
-                          setIsDeleteModalOpen(true);
-                        }}
-                        style={{ color: 'var(--color-status-danger)' }}
-                      >
-                        {t('common.delete')}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    {t('common.delete')}
+                  </button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Goal Modal */}

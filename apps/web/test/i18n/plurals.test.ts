@@ -103,7 +103,7 @@ describe('counted nouns in the dictionaries', () => {
       [enDict, 'en'],
     ] as const) {
       const entries = pluralEntries(dict);
-      expect(entries.length, `${name} has counted nouns`).toBeGreaterThanOrEqual(15);
+      expect(entries.length, `${name} has counted nouns`).toBeGreaterThanOrEqual(17);
       for (const [path, forms] of entries) {
         for (const category of PLURAL_CATEGORIES) {
           expect(typeof forms[category], `${name}.${path}.${category}`).toBe('string');

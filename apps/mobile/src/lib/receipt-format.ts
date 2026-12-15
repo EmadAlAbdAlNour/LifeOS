@@ -80,3 +80,29 @@ export function formatStampHint(t: TranslateFn, openCount: number, remainingMs: 
     time: formatCountdown(t, remainingMs),
   });
 }
+
+/**
+ * A date as year/month/day in one order for both languages, with the locale's
+ * own digits. The same rule as the web app's formatDate: Intl's natural order
+ * is day first for both ar-EG and en-GB, and its Arabic output carries
+ * right-to-left marks that made one date read in two directions.
+ */
+export function formatDate(
+  isoDate: string | null | undefined,
+  locale: 'en' | 'ar'
+): string {
+  if (!isoDate) return '';
+  const dateOnly = String(isoDate).slice(0, 10);
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  if (!year || !month || !day) return String(isoDate);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: 'year' | 'month' | 'day'): string =>
+    parts.find((piece) => piece.type === type)?.value ?? '';
+  return `${part('year')}/${part('month')}/${part('day')}`;
+}

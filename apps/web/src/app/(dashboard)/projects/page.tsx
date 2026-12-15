@@ -6,11 +6,10 @@ import { apiClient } from '@/lib/api';
 import type { ProjectDto, ProjectMilestone, ProjectStatus, GoalDto } from '@lifeos/contracts';
 import { formatDate } from '@/lib/i18n/format-date';
 import { keepWordHyphens } from '@/lib/text';
+import { formatNumber } from '@/lib/i18n/format-duration';
 import { enumLabel, PROJECT_STATUS_KEYS } from '@/lib/i18n/enums';
 import { calculateProjectProgress } from '@lifeos/contracts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -18,7 +17,6 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
-import { Calendar, CheckSquare, Flag } from 'lucide-react';
 
 export default function ProjectsPage() {
   const { t, locale } = useTranslation();
@@ -220,73 +218,112 @@ export default function ProjectsPage() {
     }
   };
 
+  const progressOf = (project: (typeof projects)[number]): number =>
+    calculateProjectProgress(
+      project.taskCounts?.completed ?? 0,
+      project.taskCounts?.total ?? 0,
+      project.milestones
+    );
+
+  // One focus per screen: the active project whose target date is nearest, and
+  // failing a date, the one furthest from done. The list below is the rest.
+  const activeProjects = projects.filter((project) => project.status === 'ACTIVE');
+  const dated = activeProjects.filter((project) => project.targetDate);
+  const focusProject =
+    (dated.length
+      ? [...dated].sort((a, b) => String(a.targetDate).localeCompare(String(b.targetDate)))[0]
+      : [...activeProjects].sort((a, b) => progressOf(a) - progressOf(b))[0]) ?? null;
+  const listProjects = projects.filter((project) => project.id !== focusProject?.id);
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Page Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('projects.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('projects.subtitle')}
-          </p>
-        </div>
-
-        <Button variant="primary" onClick={openCreateProjectModal}>
+      {/* The title and the one way to add, both quieter than the focus. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('projects.title')}</h1>
+        <button type="button" className="screen-head-action" onClick={openCreateProjectModal}>
           + {t('projects.create')}
-        </Button>
+        </button>
       </div>
 
-      {/* Filter Bar */}
-      <Card>
-        <CardContent
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 'var(--space-4)',
-            padding: 'var(--space-4)',
-          }}
-        >
-          <div style={{ width: '220px' }}>
-            <Select
-              id="projects-status-filter"
-              aria-label={t('projects.filterByStatus') || 'Filter by status'}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: 'ALL', label: t('projects.allStatuses') },
-                ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
-                  value,
-                  label: enumLabel(t, value, PROJECT_STATUS_KEYS),
-                })),
-              ]}
-            />
+      {/* The filter sizes to its control. */}
+      <div className="screen-filters">
+        <div>
+  <Select
+            id="projects-status-filter"
+            aria-label={t('projects.filterByStatus') || 'Filter by status'}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            options={[
+              { value: 'ALL', label: t('projects.allStatuses') },
+              ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
+                value,
+                label: enumLabel(t, value, PROJECT_STATUS_KEYS),
+              })),
+            ]}
+          />
+        </div>
+      </div>
+
+      {focusProject ? (
+        <section className="home-hero" aria-label={t('projects.focusLabel')}>
+          <span className="home-hero-label">{t('projects.focusLabel')}</span>
+          <span className="home-hero-title">{keepWordHyphens(focusProject.name)}</span>
+          <span className="home-hero-meta">
+            <span>{enumLabel(t, focusProject.status, PROJECT_STATUS_KEYS)}</span>
+            <span className="receipt-numeric">
+              {t('projects.tasksDone', {
+                done: focusProject.taskCounts?.completed ?? 0,
+                total: focusProject.taskCounts?.total ?? 0,
+              })}
+            </span>
+            {focusProject.targetDate ? (
+              <span className="receipt-numeric">{formatDate(focusProject.targetDate, locale)}</span>
+            ) : null}
+          </span>
+          <ProgressBar
+            value={progressOf(focusProject)}
+            label={`${formatNumber(progressOf(focusProject), locale)}%`}
+            variant="primary"
+          />
+          <div className="home-hero-actions">
+            <button
+              type="button"
+              className="home-hero-primary"
+              onClick={() => openAddMilestoneModal(focusProject)}
+            >
+              + {t('projects.addMilestone')}
+            </button>
           </div>
-        </CardContent>
-      </Card>
+          {/* The focused project is not in the list below, so its milestones
+              have to stay reachable here or they could not be ticked at all. */}
+          {(focusProject.milestones ?? []).length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+              {(focusProject.milestones ?? []).map((m) => (
+                <label
+                  key={m.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--space-2)',
+                    fontSize: 'var(--font-size-xs)',
+                    color: 'var(--color-receipt-ink-muted)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={m.isCompleted}
+                    onChange={() => handleToggleMilestone(focusProject.id, m)}
+                    aria-label={m.title}
+                  />
+                  <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>{m.title}</span>
+                </label>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {/* Projects Grid */}
       {isLoading ? (
@@ -315,168 +352,95 @@ export default function ProjectsPage() {
           }
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          {projects.map((project) => {
+        <ul className="screen-rows">
+          {listProjects.map((project) => {
             const totalTasks = project.taskCounts?.total || 0;
             const completedTasks = project.taskCounts?.completed || 0;
-            const progress = calculateProjectProgress(
-              completedTasks,
-              totalTasks,
-              project.milestones
-            );
+            const progress = progressOf(project);
+            const milestones = project.milestones ?? [];
+            const milestonesDone = milestones.filter((m) => m.isCompleted).length;
 
             return (
-              <Card key={project.id} style={{ display: 'flex', flexDirection: 'column' }}>
-                <CardHeader>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div>
-                      <CardTitle>{keepWordHyphens(project.name)}</CardTitle>
-                      {project.targetDate && (
-                        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginTop: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Calendar size={12} />
-                          <span>{formatDate(project.targetDate, locale)}</span>
-                        </div>
-                      )}
-                    </div>
-                    <Badge
-                      variant={
-                        project.status === 'ACTIVE'
-                          ? 'primary'
-                          : project.status === 'COMPLETED'
-                          ? 'success'
-                          : 'neutral'
-                      }
-                      size="sm"
-                    >
-                      {enumLabel(t, project.status, PROJECT_STATUS_KEYS)}
-                    </Badge>
-                  </div>
-                </CardHeader>
-
-                <CardContent style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                  {project.description && (
-                    <p
-                      dir="auto"
-                      style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}
-                    >
-                      {project.description}
-                    </p>
-                  )}
-
-                  {/* Dynamic Progress Indicator (FR-PROJ-005) */}
-                  <div>
-                    <ProgressBar
-                      value={progress}
-                      label={`${progress}%`}
-                      showValueLabel
-                      variant={progress === 100 ? 'success' : 'primary'}
-                    />
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        marginTop: 'var(--space-2)',
-                        fontSize: 'var(--font-size-xs)',
-                        color: 'var(--color-text-secondary)',
-                      }}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <CheckSquare size={12} />
-                        <span>{completedTasks}/{totalTasks} {t('projects.tasks')}</span>
+              <li key={project.id} className="screen-row">
+                <div className="screen-row-main">
+                  <span className="screen-row-title">{keepWordHyphens(project.name)}</span>
+                  <span className="screen-row-meta">
+                    <span>{enumLabel(t, project.status, PROJECT_STATUS_KEYS)}</span>
+                    <span className="receipt-numeric">
+                      {t('projects.tasksDone', { done: completedTasks, total: totalTasks })}
+                    </span>
+                    {milestones.length > 0 ? (
+                      <span className="receipt-numeric">
+                        {t('projects.milestonesDone', { done: milestonesDone, total: milestones.length })}
                       </span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Flag size={12} />
-                        <span>{project.milestones ? project.milestones.filter((m) => m.isCompleted).length : 0}/
-                        {project.milestones ? project.milestones.length : 0} {t('projects.milestones')}</span>
-                      </span>
-                    </div>
-                  </div>
+                    ) : null}
+                    {project.targetDate ? (
+                      <span className="receipt-numeric">{formatDate(project.targetDate, locale)}</span>
+                    ) : null}
+                  </span>
 
-                  {/* Milestones List */}
-                  {project.milestones && project.milestones.length > 0 && (
-                    <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-3)' }}>
-                      <span style={{ fontSize: 'var(--font-size-xs)', fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-secondary)', display: 'block', marginBottom: 'var(--space-2)' }}>
-                        {t('projects.milestones')}:
-                      </span>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                        {project.milestones.map((m) => (
-                          <div
-                            key={m.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              fontSize: 'var(--font-size-xs)',
-                              padding: 'var(--space-1) var(--space-2)',
-                              backgroundColor: 'var(--color-bg-elevated)',
-                              borderRadius: 'var(--radius-sm)',
-                            }}
-                          >
-                            <label
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 'var(--space-2)',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={m.isCompleted}
-                                onChange={() => handleToggleMilestone(project.id, m)}
-                                aria-label={m.title}
-                              />
-                              <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
-                                {m.title}
-                              </span>
-                            </label>
-                            {m.targetDate && (
-                              <span style={{ color: 'var(--color-text-tertiary)' }}>
-                                {formatDate(m.targetDate, locale)}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <ProgressBar
+                    value={progress}
+                    label={`${formatNumber(progress, locale)}%`}
+                    variant={progress === 100 ? 'success' : 'primary'}
+                  />
 
-                  {/* Action Buttons */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginTop: 'auto',
-                      paddingTop: 'var(--space-4)',
-                      borderTop: '1px solid var(--color-border-subtle)',
+                  {milestones.length > 0 ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+                      {milestones.map((m) => (
+                        <label
+                          key={m.id}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 'var(--space-2)',
+                            fontSize: 'var(--font-size-xs)',
+                            color: 'var(--color-text-secondary)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={m.isCompleted}
+                            onChange={() => handleToggleMilestone(project.id, m)}
+                            aria-label={m.title}
+                          />
+                          <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
+                            {m.title}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="screen-row-actions">
+                  <button
+                    type="button"
+                    className="screen-row-action"
+                    onClick={() => openAddMilestoneModal(project)}
+                  >
+                    + {t('projects.addMilestone')}
+                  </button>
+                  <button type="button" className="screen-row-action" onClick={() => openEditProjectModal(project)}>
+                    {t('common.edit')}
+                  </button>
+                  <button
+                    type="button"
+                    className="screen-row-action"
+                    data-danger="true"
+                    onClick={() => {
+                      setActiveProject(project);
+                      setIsDeleteModalOpen(true);
                     }}
                   >
-                    <Button variant="ghost" size="sm" onClick={() => openAddMilestoneModal(project)}>
-                      + {t('projects.addMilestone')}
-                    </Button>
-                    <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
-                      <Button variant="ghost" size="sm" onClick={() => openEditProjectModal(project)}>
-                        {t('common.edit')}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setActiveProject(project);
-                          setIsDeleteModalOpen(true);
-                        }}
-                        style={{ color: 'var(--color-status-danger)' }}
-                      >
-                        {t('common.delete')}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    {t('common.delete')}
+                  </button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Project Create/Edit Modal */}

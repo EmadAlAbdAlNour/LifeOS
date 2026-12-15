@@ -93,7 +93,10 @@
     "quickHabit": "تسجيل عادة",
     "quickNote": "ملاحظة جديدة",
     "quickTransaction": "معاملة جديدة",
-    "noPrioritiesDesc": "لا توجد أولويات عاجلة مجدولة لليوم. ركز على العمل العميق أو راجع المراحل القادمة."
+    "noPrioritiesDesc": "لا توجد أولويات عاجلة مجدولة لليوم. ركز على العمل العميق أو راجع المراحل القادمة.",
+    "nextUp": "دلوقتي",
+    "markDone": "خلصها",
+    "chipLate": "متأخرة"
   },
   "tasks": {
     "title": "المهام",
@@ -164,7 +167,16 @@
     "noProjects": "لم يتم العثور على مشاريع.",
     "confirmDelete": "هل أنت متأكد؟ سيتم فك ارتباط المهام التابعة دون حذفها.",
     "archived": "المشاريع المؤرشفة",
-    "filterByStatus": "تصفية حسب الحالة"
+    "filterByStatus": "تصفية حسب الحالة",
+    "focusLabel": "أقرب مشروع",
+    "tasksDone": {
+      "zero": "{done} من {total}",
+      "one": "{done} من {total} مهمة",
+      "two": "{done} من {total} مهمتين",
+      "few": "{done} من {total} مهام",
+      "many": "{done} من {total} مهمة",
+      "other": "{done} من {total} مهمة"
+    }
   },
   "goals": {
     "title": "الأهداف",
@@ -196,7 +208,9 @@
     "habitConsistency": "انتظام العادة",
     "emptyTitle": "لم يتم العثور على أهداف",
     "emptyDescription": "حدد أهدافاً شخصية أو مهنية طويلة الأجل لمتابعة مراحل تقدمك واستمراريتك.",
-    "filterByMetricType": "تصفية حسب نوع القياس"
+    "filterByMetricType": "تصفية حسب نوع القياس",
+    "focusLabel": "أقرب هدف للخلاص",
+    "updateProgress": "حدّث التقدّم"
   },
   "habits": {
     "title": "العادات",
