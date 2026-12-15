@@ -347,9 +347,10 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     const taskItem = page.locator('text=Complete Dashboard Verification');
     await expect(taskItem).toBeVisible();
 
-    // Verify P1 badge
-    const p1Badge = page.locator('text=P1_URGENT');
-    await expect(p1Badge).toBeVisible();
+    // The card shows the localized priority label, never the raw enum value
+    const tasksMain = page.locator('main');
+    await expect(tasksMain).toContainText('Urgent');
+    await expect(tasksMain).not.toContainText('P1_URGENT');
 
     // Open New Task modal
     const newTaskBtn = page.getByRole('button', { name: /\+ New Task/i });

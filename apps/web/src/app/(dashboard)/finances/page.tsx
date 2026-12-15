@@ -148,15 +148,14 @@ export default function FinancesPage() {
     setIsTxModalOpen(true);
   };
 
-  // A category belongs to one transaction type, so keep the selection valid
-  // when the user flips between Expense and Income.
-  useEffect(() => {
-    const typed = categories.filter((c) => c.type === txType);
-    if (typed.length === 0) return;
-    if (!typed.some((c) => c.id === txCategoryId)) {
-      setTxCategoryId(typed[0].id);
-    }
-  }, [categories, txType, txCategoryId]);
+  // A category belongs to one transaction type, so the selection follows the
+  // chosen type. Derived rather than written back from an effect: the form
+  // always has a valid category for the current type, and the select never
+  // shows a stale id.
+  const txCategoryOptions = categories.filter((c) => c.type === txType);
+  const effectiveTxCategoryId = txCategoryOptions.some((c) => c.id === txCategoryId)
+    ? txCategoryId
+    : txCategoryOptions[0]?.id ?? '';
 
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,7 +186,7 @@ export default function FinancesPage() {
   const handleSaveTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!txAmount || isNaN(Number(txAmount))) return;
-    if (!txCategoryId) {
+    if (!effectiveTxCategoryId) {
       showToast({ type: 'error', title: t('common.error'), message: t('finances.selectCategory') });
       return;
     }
@@ -200,7 +199,7 @@ export default function FinancesPage() {
           amount: formattedAmount,
           currency: selectedCurrency,
           type: txType,
-          categoryId: txCategoryId,
+          categoryId: effectiveTxCategoryId,
           date: txDate,
           description: txDescription.trim() || null,
         });
@@ -210,7 +209,7 @@ export default function FinancesPage() {
           amount: formattedAmount,
           currency: selectedCurrency,
           type: txType,
-          categoryId: txCategoryId,
+          categoryId: effectiveTxCategoryId,
           date: txDate,
           description: txDescription.trim() || null,
         });
@@ -711,11 +710,9 @@ export default function FinancesPage() {
               <Select
                 id="tx-category-select"
                 label={t('finances.category')}
-                value={txCategoryId}
+                value={effectiveTxCategoryId}
                 onChange={(e) => setTxCategoryId(e.target.value)}
-                options={categories
-                  .filter((c) => c.type === txType)
-                  .map((c) => ({ value: c.id, label: c.name }))}
+                options={txCategoryOptions.map((c) => ({ value: c.id, label: c.name }))}
                 required
               />
               <Button

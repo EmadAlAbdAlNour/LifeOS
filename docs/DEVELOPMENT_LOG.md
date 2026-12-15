@@ -2299,3 +2299,45 @@ Execute a comprehensive visual brand identity overhaul and UI/UX modernization a
     - Size: 58,411,860 bytes
     - Download URL: `https://0v7yogr9wx921qpo.public.blob.vercel-storage.com/releases/lifeos-v0.1.0-b33-784d55d.apk`
 - **Vercel Production Deployment**: Successfully deployed commit `784d55d` to `https://emad-lifeos.vercel.app`, serving production brand assets, high-contrast tokens, bilingual metadata, and verified active release manifest pointing to Build 33 on `/download`.
+
+---
+
+## 2026-12-15 — QA Fix Round, Part 2: Notes Export, Mobile Milestones, Enums, Finances and Subtasks
+
+### Objective
+Close the defects left open after the same-day QA pass fixes (`9ffff59`, `9868414`): the dead per-note Markdown export, the mobile screens that could not complete milestones, showed raw enum values, could not record a transaction at all, and never rendered subtasks. No restyling, no new dependencies, and no changes to the deployed production database.
+
+### Actions Implemented
+
+1. **Per-note Markdown export returned 500 for non-Latin titles (FR-NOTE-006)**:
+   - Reproduced in Playwright before changing anything. A note created through the UI with an ASCII title exported normally (`GET /api/notes/{id}/export` → 200, `text/markdown`, download fires). The same note with an Arabic title returned `500 INTERNAL_ERROR`, no blob and no download, which is the dead button the QA pass saw.
+   - Root cause: `NotesService.exportSingleNoteMarkdown` sanitizes the title but keeps the Arabic range (`\u0600-\u06FF`), and the route placed that filename straight into `Content-Disposition`. HTTP header values are ISO-8859-1, so the `Response` constructor throws (`Cannot convert argument to a ByteString`) and the handler answers 500. The client then had nothing to build a blob from.
+   - Fix: `apps/web/src/lib/export/filename.ts` builds an RFC 6266 / RFC 5987 header (`filename="<ascii fallback>"; filename*=UTF-8''<percent-encoded>`), and the route uses it. The browser-side `download` name now keeps Unicode letters (`sanitizeDownloadFilename`) instead of collapsing an Arabic title to `-----.md`.
+   - Note: the Chromium build used by the test runner drops non-ASCII names in `download` and falls back to `download`, so the E2E test asserts the download and its content and accepts either name. Browsers that honour Unicode (and the `filename*` header for direct requests) keep the note title.
+
+2. **Mobile milestones had no control (FR-PROJ-005)**:
+   - `apps/mobile/app/projects.tsx` renders each milestone as a `Pressable` with `accessibilityRole="checkbox"`, ticking optimistically and calling `apiClient.projects.updateMilestone(projectId, milestoneId, { isCompleted })`, then reloading so the percentage uses stored state. Mirrors the web card.
+
+3. **Mobile enum values leaked into the interface (NFR-L10N-001)**:
+   - Added `apps/mobile/src/lib/enums.ts`, mirroring `apps/web/src/lib/i18n/enums.ts` (same `enumLabel` contract, mobile dictionary keys). Project status badges, task priority badges and recurrence labels now resolve through it. `status.archived` added to both mobile locale files; every other label reuses existing keys.
+
+4. **Mobile finances could not record a transaction (FR-FIN-001, FR-FIN-004)**:
+   - The form sent free text plus the placeholder `00000000-0000-4000-8000-000000000001` as `categoryId`, which cannot exist and violated the foreign key.
+   - Categories are now loaded with the rest of the finances data (`apiClient.finances.categories.list()`), the text input is replaced by a picker of chips filtered by transaction type, and an inline "+ Add category" path creates one through `apiClient.finances.categories.create({ name, type })` and selects it. Saving is blocked until a real category is chosen (`finances.selectCategory`), and the selection follows the Expense/Income switch. Budget and transaction rows show category names instead of UUIDs.
+   - Selection rules live in `apps/mobile/src/lib/finances.ts` so they are unit tested.
+
+5. **Mobile subtasks were never rendered (FR-TASK-004)**:
+   - The task card now shows a completed/total counter and each subtask as a tickable row calling `apiClient.tasks.updateChecklistItem`, with an optimistic update and revert on failure. Helpers in `apps/mobile/src/lib/checklist.ts`.
+
+6. **Defects found while verifying the round**:
+   - `apps/web/src/app/(dashboard)/finances/page.tsx` failed `pnpm lint` with `react-hooks/set-state-in-effect` (introduced by the earlier commit). The category selection is now derived during render (`effectiveTxCategoryId`) instead of written back from an effect, which also removes a stale-id window.
+   - `apps/web/test/e2e/dashboard-journeys.spec.ts` still asserted the raw `P1_URGENT` badge text that the enum work removed; it now asserts the localized label and that the raw value does not appear.
+
+### Verification & Quality Assurance
+- **Typecheck (`pnpm --filter @lifeos/web typecheck`, `pnpm --filter @lifeos/mobile typecheck`)**: clean.
+- **Lint (`pnpm --filter @lifeos/web lint`)**: 0 errors (3 pre-existing warnings: two `window.location.assign` notes and one `exhaustive-deps`).
+- **Unit tests (`pnpm test`)**: 74 files, 527 tests passed, including new `apps/web/test/lib/filename.test.ts`, `apps/web/test/api/notes-routes.test.ts` (Arabic-title export), `apps/mobile/test/enums.test.ts`, `apps/mobile/test/finances-categories.test.ts` and `apps/mobile/test/tasks-checklist.test.ts`.
+- **Database integration tests (`pnpm test:integration:db`)**: 22 tests passed against a disposable loopback PostgreSQL with migrations applied.
+- **Next.js production build (`pnpm --filter @lifeos/web build`)**: succeeded.
+- **Playwright E2E (`npx playwright test`)**: 37 tests passed, including the new `apps/web/test/e2e/notes-export.spec.ts`.
+- **Not covered**: the mobile screens were verified by typecheck, lint and their unit tests; they were not exercised on an Android device or emulator in this round.
