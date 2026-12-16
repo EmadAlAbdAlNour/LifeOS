@@ -193,7 +193,11 @@ jobs:
           node scripts/remove-firebase-init-provider.mjs apps/mobile/android/app/src/main/AndroidManifest.xml
           grep -n "FirebaseInitProvider" apps/mobile/android/app/src/main/AndroidManifest.xml
 
+      # Off by default. A diagnostic costs a second gradle build, so it runs
+      # only when the repository variable BUILD_DIAG is set to true. The walk is
+      # kept for the next time a release APK dies with nothing on screen.
       - name: Build Walk-Entry APK
+        if: vars.BUILD_DIAG == 'true'
         continue-on-error: true
         working-directory: apps/mobile
         env:
