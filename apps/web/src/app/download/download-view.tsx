@@ -497,10 +497,10 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   {copiedCommand === 'ps' ? (
                     <>
                       <Check size={12} />
-                      <span>Copied</span>
+                      <span>{t('download.copied')}</span>
                     </>
                   ) : (
-                    'Copy'
+                    t('download.copy')
                   )}
                 </button>
               </div>
@@ -514,6 +514,8 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   fontFamily: 'var(--font-mono, monospace)',
                   fontSize: 'var(--font-size-xs)',
                   color: 'var(--color-text-primary)',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
                   overflowX: 'auto',
                 }}
               >
@@ -544,10 +546,10 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   {copiedCommand === 'bash' ? (
                     <>
                       <Check size={12} />
-                      <span>Copied</span>
+                      <span>{t('download.copied')}</span>
                     </>
                   ) : (
-                    'Copy'
+                    t('download.copy')
                   )}
                 </button>
               </div>
@@ -561,6 +563,8 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   fontFamily: 'var(--font-mono, monospace)',
                   fontSize: 'var(--font-size-xs)',
                   color: 'var(--color-text-primary)',
+                  whiteSpace: 'pre-wrap',
+                  wordBreak: 'break-word',
                   overflowX: 'auto',
                 }}
               >

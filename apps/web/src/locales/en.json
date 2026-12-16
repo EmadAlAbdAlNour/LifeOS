@@ -275,7 +275,14 @@
     "span30": "30d",
     "focusLabel": "Needs attention today",
     "doneToday": "Done today",
-    "rowsHeading": { "zero": "No other habits", "one": "{count} other habit", "two": "{count} other habits", "few": "{count} other habits", "many": "{count} other habits", "other": "{count} other habits" },
+    "rowsHeading": {
+      "zero": "No other habits",
+      "one": "{count} other habit",
+      "two": "{count} other habits",
+      "few": "{count} other habits",
+      "many": "{count} other habits",
+      "other": "{count} other habits"
+    },
     "title": "Habits",
     "subtitle": "Build positive routines and constructively replace unwanted behaviors without shame.",
     "positiveHabits": "Positive Routines",
@@ -411,7 +418,14 @@
     "unpin": "Unpin",
     "exportOne": "Export .md",
     "onlyOne": "That is the only note here.",
-    "otherNotes": { "zero": "Nothing else written", "one": "{count} other note", "two": "{count} other notes", "few": "{count} other notes", "many": "{count} other notes", "other": "{count} other notes" },
+    "otherNotes": {
+      "zero": "Nothing else written",
+      "one": "{count} other note",
+      "two": "{count} other notes",
+      "few": "{count} other notes",
+      "many": "{count} other notes",
+      "other": "{count} other notes"
+    },
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
@@ -553,15 +567,17 @@
     "verifyWindows": "PowerShell (Windows):",
     "verifyLinux": "Linux / macOS:",
     "installationTitle": "Manual APK Installation",
-    "installationStep1": "1. Download the APK file directly to your Android device.",
-    "installationStep2": "2. Open the downloaded file in your browser or Files app.",
-    "installationStep3": "3. If prompted, allow 'Install unknown apps' for your browser or file manager.",
-    "installationStep4": "4. Follow the on-screen prompts to complete the installation.",
+    "installationStep1": "Download the APK file directly to your Android device.",
+    "installationStep2": "Open the downloaded file in your browser or Files app.",
+    "installationStep3": "If prompted, allow 'Install unknown apps' for your browser or file manager.",
+    "installationStep4": "Follow the on-screen prompts to complete the installation.",
     "noReleasesTitle": "No Public Releases Available",
     "noReleasesDesc": "A new release has not been published to the distribution channel yet. Please check back shortly or run the build workflow.",
     "backHome": "Back to Home",
     "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private.",
-    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update."
+    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update.",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "enums": {
     "taskPriority": {
