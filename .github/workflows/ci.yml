@@ -335,6 +335,15 @@ jobs:
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
           EXPECTED_SHA256: ${{ needs.android-build.outputs.apk_sha256 }}
+          # Anything a person writes goes in through the environment, never
+          # interpolated into the script text. A commit message can carry
+          # newlines, backticks and quotes; expanded inline it runs as shell -
+          # a real message here executed `pnpm run build` and `prisma migrate
+          # deploy` out of its own body and the step died with exit 127 after
+          # the APK had already uploaded.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          VERSION_INPUT: ${{ inputs.version }}
+          RELEASE_NOTES_INPUT: ${{ inputs.release_notes }}
         run: |
           APK_FILE=$(find download-artifact -name "*.apk" | head -n 1)
           if [ -z "$APK_FILE" ]; then
@@ -343,7 +352,7 @@ jobs:
           fi
           
           # Determine version: input override, tag name, or package.json
-          VERSION="${{ inputs.version }}"
+          VERSION="$VERSION_INPUT"
           if [ -z "$VERSION" ] && [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             VERSION="${GITHUB_REF_NAME#v}"
           fi
@@ -351,7 +360,7 @@ jobs:
             VERSION=$(node -p "require('./package.json').version || '0.1.0'")
           fi
 
-          RELEASE_NOTES="${{ inputs.release_notes }}"
+          RELEASE_NOTES="$RELEASE_NOTES_INPUT"
           if [ -z "$RELEASE_NOTES" ]; then
             RELEASE_NOTES="Automated production build for commit ${{ github.sha }} (Run #${{ github.run_number }})"
           fi
@@ -365,7 +374,7 @@ jobs:
             --version "$VERSION" \
             --build-number "${{ github.run_number }}" \
             --commit-sha "${{ github.sha }}" \
-            --commit-message "${{ github.event.head_commit.message || 'Automated release publish' }}" \
+            --commit-message "${COMMIT_MESSAGE:-Automated release publish}" \
             --release-notes "$RELEASE_NOTES" \
             --expected-sha256 "$EXPECTED_SHA256"
 
