@@ -8,6 +8,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TranslationProvider } from '../src/lib/i18n';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { AuthProvider } from '../src/context/auth-context';
+import { CrashBoundary, CrashGuard, installCrashGuard } from '../src/lib/crash-guard';
+
+// Installed before anything renders: a fatal JS error on the way up would
+// otherwise terminate the app with nothing on screen.
+installCrashGuard();
 
 function NavigationStack() {
   const { isDark, colors } = useTheme();
@@ -34,14 +39,18 @@ function NavigationStack() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <TranslationProvider>
-        <ThemeProvider>
-          <AuthProvider>
-            <NavigationStack />
-          </AuthProvider>
-        </ThemeProvider>
-      </TranslationProvider>
-    </SafeAreaProvider>
+    <CrashGuard>
+      <CrashBoundary>
+        <SafeAreaProvider>
+          <TranslationProvider>
+            <ThemeProvider>
+              <AuthProvider>
+                <NavigationStack />
+              </AuthProvider>
+            </ThemeProvider>
+          </TranslationProvider>
+        </SafeAreaProvider>
+      </CrashBoundary>
+    </CrashGuard>
   );
 }
