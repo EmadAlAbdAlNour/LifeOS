@@ -44,6 +44,12 @@ This document establishes the mandatory operational guardrails, development rule
 
 ---
 
+### 2.7 Hermes Intl on Android: no PluralRules, and no Intl at import time
+- **Constraint**: The Hermes build shipped in the Android release APK implements `Intl.Collator`, `Intl.NumberFormat` and `Intl.DateTimeFormat`. It does **not** implement `Intl.PluralRules`; that name appears nowhere in `libhermesvm.so` on either ABI, nor in `classes.dex`, while the other three are registered.
+- **Prohibition**: Never construct an `Intl.*` object at module scope. Constructing `Intl.PluralRules` at import time killed the process before React could draw: the failure happens below JavaScript, on the platform side of Hermes's Intl bridge, so no `try`/`catch` and no error boundary ever sees it, and the APK exits with no screen, no error and nothing the user can report.
+- **Rule**: Plural categories come from `apps/mobile/src/lib/plural.ts`, which holds the CLDR cardinal rules for English and Arabic in plain JavaScript. Use that instead of `Intl.PluralRules`. Any other `Intl` call belongs inside a function, never in a module body.
+- **Incident**: 2026-12-16. Every release from b97 to b101 died on launch for this reason, with six native startup calls and every third-party module measured innocent first; b102 (commit 956b692) fixed it.
+
 ## 3. Localization and Theming Rules (From First Usable Release)
 
 ### 3.1 Dual Localization (English and Arabic)

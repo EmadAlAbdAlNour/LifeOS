@@ -67,17 +67,17 @@ const MODULES = [
   ['app/index', () => require('./app/index')],
   ['app/goals', () => require('./app/goals')],
   ['app/projects', () => require('./app/projects')],
+  ['app/habits', () => require('./app/habits')],
+  ['app/finances', () => require('./app/finances')],
+  ['app/notes', () => require('./app/notes')],
+  ['app/settings', () => require('./app/settings')],
   ['app/(auth)/login', () => require('./app/(auth)/login')],
   ['app/(auth)/register', () => require('./app/(auth)/register')],
   ['app/(tabs)/_layout', () => require('./app/(tabs)/_layout')],
   ['app/(tabs)/index', () => require('./app/(tabs)/index')],
   ['app/(tabs)/review', () => require('./app/(tabs)/review')],
   ['app/(tabs)/tasks', () => require('./app/(tabs)/tasks')],
-  ['app/(tabs)/habits', () => require('./app/(tabs)/habits')],
-  ['app/(tabs)/finances', () => require('./app/(tabs)/finances')],
-  ['app/(tabs)/notes', () => require('./app/(tabs)/notes')],
   ['app/(tabs)/more', () => require('./app/(tabs)/more')],
-  ['app/(tabs)/settings', () => require('./app/(tabs)/settings')],
 ];
 
 // The real root tree, outermost first. Level i mounts everything up to and

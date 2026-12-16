@@ -108,11 +108,9 @@ export default function TabsLayout() {
           ),
         }}
       />
-      {/* Reachable from More, kept out of the bar. */}
-      <Tabs.Screen name="habits" options={{ href: null }} />
-      <Tabs.Screen name="finances" options={{ href: null }} />
-      <Tabs.Screen name="notes" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
+      {/* Habits, finances, notes and settings are root-stack routes, pushed
+          from More, so a tap opens the screen and back returns to More. They
+          used to sit here as href: null tabs, which a push cannot reach. */}
     </Tabs>
   );
 }

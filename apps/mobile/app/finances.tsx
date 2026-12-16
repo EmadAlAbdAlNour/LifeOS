@@ -21,26 +21,26 @@ import {
   type MonthlyCashFlowSummaryDto,
   type TransactionType,
 } from '@lifeos/contracts';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { apiClient } from '../../src/services/api';
-import { FocusCard } from '../../src/components/ui/FocusCard';
-import { formatDate, formatNumber } from '../../src/lib/receipt-format';
-import { Badge } from '../../src/components/ui/Badge';
-import { useAuth } from '../../src/context/auth-context';
-import { Button } from '../../src/components/ui/Button';
-import { Input } from '../../src/components/ui/Input';
-import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
-import { ProgressBar } from '../../src/components/ui/ProgressBar';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { Modal } from '../../src/components/ui/Modal';
-import { Icon } from '../../src/components/ui/Icon';
+import { useTheme } from '../src/theme';
+import { useTranslation } from '../src/lib/i18n';
+import { apiClient } from '../src/services/api';
+import { FocusCard } from '../src/components/ui/FocusCard';
+import { formatDate, formatNumber } from '../src/lib/receipt-format';
+import { Badge } from '../src/components/ui/Badge';
+import { useAuth } from '../src/context/auth-context';
+import { Button } from '../src/components/ui/Button';
+import { Input } from '../src/components/ui/Input';
+import { SegmentedControl } from '../src/components/ui/SegmentedControl';
+import { ProgressBar } from '../src/components/ui/ProgressBar';
+import { EmptyState } from '../src/components/ui/EmptyState';
+import { Modal } from '../src/components/ui/Modal';
+import { Icon } from '../src/components/ui/Icon';
 import {
   categoriesForType,
   categoryNameFor,
   categoryNameMap,
   nextSelectedCategoryId,
-} from '../../src/lib/finances';
+} from '../src/lib/finances';
 
 export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
