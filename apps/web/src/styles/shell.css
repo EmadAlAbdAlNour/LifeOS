@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Life OS — Application shell
+   Desktop keeps the sticky 260px sidebar. Below the tablet breakpoint the same
+   sidebar becomes an overlay drawer, so the page gets the full width and the
+   header's menu button is the only way in.
+   ========================================================================== */
+
+.app-sidebar {
+  width: 260px;
+  height: calc(100vh - 64px);
+  position: sticky;
+  top: 64px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background-color: var(--color-bg-surface);
+  border-inline-end: 1px solid var(--color-border-subtle);
+  padding: var(--space-6) var(--space-4);
+  overflow-y: auto;
+  z-index: var(--z-drawer, 95);
+}
+
+.app-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .app-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 280px;
+    max-width: 86vw;
+    height: 100%;
+    transform: translateX(-100%);
+    /* Hidden while closed so its links stay out of the tab order and away from
+       screen readers; on desktop the sidebar is always visible. */
+    visibility: hidden;
+    transition: transform var(--motion-duration-normal) var(--motion-ease-out);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+  }
+
+  /* RTL mirrors the drawer, so it waits off the right edge instead. */
+  [dir='rtl'] .app-sidebar {
+    transform: translateX(100%);
+  }
+
+  .app-sidebar[data-open='true'] {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .app-sidebar-backdrop {
+    display: block;
+  }
+
+  .app-topbar {
+    padding-inline: var(--space-3);
+  }
+
+  /* The email is the first thing to give up on a narrow header. */
+  .app-topbar-email {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none;
+  }
+}
+
+/* On a phone the header keeps the menu and the page's own content; the
+   language, theme and sign-out controls move into the drawer. */
+@media (max-width: 899px) {
+  .app-topbar-actions {
+    display: none !important;
+  }
+}
+
+/* Drawer-only controls, hidden on desktop where the header carries them. */
+.app-sidebar-actions {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .app-sidebar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .app-sidebar-action {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .app-sidebar-action:hover {
+    background-color: var(--color-interactive-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+/* Forms: a two- or three-up row becomes one column before the fields start
+   clipping their values on a phone. */
+@media (max-width: 600px) {
+  .settings-grid-2,
+  .settings-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+}

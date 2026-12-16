@@ -1,0 +1,28 @@
+{
+  "name": "@lifeos/database",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.0",
+    "@prisma/adapter-neon": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "^16.4.7",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@lifeos/config": "workspace:*",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "typescript": "~6.0.3"
+  }
+}

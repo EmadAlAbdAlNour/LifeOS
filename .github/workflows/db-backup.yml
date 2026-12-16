@@ -1,0 +1,86 @@
+name: Database Backup
+
+on:
+  schedule:
+    # Run daily at 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      retention:
+        description: 'Number of backup snapshots to retain'
+        required: false
+        default: '14'
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Execute Encrypted PostgreSQL Backup
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install PostgreSQL client tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          sudo sh -c 'echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-18 || sudo apt-get install -y --no-install-recommends postgresql-client-17 || sudo apt-get install -y --no-install-recommends postgresql-client
+          if [ -d "/usr/lib/postgresql/18/bin" ]; then
+            echo "/usr/lib/postgresql/18/bin" >> $GITHUB_PATH
+          fi
+
+      - name: Verify backup credentials & encryption key
+        run: |
+          if [ -z "${{ secrets.DIRECT_URL }}" ] && [ -z "${{ secrets.DATABASE_URL }}" ]; then
+            echo "::error::Neither DIRECT_URL nor DATABASE_URL secret is configured in GitHub repository secrets."
+            echo "To enable scheduled database backups, set DIRECT_URL (unpooled direct PostgreSQL connection string) in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          if [ -z "${{ secrets.BACKUP_ENCRYPTION_KEY }}" ]; then
+            echo "::error::BACKUP_ENCRYPTION_KEY secret is not configured in GitHub repository secrets."
+            echo "Plaintext database backups in persistent artifact storage are strictly prohibited. Configure BACKUP_ENCRYPTION_KEY in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Run encrypted database backup
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          RETENTION="${{ inputs.retention || '14' }}"
+          node scripts/backup-db.mjs --out-dir ./backups --retention "$RETENTION"
+
+      - name: Upload encrypted backup snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeos-database-backup-${{ github.run_number }}
+          path: |
+            backups/*.sql.enc
+            backups/*.json
+          retention-days: 30
+          if-no-files-found: error

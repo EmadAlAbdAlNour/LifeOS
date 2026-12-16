@@ -1,0 +1,27 @@
+# Life OS — Local PostgreSQL Development Environment
+# Standard: AGENTS.md §2.6 (Production-identical local Docker Compose PostgreSQL configuration)
+# Usage: docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lifeos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lifeos_dev
+      POSTGRES_PASSWORD: lifeos_local_password_only
+      POSTGRES_DB: lifeos_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lifeos_dev -d lifeos_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+    name: lifeos_postgres_dev_data

@@ -1,0 +1,97 @@
+// Life OS Mobile — Shared Localization Adapter
+// Standards: FR-I18N-001, FR-I18N-002, FR-I18N-003, FR-I18N-004, FR-I18N-006, FR-I18N-008
+
+import React, { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
+import { I18nManager } from 'react-native';
+import enDict from '../locales/en.json';
+import { storage } from '../services/storage';
+import { resolveTranslation } from './plural';
+
+export type SupportedLocale = 'en' | 'ar';
+export type TranslationDictionary = typeof enDict;
+
+interface TranslationContextType {
+  locale: SupportedLocale;
+  setLocale: (locale: SupportedLocale) => Promise<void>;
+  t: (path: string, params?: Record<string, string | number>) => string;
+  isRTL: boolean;
+  textAlign: 'left' | 'right';
+  rowDirection: 'row' | 'row-reverse';
+}
+
+const TranslationContext = createContext<TranslationContextType | undefined>(undefined);
+
+export function interpolateTranslation(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template;
+  let result = template;
+  for (const [k, v] of Object.entries(params)) {
+    result = result.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+  }
+  return result;
+}
+
+interface TranslationProviderProps {
+  children: ReactNode;
+  initialLocale?: SupportedLocale;
+}
+
+export function TranslationProvider({ children, initialLocale = 'en' }: TranslationProviderProps) {
+  const [locale, setLocaleState] = useState<SupportedLocale>(initialLocale);
+
+  useEffect(() => {
+    // Load persisted locale preference from secure storage
+    let mounted = true;
+    storage.getLocale().then((saved) => {
+      if (mounted && saved && (saved === 'en' || saved === 'ar')) {
+        setLocaleState(saved as SupportedLocale);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const isRTL = locale === 'ar';
+
+  const setLocale = async (newLocale: SupportedLocale) => {
+    setLocaleState(newLocale);
+    await storage.setLocale(newLocale);
+    // Note: React Native I18nManager.forceRTL requires app restart for native layout,
+    // but in-app style-level RTL (flexDirection, textAlign) adapts reactively immediately.
+    try {
+      I18nManager.allowRTL(newLocale === 'ar');
+      I18nManager.forceRTL(newLocale === 'ar');
+    } catch {
+      // Ignored in test/mock environments
+    }
+  };
+
+  // Resolution, including the count grammar, lives in ./plural so it can be
+  // tested without mounting a provider.
+  const t = useMemo(() => {
+    return (path: string, params?: Record<string, string | number>): string =>
+      resolveTranslation(locale, path, params);
+  }, [locale]);
+
+  const value = useMemo(
+    () => ({
+      locale,
+      setLocale,
+      t,
+      isRTL,
+      textAlign: isRTL ? ('right' as const) : ('left' as const),
+      rowDirection: isRTL ? ('row-reverse' as const) : ('row' as const),
+    }),
+    [locale, isRTL, t]
+  );
+
+  return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>;
+}
+
+export function useTranslation() {
+  const context = useContext(TranslationContext);
+  if (!context) {
+    throw new Error('useTranslation must be used within a TranslationProvider');
+  }
+  return context;
+}

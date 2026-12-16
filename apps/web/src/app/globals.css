@@ -1,0 +1,85 @@
+/* Life OS — Web Global Styles (Phase 3) */
+@import '../styles/tokens.css';
+@import '../styles/receipt.css';
+@import '../styles/screen.css';
+@import '../styles/shell.css';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+              color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+/* Authentic Arabic typography and RTL layout mirroring */
+[dir="rtl"], [dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+/* Reduced Motion Override (Accessibility & Emil Kowalski standards) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Button & Interactive Touch-Target Guarantees */
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Apple-style instantaneous press feedback (scale 0.97) */
+.lifeos-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes lifeos-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lifeos-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes lifeos-scale-up {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes lifeos-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}

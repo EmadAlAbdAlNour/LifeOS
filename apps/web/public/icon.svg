@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="lifeos-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="60%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+    <linearGradient id="lifeos-blue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+    <linearGradient id="lifeos-accent-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <filter id="subtle-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Geometric L Emblem: Structured Path & Personal Balance -->
+  <g id="brand-mark">
+    <!-- Vertical Spine (Focus & Organization) -->
+    <rect x="24" y="20" width="22" height="56" rx="11" fill="url(#lifeos-cyan-grad)" />
+    
+    <!-- Base Turn Nexus & Foundation Track (Habits & Progress) -->
+    <path d="M 24 66
+             A 11 11 0 0 1 46 66
+             L 46 75
+             L 85 75
+             A 11 11 0 0 1 85 97
+             L 35 97
+             A 11 11 0 0 1 24 86
+             Z"
+          fill="url(#lifeos-cyan-grad)" />
+
+    <!-- Secondary Harmonic Node (Balance & Clarity in secondary life domain) -->
+    <circle cx="78" cy="40" r="11" fill="url(#lifeos-accent-grad)" />
+    
+    <!-- Connected System Bridge (Linking Focus to Action) -->
+    <path d="M 52 40 L 67 40" stroke="url(#lifeos-blue-grad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.5 8" />
+    
+    <!-- Forward Momentum Accent (Action point at the horizontal tip) -->
+    <circle cx="85" cy="86" r="4.5" fill="#0B0F17" />
+  </g>
+</svg>

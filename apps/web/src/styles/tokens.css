@@ -1,0 +1,372 @@
+/* Life OS — Web CSS Design Tokens (Phase 3) */
+/* Direct mapping of canonical @lifeos/design-tokens into CSS Custom Properties */
+
+:root,
+:root[data-theme="light"] {
+  /* Typography Families */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Typography Scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Direction-Neutral Spacing Scale */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Border Radii */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* Depth & Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.10), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+
+  /* Motion & Easing (Emil Kowalski & Apple standards) */
+  --motion-duration-instant: 0ms;
+  --motion-duration-fast: 150ms;
+  --motion-duration-normal: 250ms;
+  --motion-duration-slow: 300ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Semantic Colors — Light Theme (Default) */
+  --color-bg-canvas: #F8F9FA;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-surface-elevated: #FFFFFF;
+  --color-bg-surface-inset: #F1F3F5;
+  --color-bg-overlay: rgba(15, 23, 42, 0.45);
+
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-text-tertiary: #5E6C84;
+  --color-text-muted: #5E6C84;
+  --color-text-inverse: #FFFFFF;
+
+  --color-border-subtle: #E5E7EB;
+  --color-border-default: #D1D5DB;
+  --color-border-strong: #9CA3AF;
+  --color-border-focus: #0284C7;
+
+  --color-action-primary-bg: #111827;
+  --color-action-primary-hover: #1E293B;
+  --color-action-primary-active: #000000;
+  --color-action-primary-text: #FFFFFF;
+  --color-action-secondary-bg: #FFFFFF;
+  --color-action-secondary-hover: #F1F3F5;
+  --color-action-secondary-active: #E5E7EB;
+  --color-action-secondary-text: #111827;
+  --color-action-secondary-border: #D1D5DB;
+
+  --color-status-success-text: #15803D;
+  --color-status-success-bg-subtle: #DCFCE7;
+  --color-status-success-border: #86EFAC;
+  --color-status-success-solid: #16A34A;
+
+  --color-status-warning-text: #B45309;
+  --color-status-warning-bg-subtle: #FEF3C7;
+  --color-status-warning-border: #FCD34D;
+  --color-status-warning-solid: #F59E0B;
+
+  --color-status-danger-text: #B91C1C;
+  --color-status-danger-bg-subtle: #FEE2E2;
+  --color-status-danger-border: #FCA5A5;
+  --color-status-danger-solid: #DC2626;
+
+  --color-status-info-text: #0369A1;
+  --color-status-info-bg-subtle: #E0F2FE;
+  --color-status-info-border: #7DD3FC;
+  --color-status-info-solid: #0284C7;
+
+  /* Aliases & Semantic Utility Tokens */
+  --color-accent-primary: #0369A1;
+  --color-action-primary: #111827;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-subtle: #F1F3F5;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
+
+  --color-interactive-hover: rgba(17, 24, 39, 0.04);
+  --color-interactive-active: rgba(17, 24, 39, 0.08);
+  --color-interactive-disabled: #E5E7EB;
+  --color-interactive-disabled-text: #9CA3AF;
+
+  /* Form & Layer Utilities */
+  --color-input-bg: var(--color-bg-surface);
+  --color-input-border: var(--color-border-default);
+  --color-input-placeholder: var(--color-text-muted);
+  --z-sticky: 100;
+  --z-dropdown: 500;
+  --z-drawer-backdrop: 900;
+  --z-drawer: 950;
+  --z-modal: 1000;
+  --z-toast: 1100;
+}
+
+/* Explicit Dark Theme */
+:root[data-theme="dark"] {
+  --color-bg-canvas: #0B0F17;
+  --color-bg-surface: #161E2E;
+  --color-bg-surface-elevated: #1E293B;
+  --color-bg-surface-inset: #0F1420;
+  --color-bg-overlay: rgba(0, 0, 0, 0.70);
+
+  --color-text-primary: #F9FAFB;
+  --color-text-secondary: #94A3B8;
+  --color-text-tertiary: #8295AE;
+  --color-text-muted: #8295AE;
+  --color-text-inverse: #0B0F17;
+
+  --color-border-subtle: #27354A;
+  --color-border-default: #3B4A62;
+  --color-border-strong: #5A6B85;
+  --color-border-focus: #38BDF8;
+
+  --color-action-primary-bg: #38BDF8;
+  --color-action-primary-hover: #7DD3FC;
+  --color-action-primary-active: #BAE6FD;
+  --color-action-primary-text: #0B0F17;
+  --color-action-secondary-bg: #161E2E;
+  --color-action-secondary-hover: #1E293B;
+  --color-action-secondary-active: #27354A;
+  --color-action-secondary-text: #F9FAFB;
+  --color-action-secondary-border: #3B4A62;
+
+  --color-status-success-text: #4ADE80;
+  --color-status-success-bg-subtle: #052E16;
+  --color-status-success-border: #166534;
+  --color-status-success-solid: #22C55E;
+
+  --color-status-warning-text: #FBBF24;
+  --color-status-warning-bg-subtle: #451A03;
+  --color-status-warning-border: #92400E;
+  --color-status-warning-solid: #F59E0B;
+
+  --color-status-danger-text: #F87171;
+  --color-status-danger-bg-subtle: #450A0A;
+  --color-status-danger-border: #991B1B;
+  --color-status-danger-solid: #EF4444;
+
+  --color-status-info-text: #38BDF8;
+  --color-status-info-bg-subtle: #082F49;
+  --color-status-info-border: #075985;
+  --color-status-info-solid: #0EA5E9;
+
+  /* Aliases & Semantic Utility Tokens (Dark) */
+  --color-accent-primary: #38BDF8;
+  --color-action-primary: #38BDF8;
+  --color-bg-elevated: #1E293B;
+  --color-bg-subtle: #0F1420;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
+
+  --color-interactive-hover: rgba(249, 250, 251, 0.06);
+  --color-interactive-active: rgba(249, 250, 251, 0.12);
+  --color-interactive-disabled: #27354A;
+  --color-interactive-disabled-text: #5A6B85;
+
+  /* Form Utilities (Dark) */
+  --color-input-bg: var(--color-bg-surface-inset);
+  --color-input-border: var(--color-border-default);
+  --color-input-placeholder: var(--color-text-muted);
+}
+
+/* System preference dark mode fallback when data-theme is not explicitly overridden */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-canvas: #0B0F17;
+    --color-bg-surface: #161E2E;
+    --color-bg-surface-elevated: #1E293B;
+    --color-bg-surface-inset: #0F1420;
+    --color-bg-overlay: rgba(0, 0, 0, 0.70);
+
+    --color-text-primary: #F9FAFB;
+    --color-text-secondary: #94A3B8;
+    --color-text-tertiary: #8295AE;
+    --color-text-muted: #8295AE;
+    --color-text-inverse: #0B0F17;
+
+    --color-border-subtle: #27354A;
+    --color-border-default: #3B4A62;
+    --color-border-strong: #5A6B85;
+    --color-border-focus: #38BDF8;
+
+    --color-action-primary-bg: #38BDF8;
+    --color-action-primary-hover: #7DD3FC;
+    --color-action-primary-active: #BAE6FD;
+    --color-action-primary-text: #0B0F17;
+    --color-action-secondary-bg: #161E2E;
+    --color-action-secondary-hover: #1E293B;
+    --color-action-secondary-active: #27354A;
+    --color-action-secondary-text: #F9FAFB;
+    --color-action-secondary-border: #3B4A62;
+
+    --color-status-success-text: #4ADE80;
+    --color-status-success-bg-subtle: #052E16;
+    --color-status-success-border: #166534;
+    --color-status-success-solid: #22C55E;
+
+    --color-status-warning-text: #FBBF24;
+    --color-status-warning-bg-subtle: #451A03;
+    --color-status-warning-border: #92400E;
+    --color-status-warning-solid: #F59E0B;
+
+    --color-status-danger-text: #F87171;
+    --color-status-danger-bg-subtle: #450A0A;
+    --color-status-danger-border: #991B1B;
+    --color-status-danger-solid: #EF4444;
+
+    --color-status-info-text: #38BDF8;
+    --color-status-info-bg-subtle: #082F49;
+    --color-status-info-border: #075985;
+    --color-status-info-solid: #0EA5E9;
+
+  /* Aliases & Semantic Utility Tokens (Dark) */
+  --color-accent-primary: #38BDF8;
+  --color-action-primary: #38BDF8;
+  --color-bg-elevated: #1E293B;
+  --color-bg-subtle: #0F1420;
+  --color-status-success: var(--color-status-success-text);
+  --color-status-warning: var(--color-status-warning-text);
+  --color-status-danger: var(--color-status-danger-text);
+  --color-status-info: var(--color-status-info-text);
+
+    --color-interactive-hover: rgba(249, 250, 251, 0.06);
+    --color-interactive-active: rgba(249, 250, 251, 0.12);
+    --color-interactive-disabled: #27354A;
+    --color-interactive-disabled-text: #5A6B85;
+
+    /* Form Utilities (Dark) */
+    --color-input-bg: var(--color-bg-surface-inset);
+    --color-input-border: var(--color-border-default);
+    --color-input-placeholder: var(--color-text-muted);
+  }
+}
+
+/* ==========================================================================
+   Receipt tokens — design direction A, "the day as a receipt"
+   No new colours: every value below is a token that already existed in his
+   palette, mirrored here so the receipt and the review read from the same
+   variables as the rest of the app. The mapping lives in
+   packages/design-tokens/src/colors/semantic.ts (receiptColorsFrom).
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  --color-receipt-ground: #F8F9FA;
+  --color-receipt-ground-text: #111827;
+  --color-receipt-ground-muted: #4B5563;
+  --color-receipt-paper: #FFFFFF;
+  --color-receipt-paper-edge: #E5E7EB;
+  --color-receipt-ink: #111827;
+  --color-receipt-ink-muted: #4B5563;
+  --color-receipt-rule: #9CA3AF;
+  --color-receipt-rule-dashed: #E5E7EB;
+  --color-receipt-accent: #111827;
+  --color-receipt-accent-text: #FFFFFF;
+  --color-receipt-stamp: #B91C1C;
+  --color-receipt-stamp-ink: #FFFFFF;
+  --color-receipt-done: #15803D;
+  --color-receipt-late: #B91C1C;
+  --color-receipt-done-ink: #15803D;
+  --color-receipt-late-ink: #B91C1C;
+  --color-receipt-stalled-bg: #FEE2E2;
+}
+
+:root[data-theme="dark"] {
+  --color-receipt-ground: #0B0F17;
+  --color-receipt-ground-text: #F9FAFB;
+  --color-receipt-ground-muted: #94A3B8;
+  --color-receipt-paper: #161E2E;
+  --color-receipt-paper-edge: #27354A;
+  --color-receipt-ink: #F9FAFB;
+  --color-receipt-ink-muted: #94A3B8;
+  --color-receipt-rule: #5A6B85;
+  --color-receipt-rule-dashed: #27354A;
+  --color-receipt-accent: #38BDF8;
+  --color-receipt-accent-text: #0B0F17;
+  --color-receipt-stamp: #F87171;
+  --color-receipt-stamp-ink: #161E2E;
+  --color-receipt-done: #4ADE80;
+  --color-receipt-late: #F87171;
+  --color-receipt-done-ink: #4ADE80;
+  --color-receipt-late-ink: #F87171;
+  --color-receipt-stalled-bg: #450A0A;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-receipt-ground: #0B0F17;
+    --color-receipt-ground-text: #F9FAFB;
+    --color-receipt-ground-muted: #94A3B8;
+    --color-receipt-paper: #161E2E;
+    --color-receipt-paper-edge: #27354A;
+    --color-receipt-ink: #F9FAFB;
+    --color-receipt-ink-muted: #94A3B8;
+    --color-receipt-rule: #5A6B85;
+    --color-receipt-rule-dashed: #27354A;
+    --color-receipt-accent: #38BDF8;
+    --color-receipt-accent-text: #0B0F17;
+    --color-receipt-stamp: #F87171;
+    --color-receipt-stamp-ink: #161E2E;
+    --color-receipt-done: #4ADE80;
+    --color-receipt-late: #F87171;
+    --color-receipt-done-ink: #4ADE80;
+    --color-receipt-late-ink: #F87171;
+    --color-receipt-stalled-bg: #450A0A;
+  }
+}
+
+/* Tabular numerals and the mono-ish feel of a printed receipt. */
+.receipt-numeric {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
+}
+
+.receipt-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
