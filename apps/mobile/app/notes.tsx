@@ -11,15 +11,15 @@ import {
   RefreshControl,
 } from 'react-native';
 import type { NoteDto } from '@lifeos/contracts';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { apiClient } from '../../src/services/api';
-import { FocusCard } from '../../src/components/ui/FocusCard';
-import { Button } from '../../src/components/ui/Button';
-import { Input } from '../../src/components/ui/Input';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { Modal } from '../../src/components/ui/Modal';
-import { formatDate } from '../../src/lib/receipt-format';
+import { useTheme } from '../src/theme';
+import { useTranslation } from '../src/lib/i18n';
+import { apiClient } from '../src/services/api';
+import { FocusCard } from '../src/components/ui/FocusCard';
+import { Button } from '../src/components/ui/Button';
+import { Input } from '../src/components/ui/Input';
+import { EmptyState } from '../src/components/ui/EmptyState';
+import { Modal } from '../src/components/ui/Modal';
+import { formatDate } from '../src/lib/receipt-format';
 
 export default function NotesScreen() {
   const { colors, spacing, radii } = useTheme();

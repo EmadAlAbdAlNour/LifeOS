@@ -2,9 +2,10 @@
 // Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design
 
 import React from 'react';
+import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TranslationProvider } from '../src/lib/i18n';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { AuthProvider } from '../src/context/auth-context';
@@ -16,23 +17,36 @@ installCrashGuard();
 
 function NavigationStack() {
   const { isDark, colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg.canvas },
-          animation: 'fade',
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
-        <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
-        <Stack.Screen name="projects" options={{ headerShown: false }} />
-        <Stack.Screen name="goals" options={{ headerShown: false }} />
-      </Stack>
+      {/* Android draws the app under the status bar, and no screen here draws a
+          navigator header, so the top inset is taken once here instead of in
+          every screen. Without it the first line of each screen sat under the
+          clock. Bottom insets stay with the tab bar, which already accounts for
+          the navigation bar. */}
+      <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.bg.canvas }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.bg.canvas },
+            animation: 'fade',
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+          <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
+          {/* Pushed from More. Root-stack routes, so back returns to More. */}
+          <Stack.Screen name="habits" options={{ headerShown: false }} />
+          <Stack.Screen name="finances" options={{ headerShown: false }} />
+          <Stack.Screen name="notes" options={{ headerShown: false }} />
+          <Stack.Screen name="settings" options={{ headerShown: false }} />
+          <Stack.Screen name="projects" options={{ headerShown: false }} />
+          <Stack.Screen name="goals" options={{ headerShown: false }} />
+        </Stack>
+      </View>
     </>
   );
 }

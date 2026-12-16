@@ -12,16 +12,16 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { SupportedCurrency, ThemeMode } from '@lifeos/contracts';
-import { useTheme } from '../../src/theme';
-import { useTranslation, SupportedLocale } from '../../src/lib/i18n';
-import { useAuth } from '../../src/context/auth-context';
-import { apiClient } from '../../src/services/api';
-import { biometricService } from '../../src/services/biometrics';
-import { notificationService } from '../../src/services/notifications';
-import { Button } from '../../src/components/ui/Button';
-import { Input } from '../../src/components/ui/Input';
-import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
-import { Modal } from '../../src/components/ui/Modal';
+import { useTheme } from '../src/theme';
+import { useTranslation, SupportedLocale } from '../src/lib/i18n';
+import { useAuth } from '../src/context/auth-context';
+import { apiClient } from '../src/services/api';
+import { biometricService } from '../src/services/biometrics';
+import { notificationService } from '../src/services/notifications';
+import { Button } from '../src/components/ui/Button';
+import { Input } from '../src/components/ui/Input';
+import { SegmentedControl } from '../src/components/ui/SegmentedControl';
+import { Modal } from '../src/components/ui/Modal';
 
 export default function SettingsScreen() {
   const router = useRouter();
