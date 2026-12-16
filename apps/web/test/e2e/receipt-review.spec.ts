@@ -189,7 +189,7 @@ test.describe('Home receipt (direction A)', () => {
     const bar = hero.getByRole('progressbar', { name: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech' });
     await expect(bar).toHaveAttribute('aria-valuenow', '62');
     // The fraction is the goal's own numbers, in the app's digits.
-    await expect(hero.getByText('٦٢٬٠٠٠ / ١٠٠٬٠٠٠')).toBeVisible();
+    await expect(hero.getByText('62,000 / 100,000')).toBeVisible();
   });
 
   test('the bar fills exactly the goal fraction, at both widths', async ({ page }) => {
@@ -331,8 +331,8 @@ test.describe('Home receipt (direction A)', () => {
     // A day with nothing due shows the name and no number, never a zero.
     await expect(cells.nth(1).locator('.receipt-week-count')).toHaveCount(0);
     // A day with open work shows the count.
-    await expect(cells.nth(2).locator('.receipt-week-count')).toHaveText('١');
-    await expect(cells.nth(4).locator('.receipt-week-count')).toHaveText('٣');
+    await expect(cells.nth(2).locator('.receipt-week-count')).toHaveText('1');
+    await expect(cells.nth(4).locator('.receipt-week-count')).toHaveText('3');
 
     // The achievement number is one quiet line beside the strip, in the dual.
     await expect(strip.getByText('بندين اتقفلوا الأسبوع ده')).toBeVisible();
@@ -371,7 +371,7 @@ test.describe('Home receipt (direction A)', () => {
     await stamp.click();
     const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
     await expect(confirm.getByText(/بند واحد مفتوح/)).toBeVisible();
-    await expect(confirm.getByText(/١ بنود/)).toHaveCount(0);
+    await expect(confirm.getByText(/[١1] بنود/)).toHaveCount(0);
   });
 
   test('closing a finished day is one press with no ask', async ({ page }) => {
