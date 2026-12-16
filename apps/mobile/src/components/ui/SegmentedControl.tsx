@@ -69,7 +69,12 @@ export function SegmentedControl<T extends string>({
               },
             ]}
             accessibilityRole="tab"
+            // Both spellings: accessibilityState is the React Native one, and
+            // aria-selected is what a web build actually puts in the DOM - with
+            // only the first, every segment rendered without a selected state,
+            // so a screen reader could not say which filter was active.
             accessibilityState={{ selected: isSelected }}
+            aria-selected={isSelected}
             accessibilityLabel={option.label}
           >
             <Text

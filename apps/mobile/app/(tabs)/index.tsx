@@ -439,7 +439,7 @@ export default function HomeReceiptScreen() {
         <TextInput
           value={quickTitle}
           onChangeText={setQuickTitle}
-          placeholder={t('tasks.title')}
+          placeholder={t('home.quickTaskPlaceholder')}
           placeholderTextColor={colors.text.muted}
           style={[
             styles.input,

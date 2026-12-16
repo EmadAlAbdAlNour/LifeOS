@@ -21,11 +21,11 @@ import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
+import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
 
 export default function WeeklyReviewScreen() {
   const { colors, spacing, radii, typography } = useTheme();
-  const { t, rowDirection, textAlign } = useTranslation();
+  const { t, locale, rowDirection, textAlign } = useTranslation();
 
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,8 +99,8 @@ export default function WeeklyReviewScreen() {
           </Text>
           <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize, textAlign }}>
             {t('review.subtitle', {
-              start: review.weekStart,
-              end: review.weekEnd,
+              start: formatDate(review.weekStart, locale),
+              end: formatDate(review.weekEnd, locale),
               closed: review.daysClosed,
               total: review.daysInWeek,
             })}

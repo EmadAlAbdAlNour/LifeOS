@@ -97,7 +97,8 @@
     "noPrioritiesDesc": "You have no urgent priorities scheduled for today. Focus on deep work or review upcoming milestones.",
     "nextUp": "Next up",
     "markDone": "Mark done",
-    "chipLate": "Late"
+    "chipLate": "Late",
+    "quickTaskPlaceholder": "What needs doing?"
   },
   "tasks": {
     "title": "Tasks",

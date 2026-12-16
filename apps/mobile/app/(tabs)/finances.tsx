@@ -25,7 +25,7 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { FocusCard } from '../../src/components/ui/FocusCard';
-import { formatNumber } from '../../src/lib/receipt-format';
+import { formatDate, formatNumber } from '../../src/lib/receipt-format';
 import { Badge } from '../../src/components/ui/Badge';
 import { useAuth } from '../../src/context/auth-context';
 import { Button } from '../../src/components/ui/Button';
@@ -413,7 +413,7 @@ export default function FinancesScreen() {
                           { color: colors.text.tertiary, marginStart: 4 },
                         ]}
                       >
-                        {tx.date}
+                        {formatDate(tx.date, locale)}
                       </Text>
                     </View>
                   </View>
