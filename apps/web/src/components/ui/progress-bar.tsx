@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from '@/lib/i18n';
+import { formatPercentLabel, progressAriaLabel } from './progress-label';
 
 export interface ProgressBarProps {
   value: number; // 0 to 100
@@ -21,6 +23,7 @@ export function ProgressBar({
   className = '',
   style,
 }: ProgressBarProps) {
+  const { locale } = useTranslation();
   const percentage = Math.min(Math.max(Math.round((value / max) * 100), 0), 100);
 
   const height = size === 'sm' ? '6px' : size === 'lg' ? '12px' : '8px';
@@ -50,7 +53,9 @@ export function ProgressBar({
         >
           {label && <span>{label}</span>}
           {showValueLabel && (
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{percentage}%</span>
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <bdi>{formatPercentLabel(percentage, locale)}</bdi>
+            </span>
           )}
         </div>
       )}
@@ -59,7 +64,7 @@ export function ProgressBar({
         aria-valuenow={percentage}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={label ?? `${percentage}% complete`}
+        aria-label={label ?? progressAriaLabel(percentage, locale)}
         style={{
           width: '100%',
           height,

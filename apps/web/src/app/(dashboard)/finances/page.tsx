@@ -24,6 +24,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { DataText } from '@/components/ui/data-text';
 
 export default function FinancesPage() {
   const { t, locale } = useTranslation();
@@ -513,7 +514,7 @@ export default function FinancesPage() {
                 <li key={b.id} className="screen-row">
                   <div className="screen-row-main">
                     <span className="screen-row-title">
-                      {categoryMap.get(b.categoryId) || t('finances.category')}
+                      <DataText>{categoryMap.get(b.categoryId) || t('finances.category')}</DataText>
                     </span>
                     <span className="screen-row-meta">
                       <span>
@@ -565,7 +566,7 @@ export default function FinancesPage() {
               return (
                 <li key={target.id} className="screen-row">
                   <div className="screen-row-main">
-                    <span className="screen-row-title">{target.title}</span>
+                    <span className="screen-row-title"><DataText>{target.title}</DataText></span>
                     <span className="screen-row-meta">
                       <span>
                         <bdi className="receipt-numeric">
@@ -639,7 +640,7 @@ export default function FinancesPage() {
                       <tr key={tx.id} style={{ borderBottom: '1px solid var(--color-border-subtle)', fontSize: 'var(--font-size-sm)' }}>
                         <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>{formatDate(tx.date, locale)}</td>
                         <td style={{ padding: 'var(--space-3)', fontWeight: 'var(--font-weight-medium)' }}>
-                          {categoryMap.get(tx.categoryId) || '—'}
+                          <DataText>{categoryMap.get(tx.categoryId) || '—'}</DataText>
                         </td>
                         <td style={{ padding: 'var(--space-3)' }}>{tx.description || '—'}</td>
                         <td style={{ padding: 'var(--space-3)' }}>

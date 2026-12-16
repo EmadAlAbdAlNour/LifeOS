@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { Check, X } from 'lucide-react';
+import { DataText } from '@/components/ui/data-text';
 
 export default function TasksPage() {
   const { t, locale } = useTranslation();
@@ -396,7 +397,7 @@ export default function TasksPage() {
       {focusTask ? (
         <section className="home-hero" aria-label={t('home.nextUp')}>
           <span className="home-hero-label">{t('home.nextUp')}</span>
-          <span className="home-hero-title">{focusTask.title}</span>
+          <span className="home-hero-title"><DataText>{focusTask.title}</DataText></span>
           <span className="home-hero-meta">
             {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
             {focusTask.dueDate ? (
@@ -475,7 +476,7 @@ export default function TasksPage() {
                   </button>
 
                   <div className="screen-row-main">
-                    <span className="screen-row-title">{task.title}</span>
+                    <span className="screen-row-title"><DataText>{task.title}</DataText></span>
                     <span className="screen-row-meta" data-late={isOverdue ? 'true' : undefined}>
                       {projectName ? <span>{projectName}</span> : null}
                       {task.dueDate ? (
@@ -509,7 +510,7 @@ export default function TasksPage() {
                               aria-label={item.title}
                             />
                             <span style={{ textDecoration: item.isCompleted ? 'line-through' : 'none' }}>
-                              {item.title}
+                              <DataText>{item.title}</DataText>
                             </span>
                           </label>
                         ))}
@@ -687,7 +688,7 @@ export default function TasksPage() {
                       onChange={() => toggleChecklistItem(idx)}
                     />
                     <span style={{ textDecoration: item.isCompleted ? 'line-through' : 'none' }}>
-                      {item.title}
+                      <DataText>{item.title}</DataText>
                     </span>
                   </label>
                   <button

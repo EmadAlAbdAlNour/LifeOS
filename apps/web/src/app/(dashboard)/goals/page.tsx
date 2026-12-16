@@ -17,6 +17,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { DataText } from '@/components/ui/data-text';
 
 export default function GoalsPage() {
   const { t, locale } = useTranslation();
@@ -288,7 +289,7 @@ export default function GoalsPage() {
       {focusGoal ? (
         <section className="home-hero" aria-label={t('goals.focusLabel')}>
           <span className="home-hero-label">{t('goals.focusLabel')}</span>
-          <span className="home-hero-title">{keepWordHyphens(focusGoal.title)}</span>
+          <span className="home-hero-title"><DataText>{keepWordHyphens(focusGoal.title)}</DataText></span>
           <span className="home-hero-meta">
             <span>{enumLabel(t, focusGoal.status, GOAL_STATUS_KEYS)}</span>
             {focusGoal.velocityStatus ? (
@@ -354,7 +355,7 @@ export default function GoalsPage() {
             return (
               <li key={goal.id} className="screen-row">
                 <div className="screen-row-main">
-                  <span className="screen-row-title">{keepWordHyphens(goal.title)}</span>
+                  <span className="screen-row-title"><DataText>{keepWordHyphens(goal.title)}</DataText></span>
                   <span className="screen-row-meta">
                     <span>{enumLabel(t, goal.status, GOAL_STATUS_KEYS)}</span>
                     {goal.velocityStatus ? (
@@ -387,7 +388,7 @@ export default function GoalsPage() {
                           }}
                         >
                           {m.isCompleted ? <span aria-hidden="true">✓</span> : null}
-                          <bdi>{m.title}</bdi>
+                          <DataText>{m.title}</DataText>
                         </span>
                       ))}
                     </div>

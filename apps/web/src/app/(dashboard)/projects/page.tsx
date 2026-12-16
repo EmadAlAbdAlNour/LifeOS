@@ -17,6 +17,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
+import { DataText } from '@/components/ui/data-text';
 
 export default function ProjectsPage() {
   const { t, locale } = useTranslation();
@@ -268,7 +269,7 @@ export default function ProjectsPage() {
       {focusProject ? (
         <section className="home-hero" aria-label={t('projects.focusLabel')}>
           <span className="home-hero-label">{t('projects.focusLabel')}</span>
-          <span className="home-hero-title">{keepWordHyphens(focusProject.name)}</span>
+          <span className="home-hero-title"><DataText>{keepWordHyphens(focusProject.name)}</DataText></span>
           <span className="home-hero-meta">
             <span>{enumLabel(t, focusProject.status, PROJECT_STATUS_KEYS)}</span>
             <span className="receipt-numeric">
@@ -317,7 +318,7 @@ export default function ProjectsPage() {
                     onChange={() => handleToggleMilestone(focusProject.id, m)}
                     aria-label={m.title}
                   />
-                  <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>{m.title}</span>
+                  <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}><DataText>{m.title}</DataText></span>
                 </label>
               ))}
             </div>
@@ -363,7 +364,7 @@ export default function ProjectsPage() {
             return (
               <li key={project.id} className="screen-row">
                 <div className="screen-row-main">
-                  <span className="screen-row-title">{keepWordHyphens(project.name)}</span>
+                  <span className="screen-row-title"><DataText>{keepWordHyphens(project.name)}</DataText></span>
                   <span className="screen-row-meta">
                     <span>{enumLabel(t, project.status, PROJECT_STATUS_KEYS)}</span>
                     <span className="receipt-numeric">

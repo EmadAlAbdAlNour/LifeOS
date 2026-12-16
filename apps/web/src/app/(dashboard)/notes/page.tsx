@@ -15,6 +15,7 @@ import { Select } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
+import { DataText } from '@/components/ui/data-text';
 
 export default function NotesPage() {
   const { t, locale } = useTranslation();
@@ -365,7 +366,7 @@ export default function NotesPage() {
               onClick={() => setSelectedTag(tag)}
               style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
             >
-              <bdi>#{tag}</bdi>
+              <DataText>#{tag}</DataText>
             </Button>
           ))}
         </div>
@@ -374,7 +375,7 @@ export default function NotesPage() {
       {focusNote ? (
         <section className="home-hero" aria-label={t('notes.focusLabel')}>
           <span className="home-hero-label">{t('notes.focusLabel')}</span>
-          <span className="home-hero-title">{keepWordHyphens(focusNote.title)}</span>
+          <span className="home-hero-title"><DataText>{keepWordHyphens(focusNote.title)}</DataText></span>
           {excerptOf(focusNote) ? <p className="home-hero-body">{excerptOf(focusNote)}</p> : null}
           <span className="home-hero-meta">
             {focusNote.isPinned ? <span>{t('notes.isPinned')}</span> : null}
@@ -384,7 +385,7 @@ export default function NotesPage() {
                 {focusNote.tags.map((tag, index) => (
                   <React.Fragment key={tag}>
                     {index > 0 ? ' ' : null}
-                    <bdi>#{tag}</bdi>
+                    <DataText>#{tag}</DataText>
                   </React.Fragment>
                 ))}
               </span>
@@ -450,7 +451,7 @@ export default function NotesPage() {
                 data-stack="true"
               >
                 <div className="screen-row-main">
-                  <span className="screen-row-title">{keepWordHyphens(note.title)}</span>
+                  <span className="screen-row-title"><DataText>{keepWordHyphens(note.title)}</DataText></span>
                   <span className="screen-row-meta">
                     {note.isPinned ? <span>{t('notes.isPinned')}</span> : null}
                     <span className="receipt-numeric">{formatDate(note.updatedAt, locale)}</span>
@@ -459,7 +460,7 @@ export default function NotesPage() {
                         {note.tags.map((tag, index) => (
                           <React.Fragment key={tag}>
                             {index > 0 ? ' ' : null}
-                            <bdi>#{tag}</bdi>
+                            <DataText>#{tag}</DataText>
                           </React.Fragment>
                         ))}
                       </span>

@@ -817,5 +817,8 @@
       "many": "{count} بند اتقفل الأسبوع ده",
       "other": "{count} بند اتقفل الأسبوع ده"
     }
+  },
+  "progress": {
+    "complete": "{count}% مكتمل"
   }
 }

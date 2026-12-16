@@ -817,5 +817,8 @@
       "many": "{count} items finished this week",
       "other": "{count} items finished this week"
     }
+  },
+  "progress": {
+    "complete": "{count}% complete"
   }
 }
