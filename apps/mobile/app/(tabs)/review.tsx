@@ -253,8 +253,8 @@ export default function WeeklyReviewScreen() {
         </Text>
         <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
           {t('review.nextWeekRange', {
-            start: formatDate(review.weekEnd, locale),
-            end: formatDate(review.weekEnd, locale),
+            start: formatDate(review.nextWeekStart, locale),
+            end: formatDate(review.nextWeekEnd, locale),
           })}
         </Text>
       </View>

@@ -306,8 +306,8 @@ export default function WeeklyReviewPage() {
                 </h2>
                 <span className="review-section-count">
                   {t('review.nextWeekRange', {
-                    start: formatDate(addDays(review.weekEnd, 1), locale),
-                    end: formatDate(addDays(review.weekEnd, 7), locale),
+                    start: formatDate(review.nextWeekStart, locale),
+                    end: formatDate(review.nextWeekEnd, locale),
                   })}
                 </span>
               </div>
@@ -361,9 +361,3 @@ export default function WeeklyReviewPage() {
   );
 }
 
-function addDays(dateStr: string, days: number): string {
-  const [year, month, day] = dateStr.split('-').map(Number);
-  const shifted = new Date(Date.UTC(year, month - 1, day));
-  shifted.setUTCDate(shifted.getUTCDate() + days);
-  return shifted.toISOString().slice(0, 10);
-}
