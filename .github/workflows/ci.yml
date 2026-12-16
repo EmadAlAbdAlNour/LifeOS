@@ -171,15 +171,14 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
-      # The minimal entry proved the shell starts and renders React, so the
-      # fault is inside our own bundle and the crash guard never painted -
-      # which points at a throw while the bundle is being evaluated, before
-      # _layout.tsx's module body installs the guard. This build points the
-      # entry at probe-entry.js, which installs the handler first and then
-      # requires expo-router's entry inside a try; on a throw it registers the
-      # plain error screen under the name the shell asks for. package.json is
-      # restored before the real build, and this runs first so the release
-      # build below overwrites the output directory.
+      # The try/catch probe painted nothing, so the process dies before any of
+      # our JavaScript runs - a native abort, not a throw. This build points the
+      # entry at breadcrumb-entry.js, which imports only react, react-native and
+      # AsyncStorage, paints, then loads the native modules one at a time,
+      # writing the module name to storage before each load. A module that kills
+      # the process leaves its name behind and the next launch prints it.
+      # package.json is restored before the real build, and this runs first so
+      # the release build below overwrites the output directory.
       # firebase-common arrives with expo-notifications, so Android instantiates
       # FirebaseInitProvider in Application.onCreate, before any activity and
       # before React, with no google-services.json anywhere in this repo. It is
@@ -190,23 +189,23 @@ jobs:
           node scripts/remove-firebase-init-provider.mjs apps/mobile/android/app/src/main/AndroidManifest.xml
           grep -n "FirebaseInitProvider" apps/mobile/android/app/src/main/AndroidManifest.xml
 
-      - name: Build Probe-Entry APK
+      - name: Build Breadcrumb-Entry APK
         continue-on-error: true
         working-directory: apps/mobile
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
         run: |
           cp package.json /tmp/package.json.orig
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='probe-entry.js';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='breadcrumb-entry.js';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace \
             -PreactNativeArchitectures=x86_64,arm64-v8a \
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
-          PROBE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          cp "$PROBE" /tmp/diag-unsigned.apk
+          DIAG=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$DIAG" /tmp/diag-unsigned.apk
           cp /tmp/package.json.orig ../package.json
-          echo "probe-entry APK captured: $(ls -la /tmp/diag-unsigned.apk)"
+          echo "breadcrumb-entry APK captured: $(ls -la /tmp/diag-unsigned.apk)"
 
       - name: Build Standalone Android Release APK
         working-directory: apps/mobile/android
@@ -283,7 +282,7 @@ jobs:
             echo "is_release_signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Align and sign Probe-Entry APK
+      - name: Align and sign Breadcrumb-Entry APK
         continue-on-error: true
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -372,11 +371,11 @@ jobs:
       # variable BUILD_DEBUG_APK=true when a release APK needs a control build
       # to bisect release-only failures. It doubles the job's runtime, so it
       # does not run on ordinary pushes.
-      - name: Upload Probe-Entry APK
+      - name: Upload Breadcrumb-Entry APK
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: lifeos-app-probe
+          name: lifeos-app-breadcrumb
           path: apps/mobile/android/app/build/outputs/apk/diag/*.apk
           retention-days: 14
           if-no-files-found: warn
@@ -494,24 +493,24 @@ jobs:
             exit 1
           fi
 
-      - name: Download probe APK
+      - name: Download breadcrumb APK
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: lifeos-app-probe
-          path: download-probe
+          name: lifeos-app-breadcrumb
+          path: download-breadcrumb
 
-      - name: Publish Probe APK to Vercel Blob
+      - name: Publish Breadcrumb APK to Vercel Blob
         continue-on-error: true
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
         run: |
-          PROBE_APK=$(find download-probe -name "*.apk" 2>/dev/null | head -n 1)
-          if [ -z "$PROBE_APK" ]; then
+          DIAG_APK=$(find download-breadcrumb -name "*.apk" 2>/dev/null | head -n 1)
+          if [ -z "$DIAG_APK" ]; then
             echo "::warning::No diagnostic APK in this run"
             exit 0
           fi
-          node scripts/publish-debug-apk.mjs --apk-path "$PROBE_APK" --label "probe-b${{ github.run_number }}-${{ github.sha }}"
+          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "breadcrumb-b${{ github.run_number }}-${{ github.sha }}"
 
       - name: Download debug APK
         continue-on-error: true
