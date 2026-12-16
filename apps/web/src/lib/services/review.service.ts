@@ -171,6 +171,8 @@ export class WeeklyReviewService {
       projects: projectsMovement,
       slipped,
       nextWeek,
+      nextWeekStart: nextWindow.start,
+      nextWeekEnd: nextWindow.end,
     };
   }
 }

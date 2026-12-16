@@ -87,4 +87,10 @@ export interface WeeklyReviewDto {
   readonly slipped: readonly SlippedItemDto[];
   /** Up to three items proposed for next week. */
   readonly nextWeek: readonly NextWeekItemDto[];
+  /** The first day of next week (YYYY-MM-DD). The range above the list prints
+      this and nextWeekEnd: printing weekEnd at both ends read as one date
+      repeated, because weekEnd is this week's last day. */
+  readonly nextWeekStart: ISODateString;
+  /** The last day of next week (YYYY-MM-DD). */
+  readonly nextWeekEnd: ISODateString;
 }
