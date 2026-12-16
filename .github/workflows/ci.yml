@@ -297,7 +297,12 @@ jobs:
       # why. A debug build of the same commit is the control: if it runs, the
       # fault is in the release configuration (Hermes, R8, splash), and if it
       # dies the same way the fault is in native init.
+      # Off by default: a diagnostic artifact, turned on with the repository
+      # variable BUILD_DEBUG_APK=true when a release APK needs a control build
+      # to bisect release-only failures. It doubles the job's runtime, so it
+      # does not run on ordinary pushes.
       - name: Build Debug APK
+        if: vars.BUILD_DEBUG_APK == 'true'
         continue-on-error: true
         working-directory: apps/mobile/android
         env:
@@ -310,6 +315,7 @@ jobs:
       # 16 KB alignment. Otherwise an unaligned debug build would fail for the
       # same reason as the release build and tell us nothing.
       - name: Align and re-sign Debug APK
+        if: vars.BUILD_DEBUG_APK == 'true'
         continue-on-error: true
         run: |
           APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
@@ -346,6 +352,7 @@ jobs:
           cp "$SIGNED" "$APK_PATH"
 
       - name: Upload Debug APK
+        if: vars.BUILD_DEBUG_APK == 'true'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
