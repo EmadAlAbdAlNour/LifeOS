@@ -40,9 +40,12 @@ describe('DataText', () => {
   });
 
   it('passes a class name through so a site can keep its own styling', () => {
-    expect(
-      render(createElement(DataText, { className: 'screen-row-title', children: 'عنوان' }))
-    ).toBe('<bdi class="screen-row-title">عنوان</bdi>');
+    // children as a prop, not a third argument: DataText's props type requires
+    // it, and createElement's props overload is the one that type-checks.
+    // eslint-disable-next-line react/no-children-prop
+    const markup = render(createElement(DataText, { className: 'screen-row-title', children: 'عنوان' }));
+
+    expect(markup).toBe('<bdi class="screen-row-title">عنوان</bdi>');
   });
 });
 
