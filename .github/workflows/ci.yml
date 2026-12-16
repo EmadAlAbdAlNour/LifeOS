@@ -202,14 +202,15 @@ jobs:
             KEYSTORE_FILE=$(mktemp /tmp/release-keystore.XXXXXX)
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
 
-            # -p aligns uncompressed data, -P 16 aligns the native libraries to
-            # 16 KB pages. Without -P the default is 4 KB, and a 16 KB-page
+            # -P 16 aligns the native libraries to 16 KB pages; -p is not
+            # passed with it because zipalign refuses the combination. Without
+            # -P the default is 4 KB, and a 16 KB-page
             # device refuses to dlopen a library that is not 16 KB aligned - it
             # dies at launch with no JS and no screen. zipalign must run before
             # apksigner, because signing rewrites the zip and re-aligning after
             # signing invalidates the signature.
             ALIGNED_APK="/tmp/aligned-release.apk"
-            "$ZIPALIGN" -v -p -P 16 4 "$APK_PATH" "$ALIGNED_APK" || "$ZIPALIGN" -v -p 4 "$APK_PATH" "$ALIGNED_APK" || cp "$APK_PATH" "$ALIGNED_APK"
+            "$ZIPALIGN" -f -v -P 16 4 "$APK_PATH" "$ALIGNED_APK" || "$ZIPALIGN" -f -v -p 4 "$APK_PATH" "$ALIGNED_APK" || cp "$APK_PATH" "$ALIGNED_APK"
 
             SIGNED_APK="/tmp/signed-release.apk"
             "$APKSIGNER" sign \
@@ -221,7 +222,7 @@ jobs:
               "$ALIGNED_APK"
 
             echo "=== Verifying 16 KB page alignment ==="
-            if ! "$ZIPALIGN" -c -v -p -P 16 4 "$SIGNED_APK" > /tmp/align-check.txt; then
+            if ! "$ZIPALIGN" -c -v -P 16 4 "$SIGNED_APK" > /tmp/align-check.txt; then
               echo "::error::APK is not 16 KB page aligned"
               cat /tmp/align-check.txt
               exit 1
@@ -319,7 +320,7 @@ jobs:
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
           ALIGNED="/tmp/aligned-debug.apk"
           SIGNED="/tmp/signed-debug.apk"
-          "$ZIPALIGN" -f -p -P 16 4 "$APK_PATH" "$ALIGNED"
+          "$ZIPALIGN" -f -P 16 4 "$APK_PATH" "$ALIGNED"
           "$APKSIGNER" sign \
             --ks "$HOME/.android/debug.keystore" \
             --ks-pass pass:android \
@@ -327,7 +328,7 @@ jobs:
             --key-pass pass:android \
             --out "$SIGNED" \
             "$ALIGNED"
-          if ! "$ZIPALIGN" -c -v -p -P 16 4 "$SIGNED" > /tmp/align-check-debug.txt; then
+          if ! "$ZIPALIGN" -c -v -P 16 4 "$SIGNED" > /tmp/align-check-debug.txt; then
             echo "::error::Debug APK is not 16 KB page aligned"
             cat /tmp/align-check-debug.txt
             exit 1
