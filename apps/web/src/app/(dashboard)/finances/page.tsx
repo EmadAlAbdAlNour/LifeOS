@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { formatNumber } from '@/lib/i18n/format-duration';
+import { formatDate } from '@/lib/i18n/format-date';
 import { apiClient } from '@/lib/api';
 import type {
   SupportedCurrency,
@@ -13,7 +15,6 @@ import type {
   TransactionType,
 } from '@lifeos/contracts';
 import { formatCurrencyLabel, formatMoneyDisplay } from '@lifeos/contracts';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -376,227 +377,199 @@ export default function FinancesPage() {
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Strict Currency Selector Pill Bar (FR-FIN-003, AGENTS.md §5) */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 'var(--space-4)',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--font-size-2xl)',
-              fontWeight: 'var(--font-weight-bold)',
-              letterSpacing: '-0.02em',
-              color: 'var(--color-text-primary)',
-            }}
-          >
-            {t('finances.title')}
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-              marginTop: 'var(--space-1)',
-            }}
-          >
-            {t('finances.subtitle')}
-          </p>
-        </div>
+      {/* The currency is a hard partition (FR-FIN-003/011), so it is a filter
+          above the page, not part of the title: it scopes everything below it. */}
+      <div className="screen-head">
+        <h1 className="screen-title">{t('finances.title')}</h1>
+        <button type="button" className="screen-head-action" onClick={openCreateTxModal}>
+          + {t('finances.addTransaction')}
+        </button>
+      </div>
 
-        {/* Currency Switcher */}
-        {/* The currency switch is a ruled band on the paper, like the filter rows. */}
-        <div style={{ display: 'flex', gap: 'var(--space-2)', backgroundColor: 'transparent', padding: 'var(--space-1) 0', borderBottom: '1px dashed var(--color-receipt-rule-dashed)' }}>
-          {(['USD', 'EGP', 'SYP'] as const).map((curr) => {
-            const isActive = selectedCurrency === curr;
-            return (
-              <Button
-                key={curr}
-                variant={isActive ? 'primary' : 'ghost'}
-                size="sm"
-                onClick={() => setSelectedCurrency(curr)}
-                aria-pressed={isActive}
-                style={{ fontWeight: isActive ? 'var(--font-weight-bold)' : 'var(--font-weight-medium)' }}
-              >
-                {formatCurrencyLabel(curr, locale)}
-              </Button>
-            );
-          })}
+      <div className="screen-filters">
+        {(['USD', 'EGP', 'SYP'] as const).map((curr) => {
+          const isActive = selectedCurrency === curr;
+          return (
+            <button
+              key={curr}
+              type="button"
+              className="screen-head-action"
+              aria-pressed={isActive}
+              onClick={() => setSelectedCurrency(curr)}
+              style={{
+                flex: '0 0 auto',
+                ...(isActive
+                  ? { borderColor: 'var(--color-receipt-accent)', color: 'var(--color-receipt-accent)' }
+                  : {}),
+              }}
+            >
+              {formatCurrencyLabel(curr, locale)}
+            </button>
+          );
+        })}
+        <div style={{ flex: '0 0 auto' }}>
+          <Input
+            id="finances-month-picker"
+            aria-label={t('finances.selectMonth') || 'Select Month'}
+            type="month"
+            value={currentMonth}
+            onChange={(e) => setCurrentMonth(e.target.value)}
+          />
         </div>
       </div>
 
-      {/* Monthly Cash Flow Card (Strictly per currency) */}
-      <Card>
-        <CardHeader>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-            <CardTitle>{t('finances.cashFlow')} — {selectedCurrency}</CardTitle>
-            <Input
-              id="finances-month-picker"
-              aria-label={t('finances.selectMonth') || 'Select Month'}
-              type="month"
-              value={currentMonth}
-              onChange={(e) => setCurrentMonth(e.target.value)}
-              style={{ width: '160px' }}
-            />
+      {/* The month's one number: what came in, what went out, what is left. */}
+      {cashFlow ? (
+        <section className="home-hero" aria-label={t('finances.netCashFlow')}>
+          <span className="home-hero-label">
+            {t('finances.netCashFlow')} — {formatCurrencyLabel(selectedCurrency, locale)}
+          </span>
+          <span className="home-hero-title receipt-numeric">
+            {formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}
+          </span>
+          <span className="home-hero-meta">
+            <span>
+              {t('finances.totalIncome')}{' '}
+              <bdi className="receipt-numeric">
+                {formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}
+              </bdi>
+            </span>
+            <span>
+              {t('finances.totalExpenses')}{' '}
+              <bdi className="receipt-numeric">
+                {formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}
+              </bdi>
+            </span>
+          </span>
+          <div className="home-hero-actions" data-stack="true">
+            <button type="button" className="home-hero-primary" onClick={openCreateTxModal}>
+              {t('finances.addTransaction')}
+            </button>
           </div>
-        </CardHeader>
-        <CardContent>
-          {cashFlow ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-4)' }}>
-              <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-1)' }}>
-                  {t('finances.totalIncome')}
-                </div>
-                <div style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-status-success)' }}>
-                  {formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}
-                </div>
-              </div>
+        </section>
+      ) : (
+        <Skeleton height="80px" />
+      )}
 
-              <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-1)' }}>
-                  {t('finances.totalExpenses')}
-                </div>
-                <div style={{ fontSize: 'var(--font-size-xl)', fontWeight: 'var(--font-weight-bold)', color: 'var(--color-status-danger)' }}>
-                  {formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}
-                </div>
-              </div>
+      {/* Budgets: a ceiling, what is spent against it, and the alert when the
+          ceiling is near. Rows, because they are read against each other. */}
+      <div className="screen-section">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <h2 className="screen-section-title">{t('finances.budgets')}</h2>
+          <button type="button" className="screen-head-action" onClick={() => setIsBudgetModalOpen(true)}>
+            + {t('finances.setBudget')}
+          </button>
+        </div>
+        {budgets.length === 0 ? (
+          <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
+        ) : (
+          <ul className="screen-rows">
+            {budgets.map((b) => {
+              const spent = transactions
+                .filter((tx) => tx.categoryId === b.categoryId && tx.type === 'EXPENSE' && tx.date.startsWith(currentMonth))
+                .reduce((sum, tx) => sum + Number(tx.amount), 0);
+              const limit = Number(b.amount);
+              const percentage = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+              const isCritical = percentage >= 100;
+              const isWarning = percentage >= 80 && !isCritical;
 
-              <div style={{ backgroundColor: 'var(--color-bg-elevated)', padding: 'var(--space-4)', borderRadius: 'var(--radius-md)' }}>
-                <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-1)' }}>
-                  {t('finances.netCashFlow')}
-                </div>
-                <div
-                  style={{
-                    fontSize: 'var(--font-size-xl)',
-                    fontWeight: 'var(--font-weight-bold)',
-                    color: Number(cashFlow.netCashFlow) >= 0 ? 'var(--color-status-success)' : 'var(--color-status-danger)',
-                  }}
-                >
-                  {formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <Skeleton height="80px" />
-          )}
-        </CardContent>
-      </Card>
+              return (
+                <li key={b.id} className="screen-row">
+                  <div className="screen-row-main">
+                    <span className="screen-row-title">
+                      {categoryMap.get(b.categoryId) || t('finances.category')}
+                    </span>
+                    <span className="screen-row-meta">
+                      <span>
+                        <bdi className="receipt-numeric">
+                          {formatMoneyDisplay({ amount: String(spent), currency: selectedCurrency }, locale)}
+                        </bdi>{' '}
+                        /{' '}
+                        <bdi className="receipt-numeric">
+                          {formatMoneyDisplay({ amount: b.amount, currency: selectedCurrency }, locale)}
+                        </bdi>
+                      </span>
+                      <bdi className="receipt-numeric">{formatNumber(percentage, locale)}%</bdi>
+                      {isCritical ? (
+                        <span style={{ color: 'var(--color-status-danger)' }}>{t('finances.criticalAlert')}</span>
+                      ) : null}
+                      {isWarning ? (
+                        <span style={{ color: 'var(--color-status-warning)' }}>{t('finances.warningAlert')}</span>
+                      ) : null}
+                    </span>
+                    <ProgressBar
+                      value={percentage}
+                      variant={isCritical ? 'danger' : isWarning ? 'warning' : 'primary'}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
 
-      {/* Grid: Category Budgets (with 80%/100% alerts) & Savings Targets */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-6)' }}>
-        {/* Category Budgets */}
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CardTitle>{t('finances.budgets')}</CardTitle>
-              <Button variant="ghost" size="sm" onClick={() => setIsBudgetModalOpen(true)}>
-                + {t('finances.setBudget')}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {budgets.length === 0 ? (
-              <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {budgets.map((b) => {
-                  const spent = transactions
-                    .filter((tx) => tx.categoryId === b.categoryId && tx.type === 'EXPENSE' && tx.date.startsWith(currentMonth))
-                    .reduce((sum, tx) => sum + Number(tx.amount), 0);
-                  const limit = Number(b.amount);
-                  const percentage = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-                  const isCritical = percentage >= 100;
-                  const isWarning = percentage >= 80 && !isCritical;
+      {/* Savings: the same shape, counting up instead of down. */}
+      <div className="screen-section">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <h2 className="screen-section-title">{t('finances.savingsTargets')}</h2>
+          <button type="button" className="screen-head-action" onClick={() => setIsSavingsModalOpen(true)}>
+            + {t('finances.addSavingsTarget')}
+          </button>
+        </div>
+        {savingsTargets.length === 0 ? (
+          <EmptyState title={t('finances.noSavings')} description={t('finances.noSavingsDesc')} />
+        ) : (
+          <ul className="screen-rows">
+            {savingsTargets.map((target) => {
+              const current = Number(target.currentAmount || 0);
+              const targetAmt = Number(target.targetAmount);
+              const percentage = targetAmt > 0 ? Math.min(100, Math.round((current / targetAmt) * 100)) : 0;
 
-                  return (
-                    <div key={b.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--font-size-sm)' }}>
-                        <span style={{ fontWeight: 'var(--font-weight-medium)' }}>
-                          {categoryMap.get(b.categoryId) || 'Category'}
-                        </span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                          {isCritical && <Badge variant="danger" size="sm">100% {t('finances.criticalAlert')}</Badge>}
-                          {isWarning && <Badge variant="warning" size="sm">80% {t('finances.warningAlert')}</Badge>}
-                          <span>
-                            {formatMoneyDisplay({ amount: String(spent), currency: selectedCurrency }, locale)} /{' '}
-                            {formatMoneyDisplay({ amount: b.amount, currency: selectedCurrency }, locale)}
-                          </span>
-                        </div>
-                      </div>
-                      <ProgressBar
-                        value={percentage}
-                        variant={isCritical ? 'danger' : isWarning ? 'warning' : 'primary'}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Savings Targets */}
-        <Card>
-          <CardHeader>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <CardTitle>{t('finances.savingsTargets')}</CardTitle>
-              <Button variant="ghost" size="sm" onClick={() => setIsSavingsModalOpen(true)}>
-                + {t('finances.addSavingsTarget')}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {savingsTargets.length === 0 ? (
-              <EmptyState title={t('finances.noSavings')} description={t('finances.noSavingsDesc')} />
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-                {savingsTargets.map((target) => {
-                  const current = Number(target.currentAmount || 0);
-                  const targetAmt = Number(target.targetAmount);
-                  const percentage = targetAmt > 0 ? Math.min(100, Math.round((current / targetAmt) * 100)) : 0;
-
-                  return (
-                    <div key={target.id} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--font-size-sm)' }}>
-                        <span style={{ fontWeight: 'var(--font-weight-medium)' }}>{target.title}</span>
-                        <span>
-                          {formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)} /{' '}
+              return (
+                <li key={target.id} className="screen-row">
+                  <div className="screen-row-main">
+                    <span className="screen-row-title">{target.title}</span>
+                    <span className="screen-row-meta">
+                      <span>
+                        <bdi className="receipt-numeric">
+                          {formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)}
+                        </bdi>{' '}
+                        /{' '}
+                        <bdi className="receipt-numeric">
                           {formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}
-                        </span>
-                      </div>
-                      <ProgressBar value={percentage} variant={percentage === 100 ? 'success' : 'primary'} />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                        </bdi>
+                      </span>
+                      <bdi className="receipt-numeric">{formatNumber(percentage, locale)}%</bdi>
+                    </span>
+                    <ProgressBar value={percentage} variant={percentage === 100 ? 'success' : 'primary'} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
-      {/* Transaction Ledger */}
-      <Card>
-        <CardHeader>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-            <CardTitle>{t('finances.transactions')} ({selectedCurrency})</CardTitle>
-            <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-              <Button variant="outline" size="sm" onClick={handleExportCsv}>
-                ⬇ CSV {t('finances.export')}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => { setIsImportModalOpen(true); setCsvContent(''); setImportSummary(null); }}>
-                ⬆ CSV {t('finances.import')}
-              </Button>
-              <Button variant="primary" size="sm" onClick={openCreateTxModal}>
-                + {t('finances.addTransaction')}
-              </Button>
-            </div>
+      {/* Ledger: the month's lines, in the currency above. The table is the
+          right shape for money in columns, so it keeps its columns and loses
+          the card around them. */}
+      <div className="screen-section">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+          <h2 className="screen-section-title">{t('finances.transactions')}</h2>
+          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+            <button type="button" className="screen-head-action" onClick={handleExportCsv}>
+              CSV {t('finances.export')}
+            </button>
+            <button
+              type="button"
+              className="screen-head-action"
+              onClick={() => { setIsImportModalOpen(true); setCsvContent(''); setImportSummary(null); }}
+            >
+              CSV {t('finances.import')}
+            </button>
           </div>
-        </CardHeader>
-        <CardContent>
+        </div>
           {isLoading ? (
             <Skeleton height="140px" />
           ) : transactions.length === 0 ? (
@@ -628,7 +601,7 @@ export default function FinancesPage() {
                     const isExpense = tx.type === 'EXPENSE';
                     return (
                       <tr key={tx.id} style={{ borderBottom: '1px solid var(--color-border-subtle)', fontSize: 'var(--font-size-sm)' }}>
-                        <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>{tx.date}</td>
+                        <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>{formatDate(tx.date, locale)}</td>
                         <td style={{ padding: 'var(--space-3)', fontWeight: 'var(--font-weight-medium)' }}>
                           {categoryMap.get(tx.categoryId) || '—'}
                         </td>
@@ -698,7 +671,7 @@ export default function FinancesPage() {
                         </span>
                       </div>
                       <div className="fin-stack-meta">
-                        <span>{tx.date}</span>
+                        <span>{formatDate(tx.date, locale)}</span>
                         <Badge variant={isExpense ? 'danger' : 'success'} size="sm">
                           {isExpense ? t('finances.expense') : t('finances.income')}
                         </Badge>
@@ -726,8 +699,7 @@ export default function FinancesPage() {
               </div>
             </>
           )}
-        </CardContent>
-      </Card>
+      </div>
 
       {/* Transaction Create / Edit Dialog */}
       <Dialog

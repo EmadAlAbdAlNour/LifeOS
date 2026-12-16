@@ -128,7 +128,11 @@ export default function WeeklyReviewPage() {
               })}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center' }}>
+          {/* The week is the context for everything under it, so it sits on its
+              own line across the content instead of in the opposite corner from
+              its own heading. It is a read-out of the week, not a picker: the
+              API serves the current week only. */}
+          <div className="review-week-row">
             <ol className="review-week-strip" aria-label={t('review.title')}>
               {review.days.map((day) => (
                 <li

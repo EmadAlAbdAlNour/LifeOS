@@ -24,7 +24,8 @@ import {
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { Card } from '../../src/components/ui/Card';
+import { FocusCard } from '../../src/components/ui/FocusCard';
+import { formatNumber } from '../../src/lib/receipt-format';
 import { Badge } from '../../src/components/ui/Badge';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
@@ -241,67 +242,14 @@ export default function FinancesScreen() {
           style={{ marginBottom: spacing[3] }}
         />
 
-        {/* Monthly Cash Flow Card (FR-FIN-008) */}
-        <Card style={{ marginBottom: spacing[3] }}>
-          <Text
-            style={[
-              styles.sectionTitle,
-              { color: colors.text.primary, textAlign, marginBottom: spacing[3] },
-            ]}
-          >
-            {t('finances.cashFlow')} ({activeCurrency})
-          </Text>
-          <View style={[styles.cashFlowGrid, { flexDirection: rowDirection }]}>
-            <View style={styles.cashFlowCol}>
-              <Text style={[styles.statLabel, { color: colors.text.secondary, textAlign }]}>
-                {t('finances.totalIncome')}
-              </Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  { color: colors.feedback.success, textAlign, marginTop: 2 },
-                ]}
-              >
-                +{formatMoney(cashFlow?.totalIncome || '0.00')}
-              </Text>
-            </View>
-
-            <View style={styles.cashFlowCol}>
-              <Text style={[styles.statLabel, { color: colors.text.secondary, textAlign }]}>
-                {t('finances.totalExpenses')}
-              </Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  { color: colors.feedback.error, textAlign, marginTop: 2 },
-                ]}
-              >
-                -{formatMoney(cashFlow?.totalExpenses || '0.00')}
-              </Text>
-            </View>
-
-            <View style={styles.cashFlowCol}>
-              <Text style={[styles.statLabel, { color: colors.text.secondary, textAlign }]}>
-                {t('finances.netCashFlow')}
-              </Text>
-              <Text
-                style={[
-                  styles.statValue,
-                  {
-                    color:
-                      parseFloat(cashFlow?.netCashFlow || '0') >= 0
-                        ? colors.action.primary
-                        : colors.feedback.error,
-                    textAlign,
-                    marginTop: 2,
-                  },
-                ]}
-              >
-                {formatMoney(cashFlow?.netCashFlow || '0.00')}
-              </Text>
-            </View>
-          </View>
-        </Card>
+        {/* The month's one number: what came in, what went out, what is left. */}
+        <FocusCard
+          label={`${t('finances.netCashFlow')} · ${activeCurrency}`}
+          title={formatMoney(cashFlow?.netCashFlow || '0.00')}
+          meta={`${t('finances.totalIncome')} +${formatMoney(cashFlow?.totalIncome || '0.00')} · ${t('finances.totalExpenses')} -${formatMoney(cashFlow?.totalExpenses || '0.00')}`}
+          actionLabel={t('finances.newTransaction')}
+          onAction={openTransactionModal}
+        />
 
         {/* Monthly Category Budgets with 80% / 100% Alerts (FR-FIN-005, FR-FIN-006) */}
         <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[2] }]}>
@@ -325,7 +273,7 @@ export default function FinancesScreen() {
             const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
 
             return (
-              <Card key={b.id} style={{ marginBottom: spacing[2] }}>
+              <View key={b.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
                 <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
                   <Text
                     style={[
@@ -365,7 +313,7 @@ export default function FinancesScreen() {
                     </Text>
                   </View>
                 ) : null}
-              </Card>
+              </View>
             );
           })
         )}
@@ -390,7 +338,7 @@ export default function FinancesScreen() {
             const pct = Math.min(100, Math.round((saved / target) * 100));
 
             return (
-              <Card key={st.id} style={{ marginBottom: spacing[2] }}>
+              <View key={st.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
                 <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
                   <Text
                     style={[
@@ -401,11 +349,11 @@ export default function FinancesScreen() {
                     {st.title}
                   </Text>
                   <Text style={[styles.statLabel, { color: colors.text.secondary }]}>
-                    {formatMoney(st.currentAmount)} / {formatMoney(st.targetAmount)} ({pct}%)
+                    {formatMoney(st.currentAmount)} / {formatMoney(st.targetAmount)} ({formatNumber(pct, locale)}%)
                   </Text>
                 </View>
                 <ProgressBar progress={pct} color={colors.feedback.success} style={{ marginTop: spacing[2] }} />
-              </Card>
+              </View>
             );
           })
         )}
@@ -429,7 +377,7 @@ export default function FinancesScreen() {
           transactions.map((tx) => {
             const isInc = tx.type === 'INCOME';
             return (
-              <Card key={tx.id} style={{ marginBottom: spacing[2] }}>
+              <View key={tx.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
                 <View style={[styles.txRow, { flexDirection: rowDirection }]}>
                   <View style={{ flex: 1 }}>
                     <Text
@@ -465,7 +413,7 @@ export default function FinancesScreen() {
                     {isInc ? '+' : '-'}{formatMoney(tx.amount)}
                   </Text>
                 </View>
-              </Card>
+              </View>
             );
           })
         )}
