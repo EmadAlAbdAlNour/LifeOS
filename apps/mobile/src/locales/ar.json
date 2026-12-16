@@ -35,7 +35,8 @@
     "completed": "مكتمل",
     "pending": "معلق",
     "overdue": "متأخر",
-    "add": "إضافة"
+    "add": "إضافة",
+    "datePlaceholder": "مثال: 2026-12-15"
   },
   "nav": {
     "home": "الرئيسية",

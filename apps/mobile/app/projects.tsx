@@ -418,7 +418,7 @@ export default function ProjectsScreen() {
           label={t('projects.targetDate')}
           value={newTargetDate}
           onChangeText={setNewTargetDate}
-          placeholder="YYYY-MM-DD"
+          placeholder={t('common.datePlaceholder')}
           containerStyle={{ marginBottom: spacing[3] }}
         />
         <SegmentedControl

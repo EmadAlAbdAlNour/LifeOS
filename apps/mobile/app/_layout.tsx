@@ -27,6 +27,14 @@ function NavigationStack() {
         <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
         <Stack.Screen name="projects" options={{ headerShown: false }} />
         <Stack.Screen name="goals" options={{ headerShown: false }} />
+        {/* The four tab screens hidden from the tab bar still need a stack
+            entry: without one they exist only inside the tabs navigator, so a
+            web build of the app cannot open them at all and every link lands
+            back on home. */}
+        <Stack.Screen name="(tabs)/habits" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)/finances" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)/notes" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)/settings" options={{ headerShown: false }} />
       </Stack>
     </>
   );

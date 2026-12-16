@@ -55,10 +55,17 @@ export default function TabsLayout() {
         tabBarLabelStyle: {
           // Four labels of five characters fit at 320px in 12px type, so the
           // bar gets the more legible size instead of truncating anything.
+          // The line height is explicit: left to itself the label line box came
+          // out at 9px for 12px type and the item clipped the glyphs, which
+          // Arabic loses first because its letters need the height.
           fontSize: 12,
+          lineHeight: 16,
+          height: 16,
+          flexShrink: 0,
           fontWeight: '600',
           marginTop: 2,
         },
+        tabBarItemStyle: { paddingBottom: 4 },
       }}
     >
       <Tabs.Screen

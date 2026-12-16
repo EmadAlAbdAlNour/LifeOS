@@ -486,7 +486,7 @@ export default function TasksScreen() {
 
         <Input
           label={t('tasks.dueDateLabel')}
-          placeholder="YYYY-MM-DD"
+          placeholder={t('common.datePlaceholder')}
           value={newDueDate}
           onChangeText={setNewDueDate}
         />

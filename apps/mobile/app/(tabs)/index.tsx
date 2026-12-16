@@ -25,6 +25,7 @@ import { Icon } from '../../src/components/ui/Icon';
 import { Modal } from '../../src/components/ui/Modal';
 import { Button } from '../../src/components/ui/Button';
 import {
+  formatDate,
   formatCountdown,
   formatLineDuration,
   formatStampHint,
@@ -37,7 +38,7 @@ const HIT_TARGET = 44;
 export default function HomeReceiptScreen() {
   const router = useRouter();
   const { colors, spacing, radii, typography } = useTheme();
-  const { t, rowDirection, textAlign } = useTranslation();
+  const { t, rowDirection, textAlign, locale } = useTranslation();
 
   const [receipt, setReceipt] = useState<DayReceiptDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -167,7 +168,7 @@ export default function HomeReceiptScreen() {
       >
         <View style={[styles.topline, { flexDirection: rowDirection }]}>
           <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-            {receipt?.date ?? ''}
+            {receipt ? formatDate(receipt.date, locale) : ''}
           </Text>
           <Text style={{ color: colors.receipt.accent, fontWeight: '700' }}>LifeOS</Text>
         </View>
@@ -186,7 +187,7 @@ export default function HomeReceiptScreen() {
                 fontSize: typography.sm.fontSize,
               }}
             >
-              {t('receipt.dayClosed', { date: receipt.date })}
+              {t('receipt.dayClosed', { date: formatDate(receipt.date, locale) })}
             </Text>
 
             <View
@@ -244,7 +245,7 @@ export default function HomeReceiptScreen() {
             >
               <View>
                 <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize }}>
-                  {t('receipt.nextDay', { date: receipt.nextDay.date })}
+                  {t('receipt.nextDay', { date: formatDate(receipt.nextDay.date, locale) })}
                 </Text>
                 <Text style={{ color: colors.receipt.groundText, fontSize: typography.xl.fontSize, fontWeight: '700' }}>
                   {receipt.nextDay.firstDueTime ?? '—'}
@@ -321,7 +322,7 @@ export default function HomeReceiptScreen() {
                   {t('receipt.title')}
                 </Text>
                 <Text style={{ color: colors.receipt.inkMuted, fontSize: typography.sm.fontSize }}>
-                  {receipt.date}
+                  {formatDate(receipt.date, locale)}
                 </Text>
               </View>
               <View style={styles.rule} />

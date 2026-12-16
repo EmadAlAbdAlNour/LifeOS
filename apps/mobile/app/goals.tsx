@@ -407,7 +407,7 @@ export default function GoalsScreen() {
           label={t('goals.targetDate')}
           value={newTargetDate}
           onChangeText={setNewTargetDate}
-          placeholder="YYYY-MM-DD"
+          placeholder={t('common.datePlaceholder')}
           containerStyle={{ marginBottom: spacing[4] }}
         />
         <Button variant="primary" size="lg" onPress={handleCreateGoal}>

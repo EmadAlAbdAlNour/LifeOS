@@ -1,7 +1,7 @@
 // Life OS Mobile — Finances Screen
 // Standards: FR-FIN-001..012, Strict Currency Isolation, Exact Decimal Precision
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback , useRef} from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import { apiClient } from '../../src/services/api';
 import { FocusCard } from '../../src/components/ui/FocusCard';
 import { formatNumber } from '../../src/lib/receipt-format';
 import { Badge } from '../../src/components/ui/Badge';
+import { useAuth } from '../../src/context/auth-context';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
@@ -45,7 +46,22 @@ export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
   const { t, textAlign, rowDirection, locale } = useTranslation();
 
-  const [activeCurrency, setActiveCurrency] = useState<SupportedCurrency>('USD');
+  // The wallet opens on the currency he chose in Settings, not on a local
+  // default: showing his money in dollars because this screen never asked the
+  // preference is a correctness bug, not a layout one.
+  const { user } = useAuth();
+  const [activeCurrency, setActiveCurrency] = useState<SupportedCurrency>(
+    (user?.preferences?.defaultCurrency as SupportedCurrency) || 'EGP'
+  );
+  const appliedCurrencyPref = useRef<string | null>(null);
+  useEffect(() => {
+    const pref = user?.preferences?.defaultCurrency as SupportedCurrency | undefined;
+    if (pref && appliedCurrencyPref.current !== pref) {
+      appliedCurrencyPref.current = pref;
+      setActiveCurrency(pref);
+    }
+  }, [user?.preferences?.defaultCurrency]);
+
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
   const [categories, setCategories] = useState<FinanceCategoryDto[]>([]);

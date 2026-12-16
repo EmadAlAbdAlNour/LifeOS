@@ -300,13 +300,16 @@ export default function NotesScreen() {
                       {t('notes.isPinned')}
                     </Text>
                   ) : null}
-                  <Text style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}>
+                  <Text style={[styles.rowMeta, { color: colors.text.tertiary }]}>
                     {formatDate(note.updatedAt, locale)}
                   </Text>
                   {note.tags && note.tags.length > 0 ? (
-                    <Text style={[styles.rowMeta, { color: colors.text.secondary }]}>
-                      {note.tags.map((tag) => `#${tag}`).join(' ')}
-                    </Text>
+                    <>
+                      <Text style={[styles.rowMeta, { color: colors.text.tertiary }]}> · </Text>
+                      <Text style={[styles.rowMeta, { color: colors.text.secondary }]}>
+                        {note.tags.map((tag) => `#${tag}`).join(' ')}
+                      </Text>
+                    </>
                   ) : null}
                 </View>
               </Pressable>
