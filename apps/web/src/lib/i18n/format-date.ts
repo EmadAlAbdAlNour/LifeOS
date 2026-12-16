@@ -34,6 +34,7 @@ export function formatDate(
   // keeping the locale's digits.
   const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone: 'UTC',
+    numberingSystem: 'latn',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -60,6 +61,7 @@ export function formatDateTime(
 
   const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone: 'UTC',
+    numberingSystem: 'latn',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

@@ -99,7 +99,12 @@ export function resolveTranslation(
   }
 
   if (params) {
-    const numbers = new Intl.NumberFormat(NUMBER_LOCALE_TAGS[locale] ?? 'en-GB', { useGrouping: false });
+    // Digits are Latin in both languages: Arabic-Indic numerals at small sizes are
+  // ambiguous, and this is the one place interpolated counts are rendered.
+  const numbers = new Intl.NumberFormat(NUMBER_LOCALE_TAGS[locale] ?? 'en-GB', {
+    useGrouping: false,
+    numberingSystem: 'latn',
+  });
     for (const [k, v] of Object.entries(params)) {
       const rendered = typeof v === 'number' ? numbers.format(v) : String(v);
       template = template.replace(new RegExp(`\\{${k}\\}`, 'g'), rendered);

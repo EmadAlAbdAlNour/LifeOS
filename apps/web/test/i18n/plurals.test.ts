@@ -68,20 +68,20 @@ describe('Arabic count grammar', () => {
   it('walks all six categories as the count changes', () => {
     // zero, one, two, few (3-10), many (11-99), other (100, 101, 102, 200)
     expect(resolveTranslation('ar', 'receipt.stampHint', { count: 0 })).toBe('مفيش حاجة باقية');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 3 })).toBe('باقي ٣ بنود');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 10 })).toBe('باقي ١٠ بنود');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 11 })).toBe('باقي ١١ بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 25 })).toBe('باقي ٢٥ بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 100 })).toBe('باقي ١٠٠ بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 101 })).toBe('باقي ١٠١ بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 103 })).toBe('باقي ١٠٣ بنود');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 3 })).toBe('باقي 3 بنود');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 10 })).toBe('باقي 10 بنود');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 11 })).toBe('باقي 11 بند');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 25 })).toBe('باقي 25 بند');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 100 })).toBe('باقي 100 بند');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 101 })).toBe('باقي 101 بند');
+    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 103 })).toBe('باقي 103 بنود');
   });
 
   it('makes a fraction agree with its total, not with the closed part', () => {
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('١ من ٢ بندين');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 0, total: 1 })).toBe('٠ من ١ بند');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('٤ من ٦ بنود مغلقة');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 9, total: 12 })).toBe('٩ من ١٢ بند مغلق');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('1 من 2 بندين');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 0, total: 1 })).toBe('0 من 1 بند');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('4 من 6 بنود مغلقة');
+    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 9, total: 12 })).toBe('9 من 12 بند مغلق');
   });
 });
 

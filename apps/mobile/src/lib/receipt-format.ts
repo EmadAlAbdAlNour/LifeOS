@@ -10,6 +10,7 @@
 export function formatNumber(value: number, locale: 'en' | 'ar'): string {
   return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     maximumFractionDigits: 0,
+    numberingSystem: 'latn',
   }).format(value);
 }
 
@@ -107,6 +108,7 @@ export function formatDate(
   const date = new Date(Date.UTC(year, month - 1, day));
   const parts = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     timeZone: 'UTC',
+    numberingSystem: 'latn',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

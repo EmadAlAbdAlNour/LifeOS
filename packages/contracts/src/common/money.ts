@@ -197,6 +197,7 @@ export function formatMoneyDisplay(money: Money, locale: 'en' | 'ar'): string {
   const numVal = Number(integerPart) + (showDecimals ? Number(remainder) / 100 : 0);
 
   const formattedNumber = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
+    numberingSystem: 'latn',
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,
     useGrouping: true,

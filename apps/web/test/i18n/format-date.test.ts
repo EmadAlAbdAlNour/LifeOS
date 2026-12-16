@@ -7,22 +7,22 @@ import { formatDate, formatDateTime } from '../../src/lib/i18n/format-date';
 describe('formatDate', () => {
   it('formats every date year first, in one order for both languages', () => {
     expect(formatDate('2026-12-15', 'en')).toBe('2026/12/15');
-    expect(formatDate('2026-12-15', 'ar')).toBe('٢٠٢٦/١٢/١٥');
+    expect(formatDate('2026-12-15', 'ar')).toBe('2026/12/15');
   });
 
   it('pads month and day so the parts line up', () => {
     expect(formatDate('2026-01-05', 'en')).toBe('2026/01/05');
-    expect(formatDate('2026-01-05', 'ar')).toBe('٢٠٢٦/٠١/٠٥');
+    expect(formatDate('2026-01-05', 'ar')).toBe('2026/01/05');
   });
 
   it('carries no right-to-left marks, which flipped the order in context', () => {
     expect(formatDate('2026-12-15', 'ar')).not.toContain('\u200f');
   });
 
-  it('formats Arabic dates in Arabic with Arabic-Indic digits', () => {
+  it('formats Arabic dates with the same order and Latin digits', () => {
     const formatted = formatDate('2026-12-15', 'ar');
     expect(formatted).not.toBe('12/15/2026');
-    expect(formatted).toMatch(/[٠-٩]/);
+    expect(formatted).toMatch(/^\d{4}\/\d{2}\/\d{2}$/);
   });
 
   it('accepts full ISO timestamps and keeps the calendar date', () => {
@@ -36,7 +36,7 @@ describe('formatDate', () => {
 
   it('formats a moment with the same order and the 24-hour clock', () => {
     expect(formatDateTime('2026-12-15T21:05:00.000Z', 'en')).toBe('2026/12/15 21:05');
-    expect(formatDateTime('2026-12-15T21:05:00.000Z', 'ar')).toBe('٢٠٢٦/١٢/١٥ ٢١:٠٥');
+    expect(formatDateTime('2026-12-15T21:05:00.000Z', 'ar')).toBe('2026/12/15 21:05');
     expect(formatDateTime(null, 'en')).toBe('');
   });
 });

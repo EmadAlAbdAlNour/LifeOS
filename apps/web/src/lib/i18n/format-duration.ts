@@ -16,6 +16,7 @@ export function formatNumber(
 ): string {
   return new Intl.NumberFormat(LOCALE_TAGS[locale] ?? 'en-GB', {
     useGrouping: options.grouping ?? false,
+    numberingSystem: 'latn',
   }).format(value);
 }
 
@@ -25,6 +26,7 @@ export function formatClock(date: Date, locale: SupportedLocale, timeZone?: stri
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
+    numberingSystem: 'latn',
     ...(timeZone ? { timeZone } : {}),
   }).format(date);
 }

@@ -387,6 +387,7 @@ export default function FinancesPage() {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
+      numberingSystem: 'latn',
     }).format(base);
     return { value, label };
   });

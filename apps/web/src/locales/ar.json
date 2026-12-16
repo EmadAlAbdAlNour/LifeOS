@@ -271,8 +271,8 @@
     "updateProgress": "حدّث التقدّم"
   },
   "habits": {
-    "span7": "٧ أيام",
-    "span30": "٣٠ يوماً",
+    "span7": "7 أيام",
+    "span30": "30 يوماً",
     "focusLabel": "يحتاج متابعة اليوم",
     "doneToday": "تم اليوم",
     "rowsHeading": { "zero": "لا عادات أخرى", "one": "عادة أخرى واحدة", "two": "عادتان أخريان", "few": "{count} عادات أخرى", "many": "{count} عادة أخرى", "other": "{count} عادة أخرى" },
