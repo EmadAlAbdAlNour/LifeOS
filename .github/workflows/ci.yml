@@ -177,6 +177,16 @@ jobs:
       # line of text with no router, providers, theme, i18n or auth, then puts
       # package.json back before the real build. It runs first so the release
       # build below overwrites the output directory.
+      # firebase-common arrives with expo-notifications, so Android instantiates
+      # FirebaseInitProvider in Application.onCreate, before any activity and
+      # before React, with no google-services.json anywhere in this repo. It is
+      # the last third-party code in the pre-React path, and removing it takes
+      # nothing away: push cannot work without that configuration.
+      - name: Drop unconfigured FirebaseInitProvider
+        run: |
+          node scripts/remove-firebase-init-provider.mjs apps/mobile/android/app/src/main/AndroidManifest.xml
+          grep -n "FirebaseInitProvider" apps/mobile/android/app/src/main/AndroidManifest.xml
+
       - name: Build Minimal-Entry APK
         continue-on-error: true
         working-directory: apps/mobile
