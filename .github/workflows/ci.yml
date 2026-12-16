@@ -171,6 +171,28 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
+      # A release APK that dies before JS cannot be bisected with a debug APK:
+      # expo's generated project makes debug variants depend on Metro, so a
+      # debug install shows "Unable to load script" and tells us nothing. The
+      # release-only difference worth testing is R8, which is on for release
+      # and off everywhere else. This builds the same release variant with
+      # minification off; it runs first so the real release build below
+      # overwrites the output directory.
+      - name: Build Diagnostic APK (R8 off)
+        continue-on-error: true
+        working-directory: apps/mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace \
+            -Pandroid.enableMinifyInReleaseBuilds=false \
+            -PreactNativeArchitectures=x86_64,arm64-v8a \
+            -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
+          DIAG=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$DIAG" /tmp/diag-unsigned.apk
+          echo "diagnostic APK captured: $(ls -la /tmp/diag-unsigned.apk)"
+
       - name: Build Standalone Android Release APK
         working-directory: apps/mobile/android
         env:
@@ -246,6 +268,36 @@ jobs:
             echo "is_release_signed=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Align and sign Diagnostic APK
+        continue-on-error: true
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ ! -f /tmp/diag-unsigned.apk ]; then
+            echo "::warning::No diagnostic APK was built"
+            exit 0
+          fi
+          BUILD_TOOLS_DIR=$(ls -d /usr/local/lib/android/sdk/build-tools/* 2>/dev/null | sort -V | tail -n 1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          KEYSTORE_FILE=$(mktemp /tmp/diag-keystore.XXXXXX)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          "$ZIPALIGN" -f -P 16 4 /tmp/diag-unsigned.apk /tmp/diag-aligned.apk
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE_FILE" \
+            --ks-pass "pass:$KEYSTORE_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass "pass:${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+            --out /tmp/diag-signed.apk \
+            /tmp/diag-aligned.apk
+          node scripts/verify-apk-alignment.mjs /tmp/diag-signed.apk
+          mkdir -p apps/mobile/android/app/build/outputs/apk/diag
+          cp /tmp/diag-signed.apk apps/mobile/android/app/build/outputs/apk/diag/lifeos-diag.apk
+          rm -f "$KEYSTORE_FILE"
+
       - name: Verify Standalone Release APK and bundle integrity
         id: apk-meta
         run: |
@@ -305,6 +357,15 @@ jobs:
       # variable BUILD_DEBUG_APK=true when a release APK needs a control build
       # to bisect release-only failures. It doubles the job's runtime, so it
       # does not run on ordinary pushes.
+      - name: Upload Diagnostic APK
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeos-app-diag
+          path: apps/mobile/android/app/build/outputs/apk/diag/*.apk
+          retention-days: 14
+          if-no-files-found: warn
+
       - name: Build Debug APK
         if: vars.BUILD_DEBUG_APK == 'true'
         continue-on-error: true
@@ -417,6 +478,25 @@ jobs:
             echo "To publish releases, please configure BLOB_READ_WRITE_TOKEN in Repository Settings -> Secrets and variables -> Actions."
             exit 1
           fi
+
+      - name: Download diagnostic APK
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: lifeos-app-diag
+          path: download-diag
+
+      - name: Publish Diagnostic APK to Vercel Blob
+        continue-on-error: true
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          DIAG_APK=$(find download-diag -name "*.apk" 2>/dev/null | head -n 1)
+          if [ -z "$DIAG_APK" ]; then
+            echo "::warning::No diagnostic APK in this run"
+            exit 0
+          fi
+          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "noR8-b${{ github.run_number }}-${{ github.sha }}"
 
       - name: Download debug APK
         continue-on-error: true
