@@ -10,6 +10,11 @@ import arDict from '../../src/locales/ar.json';
 import enDict from '../../src/locales/en.json';
 import { resolveTranslation } from '../../src/lib/i18n/plural';
 
+// Arabic strings carry bidi isolates around their Latin runs and numbers so the
+// layout cannot reorder them. These tests are about the count grammar, not the
+// direction, so they compare the visible text.
+const plain = (value: string) => value.replace(/[\u2066\u2069]/g, '');
+
 const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'] as const;
 
 // Keys where the form is a bare count and its noun, so one and two must not
@@ -67,21 +72,21 @@ describe('Arabic count grammar', () => {
 
   it('walks all six categories as the count changes', () => {
     // zero, one, two, few (3-10), many (11-99), other (100, 101, 102, 200)
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 0 })).toBe('مفيش حاجة باقية');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 3 })).toBe('باقي 3 بنود');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 10 })).toBe('باقي 10 بنود');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 11 })).toBe('باقي 11 بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 25 })).toBe('باقي 25 بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 100 })).toBe('باقي 100 بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 101 })).toBe('باقي 101 بند');
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 103 })).toBe('باقي 103 بنود');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 0 }))).toBe('مفيش حاجة باقية');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 3 }))).toBe('باقي 3 بنود');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 10 }))).toBe('باقي 10 بنود');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 11 }))).toBe('باقي 11 بند');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 25 }))).toBe('باقي 25 بند');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 100 }))).toBe('باقي 100 بند');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 101 }))).toBe('باقي 101 بند');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 103 }))).toBe('باقي 103 بنود');
   });
 
   it('makes a fraction agree with its total, not with the closed part', () => {
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('1 من 2 بندين');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 0, total: 1 })).toBe('0 من 1 بند');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('4 من 6 بنود مغلقة');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 9, total: 12 })).toBe('9 من 12 بند مغلق');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 }))).toBe('1 من 2 بندين');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 0, total: 1 }))).toBe('0 من 1 بند');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 }))).toBe('4 من 6 بنود مغلقة');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 9, total: 12 }))).toBe('9 من 12 بند مغلق');
   });
 });
 

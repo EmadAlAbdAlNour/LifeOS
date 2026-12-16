@@ -206,7 +206,13 @@ export function formatMoneyDisplay(money: Money, locale: 'en' | 'ar'): string {
   const symbol = locale === 'ar' ? meta.symbolAr : meta.symbolEn;
 
   if (locale === 'ar') {
-    return isNegative ? `-${formattedNumber} ${symbol}` : `${formattedNumber} ${symbol}`;
+    // Arabic reads right-to-left, so the leading minus and the Latin currency
+    // symbol were reordered by the bidi algorithm: "-120.00 $" came out as
+    // "$ 120.00-", with the sign stranded at the end. One isolate around the
+    // whole amount keeps the number, its sign and its symbol in one
+    // left-to-right token wherever the amount is placed.
+    const amount = isNegative ? `-${formattedNumber} ${symbol}` : `${formattedNumber} ${symbol}`;
+    return `\u2066${amount}\u2069`;
   }
   return isNegative ? `-${symbol}${formattedNumber}` : `${symbol}${formattedNumber}`;
 }

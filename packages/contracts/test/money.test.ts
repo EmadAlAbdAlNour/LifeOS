@@ -274,5 +274,14 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
       const neg: Money = { amount: '-45.00', currency: 'USD' };
       expect(formatMoneyDisplay(neg, 'en')).toBe('-$45.00');
     });
+
+    it('keeps the sign and the symbol inside one left-to-right isolate in Arabic', () => {
+      // Without the isolate the bidi algorithm put the minus at the end of the
+      // amount: "$ 120.00-" instead of "-120.00 $".
+      const neg: Money = { amount: '-45.00', currency: 'USD' };
+      const ar = formatMoneyDisplay(neg, 'ar');
+      expect(ar).toBe('\u2066-45.00 $\u2069');
+      expect(formatMoneyDisplay({ amount: '45.00', currency: 'USD' }, 'ar')).toBe('\u206645.00 $\u2069');
+    });
   });
 });

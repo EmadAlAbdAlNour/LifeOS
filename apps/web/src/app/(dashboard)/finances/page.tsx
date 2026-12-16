@@ -655,8 +655,10 @@ export default function FinancesPage() {
                             color: isExpense ? 'var(--color-status-danger)' : 'var(--color-status-success)',
                           }}
                         >
-                          {isExpense ? '-' : '+'}
-                          {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                          <bdi>
+                            {isExpense ? '-' : '+'}
+                            {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                          </bdi>
                         </td>
                         <td style={{ padding: 'var(--space-3)', textAlign: 'center' }}>
                           <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--space-1)' }}>
@@ -702,8 +704,10 @@ export default function FinancesPage() {
                             color: isExpense ? 'var(--color-status-danger)' : 'var(--color-status-success)',
                           }}
                         >
-                          {isExpense ? '-' : '+'}
-                          {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                          <bdi>
+                            {isExpense ? '-' : '+'}
+                            {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                          </bdi>
                         </span>
                       </div>
                       <div className="fin-stack-meta">

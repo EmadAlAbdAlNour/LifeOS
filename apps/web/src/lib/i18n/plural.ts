@@ -5,6 +5,7 @@
 
 import enDict from '../../locales/en.json';
 import arDict from '../../locales/ar.json';
+import { isolateBidiRuns } from './bidi';
 
 export type SupportedLocale = 'en' | 'ar';
 
@@ -111,5 +112,8 @@ export function resolveTranslation(
     }
   }
 
-  return template;
+  // Arabic is right-to-left and its strings carry Latin product names, codes
+  // and numbers; without isolation the bidi algorithm reverses those runs. The
+  // English dictionary needs nothing, so this is the one locale-gated step.
+  return locale === 'ar' ? isolateBidiRuns(template) : template;
 }

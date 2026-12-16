@@ -165,6 +165,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               color: 'var(--color-text-secondary)',
               textDecoration: 'none',
               fontSize: 'var(--font-size-sm)',
+              whiteSpace: 'nowrap',
             }}
           >
             {t('download.backHome')}
@@ -455,6 +456,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   textDecoration: 'none',
                   fontSize: 'var(--font-size-sm)',
                   fontWeight: 'var(--font-weight-medium)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {t('download.backHome')}
