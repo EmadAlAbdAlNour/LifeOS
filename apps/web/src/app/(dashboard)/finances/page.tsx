@@ -14,7 +14,7 @@ import type {
   MonthlyCashFlowSummaryDto,
   TransactionType,
 } from '@lifeos/contracts';
-import { formatCurrencyLabel, formatMoneyDisplay } from '@lifeos/contracts';
+import { formatMoneyDisplay } from '@lifeos/contracts';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -374,6 +374,23 @@ export default function FinancesPage() {
     );
   }
 
+  // A native month input prints its text in the browser's language, so the
+  // picker is ours: six months back to one forward, labelled in the interface's
+  // own month names and digits.
+  const monthOptions = Array.from({ length: 8 }, (_, index) => {
+    const offset = index - 7;
+    const base = new Date(
+      Date.UTC(Number(currentMonth.slice(0, 4)), Number(currentMonth.slice(5, 7)) - 1 + offset, 1)
+    );
+    const value = `${base.getUTCFullYear()}-${String(base.getUTCMonth() + 1).padStart(2, '0')}`;
+    const label = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(base);
+    return { value, label };
+  });
+
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
@@ -403,18 +420,33 @@ export default function FinancesPage() {
                   : {}),
               }}
             >
-              {formatCurrencyLabel(curr, locale)}
+              {t(`currency.${curr.toLowerCase()}`)}
             </button>
           );
         })}
         <div style={{ flex: '0 0 auto' }}>
-          <Input
+          <select
             id="finances-month-picker"
             aria-label={t('finances.selectMonth') || 'Select Month'}
-            type="month"
             value={currentMonth}
             onChange={(e) => setCurrentMonth(e.target.value)}
-          />
+            style={{
+              minHeight: '40px',
+              padding: '0 var(--space-3)',
+              border: '1px solid var(--color-border-subtle)',
+              borderRadius: 'var(--radius-xs)',
+              backgroundColor: 'transparent',
+              color: 'var(--color-text-primary)',
+              fontFamily: 'inherit',
+              fontSize: 'var(--font-size-sm)',
+            }}
+          >
+            {monthOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -422,7 +454,7 @@ export default function FinancesPage() {
       {cashFlow ? (
         <section className="home-hero" aria-label={t('finances.netCashFlow')}>
           <span className="home-hero-label">
-            {t('finances.netCashFlow')} — {formatCurrencyLabel(selectedCurrency, locale)}
+            {t('finances.netCashFlow')} — {t(`currency.${selectedCurrency.toLowerCase()}`)}
           </span>
           <span className="home-hero-title receipt-numeric">
             {formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}
@@ -469,7 +501,10 @@ export default function FinancesPage() {
                 .filter((tx) => tx.categoryId === b.categoryId && tx.type === 'EXPENSE' && tx.date.startsWith(currentMonth))
                 .reduce((sum, tx) => sum + Number(tx.amount), 0);
               const limit = Number(b.amount);
-              const percentage = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+              // The percentage is computed from the same rounded spend the row
+              // prints, so 24,000 of 100,000 can never read as 23%.
+              const spentShown = Math.round(spent);
+              const percentage = limit > 0 ? Math.round((spentShown / limit) * 100) : 0;
               const isCritical = percentage >= 100;
               const isWarning = percentage >= 80 && !isCritical;
 
@@ -482,7 +517,7 @@ export default function FinancesPage() {
                     <span className="screen-row-meta">
                       <span>
                         <bdi className="receipt-numeric">
-                          {formatMoneyDisplay({ amount: String(spent), currency: selectedCurrency }, locale)}
+                          {formatMoneyDisplay({ amount: String(spentShown), currency: selectedCurrency }, locale)}
                         </bdi>{' '}
                         /{' '}
                         <bdi className="receipt-numeric">

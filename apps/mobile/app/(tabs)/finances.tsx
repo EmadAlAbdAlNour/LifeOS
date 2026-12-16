@@ -233,9 +233,9 @@ export default function FinancesScreen() {
         {/* Currency Switcher (Strict Isolation: FR-FIN-003, FR-FIN-011) */}
         <SegmentedControl
           options={[
-            { value: 'USD', label: formatCurrencyLabel('USD', locale) },
-            { value: 'EGP', label: formatCurrencyLabel('EGP', locale) },
-            { value: 'SYP', label: formatCurrencyLabel('SYP', locale) },
+            { value: 'USD', label: t('currency.usd') },
+            { value: 'EGP', label: t('currency.egp') },
+            { value: 'SYP', label: t('currency.syp') },
           ]}
           value={activeCurrency}
           onChange={(cur) => setActiveCurrency(cur as SupportedCurrency)}
