@@ -278,6 +278,26 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+      # A release APK that dies before JS draws nothing, and nothing in it says
+      # why. A debug build of the same commit is the control: if it runs, the
+      # fault is in the release configuration (Hermes, R8, splash), and if it
+      # dies the same way the fault is in native init.
+      - name: Build Debug APK
+        working-directory: apps/mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace -PreactNativeArchitectures=x86_64,arm64-v8a -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeos-app-debug
+          path: apps/mobile/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
+
   publish-release:
     name: Publish Android Release to Vercel Blob
     runs-on: ubuntu-latest
@@ -330,6 +350,23 @@ jobs:
             echo "To publish releases, please configure BLOB_READ_WRITE_TOKEN in Repository Settings -> Secrets and variables -> Actions."
             exit 1
           fi
+
+      - name: Download debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: lifeos-app-debug
+          path: download-debug
+
+      - name: Publish Debug APK to Vercel Blob
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          DEBUG_APK=$(find download-debug -name "*.apk" | head -n 1)
+          if [ -z "$DEBUG_APK" ]; then
+            echo "::error::No debug APK found in downloaded artifact"
+            exit 1
+          fi
+          node scripts/publish-debug-apk.mjs --apk-path "$DEBUG_APK" --label "debug-b${{ github.run_number }}-${{ github.sha }}"
 
       - name: Publish Release to Vercel Blob
         env:
