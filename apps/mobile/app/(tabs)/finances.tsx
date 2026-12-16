@@ -460,7 +460,7 @@ export default function FinancesScreen() {
         />
 
         <Input
-          label={t('finances.amount')}
+          label={`${t('finances.amount')} (${activeCurrency})`}
           placeholder="0.00"
           value={txAmount}
           onChangeText={setTxAmount}

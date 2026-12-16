@@ -48,6 +48,11 @@ export function SegmentedControl<T extends string>({
       contentContainerStyle={{
         flexDirection: rowDirection,
         alignItems: 'center',
+        // Fill the track when the segments fit, so a row of short labels never
+        // scrolls at all: a scrolled row starts at an offset that is not the
+        // reading start, which cut the first chip in Arabic. A row that really
+        // is too wide still scrolls.
+        flexGrow: 1,
         padding: 3,
       }}
       accessibilityRole="tablist"
