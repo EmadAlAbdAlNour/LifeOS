@@ -22,7 +22,7 @@ import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
 import { Card } from '../src/components/ui/Card';
 import { FocusCard } from '../src/components/ui/FocusCard';
-import { formatDate } from '../src/lib/receipt-format';
+import { formatDate, formatNumber } from '../src/lib/receipt-format';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
@@ -139,9 +139,11 @@ export default function GoalsScreen() {
       ? calculateNumericGoalProgress(goal.currentValue ?? 0, goal.initialValue ?? 0, goal.targetValue ?? 100)
       : goal.progressPercentage;
 
+  // Numbers go through the shared formatter so a five-figure target keeps its
+  // thousands separators: "62,000 / 100,000", not "62000 / 100000".
   const fractionOfGoal = (goal: (typeof goals)[number]): string | null =>
     goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
-      ? `${goal.currentValue ?? 0} / ${goal.targetValue} ${goal.unit || ''}`.trim()
+      ? `${formatNumber(goal.currentValue ?? 0, locale)} / ${formatNumber(goal.targetValue, locale)} ${goal.unit || ''}`.trim()
       : null;
 
   const metaForGoal = (goal: (typeof goals)[number]): string =>
