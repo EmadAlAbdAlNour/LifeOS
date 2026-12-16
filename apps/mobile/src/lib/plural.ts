@@ -24,10 +24,25 @@ export type PluralForms = Partial<Record<PluralCategory, string>>;
 // the call passes.
 const PLURAL_SELECTORS = ['count', 'total', 'days'] as const;
 
-const PLURAL_RULES: Record<SupportedLocale, Intl.PluralRules> = {
-  en: new Intl.PluralRules('en-GB'),
-  ar: new Intl.PluralRules('ar-EG'),
-};
+// The category is chosen here rather than through Intl.PluralRules. That
+// constructor does not exist in the Hermes build the release APK ships:
+// libhermesvm.so carries NumberFormat, DateTimeFormat and Collator and carries
+// no PluralRules at all. Constructing it at module scope aborted the process
+// before React could draw, which is what killed the app on launch. These are
+// the CLDR cardinal rules for the two locales we ship, so the categories are
+// the ones Intl.PluralRules selected.
+function pluralCategory(locale: SupportedLocale, count: number): PluralCategory {
+  // CLDR selects on integers for these locales; a fraction is "other" in both.
+  if (!Number.isInteger(count)) return 'other';
+  if (locale !== 'ar') return count === 1 ? 'one' : 'other';
+  if (count === 0) return 'zero';
+  if (count === 1) return 'one';
+  if (count === 2) return 'two';
+  const mod100 = count % 100;
+  if (mod100 >= 3 && mod100 <= 10) return 'few';
+  if (mod100 >= 11 && mod100 <= 99) return 'many';
+  return 'other';
+}
 
 // One numeral system per locale, the same tags the web app uses: Arabic strings
 // carry Arabic-Indic digits, English ones Latin digits. Without this a Cairo
@@ -70,7 +85,7 @@ function selectForm(
   if (entry === undefined) return undefined;
   if (typeof entry === 'string') return entry;
   const category: PluralCategory =
-    count === undefined ? 'other' : (PLURAL_RULES[locale].select(count) as PluralCategory);
+    count === undefined ? 'other' : pluralCategory(locale, count);
   return entry[category] ?? entry.other;
 }
 
