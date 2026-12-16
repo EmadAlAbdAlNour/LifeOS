@@ -4,6 +4,15 @@
 // Pure functions so the receipt's numbers are testable without a renderer, and
 // so the mobile client presents exactly what the API computed.
 
+// One numeral system per locale, the same rule the web app follows: an Arabic
+// interface counts in Arabic-Indic digits, and a bare JS number prints Latin
+// ones next to them.
+export function formatNumber(value: number, locale: 'en' | 'ar'): string {
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
 export type TranslateFn = (path: string, params?: Record<string, string | number>) => string;
 
 export interface MinuteParts {

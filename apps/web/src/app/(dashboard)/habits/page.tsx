@@ -275,22 +275,6 @@ export default function HabitsPage() {
   return (
     <div className="receipt-page">
       <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* Permanent Medical Disclaimer (FR-HABIT-015): present on the page, but
-          a line of small print instead of a banner that competes with the habit
-          it sits above. */}
-      <p
-        role="region"
-        aria-label="Medical Disclaimer"
-        style={{
-          margin: 0,
-          fontSize: 'var(--font-size-xs)',
-          lineHeight: 1.6,
-          color: 'var(--color-text-tertiary)',
-        }}
-      >
-        {t('habits.medicalDisclaimer')}
-      </p>
-
       <div className="screen-head">
         <h1 className="screen-title">{t('habits.title')}</h1>
         <button type="button" className="screen-head-action" onClick={openCreateHabitModal}>
@@ -482,6 +466,22 @@ export default function HabitsPage() {
           </ul>
         </div>
       )}
+
+      {/* Permanent Medical Disclaimer (FR-HABIT-015). Fine print belongs at the
+          foot of the page: it has to be present, it does not have to be the
+          first thing read. */}
+      <p
+        role="region"
+        aria-label="Medical Disclaimer"
+        style={{
+          margin: 0,
+          fontSize: 'var(--font-size-xs)',
+          lineHeight: 1.6,
+          color: 'var(--color-text-tertiary)',
+        }}
+      >
+        {t('habits.medicalDisclaimer')}
+      </p>
 
       {/* Constructive Slip Learning Dialog (FR-HABIT-008 - Zero Shame / No Day 0) */}
       <Dialog

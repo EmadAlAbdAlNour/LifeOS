@@ -18,6 +18,7 @@ import type {
 } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
+import { formatNumber } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
@@ -28,7 +29,7 @@ import { FocusCard } from '../../src/components/ui/FocusCard';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
-  const { t, textAlign, rowDirection } = useTranslation();
+  const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
   const [filterType, setFilterType] = useState<'ALL' | 'POSITIVE' | 'UNWANTED'>('ALL');
@@ -214,7 +215,7 @@ export default function HabitsScreen() {
             meta={[
               focusHabit.type === 'POSITIVE' ? t('habits.positive') : t('habits.unwanted'),
               focusHabit.trends
-                ? `${t('habits.span7')} ${Math.round(focusHabit.trends.consistency7Days)}%`
+                ? `${t('habits.span7')} ${formatNumber(Math.round(focusHabit.trends.consistency7Days), locale)}%`
                 : null,
               doneToday(focusHabit) ? t('habits.doneToday') : null,
             ]
@@ -293,8 +294,8 @@ export default function HabitsScreen() {
                       <Text
                         style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}
                       >
-                        {t('habits.span7')} {Math.round(tr.consistency7Days)}% · {t('habits.span30')}{' '}
-                        {Math.round(tr.consistency30Days)}%
+                        {t('habits.span7')} {formatNumber(Math.round(tr.consistency7Days), locale)}% ·{' '}
+                        {t('habits.span30')} {formatNumber(Math.round(tr.consistency30Days), locale)}%
                       </Text>
                     ) : null}
                     {doneToday(habit) ? (

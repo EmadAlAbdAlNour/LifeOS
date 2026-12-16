@@ -174,18 +174,18 @@ export default function WeeklyReviewPage() {
             </div>
             <div className="review-actual-card">
               <div className="review-actual-cell">
-                <div className="review-actual-value receipt-numeric">{review.actual.planned}</div>
+                <div className="review-actual-value receipt-numeric">{formatNumber(review.actual.planned, locale)}</div>
                 <div className="review-actual-label">{t('review.planned')}</div>
               </div>
               <div className="review-actual-cell">
                 <div className="review-actual-value receipt-numeric" data-tone="done">
-                  {review.actual.done}
+                  {formatNumber(review.actual.done, locale)}
                 </div>
                 <div className="review-actual-label">{t('review.done')}</div>
               </div>
               <div className="review-actual-cell">
                 <div className="review-actual-value receipt-numeric" data-tone="late">
-                  {review.actual.late}
+                  {formatNumber(review.actual.late, locale)}
                 </div>
                 <div className="review-actual-label">{t('review.late')}</div>
               </div>
@@ -334,7 +334,7 @@ export default function WeeklyReviewPage() {
 
           <section className="review-area-rate" aria-labelledby="review-rate-heading">
             <div className="review-rate-card">
-              <div className="review-rate-value receipt-numeric">{rate}%</div>
+              <div className="review-rate-value receipt-numeric">{formatNumber(rate, locale)}%</div>
               <div className="review-rate-body">
                 <ol className="review-rate-segments" aria-hidden="true">
                   {review.days.map((day) => (
