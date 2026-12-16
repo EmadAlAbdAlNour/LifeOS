@@ -256,7 +256,7 @@ export default function GoalsScreen() {
                         { color: colors.text.primary, textAlign, fontWeight: '700' },
                       ]}
                     >
-                      {goal.title}
+                      {goal.title.replace(/-/g, '\u2011')}
                     </Text>
                     {goal.category ? (
                       <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 4 }]}>
@@ -288,9 +288,7 @@ export default function GoalsScreen() {
                 <View style={styles.progressSection}>
                   <View style={[styles.progressHeader, { flexDirection: rowDirection }]}>
                     <Text style={[styles.progressLabel, { color: colors.text.secondary }]}>
-                      {goal.metricType === 'NUMERIC'
-                        ? `${current} / ${target} ${goal.unit || ''}`
-                        : `${progressPct}%`}
+                      {goal.metricType === 'NUMERIC' ? fractionOfGoal(goal) : `${progressPct}%`}
                     </Text>
                     <Text style={[styles.progressValue, { color: colors.action.primary }]}>
                       {progressPct}%
