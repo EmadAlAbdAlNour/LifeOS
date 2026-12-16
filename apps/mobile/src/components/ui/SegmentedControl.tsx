@@ -5,6 +5,7 @@ import React from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
+import { useRtlScrollStart } from './useRtlScrollStart';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -27,10 +28,13 @@ export function SegmentedControl<T extends string>({
   testID,
 }: SegmentedControlProps<T>) {
   const { colors, radii, spacing } = useTheme();
-  const { rowDirection } = useTranslation();
+  const { rowDirection, isRTL } = useTranslation();
+  const { ref: scrollRef, onContentSizeChange } = useRtlScrollStart(isRTL);
 
   return (
     <ScrollView
+      ref={scrollRef}
+      onContentSizeChange={onContentSizeChange}
       horizontal
       showsHorizontalScrollIndicator={false}
       style={[
