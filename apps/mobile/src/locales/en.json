@@ -176,7 +176,10 @@
       "few": "{done} of {total} tasks",
       "many": "{done} of {total} tasks",
       "other": "{done} of {total} tasks"
-    }
+    },
+    "placeholderName": "e.g. Website Overhaul",
+    "placeholderDescription": "Project goals and scope",
+    "placeholderMilestone": "e.g. Core Architecture Approved"
   },
   "goals": {
     "title": "Goals",
@@ -210,15 +213,32 @@
     "emptyDescription": "Define long-term personal or professional targets to track your milestones and forward momentum.",
     "filterByMetricType": "Filter by metric type",
     "focusLabel": "Closest goal",
-    "updateProgress": "Update progress"
+    "updateProgress": "Update progress",
+    "placeholderTitle": "e.g. Read 24 books",
+    "placeholderCategory": "e.g. Personal growth",
+    "placeholderUnit": "e.g. books"
   },
   "habits": {
     "span7": "7d",
     "span30": "30d",
     "focusLabel": "Needs attention today",
     "doneToday": "Done today",
-    "rowsHeading": { "zero": "No other habits", "one": "{count} other habit", "two": "{count} other habits", "few": "{count} other habits", "many": "{count} other habits", "other": "{count} other habits" },
-    "total": { "zero": "No habits yet", "one": "{count} habit", "two": "{count} habits", "few": "{count} habits", "many": "{count} habits", "other": "{count} habits" },
+    "rowsHeading": {
+      "zero": "No other habits",
+      "one": "{count} other habit",
+      "two": "{count} other habits",
+      "few": "{count} other habits",
+      "many": "{count} other habits",
+      "other": "{count} other habits"
+    },
+    "total": {
+      "zero": "No habits yet",
+      "one": "{count} habit",
+      "two": "{count} habits",
+      "few": "{count} habits",
+      "many": "{count} habits",
+      "other": "{count} habits"
+    },
     "title": "Habits",
     "subtitle": "Build positive routines and constructively replace unwanted behaviors without shame.",
     "positiveHabits": "Positive Routines",
@@ -259,7 +279,13 @@
     "noHabits": "No habits configured yet.",
     "type": "Habit Type",
     "emptyTitle": "No habits found",
-    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics."
+    "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics.",
+    "placeholderTrigger": "e.g. late-night exhaustion, stress",
+    "placeholderEmotion": "e.g. anxious, restless, bored",
+    "placeholderRecovery": "e.g. a 5-minute walk, deep breathing",
+    "placeholderOutcome": "e.g. clear mental focus",
+    "placeholderCues": "e.g. sitting on the couch after dinner",
+    "placeholderRelapse": "e.g. low energy, regret"
   },
   "finances": {
     "title": "Finances",
@@ -317,15 +343,30 @@
     "importedCount": "Successfully imported transactions:",
     "noTransactions": "No transactions recorded for this currency.",
     "noBudgets": "No budgets set for this month.",
-    "noSavingsTargets": "No savings targets defined for this currency."
+    "noSavingsTargets": "No savings targets defined for this currency.",
+    "placeholderCategory": "e.g. groceries, hardware tools"
   },
   "notes": {
     "focusLabel": "Most recent note",
     "open": "Open note",
     "isPinned": "Pinned",
     "onlyOne": "That is the only note here.",
-    "otherNotes": { "zero": "Nothing else written", "one": "{count} other note", "two": "{count} other notes", "few": "{count} other notes", "many": "{count} other notes", "other": "{count} other notes" },
-    "total": { "zero": "No notes yet", "one": "{count} note", "two": "{count} notes", "few": "{count} notes", "many": "{count} notes", "other": "{count} notes" },
+    "otherNotes": {
+      "zero": "Nothing else written",
+      "one": "{count} other note",
+      "two": "{count} other notes",
+      "few": "{count} other notes",
+      "many": "{count} other notes",
+      "other": "{count} other notes"
+    },
+    "total": {
+      "zero": "No notes yet",
+      "one": "{count} note",
+      "two": "{count} notes",
+      "few": "{count} notes",
+      "many": "{count} notes",
+      "other": "{count} notes"
+    },
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
@@ -353,7 +394,9 @@
     "exportMarkdown": "Export Markdown",
     "exportBatch": "Export All Notes",
     "noNotes": "No notes found matching your search.",
-    "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown."
+    "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown.",
+    "placeholderContent": "Markdown supported...",
+    "placeholderTags": "e.g. personal, idea, finance (comma separated)"
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",

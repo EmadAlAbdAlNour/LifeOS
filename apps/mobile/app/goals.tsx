@@ -364,7 +364,7 @@ export default function GoalsScreen() {
           label={t('goals.goalTitle')}
           value={newTitle}
           onChangeText={setNewTitle}
-          placeholder="e.g. Read 24 Books"
+          placeholder={t('goals.placeholderTitle')}
           error={formError}
           containerStyle={{ marginBottom: spacing[3] }}
         />
@@ -372,7 +372,7 @@ export default function GoalsScreen() {
           label={t('goals.category')}
           value={newCategory}
           onChangeText={setNewCategory}
-          placeholder="e.g. Personal Growth"
+          placeholder={t('goals.placeholderCategory')}
           containerStyle={{ marginBottom: spacing[3] }}
         />
         <SegmentedControl
@@ -398,7 +398,7 @@ export default function GoalsScreen() {
               label={t('goals.unit')}
               value={newUnit}
               onChangeText={setNewUnit}
-              placeholder="e.g. books"
+              placeholder={t('goals.placeholderUnit')}
               containerStyle={{ flex: 1 }}
             />
           </View>

@@ -455,7 +455,7 @@ export default function FinancesScreen() {
 
         <Input
           label={t('finances.description')}
-          placeholder="e.g. groceries, hardware tools"
+          placeholder={t('finances.placeholderCategory')}
           value={txDescription}
           onChangeText={setTxDescription}
         />

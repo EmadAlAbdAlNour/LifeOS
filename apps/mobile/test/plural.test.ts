@@ -7,6 +7,11 @@ import ar from '../src/locales/ar.json';
 import en from '../src/locales/en.json';
 import { resolveTranslation } from '../src/lib/plural';
 
+// Arabic strings carry bidi isolates around their Latin runs and numbers so the
+// layout cannot reorder them. These tests are about the count grammar, not the
+// direction, so they compare the visible text.
+const plain = (value: string) => value.replace(/[\u2066\u2069]/g, '');
+
 const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'] as const;
 
 const BARE_COUNT_KEYS = [
@@ -48,23 +53,23 @@ function pluralEntries(dict: unknown): Array<[string, Record<string, string>]> {
 
 describe('mobile count grammar', () => {
   it('uses the dual for two and the singular for one', () => {
-    expect(resolveTranslation('ar', 'receipt.stampHint', { count: 2, time: '9:21 م' })).toBe('باقي بندين · 9:21 م');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 2 })).toBe('باقي بندين على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.tallyDoneValue', { count: 1 })).toBe('بند واحد');
-    expect(resolveTranslation('ar', 'review.slipTimes', { count: 2 })).toBe('مرتين');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 2, time: '9:21 م' }))).toBe('باقي بندين · 9:21 م');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 2 }))).toBe('باقي بندين على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.tallyDoneValue', { count: 1 }))).toBe('بند واحد');
+    expect(plain(resolveTranslation('ar', 'review.slipTimes', { count: 2 }))).toBe('مرتين');
   });
 
   it('walks the categories as the count changes', () => {
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 0 })).toBe('مفيش بنود على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 0 }))).toBe('مفيش بنود على دفتر النهاردة');
     // Latin digits, the same numeral system the web app prints.
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 3 })).toBe('باقي 3 بنود على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 11 })).toBe('باقي 11 بند على دفتر النهاردة');
-    expect(resolveTranslation('ar', 'receipt.remaining', { count: 100 })).toBe('باقي 100 بند على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 3 }))).toBe('باقي 3 بنود على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 11 }))).toBe('باقي 11 بند على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 100 }))).toBe('باقي 100 بند على دفتر النهاردة');
   });
 
   it('makes a fraction agree with its total', () => {
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 })).toBe('1 من 2 بندين');
-    expect(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 })).toBe('4 من 6 بنود مغلقة');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 1, total: 2 }))).toBe('1 من 2 بندين');
+    expect(plain(resolveTranslation('ar', 'receipt.closedCount', { closed: 4, total: 6 }))).toBe('4 من 6 بنود مغلقة');
   });
 
   it('keeps English plural for zero and two and singular for one', () => {

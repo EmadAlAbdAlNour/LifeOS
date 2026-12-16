@@ -402,7 +402,7 @@ export default function ProjectsScreen() {
           label={t('projects.projectName')}
           value={newName}
           onChangeText={setNewName}
-          placeholder="e.g. Website Overhaul"
+          placeholder={t('projects.placeholderName')}
           error={formError}
           containerStyle={{ marginBottom: spacing[3] }}
         />
@@ -410,7 +410,7 @@ export default function ProjectsScreen() {
           label={t('projects.description')}
           value={newDescription}
           onChangeText={setNewDescription}
-          placeholder="Project goals and scope"
+          placeholder={t('projects.placeholderDescription')}
           multiline
           containerStyle={{ marginBottom: spacing[3] }}
         />
@@ -446,7 +446,7 @@ export default function ProjectsScreen() {
           label={t('projects.milestoneTitle')}
           value={milestoneTitle}
           onChangeText={setMilestoneTitle}
-          placeholder="e.g. Core Architecture Approved"
+          placeholder={t('projects.placeholderMilestone')}
           containerStyle={{ marginBottom: spacing[4] }}
         />
         <Button variant="primary" size="lg" onPress={handleAddMilestone}>

@@ -6,6 +6,7 @@
 // reads wrong at zero, one, two and eleven-plus.
 
 import type { SupportedLocale } from './i18n';
+import { isolateBidiRuns } from './bidi';
 import enDict from '../locales/en.json';
 import arDict from '../locales/ar.json';
 
@@ -101,5 +102,8 @@ export function resolveTranslation(
     }
   }
 
-  return template;
+  // Arabic is right-to-left and its strings carry Latin product names, codes
+  // and numbers; without isolation the bidi algorithm reverses those runs. Same
+  // rule as the web client, applied at the same single point.
+  return locale === 'ar' ? isolateBidiRuns(template) : template;
 }

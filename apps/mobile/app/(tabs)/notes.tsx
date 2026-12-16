@@ -348,7 +348,7 @@ export default function NotesScreen() {
 
         <Input
           label={t('notes.noteContent')}
-          placeholder="Markdown supported..."
+          placeholder={t('notes.placeholderContent')}
           value={noteContent}
           onChangeText={setNoteContent}
           multiline
@@ -358,7 +358,7 @@ export default function NotesScreen() {
 
         <Input
           label={t('common.tags')}
-          placeholder="e.g. personal, idea, finance (comma separated)"
+          placeholder={t('notes.placeholderTags')}
           value={noteTags}
           onChangeText={setNoteTags}
         />

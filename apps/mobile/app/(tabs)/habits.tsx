@@ -362,7 +362,7 @@ export default function HabitsScreen() {
 
         <Input
           label={t('habits.slipTrigger')}
-          placeholder="e.g. late night exhaustion, stress"
+          placeholder={t('habits.placeholderTrigger')}
           value={slipTrigger}
           onChangeText={setSlipTrigger}
           multiline
@@ -370,14 +370,14 @@ export default function HabitsScreen() {
 
         <Input
           label={t('habits.slipEmotion')}
-          placeholder="e.g. anxious, restless, bored"
+          placeholder={t('habits.placeholderEmotion')}
           value={slipEmotion}
           onChangeText={setSlipEmotion}
         />
 
         <Input
           label={t('habits.slipRecovery')}
-          placeholder="e.g. 5-minute walk, deep breathing"
+          placeholder={t('habits.placeholderRecovery')}
           value={slipRecovery}
           onChangeText={setSlipRecovery}
           multiline
@@ -427,7 +427,7 @@ export default function HabitsScreen() {
 
         <Input
           label={t('habits.desiredOutcome')}
-          placeholder="e.g. clear mental focus"
+          placeholder={t('habits.placeholderOutcome')}
           value={newDesiredOutcome}
           onChangeText={setNewDesiredOutcome}
         />
@@ -436,14 +436,14 @@ export default function HabitsScreen() {
           <>
             <Input
               label={t('habits.cues')}
-              placeholder="e.g. sitting on the couch after dinner"
+              placeholder={t('habits.placeholderCues')}
               value={newTriggers}
               onChangeText={setNewTriggers}
               multiline
             />
             <Input
               label={t('habits.consequences')}
-              placeholder="e.g. low energy, regret"
+              placeholder={t('habits.placeholderRelapse')}
               value={newConsequences}
               onChangeText={setNewConsequences}
               multiline
