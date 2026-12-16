@@ -224,13 +224,15 @@ export default function WeeklyReviewScreen() {
             key={item.id}
             style={[styles.slipRow, { flexDirection: rowDirection, borderBottomColor: colors.border.subtle }]}
           >
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.receipt.groundText }}>{item.title}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: colors.receipt.groundText, flexShrink: 1 }} numberOfLines={2}>
+                {item.title}
+              </Text>
               {item.projectName ? (
                 <Text style={{ color: colors.receipt.groundMuted, fontSize: 11 }}>{item.projectName}</Text>
               ) : null}
             </View>
-            <Text style={{ color: colors.receipt.late, fontWeight: '600' }}>
+            <Text style={{ color: colors.receipt.late, fontWeight: '600', flexShrink: 0, marginStart: 8 }}>
               {formatSlipCount(t, item.slipCount)}
             </Text>
           </View>
