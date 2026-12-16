@@ -171,12 +171,16 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
-      # The try/catch probe painted nothing, so the process dies before any of
-      # our JavaScript runs - a native abort, not a throw. This build points the
-      # entry at breadcrumb-entry.js, which imports only react, react-native and
-      # AsyncStorage, paints, then loads the native modules one at a time,
-      # writing the module name to storage before each load. A module that kills
-      # the process leaves its name behind and the next launch prints it.
+      # The call breadcrumb's last step mounts the real root, and the earlier
+      # try/catch probe died at that same point. Two things have never been
+      # tested: Metro resolves the app directory lazily through require.context,
+      # so no diagnostic build has ever evaluated app/ or src/; and nothing has
+      # mounted our provider stack one layer at a time. This build points the
+      # entry at walk-entry.js, which requires each of our own files one at a
+      # time, then mounts the real provider ladder one provider at a time, then
+      # mounts expo-router's real root. Every step writes its name to storage
+      # before it runs, so a step that kills the process names itself on the
+      # next launch.
       # package.json is restored before the real build, and this runs first so
       # the release build below overwrites the output directory.
       # firebase-common arrives with expo-notifications, so Android instantiates
@@ -189,14 +193,14 @@ jobs:
           node scripts/remove-firebase-init-provider.mjs apps/mobile/android/app/src/main/AndroidManifest.xml
           grep -n "FirebaseInitProvider" apps/mobile/android/app/src/main/AndroidManifest.xml
 
-      - name: Build Breadcrumb-Entry APK
+      - name: Build Walk-Entry APK
         continue-on-error: true
         working-directory: apps/mobile
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
         run: |
           cp package.json /tmp/package.json.orig
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='breadcrumb-entry.js';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='walk-entry.js';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace \
@@ -205,7 +209,7 @@ jobs:
           DIAG=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           cp "$DIAG" /tmp/diag-unsigned.apk
           cp /tmp/package.json.orig ../package.json
-          echo "breadcrumb-entry APK captured: $(ls -la /tmp/diag-unsigned.apk)"
+          echo "walk-entry APK captured: $(ls -la /tmp/diag-unsigned.apk)"
 
       - name: Build Standalone Android Release APK
         working-directory: apps/mobile/android
@@ -510,7 +514,7 @@ jobs:
             echo "::warning::No diagnostic APK in this run"
             exit 0
           fi
-          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "breadcrumb-b${{ github.run_number }}-${{ github.sha }}"
+          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "walk-b${{ github.run_number }}-${{ github.sha }}"
 
       - name: Download debug APK
         continue-on-error: true
