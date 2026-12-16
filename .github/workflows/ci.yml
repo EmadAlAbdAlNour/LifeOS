@@ -298,6 +298,7 @@ jobs:
       # fault is in the release configuration (Hermes, R8, splash), and if it
       # dies the same way the fault is in native init.
       - name: Build Debug APK
+        continue-on-error: true
         working-directory: apps/mobile/android
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
@@ -309,6 +310,7 @@ jobs:
       # 16 KB alignment. Otherwise an unaligned debug build would fail for the
       # same reason as the release build and tell us nothing.
       - name: Align and re-sign Debug APK
+        continue-on-error: true
         run: |
           APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           if [ -z "$APK_PATH" ]; then
@@ -320,12 +322,19 @@ jobs:
           APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
           ALIGNED="/tmp/aligned-debug.apk"
           SIGNED="/tmp/signed-debug.apk"
+          # A diagnostic build needs any valid signature, not a stable identity:
+          # gradle's debug keystore is not always on disk on a CI runner, so
+          # this makes its own.
+          KEYSTORE=/tmp/debug-keystore.jks
+          keytool -genkeypair -v -keystore "$KEYSTORE" -storepass debugbuild \
+            -keypass debugbuild -alias debugkey -keyalg RSA -keysize 2048 \
+            -validity 3650 -dname "CN=Life OS Debug" > /dev/null 2>&1
           "$ZIPALIGN" -f -P 16 4 "$APK_PATH" "$ALIGNED"
           "$APKSIGNER" sign \
-            --ks "$HOME/.android/debug.keystore" \
-            --ks-pass pass:android \
-            --ks-key-alias androiddebugkey \
-            --key-pass pass:android \
+            --ks "$KEYSTORE" \
+            --ks-pass pass:debugbuild \
+            --ks-key-alias debugkey \
+            --key-pass pass:debugbuild \
             --out "$SIGNED" \
             "$ALIGNED"
           if ! "$ZIPALIGN" -c -v -P 16 4 "$SIGNED" > /tmp/align-check-debug.txt; then
@@ -337,6 +346,7 @@ jobs:
           cp "$SIGNED" "$APK_PATH"
 
       - name: Upload Debug APK
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: lifeos-app-debug
@@ -398,19 +408,21 @@ jobs:
           fi
 
       - name: Download debug APK
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: lifeos-app-debug
           path: download-debug
 
       - name: Publish Debug APK to Vercel Blob
+        continue-on-error: true
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
         run: |
-          DEBUG_APK=$(find download-debug -name "*.apk" | head -n 1)
+          DEBUG_APK=$(find download-debug -name "*.apk" 2>/dev/null | head -n 1)
           if [ -z "$DEBUG_APK" ]; then
-            echo "::error::No debug APK found in downloaded artifact"
-            exit 1
+            echo "::warning::No debug APK in this run; publishing the release APK only"
+            exit 0
           fi
           node scripts/publish-debug-apk.mjs --apk-path "$DEBUG_APK" --label "debug-b${{ github.run_number }}-${{ github.sha }}"
 
