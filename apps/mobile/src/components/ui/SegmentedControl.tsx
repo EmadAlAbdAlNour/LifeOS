@@ -36,12 +36,20 @@ export function SegmentedControl<T extends string>({
       style={[
         styles.container,
         {
-          backgroundColor: colors.bg.surfaceRaised,
+          // Inset rather than raised: the selected segment is a surface pill, and
+          // raised and surface are the same white in the light theme, so a pill
+          // on a raised track had no edge at all. Inset is darker than surface in
+          // both themes, which is what makes the selected segment read as raised.
+          backgroundColor: colors.bg.surfaceInset,
           borderRadius: radii.md,
         },
         style,
       ]}
-      contentContainerStyle={{ flexDirection: rowDirection, padding: 3 }}
+      contentContainerStyle={{
+        flexDirection: rowDirection,
+        alignItems: 'center',
+        padding: 3,
+      }}
       accessibilityRole="tablist"
       testID={testID}
     >
@@ -85,8 +93,14 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    alignItems: 'center',
-    minHeight: 44, // WCAG AA minimum touch target
+    // A fixed height, not a minimum: inside a column that hands out free space
+    // the horizontal ScrollView stretched to fill it, which turned this control
+    // into a tall empty panel with its labels floating mid-height. 44 is the
+    // WCAG AA touch target, and the segment inside it is 38 with the 3px track
+    // padding above and below.
+    height: 44,
+    flexGrow: 0,
+    flexShrink: 0,
   },
   segment: {
     flexGrow: 0,
