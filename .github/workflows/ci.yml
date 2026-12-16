@@ -171,27 +171,29 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
-      # A release APK that dies before JS cannot be bisected with a debug APK:
-      # expo's generated project makes debug variants depend on Metro, so a
-      # debug install shows "Unable to load script" and tells us nothing. The
-      # release-only difference worth testing is R8, which is on for release
-      # and off everywhere else. This builds the same release variant with
-      # minification off; it runs first so the real release build below
-      # overwrites the output directory.
-      - name: Build Diagnostic APK (R8 off)
+      # The app dies before JS with a clean dependency graph, a matching Hermes
+      # and no R8, so the next question is whether the native shell can start
+      # at all. This build points the bundle at a minimal entry that renders one
+      # line of text with no router, providers, theme, i18n or auth, then puts
+      # package.json back before the real build. It runs first so the release
+      # build below overwrites the output directory.
+      - name: Build Minimal-Entry APK
         continue-on-error: true
-        working-directory: apps/mobile/android
+        working-directory: apps/mobile
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
         run: |
+          cp package.json /tmp/package.json.orig
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.main='minimal-entry.js';fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+          cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace \
-            -Pandroid.enableMinifyInReleaseBuilds=false \
             -PreactNativeArchitectures=x86_64,arm64-v8a \
             -Dorg.gradle.jvmargs="-Xmx3072m -XX:MaxMetaspaceSize=512m"
           DIAG=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           cp "$DIAG" /tmp/diag-unsigned.apk
-          echo "diagnostic APK captured: $(ls -la /tmp/diag-unsigned.apk)"
+          cp /tmp/package.json.orig ../package.json
+          echo "minimal-entry APK captured: $(ls -la /tmp/diag-unsigned.apk)"
 
       - name: Build Standalone Android Release APK
         working-directory: apps/mobile/android
@@ -268,7 +270,7 @@ jobs:
             echo "is_release_signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Align and sign Diagnostic APK
+      - name: Align and sign Minimal-Entry APK
         continue-on-error: true
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -357,7 +359,7 @@ jobs:
       # variable BUILD_DEBUG_APK=true when a release APK needs a control build
       # to bisect release-only failures. It doubles the job's runtime, so it
       # does not run on ordinary pushes.
-      - name: Upload Diagnostic APK
+      - name: Upload Minimal-Entry APK
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
@@ -479,14 +481,14 @@ jobs:
             exit 1
           fi
 
-      - name: Download diagnostic APK
+      - name: Download minimal-entry APK
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: lifeos-app-diag
           path: download-diag
 
-      - name: Publish Diagnostic APK to Vercel Blob
+      - name: Publish Minimal-Entry APK to Vercel Blob
         continue-on-error: true
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
@@ -496,7 +498,7 @@ jobs:
             echo "::warning::No diagnostic APK in this run"
             exit 0
           fi
-          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "noR8-b${{ github.run_number }}-${{ github.sha }}"
+          node scripts/publish-debug-apk.mjs --apk-path "$DIAG_APK" --label "minimal-b${{ github.run_number }}-${{ github.sha }}"
 
       - name: Download debug APK
         continue-on-error: true
