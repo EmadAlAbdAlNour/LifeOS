@@ -228,6 +228,10 @@ jobs:
               exit 1
             fi
             tail -n 5 /tmp/align-check.txt
+            # zipalign's summary is not the last word: this reads the zip's own
+            # central directory and checks where each library's bytes actually
+            # begin, which is the offset the loader uses.
+            node scripts/verify-apk-alignment.mjs "$SIGNED_APK"
 
             echo "=== Verifying APK Signature ==="
             "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
