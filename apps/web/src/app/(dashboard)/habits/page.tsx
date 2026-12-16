@@ -416,6 +416,11 @@ export default function HabitsPage() {
                         </bdi>
                       ) : null}
                       {doneToday(habit) ? <span>{t('habits.doneToday')}</span> : null}
+                      {!positive && habit.replacementHabit ? (
+                        <span>
+                          {t('habits.replacement')}: {habit.replacementHabit.title}
+                        </span>
+                      ) : null}
                     </span>
                   </div>
 

@@ -424,8 +424,10 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
   test('verifies non-punitive habits and mandatory medical disclaimer banner (M6.6)', async ({ page }) => {
     await page.goto('/habits');
 
-    // Verify permanent bilingual medical disclaimer banner (FR-HABIT-015)
-    const disclaimer = page.locator('text=Medical Disclaimer');
+    // Verify the permanent medical disclaimer is on the page (FR-HABIT-015).
+    // It is fine print at the foot now, not a banner, so it is asserted by its
+    // region name rather than by the English label it used to print.
+    const disclaimer = page.getByRole('region', { name: 'Medical Disclaimer' });
     await expect(disclaimer).toBeVisible();
 
     // Verify positive habit renders with check-in button
@@ -476,8 +478,9 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     const noteCard = page.locator('text=Architecture Manifesto');
     await expect(noteCard).toBeVisible();
 
-    // Verify tags render using specific badge locator
-    const tag = page.locator('.lifeos-badge', { hasText: 'architecture' });
+    // Verify the tag renders on the note. Tags are text in the meta line now,
+    // not badges, so this asserts the tag itself.
+    const tag = page.locator('text=#architecture').first();
     await expect(tag).toBeVisible();
 
     // Open create note modal

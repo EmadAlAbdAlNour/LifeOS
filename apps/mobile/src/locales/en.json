@@ -356,6 +356,7 @@
     "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown."
   },
   "settings": {
+    "exportSuccess": "Data export package generated successfully",
     "deviceSecurity": "Device Security & Alerts",
     "biometricsLabel": "Biometric app lock",
     "biometricsDesc": "Ask for fingerprint or face when Life OS opens",
