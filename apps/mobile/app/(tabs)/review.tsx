@@ -5,6 +5,7 @@
 // horizontally instead of being hidden, and the stalled project's archive/drop
 // actions sit under the row they belong to.
 
+import { isolateBidiRuns } from '../../src/lib/bidi';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
@@ -266,7 +267,7 @@ export default function WeeklyReviewScreen() {
       )}
 
       <View style={[styles.rateCard, { borderColor: colors.border.subtle, borderRadius: radii.lg, flexDirection: rowDirection }]}>
-        <Text style={{ color: colors.receipt.groundText, fontSize: 30, fontWeight: '700' }}>{rate}%</Text>
+        <Text style={{ color: colors.receipt.groundText, fontSize: 30, fontWeight: '700' }}>{isolateBidiRuns(`${rate}%`)}</Text>
         <Text style={{ color: colors.receipt.groundMuted, flex: 1, fontSize: typography.sm.fontSize }}>
           {t('review.weekRate', { rate })}
         </Text>
