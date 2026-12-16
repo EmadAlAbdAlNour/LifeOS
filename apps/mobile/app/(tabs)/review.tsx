@@ -22,10 +22,12 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
+import { useRtlScrollStart } from '../../src/components/ui/useRtlScrollStart';
 
 export default function WeeklyReviewScreen() {
   const { colors, spacing, radii, typography } = useTheme();
-  const { t, locale, rowDirection, textAlign } = useTranslation();
+  const { t, locale, rowDirection, textAlign, isRTL } = useTranslation();
+  const { ref: stripRef, onContentSizeChange: onStripContentSizeChange } = useRtlScrollStart(isRTL);
 
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -108,7 +110,13 @@ export default function WeeklyReviewScreen() {
         </View>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: spacing[4] }}>
+      <ScrollView
+        ref={stripRef}
+        onContentSizeChange={onStripContentSizeChange}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginTop: spacing[4] }}
+      >
         <View style={{ flexDirection: rowDirection, gap: 8 }}>
           {review.days.map((day) => (
             <View
@@ -245,8 +253,8 @@ export default function WeeklyReviewScreen() {
         </Text>
         <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
           {t('review.nextWeekRange', {
-            start: review.weekEnd,
-            end: review.weekEnd,
+            start: formatDate(review.weekEnd, locale),
+            end: formatDate(review.weekEnd, locale),
           })}
         </Text>
       </View>

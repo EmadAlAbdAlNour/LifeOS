@@ -406,11 +406,11 @@ export default function FinancesScreen() {
                         categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))}
                     </Text>
                     <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 2 }]}>
-                      <Icon name="calendar" size={11} color={colors.text.tertiary} />
+                      <Icon name="calendar" size={14} color={colors.text.tertiary} />
                       <Text
                         style={[
                           styles.metaText,
-                          { color: colors.text.tertiary, marginStart: 4 },
+                          { color: colors.text.tertiary, marginStart: 6 },
                         ]}
                       >
                         {formatDate(tx.date, locale)}
