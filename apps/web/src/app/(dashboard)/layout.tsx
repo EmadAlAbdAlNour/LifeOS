@@ -17,11 +17,57 @@ export default function DashboardLayout({
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
 
+  // A session check that never settles must not look like a slow page. The API
+  // client bounds every request, and this is the second net: if the gate is
+  // still unresolved after ten seconds the user gets a message and a way out
+  // rather than an endless spinner.
+  const [gateTimedOut, setGateTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setGateTimedOut(false);
+      return;
+    }
+    const timer = setTimeout(() => setGateTimedOut(true), 10000);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
+
   useEffect(() => {
     if (!isLoading && !user) {
       router.replace('/login');
     }
   }, [isLoading, user, router]);
+
+  if (isLoading && gateTimedOut) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          minHeight: '100vh',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'var(--color-bg-canvas)',
+          color: 'var(--color-text-secondary)',
+        }}
+      >
+        <div style={{ textAlign: 'center', maxWidth: '320px' }} role="alert">
+          <p style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)' }}>
+            {t('common.error')}
+          </p>
+          <p style={{ margin: '0 0 var(--space-4)', fontSize: 'var(--font-size-sm)' }}>
+            {t('common.unexpectedError')}
+          </p>
+          <button
+            type="button"
+            className="lifeos-btn"
+            onClick={() => window.location.reload()}
+          >
+            {t('common.retry')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || !user) {
     return (
