@@ -402,6 +402,17 @@ export default function NotesPage() {
             <button type="button" className="home-hero-link" onClick={() => handleSingleExport(focusNote)}>
               {t('notes.exportOne')}
             </button>
+            <button
+              type="button"
+              className="home-hero-link"
+              data-danger="true"
+              onClick={() => {
+                setActiveNote(focusNote);
+                setIsDeleteModalOpen(true);
+              }}
+            >
+              {t('common.delete')}
+            </button>
             <button type="button" className="home-hero-link" onClick={() => handleTogglePin(focusNote)}>
               {focusNote.isPinned ? t('notes.unpin') : t('notes.pin')}
             </button>

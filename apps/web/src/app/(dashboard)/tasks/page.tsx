@@ -423,6 +423,22 @@ export default function TasksPage() {
             >
               {t('home.markDone')}
             </button>
+            {/* The focused task is left out of the list below, so without these
+                a screen holding one task has no way to correct or remove it. */}
+            <button type="button" className="home-hero-link" onClick={() => openEditModal(focusTask)}>
+              {t('common.edit')}
+            </button>
+            <button
+              type="button"
+              className="home-hero-link"
+              data-danger="true"
+              onClick={() => {
+                setActiveTask(focusTask);
+                setIsDeleteModalOpen(true);
+              }}
+            >
+              {t('common.delete')}
+            </button>
           </div>
         </section>
       ) : null}

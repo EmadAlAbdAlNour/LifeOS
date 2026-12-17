@@ -315,6 +315,17 @@ export default function GoalsPage() {
             >
               {t('goals.updateProgress')}
             </button>
+            <button
+              type="button"
+              className="home-hero-link"
+              data-danger="true"
+              onClick={() => {
+                setActiveGoal(focusGoal);
+                setIsDeleteModalOpen(true);
+              }}
+            >
+              {t('common.delete')}
+            </button>
           </div>
         </section>
       ) : null}
