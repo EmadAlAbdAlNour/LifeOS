@@ -35,21 +35,12 @@ interface TranslationProviderProps {
   initialLocale?: SupportedLocale;
 }
 
-// The phone decides the first language: Arabic if the device is Arabic, English
-// otherwise. A stored preference wins from the moment the user picks one. The
-// old hard default of 'en' made an Arabic-first app open in English on a fresh
-// install, which is exactly what the login screen showed.
-function deviceLocale(): SupportedLocale {
-  try {
-    const tag = new Intl.DateTimeFormat().resolvedOptions().locale || '';
-    return tag.toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
-  } catch {
-    return 'en';
-  }
-}
-
-export function TranslationProvider({ children, initialLocale }: TranslationProviderProps) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => initialLocale ?? deviceLocale());
+// Arabic on a fresh install, whatever the phone's language is. Life OS is
+// Arabic-first: following the device gave an Arabic speaker on an English phone
+// an English interface he did not want. The toggle still switches, and the
+// stored choice wins from the moment it is made.
+export function TranslationProvider({ children, initialLocale = 'ar' }: TranslationProviderProps) {
+  const [locale, setLocaleState] = useState<SupportedLocale>(initialLocale);
 
   useEffect(() => {
     // Load persisted locale preference from secure storage

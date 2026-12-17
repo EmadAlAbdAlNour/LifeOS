@@ -85,7 +85,7 @@ export class LifeOsApiClient {
     this.tokenProvider = config.tokenProvider;
     this.defaultHeaders = config.defaultHeaders ?? {};
     this.credentials = config.credentials;
-    this.timeoutMs = config.timeoutMs === undefined ? 20000 : config.timeoutMs;
+    this.timeoutMs = config.timeoutMs === undefined ? 60000 : config.timeoutMs;
   }
 
   /**
@@ -245,30 +245,45 @@ export class LifeOsApiClient {
     }
 
     let response: Response;
+    const startedAt = Date.now();
     try {
       response = await this.fetchImpl(url, fetchOptions);
       if (!response) {
         throw new Error('Network request failed: empty response received');
       }
     } catch (err: unknown) {
+      // A failed request has to say what actually happened, because the screen is
+      // the only place anyone can read it: which URL, how long it waited, what
+      // the runtime called the failure, and whether the abort was ours.
+      const elapsedMs = Date.now() - startedAt;
+      const errorName = err instanceof Error ? err.name : typeof err;
+      const errorDetail = err instanceof Error && err.message ? err.message : String(err);
+      const diagnostics = [url, `${elapsedMs}ms · ${errorName}: ${errorDetail}`].join('\n');
+
       if (timedOut) {
         throw new LifeOsApiError({
           message:
             'انتهت مهلة الاتصال بالسيرفر بعد ' +
             Math.round(this.timeoutMs / 1000) +
-            ' ثانية. تحقّق من الشبكة وحاول مرة أخرى.',
+            ' ثانية، وأُلغي الطلب من التطبيق.\n' +
+            diagnostics,
           status: 0,
           code: API_ERROR_CODES.INTERNAL_ERROR,
           raw: err,
         });
       }
       if (err instanceof Error && err.name === 'AbortError') {
-        throw err;
+        throw new LifeOsApiError({
+          message: 'أُلغي الطلب من النظام قبل أن يرد السيرفر.\n' + diagnostics,
+          status: 0,
+          code: API_ERROR_CODES.INTERNAL_ERROR,
+          raw: err,
+        });
       }
       throw new LifeOsApiError({
-        // Named so the three failures read differently on screen: a timeout, a
-        // transport failure, and an HTTP error carrying the server's own message.
-        message: 'تعذّر الاتصال بالسيرفر: ' + (err instanceof Error ? err.message : 'network request failed'),
+        // The three failures read differently on screen: our timeout, a platform
+        // abort, and a transport failure, each carrying its own measurements.
+        message: 'تعذّر الاتصال بالسيرفر.\n' + diagnostics,
         status: 0,
         code: API_ERROR_CODES.INTERNAL_ERROR,
         raw: err,
