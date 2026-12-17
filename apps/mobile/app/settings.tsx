@@ -22,6 +22,7 @@ import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { Modal } from '../src/components/ui/Modal';
+import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -98,6 +99,7 @@ export default function SettingsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      <ScreenHeader />
       <ScrollView contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}>
         {/* Header */}
         <View style={[styles.header, { marginBottom: spacing[4] }]}>

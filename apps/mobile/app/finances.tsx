@@ -41,6 +41,7 @@ import {
   categoryNameMap,
   nextSelectedCategoryId,
 } from '../src/lib/finances';
+import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -211,6 +212,7 @@ export default function FinancesScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      <ScreenHeader />
       <ScrollView
         contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
         refreshControl={

@@ -10,7 +10,6 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import {
   calculateNumericGoalProgress,
   type GoalDto,
@@ -31,9 +30,9 @@ import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
 import { Icon } from '../src/components/ui/Icon';
+import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function GoalsScreen() {
-  const router = useRouter();
   const { colors, spacing, radii } = useTheme();
   const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
 
@@ -160,28 +159,19 @@ export default function GoalsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
-      {/* Top Bar with Back Button */}
-      <View style={[styles.topBar, { flexDirection: rowDirection, borderBottomColor: colors.border.subtle }]}>
-        <Button
-          variant="ghost"
-          size="sm"
-          onPress={() => router.back()}
-          accessibilityLabel={t('common.back')}
-        >
-          {t('common.back')}
-        </Button>
-        <Text style={[styles.screenTitle, { color: colors.text.primary }]}>
-          {t('goals.title')}
-        </Text>
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={() => setCreateModalVisible(true)}
-          accessibilityLabel={t('goals.newGoal')}
-        >
-          {t('common.add')}
-        </Button>
-      </View>
+      <ScreenHeader
+        title={t('goals.title')}
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            onPress={() => setCreateModalVisible(true)}
+            accessibilityLabel={t('goals.newGoal')}
+          >
+            {t('common.add')}
+          </Button>
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}

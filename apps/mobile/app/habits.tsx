@@ -26,6 +26,7 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
 import { FocusCard } from '../src/components/ui/FocusCard';
+import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -150,6 +151,7 @@ export default function HabitsScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      <ScreenHeader />
       <ScrollView
         contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
         refreshControl={

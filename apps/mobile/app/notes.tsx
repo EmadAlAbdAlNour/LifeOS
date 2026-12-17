@@ -20,6 +20,7 @@ import { Input } from '../src/components/ui/Input';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
 import { formatDate } from '../src/lib/receipt-format';
+import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function NotesScreen() {
   const { colors, spacing, radii } = useTheme();
@@ -116,6 +117,7 @@ export default function NotesScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+      <ScreenHeader />
       <ScrollView
         contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
         refreshControl={
