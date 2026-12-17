@@ -227,7 +227,9 @@ export default function GoalsScreen() {
             onAction={() => setMetricFilter('ALL')}
           />
         ) : (
-          filteredGoals.map((goal) => {
+          filteredGoals
+            .filter((goal) => goal.id !== focusGoal?.id)
+            .map((goal) => {
             const current = goal.currentValue ?? 0;
             const initial = goal.initialValue ?? 0;
             const target = goal.targetValue ?? 100;
@@ -265,10 +267,10 @@ export default function GoalsScreen() {
                   <Badge
                     label={
                       goal.metricType === 'NUMERIC'
-                        ? 'NUMERIC'
+                        ? t('goals.badgeNumeric')
                         : goal.metricType === 'TASK_AGGREGATE'
-                        ? 'TASKS'
-                        : 'HABITS'
+                        ? t('goals.badgeTasks')
+                        : t('goals.badgeHabits')
                     }
                     variant="info"
                   />

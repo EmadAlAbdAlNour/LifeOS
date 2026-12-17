@@ -214,5 +214,10 @@ export function formatMoneyDisplay(money: Money, locale: 'en' | 'ar'): string {
     const amount = isNegative ? `-${formattedNumber} ${symbol}` : `${formattedNumber} ${symbol}`;
     return `\u2066${amount}\u2069`;
   }
-  return isNegative ? `-${symbol}${formattedNumber}` : `${symbol}${formattedNumber}`;
+  // "EGP2,300.00" ran the code into the digits; a single-glyph symbol such as
+  // "$" stays tight, a word-shaped code gets a space.
+  const separator = symbol.length > 1 ? ' ' : '';
+  return isNegative
+    ? `-${symbol}${separator}${formattedNumber}`
+    : `${symbol}${separator}${formattedNumber}`;
 }

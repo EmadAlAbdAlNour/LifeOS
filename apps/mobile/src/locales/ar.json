@@ -218,7 +218,10 @@
     "updateProgress": "حدّث التقدّم",
     "placeholderTitle": "مثال: اقرأ 24 كتاب في السنة",
     "placeholderCategory": "مثال: تطوير شخصي",
-    "placeholderUnit": "مثال: كتب"
+    "placeholderUnit": "مثال: كتب",
+    "badgeNumeric": "رقمي",
+    "badgeTasks": "مهام",
+    "badgeHabits": "عادة"
   },
   "habits": {
     "span7": "7 أيام",
