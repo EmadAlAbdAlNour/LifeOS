@@ -27,6 +27,16 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// A secure-storage read that never returns would leave isLoading true forever,
+// and the login button spins from the moment the screen opens. Bound the reads
+// so a stuck Keystore looks like "no token" instead of a dead screen.
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -34,8 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const accessToken = await storage.getAccessToken();
-      const refreshToken = await storage.getRefreshToken();
+      const accessToken = await withTimeout(storage.getAccessToken(), 8000, null);
+      const refreshToken = await withTimeout(storage.getRefreshToken(), 8000, null);
 
       if (!accessToken && !refreshToken) {
         setUser(null);

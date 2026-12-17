@@ -76,6 +76,7 @@ export class LifeOsApiClient {
   private readonly tokenProvider?: ClientConfig['tokenProvider'];
   private readonly defaultHeaders: Record<string, string>;
   private readonly credentials?: RequestCredentials;
+  private readonly timeoutMs: number;
   private refreshPromise: Promise<string | null> | null = null;
 
   constructor(config: ClientConfig) {
@@ -84,6 +85,7 @@ export class LifeOsApiClient {
     this.tokenProvider = config.tokenProvider;
     this.defaultHeaders = config.defaultHeaders ?? {};
     this.credentials = config.credentials;
+    this.timeoutMs = config.timeoutMs === undefined ? 20000 : config.timeoutMs;
   }
 
   /**
@@ -213,10 +215,25 @@ export class LifeOsApiClient {
       }
     }
 
+    // Every request is bounded. Without this a connection that stalls leaves the
+    // caller waiting forever with nothing on screen and nothing recorded, which
+    // is what a login spinner that never resolves actually is.
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let signal = options.signal;
+    if (!signal && this.timeoutMs > 0 && typeof AbortController !== 'undefined') {
+      const controller = new AbortController();
+      signal = controller.signal;
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, this.timeoutMs);
+    }
+
     const fetchOptions: RequestInit = {
       method: options.method ?? 'GET',
       headers,
-      signal: options.signal,
+      signal,
       credentials: options.credentials ?? this.credentials,
     };
 
@@ -234,15 +251,30 @@ export class LifeOsApiClient {
         throw new Error('Network request failed: empty response received');
       }
     } catch (err: unknown) {
+      if (timedOut) {
+        throw new LifeOsApiError({
+          message:
+            'انتهت مهلة الاتصال بالسيرفر بعد ' +
+            Math.round(this.timeoutMs / 1000) +
+            ' ثانية. تحقّق من الشبكة وحاول مرة أخرى.',
+          status: 0,
+          code: API_ERROR_CODES.INTERNAL_ERROR,
+          raw: err,
+        });
+      }
       if (err instanceof Error && err.name === 'AbortError') {
         throw err;
       }
       throw new LifeOsApiError({
-        message: err instanceof Error ? err.message : 'Network request failed',
+        // Named so the three failures read differently on screen: a timeout, a
+        // transport failure, and an HTTP error carrying the server's own message.
+        message: 'تعذّر الاتصال بالسيرفر: ' + (err instanceof Error ? err.message : 'network request failed'),
         status: 0,
         code: API_ERROR_CODES.INTERNAL_ERROR,
         raw: err,
       });
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
     }
 
     const contentType = response.headers.get('content-type') || '';

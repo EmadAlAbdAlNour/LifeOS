@@ -30,6 +30,12 @@ export interface ClientConfig {
   readonly defaultHeaders?: Record<string, string>;
   /** Default fetch credentials mode ('include' for cookies, 'same-origin', or 'omit'). */
   readonly credentials?: RequestCredentials;
+  /**
+   * Upper bound for a single request, in milliseconds. A request that never
+   * settles is indistinguishable from a slow one: the screen spins and nothing
+   * is recorded. Defaults to 20000; 0 disables the bound.
+   */
+  readonly timeoutMs?: number;
 }
 
 export interface RequestOptions {
