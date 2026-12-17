@@ -24,13 +24,16 @@ export default function DashboardLayout({
   const [gateTimedOut, setGateTimedOut] = useState(false);
 
   useEffect(() => {
-    if (!isLoading) {
-      setGateTimedOut(false);
-      return;
-    }
+    if (!isLoading) return;
     const timer = setTimeout(() => setGateTimedOut(true), 10000);
     return () => clearTimeout(timer);
   }, [isLoading]);
+
+  // A resolved session clears the timeout flag on the way out of the gate,
+  // which is a state change during render rather than in an effect.
+  if (!isLoading && gateTimedOut) {
+    setGateTimedOut(false);
+  }
 
   useEffect(() => {
     // Only a server that answered "no" sends the user to sign in; an
