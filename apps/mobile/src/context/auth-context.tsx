@@ -8,7 +8,7 @@ import type {
   RegisterInput,
   UpdateUserPreferencesInput,
 } from '@lifeos/contracts';
-import { LifeOsApiError } from '@lifeos/api-client';
+import { shouldClearAuthTokens } from '../lib/auth-guard';
 import { apiClient } from '../services/api';
 import { storage } from '../services/storage';
 
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       // Only clear stored credentials on definitive 401 Unauthorized (expired or revoked refresh token).
       // Generic 403 (e.g. CSRF/WAF), 429 rate limits, 5xx server errors, or network drops must preserve stored credentials.
-      if (err instanceof LifeOsApiError && err.status === 401) {
+      if (shouldClearAuthTokens(err)) {
         await storage.clearAuthTokens();
       }
     } finally {
