@@ -7,6 +7,7 @@ import { View, Text } from 'react-native';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
 import { Button } from './Button';
+import { RowMenuButton } from './ActionSheet';
 
 export interface FocusCardProps {
   label: string;
@@ -15,11 +16,13 @@ export interface FocusCardProps {
   actionLabel: string;
   onAction: () => void;
   accessibilityLabel?: string;
+  /** The same actions the row carries, for the item this card leads with. */
+  onMenu?: () => void;
 }
 
-export function FocusCard({ label, title, meta, actionLabel, onAction, accessibilityLabel }: FocusCardProps) {
+export function FocusCard({ label, title, meta, actionLabel, onAction, accessibilityLabel, onMenu }: FocusCardProps) {
   const { colors, spacing, radii } = useTheme();
-  const { textAlign, rowDirection } = useTranslation();
+  const { t, textAlign, rowDirection } = useTranslation();
 
   return (
     <View
@@ -36,17 +39,23 @@ export function FocusCard({ label, title, meta, actionLabel, onAction, accessibi
         gap: spacing[2],
       }}
     >
-      <Text
-        style={{
-          fontSize: 11,
-          fontWeight: '700',
-          letterSpacing: 0.8,
-          color: colors.action.primary,
-          textAlign,
-        }}
-      >
-        {label}
-      </Text>
+      <View style={{ flexDirection: rowDirection, alignItems: 'center' }}>
+        <Text
+          style={{
+            flex: 1,
+            fontSize: 11,
+            fontWeight: '700',
+            letterSpacing: 0.8,
+            color: colors.action.primary,
+            textAlign,
+          }}
+        >
+          {label}
+        </Text>
+        {onMenu ? (
+          <RowMenuButton label={t('common.actions')} onPress={onMenu} />
+        ) : null}
+      </View>
       <Text
         style={{ fontSize: 20, fontWeight: '700', lineHeight: 26, color: colors.text.primary, textAlign }}
         numberOfLines={3}

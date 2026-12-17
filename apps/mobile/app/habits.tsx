@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import type {
   HabitWithScheduleDto,
@@ -25,8 +26,10 @@ import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { FocusCard } from '../src/components/ui/FocusCard';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
+import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../src/lib/edit-forms';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -45,6 +48,13 @@ export default function HabitsScreen() {
   const [newTriggers, setNewTriggers] = useState('');
   const [newConsequences, setNewConsequences] = useState('');
   const [formError, setFormError] = useState('');
+
+  // Edit & delete behind the row's menu
+  const [sheetHabit, setSheetHabit] = useState<HabitWithScheduleDto | null>(null);
+  const [editingHabit, setEditingHabit] = useState<HabitWithScheduleDto | null>(null);
+  const [editDraft, setEditDraft] = useState<HabitDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Slip logging modal state (FR-HABIT-007)
   const [slipModalVisible, setSlipModalVisible] = useState(false);
@@ -131,6 +141,69 @@ export default function HabitsScreen() {
     setSlipRecovery('');
     setActiveHabitForSlip(null);
   };
+
+  const openHabitMenu = (habit: HabitWithScheduleDto) => setSheetHabit(habit);
+
+  const openHabitEdit = (habit: HabitWithScheduleDto) => {
+    setEditingHabit(habit);
+    setEditDraft(habitDraftFrom(habit));
+    setEditError('');
+  };
+
+  const closeHabitEdit = () => {
+    setEditingHabit(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveHabitEdit = async () => {
+    if (!editingHabit || !editDraft) return;
+    if (!editDraft.title.trim()) {
+      setEditError(t('common.required'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      await apiClient.habits.update(editingHabit.id, habitUpdateFrom(editDraft));
+      closeHabitEdit();
+      loadHabits();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const deleteHabit = async (habit: HabitWithScheduleDto) => {
+    try {
+      await apiClient.habits.delete(habit.id);
+      setHabits((prev) => prev.filter((item) => item.id !== habit.id));
+      loadHabits();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteHabit = (habit: HabitWithScheduleDto) => {
+    Alert.alert(t('habits.deleteHabit'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteHabit(habit) },
+    ]);
+  };
+
+  const handleSheetAction = (key: string) => {
+    const habit = sheetHabit;
+    setSheetHabit(null);
+    if (!habit) return;
+    if (key === 'edit') openHabitEdit(habit);
+    if (key === 'delete') confirmDeleteHabit(habit);
+  };
+
+  const habitActions: SheetAction[] = [
+    { key: 'edit', label: t('habits.editHabit'), icon: 'edit' },
+    { key: 'delete', label: t('habits.deleteHabit'), icon: 'trash', destructive: true },
+  ];
 
   const filteredHabits = habits.filter((h) => {
     if (filterType === 'ALL') return true;
@@ -232,6 +305,7 @@ export default function HabitsScreen() {
                 focusHabit.type === 'POSITIVE' ? 'REGULAR_COMPLETION' : 'RESISTED_TRIGGER'
               )
             }
+            onMenu={() => openHabitMenu(focusHabit)}
           />
         ) : null}
 
@@ -274,15 +348,21 @@ export default function HabitsScreen() {
                     paddingVertical: spacing[3],
                   }}
                 >
-                  <Text
-                    style={[
-                      styles.habitTitle,
-                      { color: colors.text.primary, textAlign, fontWeight: '600' },
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {habit.title}
-                  </Text>
+                  <View style={{ flexDirection: rowDirection, alignItems: 'center' }}>
+                    <Text
+                      style={[
+                        styles.habitTitle,
+                        { flex: 1, color: colors.text.primary, textAlign, fontWeight: '600' },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {habit.title}
+                    </Text>
+                    <RowMenuButton
+                      label={t('common.actions')}
+                      onPress={() => openHabitMenu(habit)}
+                    />
+                  </View>
                   <View
                     style={[
                       styles.actionRow,
@@ -461,6 +541,57 @@ export default function HabitsScreen() {
         >
           {t('common.create')}
         </Button>
+      </Modal>
+
+      <ActionSheet
+        visible={sheetHabit !== null}
+        title={sheetHabit?.title}
+        actions={habitActions}
+        onSelect={handleSheetAction}
+        onClose={() => setSheetHabit(null)}
+      />
+
+      {/* Edit Habit Modal */}
+      <Modal visible={editingHabit !== null} onClose={closeHabitEdit} title={t('habits.editHabit')}>
+        {editDraft ? (
+          <>
+            <Input
+              label={t('habits.habitTitle')}
+              value={editDraft.title}
+              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
+              error={editError}
+            />
+            <Input
+              label={t('habits.desiredOutcome')}
+              placeholder={t('habits.placeholderOutcome')}
+              value={editDraft.desiredOutcome}
+              onChangeText={(value) => setEditDraft({ ...editDraft, desiredOutcome: value })}
+            />
+            <Input
+              label={t('habits.cues')}
+              placeholder={t('habits.placeholderCues')}
+              value={editDraft.cues}
+              onChangeText={(value) => setEditDraft({ ...editDraft, cues: value })}
+              multiline
+            />
+            <Input
+              label={t('habits.consequences')}
+              placeholder={t('habits.placeholderRelapse')}
+              value={editDraft.consequences}
+              onChangeText={(value) => setEditDraft({ ...editDraft, consequences: value })}
+              multiline
+            />
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleSaveHabitEdit}
+              loading={isSavingEdit}
+              style={{ marginTop: spacing[3] }}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        ) : null}
       </Modal>
     </View>
   );

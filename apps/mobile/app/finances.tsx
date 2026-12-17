@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {
   formatCurrencyLabel,
@@ -34,6 +35,7 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
 import {
   categoriesForType,
@@ -42,6 +44,11 @@ import {
   nextSelectedCategoryId,
 } from '../src/lib/finances';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
+import {
+  transactionDraftFrom,
+  transactionUpdateFrom,
+  type TransactionDraft,
+} from '../src/lib/edit-forms';
 
 export default function FinancesScreen() {
   const { colors, spacing, radii, isDark } = useTheme();
@@ -78,6 +85,13 @@ export default function FinancesScreen() {
   const [txDescription, setTxDescription] = useState('');
   const [txCategoryId, setTxCategoryId] = useState('');
   const [formError, setFormError] = useState('');
+
+  // Edit & delete of a recorded transaction, behind the row's menu
+  const [sheetTransaction, setSheetTransaction] = useState<TransactionDto | null>(null);
+  const [editingTransaction, setEditingTransaction] = useState<TransactionDto | null>(null);
+  const [editDraft, setEditDraft] = useState<TransactionDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Inline category creation inside the transaction modal (FR-FIN-004)
   const [isAddingCategory, setIsAddingCategory] = useState(false);
@@ -203,6 +217,81 @@ export default function FinancesScreen() {
       setFormError(err instanceof Error ? err.message : 'Error recording transaction');
     }
   };
+
+  const openTransactionMenu = (transaction: TransactionDto) => setSheetTransaction(transaction);
+
+  const openTransactionEdit = (transaction: TransactionDto) => {
+    setEditingTransaction(transaction);
+    setEditDraft(transactionDraftFrom(transaction));
+    setEditError('');
+  };
+
+  const closeTransactionEdit = () => {
+    setEditingTransaction(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveTransactionEdit = async () => {
+    if (!editingTransaction || !editDraft) return;
+    const parsed = Number(editDraft.amount.trim());
+    if (!editDraft.amount.trim() || !Number.isFinite(parsed) || parsed <= 0) {
+      setEditError('Invalid amount');
+      return;
+    }
+    if (!editDraft.categoryId) {
+      setEditError(t('finances.selectCategory'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      await apiClient.finances.transactions.update(
+        editingTransaction.id,
+        transactionUpdateFrom(editDraft)
+      );
+      closeTransactionEdit();
+      loadFinancialData();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const deleteTransaction = async (transaction: TransactionDto) => {
+    try {
+      await apiClient.finances.transactions.delete(transaction.id);
+      setTransactions((prev) => prev.filter((item) => item.id !== transaction.id));
+      loadFinancialData();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteTransaction = (transaction: TransactionDto) => {
+    Alert.alert(t('finances.deleteTransaction'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: () => void deleteTransaction(transaction),
+      },
+    ]);
+  };
+
+  const handleSheetAction = (key: string) => {
+    const transaction = sheetTransaction;
+    setSheetTransaction(null);
+    if (!transaction) return;
+    if (key === 'edit') openTransactionEdit(transaction);
+    if (key === 'delete') confirmDeleteTransaction(transaction);
+  };
+
+  const transactionActions: SheetAction[] = [
+    { key: 'edit', label: t('finances.editTransaction'), icon: 'edit' },
+    { key: 'delete', label: t('finances.deleteTransaction'), icon: 'trash', destructive: true },
+  ];
 
   const categoryNames = categoryNameMap(categories);
 
@@ -430,6 +519,10 @@ export default function FinancesScreen() {
                   >
                     {isInc ? '+' : '-'}{formatMoney(tx.amount)}
                   </Text>
+                  <RowMenuButton
+                    label={t('common.actions')}
+                    onPress={() => openTransactionMenu(tx)}
+                  />
                 </View>
               </View>
             );
@@ -580,6 +673,134 @@ export default function FinancesScreen() {
         >
           {t('common.save')}
         </Button>
+      </Modal>
+
+      <ActionSheet
+        visible={sheetTransaction !== null}
+        title={
+          sheetTransaction
+            ? sheetTransaction.description ||
+              categoryNameFor(categoryNames, sheetTransaction.categoryId, t('finances.category'))
+            : undefined
+        }
+        actions={transactionActions}
+        onSelect={handleSheetAction}
+        onClose={() => setSheetTransaction(null)}
+      />
+
+      {/* Edit Transaction Modal */}
+      <Modal
+        visible={editingTransaction !== null}
+        onClose={closeTransactionEdit}
+        title={t('finances.editTransaction')}
+      >
+        {editDraft ? (
+          <>
+            <Text
+              style={[
+                styles.label,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+              ]}
+            >
+              {t('finances.transactionType')}
+            </Text>
+            <SegmentedControl
+              options={[
+                { value: 'EXPENSE', label: t('finances.expense') },
+                { value: 'INCOME', label: t('finances.income') },
+              ]}
+              value={editDraft.type}
+              onChange={(val) =>
+                setEditDraft({
+                  ...editDraft,
+                  type: val as TransactionType,
+                  categoryId: nextSelectedCategoryId(
+                    categories,
+                    val as TransactionType,
+                    editDraft.categoryId
+                  ),
+                })
+              }
+              style={{ marginBottom: spacing[3] }}
+            />
+
+            <Input
+              label={`${t('finances.amount')} (${editDraft.currency})`}
+              placeholder="0.00"
+              value={editDraft.amount}
+              onChangeText={(value) => setEditDraft({ ...editDraft, amount: value })}
+              keyboardType="decimal-pad"
+              error={editError}
+            />
+
+            <Input
+              label={t('finances.description')}
+              value={editDraft.description}
+              onChangeText={(value) => setEditDraft({ ...editDraft, description: value })}
+            />
+
+            <Input
+              label={t('finances.date')}
+              placeholder={t('common.datePlaceholder')}
+              value={editDraft.date}
+              onChangeText={(value) => setEditDraft({ ...editDraft, date: value })}
+            />
+
+            <Text
+              style={[
+                styles.label,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+              ]}
+            >
+              {t('finances.category')}
+            </Text>
+            <View style={[styles.categoryChips, { flexDirection: rowDirection }]}>
+              {categoriesForType(categories, editDraft.type).map((category) => {
+                const selected = category.id === editDraft.categoryId;
+                return (
+                  <Pressable
+                    key={category.id}
+                    onPress={() => {
+                      setEditDraft({ ...editDraft, categoryId: category.id });
+                      setEditError('');
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={category.name}
+                    style={({ pressed }) => [
+                      styles.categoryChip,
+                      {
+                        borderColor: selected ? colors.action.primary : colors.border.default,
+                        backgroundColor: selected ? colors.action.primary : 'transparent',
+                        borderRadius: radii.sm,
+                        opacity: pressed ? 0.7 : 1,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        { color: selected ? colors.text.inverse : colors.text.secondary },
+                      ]}
+                    >
+                      {category.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleSaveTransactionEdit}
+              loading={isSavingEdit}
+              style={{ marginTop: spacing[3] }}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        ) : null}
       </Modal>
     </View>
   );

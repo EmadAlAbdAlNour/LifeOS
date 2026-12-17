@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {
   calculateNumericGoalProgress,
@@ -29,8 +30,10 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
+import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../src/lib/edit-forms';
 
 export default function GoalsScreen() {
   const { colors, spacing, radii } = useTheme();
@@ -52,6 +55,13 @@ export default function GoalsScreen() {
   const [newUnit, setNewUnit] = useState('');
   const [newTargetDate, setNewTargetDate] = useState('');
   const [formError, setFormError] = useState('');
+
+  // Edit & delete behind the card's menu
+  const [sheetGoal, setSheetGoal] = useState<GoalDto | null>(null);
+  const [editingGoal, setEditingGoal] = useState<GoalDto | null>(null);
+  const [editDraft, setEditDraft] = useState<GoalDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Update progress modal state
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
@@ -127,6 +137,69 @@ export default function GoalsScreen() {
       // Handled
     }
   };
+
+  const openGoalMenu = (goal: GoalDto) => setSheetGoal(goal);
+
+  const openGoalEdit = (goal: GoalDto) => {
+    setEditingGoal(goal);
+    setEditDraft(goalDraftFrom(goal));
+    setEditError('');
+  };
+
+  const closeGoalEdit = () => {
+    setEditingGoal(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveGoalEdit = async () => {
+    if (!editingGoal || !editDraft) return;
+    if (!editDraft.title.trim()) {
+      setEditError(t('common.required'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      await apiClient.goals.update(editingGoal.id, goalUpdateFrom(editDraft));
+      closeGoalEdit();
+      loadGoals();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const deleteGoal = async (goal: GoalDto) => {
+    try {
+      await apiClient.goals.delete(goal.id);
+      setGoals((prev) => prev.filter((item) => item.id !== goal.id));
+      loadGoals();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteGoal = (goal: GoalDto) => {
+    Alert.alert(t('goals.deleteGoal'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteGoal(goal) },
+    ]);
+  };
+
+  const handleSheetAction = (key: string) => {
+    const goal = sheetGoal;
+    setSheetGoal(null);
+    if (!goal) return;
+    if (key === 'edit') openGoalEdit(goal);
+    if (key === 'delete') confirmDeleteGoal(goal);
+  };
+
+  const goalActions: SheetAction[] = [
+    { key: 'edit', label: t('goals.editGoal'), icon: 'edit' },
+    { key: 'delete', label: t('goals.deleteGoal'), icon: 'trash', destructive: true },
+  ];
 
   const filteredGoals = goals.filter((g) => {
     if (metricFilter === 'ALL') return g.status !== 'ARCHIVED';
@@ -207,6 +280,7 @@ export default function GoalsScreen() {
               setSelectedGoalForUpdate(focusGoal);
               setUpdateModalVisible(true);
             }}
+            onMenu={() => openGoalMenu(focusGoal)}
           />
         ) : null}
 
@@ -274,6 +348,10 @@ export default function GoalsScreen() {
                     }
                     variant="info"
                   />
+                  <RowMenuButton
+                    label={t('common.actions')}
+                    onPress={() => openGoalMenu(goal)}
+                  />
                 </View>
 
                 {/* Progress calculation (FR-GOAL-003) */}
@@ -336,7 +414,7 @@ export default function GoalsScreen() {
                         setUpdateModalVisible(true);
                       }}
                     >
-                      {t('goals.editGoal')}
+                      {t('goals.updateProgress')}
                     </Button>
                   </View>
                 ) : null}
@@ -411,7 +489,7 @@ export default function GoalsScreen() {
       <Modal
         visible={updateModalVisible}
         onClose={() => setUpdateModalVisible(false)}
-        title={t('goals.editGoal')}
+        title={t('goals.updateProgress')}
       >
         <Input
           label={t('goals.currentValue')}
@@ -423,6 +501,83 @@ export default function GoalsScreen() {
         <Button variant="primary" size="lg" onPress={handleUpdateProgress}>
           {t('common.save')}
         </Button>
+      </Modal>
+
+      <ActionSheet
+        visible={sheetGoal !== null}
+        title={sheetGoal?.title}
+        actions={goalActions}
+        onSelect={handleSheetAction}
+        onClose={() => setSheetGoal(null)}
+      />
+
+      {/* Edit Goal Modal — the fields the web editor has, including status */}
+      <Modal visible={editingGoal !== null} onClose={closeGoalEdit} title={t('goals.editGoal')}>
+        {editDraft ? (
+          <>
+            <Input
+              label={t('goals.goalTitle')}
+              value={editDraft.title}
+              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
+              error={editError}
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            <Input
+              label={t('goals.category')}
+              value={editDraft.category}
+              onChangeText={(value) => setEditDraft({ ...editDraft, category: value })}
+              placeholder={t('goals.placeholderCategory')}
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            {editingGoal?.metricType === 'NUMERIC' ? (
+              <>
+                <View style={{ flexDirection: 'row', gap: 8, marginBottom: spacing[3] }}>
+                  <Input
+                    label={t('goals.currentValue')}
+                    value={editDraft.currentValue}
+                    onChangeText={(value) => setEditDraft({ ...editDraft, currentValue: value })}
+                    keyboardType="numeric"
+                    containerStyle={{ flex: 1 }}
+                  />
+                  <Input
+                    label={t('goals.targetValue')}
+                    value={editDraft.targetValue}
+                    onChangeText={(value) => setEditDraft({ ...editDraft, targetValue: value })}
+                    keyboardType="numeric"
+                    containerStyle={{ flex: 1 }}
+                  />
+                </View>
+                <Input
+                  label={t('goals.unit')}
+                  value={editDraft.unit}
+                  onChangeText={(value) => setEditDraft({ ...editDraft, unit: value })}
+                  placeholder={t('goals.placeholderUnit')}
+                  containerStyle={{ marginBottom: spacing[3] }}
+                />
+              </>
+            ) : null}
+            <Input
+              label={t('goals.targetDate')}
+              value={editDraft.targetDate}
+              onChangeText={(value) => setEditDraft({ ...editDraft, targetDate: value })}
+              placeholder={t('common.datePlaceholder')}
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            <SegmentedControl
+              options={[
+                { value: 'ACTIVE', label: t('status.active') },
+                { value: 'COMPLETED', label: t('status.completed') },
+                { value: 'ARCHIVED', label: t('status.archived') },
+              ]}
+              value={editDraft.status}
+              onChange={(val) => setEditDraft({ ...editDraft, status: val as GoalStatus })}
+              style={{ marginBottom: spacing[4] }}
+            />
+            <Button variant="primary" size="lg" onPress={handleSaveGoalEdit} loading={isSavingEdit}>
+              {t('common.save')}
+            </Button>
+          </>
+        ) : null}
       </Modal>
     </View>
   );

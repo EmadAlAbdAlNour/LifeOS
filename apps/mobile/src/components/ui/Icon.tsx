@@ -45,6 +45,7 @@ import {
   Download,
   Palette,
   X,
+  MoreHorizontal,
   LucideIcon,
 } from 'lucide-react-native';
 
@@ -89,7 +90,8 @@ export type IconName =
   | 'logout'
   | 'download'
   | 'palette'
-  | 'close';
+  | 'close'
+  | 'more';
 
 const iconMap: Record<IconName, LucideIcon> = {
   home: Home,
@@ -133,6 +135,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   download: Download,
   palette: Palette,
   close: X,
+  more: MoreHorizontal,
 };
 
 export interface IconProps {

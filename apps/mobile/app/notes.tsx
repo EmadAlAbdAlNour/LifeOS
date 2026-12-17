@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import type { NoteDto } from '@lifeos/contracts';
 import { useTheme } from '../src/theme';
@@ -19,7 +20,9 @@ import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { formatDate } from '../src/lib/receipt-format';
+import { noteDraftFrom, noteUpdateFrom, type NoteDraft } from '../src/lib/edit-forms';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 
 export default function NotesScreen() {
@@ -31,6 +34,9 @@ export default function NotesScreen() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // Archiving a note has to leave a way back to it, or the note is gone from
+  // the phone for good. The web has the same two-way switch.
+  const [showArchived, setShowArchived] = useState(false);
 
   // New Note modal
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -40,9 +46,17 @@ export default function NotesScreen() {
   const [formError, setFormError] = useState('');
   const [viewingNote, setViewingNote] = useState<NoteDto | null>(null);
 
+  // Edit, archive and delete live on the note itself, in the sheet that opens
+  // it: the row's job is to open the note, and the actions belong to what the
+  // note is.
+  const [editingNote, setEditingNote] = useState<NoteDto | null>(null);
+  const [editDraft, setEditDraft] = useState<NoteDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
   const loadNotes = useCallback(async () => {
     try {
-      const res = await apiClient.notes.list();
+      const res = await apiClient.notes.list({ isArchived: showArchived });
       setNotes(res);
     } catch {
       // Offline fallback
@@ -50,7 +64,7 @@ export default function NotesScreen() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [showArchived]);
 
   useEffect(() => {
     loadNotes();
@@ -87,6 +101,65 @@ export default function NotesScreen() {
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Error creating note');
     }
+  };
+
+  const openNoteEdit = (note: NoteDto) => {
+    setViewingNote(null);
+    setEditingNote(note);
+    setEditDraft(noteDraftFrom(note));
+    setEditError('');
+  };
+
+  const closeNoteEdit = () => {
+    setEditingNote(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveNoteEdit = async () => {
+    if (!editingNote || !editDraft) return;
+    if (!editDraft.title.trim()) {
+      setEditError(t('common.required'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      await apiClient.notes.update(editingNote.id, noteUpdateFrom(editDraft));
+      closeNoteEdit();
+      await loadNotes();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleToggleArchive = async (note: NoteDto) => {
+    setViewingNote(null);
+    try {
+      await apiClient.notes.update(note.id, { isArchived: !note.isArchived });
+      await loadNotes();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const deleteNote = async (note: NoteDto) => {
+    try {
+      await apiClient.notes.delete(note.id);
+      setNotes((prev) => prev.filter((item) => item.id !== note.id));
+      await loadNotes();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteNote = (note: NoteDto) => {
+    Alert.alert(t('notes.deleteNote'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteNote(note) },
+    ]);
   };
 
   // Collect all unique tags
@@ -160,6 +233,17 @@ export default function NotesScreen() {
           onChangeText={setSearchQuery}
           clearButtonMode="while-editing"
           containerStyle={{ marginBottom: spacing[2] }}
+        />
+
+        {/* All notes / archived notes: the way back to anything archived here. */}
+        <SegmentedControl
+          options={[
+            { value: 'all', label: t('notes.allNotes') },
+            { value: 'archived', label: t('notes.archived') },
+          ]}
+          value={showArchived ? 'archived' : 'all'}
+          onChange={(value) => setShowArchived(value === 'archived')}
+          style={{ marginBottom: spacing[2] }}
         />
 
         {/* Tag Filters (FR-NOTE-004) */}
@@ -338,6 +422,75 @@ export default function NotesScreen() {
           <Text style={{ color: colors.text.tertiary, textAlign, marginTop: spacing[3] }}>
             {viewingNote.tags.map((tag) => `#${tag}`).join(' ')}
           </Text>
+        ) : null}
+
+        {viewingNote ? (
+          <View
+            style={{
+              flexDirection: rowDirection,
+              flexWrap: 'wrap',
+              gap: spacing[2],
+              marginTop: spacing[4],
+              paddingTop: spacing[3],
+              borderTopWidth: 1,
+              borderTopColor: colors.border.subtle,
+            }}
+          >
+            <Button variant="secondary" size="sm" onPress={() => openNoteEdit(viewingNote)}>
+              {t('notes.editNote')}
+            </Button>
+            <Button variant="outline" size="sm" onPress={() => void handleToggleArchive(viewingNote)}>
+              {viewingNote.isArchived ? t('notes.unarchive') : t('notes.archive')}
+            </Button>
+            <Button variant="outline" size="sm" onPress={() => confirmDeleteNote(viewingNote)}>
+              {t('notes.deleteNote')}
+            </Button>
+          </View>
+        ) : null}
+      </Modal>
+
+      {/* Edit Note Modal */}
+      <Modal
+        visible={editingNote !== null}
+        onClose={closeNoteEdit}
+        title={t('notes.editNote')}
+      >
+        {editDraft ? (
+          <>
+            <Input
+              label={t('notes.noteTitle')}
+              value={editDraft.title}
+              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
+              error={editError}
+            />
+
+            <Input
+              label={t('notes.noteContent')}
+              placeholder={t('notes.placeholderContent')}
+              value={editDraft.content}
+              onChangeText={(value) => setEditDraft({ ...editDraft, content: value })}
+              multiline
+              numberOfLines={8}
+              style={{ minHeight: 160, textAlignVertical: 'top' }}
+            />
+
+            <Input
+              label={t('common.tags')}
+              placeholder={t('notes.placeholderTags')}
+              value={editDraft.tags}
+              onChangeText={(value) => setEditDraft({ ...editDraft, tags: value })}
+            />
+
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleSaveNoteEdit}
+              loading={isSavingEdit}
+              style={{ marginTop: spacing[3] }}
+            >
+              {t('common.save')}
+            </Button>
+          </>
         ) : null}
       </Modal>
 

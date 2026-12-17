@@ -36,7 +36,8 @@
     "pending": "Pending",
     "overdue": "Overdue",
     "add": "Add",
-    "datePlaceholder": "YYYY-MM-DD"
+    "datePlaceholder": "YYYY-MM-DD",
+    "deleteWarning": "This cannot be undone."
   },
   "nav": {
     "home": "Home",
@@ -401,7 +402,9 @@
     "noNotes": "No notes found matching your search.",
     "emptyDescription": "Capture thoughts, reflections, project specifications, and knowledge in structured Markdown.",
     "placeholderContent": "Markdown supported...",
-    "placeholderTags": "e.g. personal, idea, finance (comma separated)"
+    "placeholderTags": "e.g. personal, idea, finance (comma separated)",
+    "archive": "Archive",
+    "unarchive": "Unarchive"
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
