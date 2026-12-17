@@ -3,17 +3,39 @@
 
 import React from 'react';
 import { View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, Redirect, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TranslationProvider } from '../src/lib/i18n';
 import { ThemeProvider, useTheme } from '../src/theme';
-import { AuthProvider } from '../src/context/auth-context';
+import { AuthProvider, useAuth } from '../src/context/auth-context';
 import { CrashBoundary, CrashGuard, installCrashGuard } from '../src/lib/crash-guard';
 
 // Installed before anything renders: a fatal JS error on the way up would
 // otherwise terminate the app with nothing on screen.
 installCrashGuard();
+
+// Screens anyone may open. Everything else needs a session: the guard used to
+// live in the tab layout only, which left every route pushed from More
+// (habits, finances, notes, projects, goals, settings) reachable by URL with no
+// session at all.
+const PUBLIC_ROUTES = ['/login', '/register'];
+
+function SessionGate({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  const pathname = usePathname();
+
+  if (isLoading) {
+    return <View style={{ flex: 1 }} />;
+  }
+
+  const isPublic = PUBLIC_ROUTES.some((route) => pathname.startsWith(route));
+  if (!isAuthenticated && !isPublic) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  return <>{children}</>;
+}
 
 function NavigationStack() {
   const { isDark, colors } = useTheme();
@@ -28,6 +50,7 @@ function NavigationStack() {
           clock. Bottom insets stay with the tab bar, which already accounts for
           the navigation bar. */}
       <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.bg.canvas }}>
+        <SessionGate>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -46,6 +69,7 @@ function NavigationStack() {
           <Stack.Screen name="projects" options={{ headerShown: false }} />
           <Stack.Screen name="goals" options={{ headerShown: false }} />
         </Stack>
+        </SessionGate>
       </View>
     </>
   );
