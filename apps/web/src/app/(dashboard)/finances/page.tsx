@@ -188,6 +188,19 @@ export default function FinancesPage() {
   const handleSaveTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!txAmount || isNaN(Number(txAmount))) return;
+
+    // The column stores 18 digits with 2 decimals; anything above that is
+    // rejected by the server as an unreadable payload error, so it is caught
+    // here where the message can name the field.
+    const requestedAmount = Number(txAmount);
+    if (requestedAmount > 9999999999999999.99) {
+      showToast({ type: 'error', title: t('common.error'), message: t('finances.amountTooLarge') });
+      return;
+    }
+    if (requestedAmount <= 0) {
+      showToast({ type: 'error', title: t('common.error'), message: t('finances.amountPositive') });
+      return;
+    }
     if (!effectiveTxCategoryId) {
       showToast({ type: 'error', title: t('common.error'), message: t('finances.selectCategory') });
       return;
