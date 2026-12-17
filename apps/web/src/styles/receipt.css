@@ -1438,6 +1438,11 @@
   cursor: pointer;
 }
 
+.home-hero-link[data-danger='true']:hover {
+  color: var(--color-status-danger);
+  border-color: var(--color-status-danger);
+}
+
 .home-hero-link--wide {
   flex: 1;
 }

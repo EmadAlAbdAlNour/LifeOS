@@ -295,6 +295,20 @@ export default function ProjectsPage() {
             >
               + {t('projects.addMilestone')}
             </button>
+            <button type="button" className="home-hero-link" onClick={() => openEditProjectModal(focusProject)}>
+              {t('common.edit')}
+            </button>
+            <button
+              type="button"
+              className="home-hero-link"
+              data-danger="true"
+              onClick={() => {
+                setActiveProject(focusProject);
+                setIsDeleteModalOpen(true);
+              }}
+            >
+              {t('common.delete')}
+            </button>
           </div>
           {/* The focused project is not in the list below, so its milestones
               have to stay reachable here or they could not be ticked at all. */}
