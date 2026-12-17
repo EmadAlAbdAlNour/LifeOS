@@ -135,67 +135,78 @@ function offlineClient(client: LifeOsApiClient): LifeOsApiClient {
     }, 15000);
   }
 
-  return new Proxy(client, {
-    get(target, property, receiver) {
-      const namespace = String(property);
-      const group = Reflect.get(target, property, receiver);
-      if (!group || typeof group !== 'object') return group;
+  const wrapMethod = (namespace: string, method: string, call: (...a: unknown[]) => Promise<unknown>) => {
+    const path = `${namespace}.${method}`;
+    const isRead = READ_METHODS.has(method);
 
-      return new Proxy(group as Record<string, unknown>, {
-        get(groupTarget, methodProperty) {
-          const method = String(methodProperty);
-          const original = Reflect.get(groupTarget, methodProperty);
-          if (typeof original !== 'function') return original;
+    return async (...args: unknown[]): Promise<unknown> => {
+      const exactKey = `${path}:${JSON.stringify(args)}`;
+      if (isRead) {
+        try {
+          const result = await call(...args);
+          await writeCache(exactKey, result);
+          if (method === 'list') {
+            lastListKey.set(namespace, exactKey);
+            await writeCache(listKey(namespace), result);
+          }
+          maybeFlush();
+          return result;
+        } catch (error) {
+          const cached =
+            (await readCache(exactKey)) ??
+            (method === 'list' ? await readCache(listKey(namespace)) : null);
+          if (cached !== null) return cached;
+          throw error;
+        }
+      }
 
-          const path = `${namespace}.${method}`;
-          const isRead = READ_METHODS.has(method);
+      try {
+        const result = await call(...args);
+        maybeFlush();
+        return result;
+      } catch (error) {
+        if (!isOfflineError(error)) throw error;
+        const input = (args[0] ?? {}) as Record<string, unknown>;
+        const affects = [listKey(namespace)];
+        if (method === 'create') {
+          const optimistic = skeletonFor(namespace, input);
+          await addToCachedList(listKey(namespace), optimistic);
+          // The screen reads the list it last asked for, which is a narrower
+          // key than the namespace one: put the pending item where that read
+          // will find it.
+          const recent = lastListKey.get(namespace);
+          if (recent) await addToCachedList(recent, optimistic);
+          await enqueueWrite({ path, args, affects, optimisticId: String(optimistic.id) });
+          return optimistic;
+        }
+        await enqueueWrite({ path, args, affects });
+        return input;
+      }
+    };
+  };
 
-          return async (...args: unknown[]) => {
-            const exactKey = `${path}:${JSON.stringify(args)}`;
-            if (isRead) {
-              try {
-                const result = await original.apply(groupTarget, args);
-                await writeCache(exactKey, result);
-                if (method === 'list') {
-                  lastListKey.set(namespace, exactKey);
-                  await writeCache(listKey(namespace), result);
-                }
-                maybeFlush();
-                return result;
-              } catch (error) {
-                const cached = (await readCache(exactKey)) ?? (method === 'list' ? await readCache(listKey(namespace)) : null);
-                if (cached !== null) return cached;
-                throw error;
-              }
-            }
-
-            try {
-              const result = await original.apply(groupTarget, args);
-              maybeFlush();
-              return result;
-            } catch (error) {
-              if (!isOfflineError(error)) throw error;
-              const input = (args[0] ?? {}) as Record<string, unknown>;
-              const affects = [listKey(namespace)];
-              if (method === 'create') {
-                const optimistic = skeletonFor(namespace, input);
-                await addToCachedList(listKey(namespace), optimistic);
-                // The screen reads the list it last asked for, which is a
-                // narrower key than the namespace one: put the pending item
-                // where that read will find it.
-                const recent = lastListKey.get(namespace);
-                if (recent) await addToCachedList(recent, optimistic);
-                await enqueueWrite({ path, args, affects, optimisticId: String(optimistic.id) });
-                return optimistic;
-              }
-              await enqueueWrite({ path, args, affects });
-              return input;
-            }
-          };
-        },
-      });
-    },
-  });
+  // A plain object of wrapped functions, not a Proxy: a Proxy returns a fresh
+  // wrapper on every property read, which quietly defeats vi.spyOn and any
+  // other code that replaces a method. Own enumerable properties keep both
+  // working.
+  const wrapped = Object.create(Object.getPrototypeOf(client)) as Record<string, unknown>;
+  for (const namespace of Object.keys(client)) {
+    const group = (client as unknown as Record<string, unknown>)[namespace];
+    if (!group || typeof group !== 'object') {
+      wrapped[namespace] = group;
+      continue;
+    }
+    const wrappedGroup: Record<string, unknown> = {};
+    for (const key of Object.keys(group)) {
+      const value = (group as Record<string, unknown>)[key];
+      wrappedGroup[key] =
+        typeof value === 'function'
+          ? wrapMethod(namespace, key, (value as (...a: unknown[]) => Promise<unknown>).bind(group))
+          : value;
+    }
+    wrapped[namespace] = wrappedGroup;
+  }
+  return wrapped as unknown as LifeOsApiClient;
 }
 
 // Everything imports apiClient: it is the wrapped client, so no screen has to
