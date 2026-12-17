@@ -33,6 +33,10 @@ export default function SettingsScreen() {
   const [defaultCurrency, setDefaultCurrency] = useState<SupportedCurrency>(
     (user?.preferences?.defaultCurrency as SupportedCurrency) || 'USD'
   );
+  const [timezone, setTimezone] = useState(user?.preferences?.timezone ?? 'UTC');
+  const [weekStartsOn, setWeekStartsOn] = useState<'0' | '1' | '6'>(
+    String(user?.preferences?.weekStartsOn ?? 0) as '0' | '1' | '6'
+  );
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
@@ -51,6 +55,17 @@ export default function SettingsScreen() {
   const handleCurrencyChange = async (curr: SupportedCurrency) => {
     setDefaultCurrency(curr);
     await updatePreferences({ defaultCurrency: curr });
+  };
+
+  const handleWeekStartChange = async (value: '0' | '1' | '6') => {
+    setWeekStartsOn(value);
+    await updatePreferences({ weekStartsOn: Number(value) as 0 | 1 | 6 });
+  };
+
+  const handleTimezoneCommit = async () => {
+    const next = timezone.trim() || 'UTC';
+    setTimezone(next);
+    await updatePreferences({ timezone: next });
   };
 
   const handleBiometricToggle = async (val: boolean) => {
@@ -192,6 +207,33 @@ export default function SettingsScreen() {
           >
             {t('currency.newSypOnly')}
           </Text>
+        </View>
+
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('settings.timezone')}
+          </Text>
+          <Input
+            value={timezone}
+            onChangeText={setTimezone}
+            onBlur={handleTimezoneCommit}
+            onSubmitEditing={handleTimezoneCommit}
+            placeholder="Africa/Cairo"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
+            {t('settings.weekStartsOn')}
+          </Text>
+          <SegmentedControl
+            options={[
+              { value: '0', label: t('settings.sunday') },
+              { value: '1', label: t('settings.monday') },
+              { value: '6', label: t('settings.saturday') },
+            ]}
+            value={weekStartsOn}
+            onChange={(val) => handleWeekStartChange(val as '0' | '1' | '6')}
+          />
         </View>
 
         <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>

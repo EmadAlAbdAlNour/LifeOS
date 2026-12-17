@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import type {
   ChecklistItem,
@@ -30,9 +31,11 @@ import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Modal } from '../../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../../src/components/ui/ActionSheet';
 import { Icon } from '../../src/components/ui/Icon';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
+import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
 
 export default function TasksScreen() {
   const router = useRouter();
@@ -45,6 +48,14 @@ export default function TasksScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
+
+  // Edit and delete sit behind the row's own menu: the web can put them beside
+  // every row because a pointer is precise, a thumb is not.
+  const [sheetTask, setSheetTask] = useState<TaskDto | null>(null);
+  const [editingTask, setEditingTask] = useState<TaskDto | null>(null);
+  const [editDraft, setEditDraft] = useState<TaskDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // New task form state
   const [newTitle, setNewTitle] = useState('');
@@ -129,6 +140,70 @@ export default function TasksScreen() {
       setFormError(err instanceof Error ? err.message : 'Error creating task');
     }
   };
+
+  const openTaskMenu = (task: TaskDto) => setSheetTask(task);
+
+  const openTaskEdit = (task: TaskDto) => {
+    setEditingTask(task);
+    setEditDraft(taskDraftFrom(task));
+    setEditError('');
+  };
+
+  const closeTaskEdit = () => {
+    setEditingTask(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveTaskEdit = async () => {
+    if (!editingTask || !editDraft) return;
+    if (!editDraft.title.trim()) {
+      setEditError(t('common.required'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      const updated = await apiClient.tasks.update(editingTask.id, taskUpdateFrom(editDraft));
+      setTasks((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      closeTaskEdit();
+      loadTasks();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const deleteTask = async (task: TaskDto) => {
+    try {
+      await apiClient.tasks.delete(task.id);
+      setTasks((prev) => prev.filter((item) => item.id !== task.id));
+      loadTasks();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteTask = (task: TaskDto) => {
+    Alert.alert(t('tasks.deleteTask'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteTask(task) },
+    ]);
+  };
+
+  const handleSheetAction = (key: string) => {
+    const task = sheetTask;
+    setSheetTask(null);
+    if (!task) return;
+    if (key === 'edit') openTaskEdit(task);
+    if (key === 'delete') confirmDeleteTask(task);
+  };
+
+  const taskActions: SheetAction[] = [
+    { key: 'edit', label: t('tasks.editTask'), icon: 'edit' },
+    { key: 'delete', label: t('tasks.deleteTask'), icon: 'trash', destructive: true },
+  ];
 
   const filteredTasks = tasks.filter((task) => {
     if (statusFilter !== 'ALL' && task.status !== statusFilter) return false;
@@ -226,6 +301,7 @@ export default function TasksScreen() {
             meta={focusMeta}
             actionLabel={t('home.markDone')}
             onAction={() => toggleTaskStatus(focusTask)}
+            onMenu={() => openTaskMenu(focusTask)}
           />
         ) : null}
 
@@ -422,6 +498,10 @@ export default function TasksScreen() {
                         : 'default'
                     }
                   />
+                  <RowMenuButton
+                    label={t('common.actions')}
+                    onPress={() => openTaskMenu(task)}
+                  />
                 </View>
               </View>
             );
@@ -505,6 +585,98 @@ export default function TasksScreen() {
         >
           {t('common.create')}
         </Button>
+      </Modal>
+
+      <ActionSheet
+        visible={sheetTask !== null}
+        title={sheetTask?.title}
+        actions={taskActions}
+        onSelect={handleSheetAction}
+        onClose={() => setSheetTask(null)}
+      />
+
+      {/* Edit Task Modal — the same fields the web editor has */}
+      <Modal
+        visible={editingTask !== null}
+        onClose={closeTaskEdit}
+        title={t('tasks.editTask')}
+      >
+        {editDraft ? (
+          <>
+            <Input
+              label={t('tasks.taskTitle')}
+              value={editDraft.title}
+              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
+              error={editError}
+            />
+
+            <Input
+              label={t('tasks.description')}
+              value={editDraft.description}
+              onChangeText={(value) => setEditDraft({ ...editDraft, description: value })}
+              multiline
+            />
+
+            <Text
+              style={[
+                styles.label,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+              ]}
+            >
+              {t('tasks.priorityLabel')}
+            </Text>
+            <SegmentedControl
+              options={[
+                { value: 'P1_URGENT', label: 'P1' },
+                { value: 'P2_HIGH', label: 'P2' },
+                { value: 'P3_MEDIUM', label: 'P3' },
+                { value: 'P4_LOW', label: 'P4' },
+              ]}
+              value={editDraft.priority}
+              onChange={(val) => setEditDraft({ ...editDraft, priority: val as TaskPriority })}
+              style={{ marginBottom: spacing[3] }}
+            />
+
+            <Text
+              style={[
+                styles.label,
+                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
+              ]}
+            >
+              {t('tasks.recurrence')}
+            </Text>
+            <SegmentedControl
+              options={[
+                { value: '', label: t('tasks.recurrenceNone') },
+                { value: 'DAILY', label: t('tasks.recurrenceDaily') },
+                { value: 'WEEKLY', label: t('tasks.recurrenceWeekly') },
+                { value: 'MONTHLY', label: t('tasks.recurrenceMonthly') },
+              ]}
+              value={editDraft.recurrence}
+              onChange={(val) =>
+                setEditDraft({ ...editDraft, recurrence: val as RecurrenceFrequency | '' })
+              }
+              style={{ marginBottom: spacing[3] }}
+            />
+
+            <Input
+              label={t('tasks.dueDateLabel')}
+              placeholder={t('common.datePlaceholder')}
+              value={editDraft.dueDate}
+              onChangeText={(value) => setEditDraft({ ...editDraft, dueDate: value })}
+            />
+
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleSaveTaskEdit}
+              loading={isSavingEdit}
+              style={{ marginTop: spacing[3] }}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        ) : null}
       </Modal>
     </View>
   );

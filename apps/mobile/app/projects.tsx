@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import {
   calculateProjectProgress,
@@ -30,9 +31,11 @@ import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Modal } from '../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 import { enumLabel, PROJECT_STATUS_KEYS } from '../src/lib/enums';
+import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../src/lib/edit-forms';
 
 export default function ProjectsScreen() {
   const { colors, spacing, radii } = useTheme();
@@ -51,6 +54,13 @@ export default function ProjectsScreen() {
   const [newTargetDate, setNewTargetDate] = useState('');
   const [newStatus, setNewStatus] = useState<ProjectStatus>('PLANNING');
   const [formError, setFormError] = useState('');
+
+  // Edit & delete behind the card's menu
+  const [sheetProject, setSheetProject] = useState<ProjectDto | null>(null);
+  const [editingProject, setEditingProject] = useState<ProjectDto | null>(null);
+  const [editDraft, setEditDraft] = useState<ProjectDraft | null>(null);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   // Milestone modal state
   const [milestoneModalVisible, setMilestoneModalVisible] = useState(false);
@@ -151,6 +161,69 @@ export default function ProjectsScreen() {
     }
   };
 
+  const openProjectMenu = (project: ProjectDto) => setSheetProject(project);
+
+  const openProjectEdit = (project: ProjectDto) => {
+    setEditingProject(project);
+    setEditDraft(projectDraftFrom(project));
+    setEditError('');
+  };
+
+  const closeProjectEdit = () => {
+    setEditingProject(null);
+    setEditDraft(null);
+    setEditError('');
+  };
+
+  const handleSaveProjectEdit = async () => {
+    if (!editingProject || !editDraft) return;
+    if (!editDraft.name.trim()) {
+      setEditError(t('common.required'));
+      return;
+    }
+    setEditError('');
+    setIsSavingEdit(true);
+    try {
+      await apiClient.projects.update(editingProject.id, projectUpdateFrom(editDraft));
+      closeProjectEdit();
+      loadData();
+    } catch (err: unknown) {
+      setEditError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const deleteProject = async (project: ProjectDto) => {
+    try {
+      await apiClient.projects.delete(project.id);
+      setProjects((prev) => prev.filter((item) => item.id !== project.id));
+      loadData();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteProject = (project: ProjectDto) => {
+    Alert.alert(t('projects.deleteProject'), t('projects.confirmDelete'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteProject(project) },
+    ]);
+  };
+
+  const handleSheetAction = (key: string) => {
+    const project = sheetProject;
+    setSheetProject(null);
+    if (!project) return;
+    if (key === 'edit') openProjectEdit(project);
+    if (key === 'delete') confirmDeleteProject(project);
+  };
+
+  const projectActions: SheetAction[] = [
+    { key: 'edit', label: t('projects.editProject'), icon: 'edit' },
+    { key: 'delete', label: t('projects.deleteProject'), icon: 'trash', destructive: true },
+  ];
+
   const filteredProjects = projects.filter((project) => {
     if (statusFilter === 'ALL') return project.status !== 'ARCHIVED';
     return project.status === statusFilter;
@@ -233,6 +306,7 @@ export default function ProjectsScreen() {
               setSelectedProjectForMilestone(focusProject);
               setMilestoneModalVisible(true);
             }}
+            onMenu={() => openProjectMenu(focusProject)}
           />
         ) : null}
 
@@ -298,6 +372,10 @@ export default function ProjectsScreen() {
                         ? 'default'
                         : 'warning'
                     }
+                  />
+                  <RowMenuButton
+                    label={t('common.actions')}
+                    onPress={() => openProjectMenu(project)}
                   />
                 </View>
 
@@ -444,6 +522,66 @@ export default function ProjectsScreen() {
         <Button variant="primary" size="lg" onPress={handleAddMilestone}>
           {t('common.save')}
         </Button>
+      </Modal>
+
+      <ActionSheet
+        visible={sheetProject !== null}
+        title={sheetProject?.name}
+        actions={projectActions}
+        onSelect={handleSheetAction}
+        onClose={() => setSheetProject(null)}
+      />
+
+      {/* Edit Project Modal */}
+      <Modal
+        visible={editingProject !== null}
+        onClose={closeProjectEdit}
+        title={t('projects.editProject')}
+      >
+        {editDraft ? (
+          <>
+            <Input
+              label={t('projects.projectName')}
+              value={editDraft.name}
+              onChangeText={(value) => setEditDraft({ ...editDraft, name: value })}
+              error={editError}
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            <Input
+              label={t('projects.description')}
+              value={editDraft.description}
+              onChangeText={(value) => setEditDraft({ ...editDraft, description: value })}
+              multiline
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            <Input
+              label={t('projects.targetDate')}
+              value={editDraft.targetDate}
+              onChangeText={(value) => setEditDraft({ ...editDraft, targetDate: value })}
+              placeholder={t('common.datePlaceholder')}
+              containerStyle={{ marginBottom: spacing[3] }}
+            />
+            <SegmentedControl
+              options={[
+                { value: 'PLANNING', label: t('status.planning') },
+                { value: 'ACTIVE', label: t('status.active') },
+                { value: 'ON_HOLD', label: t('status.onHold') },
+                { value: 'COMPLETED', label: t('status.completed') },
+              ]}
+              value={editDraft.status}
+              onChange={(val) => setEditDraft({ ...editDraft, status: val as ProjectStatus })}
+              style={{ marginBottom: spacing[4] }}
+            />
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleSaveProjectEdit}
+              loading={isSavingEdit}
+            >
+              {t('common.save')}
+            </Button>
+          </>
+        ) : null}
       </Modal>
     </View>
   );

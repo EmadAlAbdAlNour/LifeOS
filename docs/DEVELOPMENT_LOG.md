@@ -2356,3 +2356,42 @@ Close the defects left open after the same-day QA pass fixes (`9ffff59`, `986841
 - **Next.js production build (`pnpm --filter @lifeos/web build`)**: succeeded.
 - **Playwright E2E (`npx playwright test`)**: 37 tests passed, including the new `apps/web/test/e2e/notes-export.spec.ts`.
 - **Not covered**: the mobile screens were verified by typecheck, lint and their unit tests; they were not exercised on an Android device or emulator in this round.
+
+---
+
+## 2026-12-17 — Mobile Parity: Edit and Delete on Every Section
+
+### Problem
+The installed Android build had no way to edit or delete anything: a task's title and date were fixed once created, a note could only be read, a project, goal, habit or recorded transaction could only be created. The earlier audit verified Edit and Delete on the web client only, so the phone had never been checked against it. Every write path already existed in `packages/api-client` and the API; only the phone had no control for it.
+
+### What each section offered before
+- Tasks: create, tick/untick (which completes and reopens), subtask tick, filter. No edit, no delete.
+- Notes: create, search, tag filter, read-only viewer. No edit, no archive, no delete.
+- Projects: create, add milestone, tick milestone. No edit, no delete.
+- Goals: create, "update progress" (current value only, mislabelled as the editor). No edit, no delete.
+- Habits: create, check in, log a slip. No edit, no delete.
+- Finances: create transaction, create category. No edit, no delete of a transaction.
+- Settings: language, theme, default currency, biometrics, reminders, export, wipe. Missing the timezone and first-day-of-week preferences the web settings has.
+- Home: tick a receipt line (complete or reopen), quick-add a task, stamp or reopen the day — parity with the web.
+- Review: archive or drop a stalled project — parity with the web.
+
+### What changed
+1. `apps/mobile/src/components/ui/ActionSheet.tsx` (new): the row's own menu. A bottom sheet with the item's title and its actions, plus `RowMenuButton`, the 44px target that opens it. Destructive actions are coloured `feedback.error` and sit last.
+2. `FocusCard` gained an optional `onMenu`, so the item a screen leads with carries the same actions as the rows under it; otherwise the focused task, project, goal or habit could not be edited at all.
+3. `apps/mobile/src/lib/edit-forms.ts` (new): the draft each editor opens with and the patch it sends, as plain functions — one place where an emptied field becomes `null` (clear it) instead of `""` (store an empty string), a cleared repeat becomes `recurrenceRule: null`, and money is rounded half-up on its digits into a two-decimal string rather than through a float.
+4. Tasks: row menu and focus-card menu with Edit and Delete; the edit sheet carries title, description, priority, recurrence and due date. Delete asks first.
+5. Notes: the viewer that opens a note now carries Edit, Archive/Unarchive and Delete; the edit sheet carries title, content and tags. An "All notes / Archived notes" switch was added above the list, because archiving without a way back would hide the note from the phone for good.
+6. Projects: card menu and focus-card menu with Edit (name, description, target date, status) and Delete, confirming that linked tasks are detached rather than deleted.
+7. Goals: card menu with Edit (title, category, current and target value, unit, target date, status) and Delete. The old "Edit Goal" button on the card updated only the current value; it is now labelled "Update progress" and the real editor lives in the menu.
+8. Habits: row menu and focus-card menu with Edit (title, desired outcome, cues, consequences) and Delete.
+9. Finances: transaction row menu with Edit (type, amount, description, category, date) and Delete. Currency is carried from the row, never switched by the editor.
+10. Settings: timezone and first-day-of-week controls, matching the web preferences form.
+11. New strings: `common.deleteWarning`, `notes.archive`, `notes.unarchive`, in both `en.json` and `ar.json`. Every other label reuses an existing key, so the Arabic and English dictionaries still hold the same 558 keys.
+
+### Verification
+- **Typecheck (`pnpm typecheck`)**: all 8 packages clean.
+- **Lint (`pnpm lint`)**: 0 errors, the same 2 pre-existing `window.location.assign` warnings in web files.
+- **Tests (`pnpm test`)**: 83 files, 619 tests passed, including the new `apps/mobile/test/edit-forms.test.ts` (17 tests) covering the draft conversions.
+- **Live API against a populated account**: 41 checks passed on `https://emad-lifeos.vercel.app` — task edit, delete and reopen; project edit and delete; goal edit and delete; note edit, archive, presence under `isArchived=true`, and delete; habit edit and delete; transaction edit and delete; preferences edit. Every check re-read the entity or the list after the write. The transaction amount came back as `"99.00"` for a `"99.00"` patch, which is the stored decimal. The throwaway account was erased with `POST /api/data/wipe` afterwards; the owner's data was never touched.
+- **Rendered UI**: the exported web build of the phone app was opened at a 390×844 viewport and driven through the real screens — the row menu, the action sheet and the edit sheet render and prefill as intended.
+- **Not covered**: no Android device or emulator was available in this environment, so the screens were verified through the React Native web build and the API, not on hardware.
