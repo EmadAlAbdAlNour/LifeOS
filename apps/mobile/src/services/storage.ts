@@ -63,6 +63,25 @@ class LocalStorageAdapter {
     MEMORY_STORE.delete(key);
   }
 
+  // --- Generic key/value storage for cached reads and the write queue ---
+
+  /**
+   * A public door to the same persistent store the preferences use. Cached
+   * reads and queued writes are not secrets, but they do have to survive a
+   * restart, which is the whole point of them.
+   */
+  async getCachedValue(key: string): Promise<string | null> {
+    return this.getPreference(key);
+  }
+
+  async setCachedValue(key: string, value: string): Promise<void> {
+    await this.setPreference(key, value);
+  }
+
+  async removeCachedValue(key: string): Promise<void> {
+    await this.deletePreference(key);
+  }
+
   // --- Persistent Storage for Non-Sensitive Preferences ---
 
   private async getPreference(key: string): Promise<string | null> {
