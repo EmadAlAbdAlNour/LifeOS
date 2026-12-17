@@ -245,28 +245,21 @@ export class LifeOsApiClient {
     }
 
     let response: Response;
-    const startedAt = Date.now();
     try {
       response = await this.fetchImpl(url, fetchOptions);
       if (!response) {
         throw new Error('Network request failed: empty response received');
       }
     } catch (err: unknown) {
-      // A failed request has to say what actually happened, because the screen is
-      // the only place anyone can read it: which URL, how long it waited, what
-      // the runtime called the failure, and whether the abort was ours.
-      const elapsedMs = Date.now() - startedAt;
-      const errorName = err instanceof Error ? err.name : typeof err;
-      const errorDetail = err instanceof Error && err.message ? err.message : String(err);
-      const diagnostics = [url, `${elapsedMs}ms · ${errorName}: ${errorDetail}`].join('\n');
-
+      // Three failures, three plain sentences: the screen is read by a person,
+      // not by us. Our own bound, a platform abort, and a transport failure that
+      // never got a response each say what happened in one line.
       if (timedOut) {
         throw new LifeOsApiError({
           message:
             'انتهت مهلة الاتصال بالسيرفر بعد ' +
             Math.round(this.timeoutMs / 1000) +
-            ' ثانية، وأُلغي الطلب من التطبيق.\n' +
-            diagnostics,
+            ' ثانية. تحقّق من الشبكة وحاول مرة أخرى.',
           status: 0,
           code: API_ERROR_CODES.INTERNAL_ERROR,
           raw: err,
@@ -274,16 +267,14 @@ export class LifeOsApiClient {
       }
       if (err instanceof Error && err.name === 'AbortError') {
         throw new LifeOsApiError({
-          message: 'أُلغي الطلب من النظام قبل أن يرد السيرفر.\n' + diagnostics,
+          message: 'أُلغي الطلب قبل أن يرد السيرفر. حاول مرة أخرى.',
           status: 0,
           code: API_ERROR_CODES.INTERNAL_ERROR,
           raw: err,
         });
       }
       throw new LifeOsApiError({
-        // The three failures read differently on screen: our timeout, a platform
-        // abort, and a transport failure, each carrying its own measurements.
-        message: 'تعذّر الاتصال بالسيرفر.\n' + diagnostics,
+        message: 'تعذّر الاتصال بالسيرفر: ' + (err instanceof Error ? err.message : 'network request failed'),
         status: 0,
         code: API_ERROR_CODES.INTERNAL_ERROR,
         raw: err,
