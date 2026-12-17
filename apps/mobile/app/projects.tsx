@@ -254,7 +254,9 @@ export default function ProjectsScreen() {
             onAction={() => setStatusFilter('ALL')}
           />
         ) : (
-          filteredProjects.map((project) => {
+          filteredProjects
+            .filter((project) => project.id !== focusProject?.id)
+            .map((project) => {
             const linkedTasks = tasks.filter((task) => task.projectId === project.id);
             const completedTasks = linkedTasks.filter((task) => task.status === 'DONE').length;
             const progressPct = calculateProjectProgress(

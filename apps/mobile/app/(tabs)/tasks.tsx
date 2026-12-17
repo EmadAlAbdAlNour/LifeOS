@@ -250,7 +250,11 @@ export default function TasksScreen() {
             }}
           />
         ) : (
-          filteredTasks.map((task) => {
+          filteredTasks
+            // The focused task already sits in the card above; repeating it in
+            // the list below read as a duplicate entry.
+            .filter((task) => task.id !== focusTask?.id)
+            .map((task) => {
             const isDone = task.status === 'DONE';
             return (
               <View

@@ -218,7 +218,10 @@
     "updateProgress": "Update progress",
     "placeholderTitle": "e.g. Read 24 books",
     "placeholderCategory": "e.g. Personal growth",
-    "placeholderUnit": "e.g. books"
+    "placeholderUnit": "e.g. books",
+    "badgeNumeric": "Numeric",
+    "badgeTasks": "Tasks",
+    "badgeHabits": "Habits"
   },
   "habits": {
     "span7": "7d",

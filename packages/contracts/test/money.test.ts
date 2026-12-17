@@ -243,7 +243,7 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
     it('formats EGP with 2 decimal places and localized symbol', () => {
       const m: Money = { amount: '1250.50', currency: 'EGP' };
       const enDisplay = formatMoneyDisplay(m, 'en');
-      expect(enDisplay).toBe('EGP1,250.50');
+      expect(enDisplay).toBe('EGP 1,250.50');
 
       const arDisplay = formatMoneyDisplay(m, 'ar');
       expect(arDisplay).toContain('ج.م');
@@ -253,7 +253,7 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
       // Whole cash amount -> 0 decimals
       const whole: Money = { amount: '250.00', currency: 'SYP' };
       const wholeEn = formatMoneyDisplay(whole, 'en');
-      expect(wholeEn).toBe('SYP250');
+      expect(wholeEn).toBe('SYP 250');
 
       const wholeAr = formatMoneyDisplay(whole, 'ar');
       // New Syrian Pound only: the old pound abbreviation must never be shown.
@@ -263,7 +263,7 @@ describe('Exact Monetary Precision & Currency Isolation (packages/contracts)', (
       // Fractional amount -> 2 decimals
       const frac: Money = { amount: '250.50', currency: 'SYP' };
       const fracEn = formatMoneyDisplay(frac, 'en');
-      expect(fracEn).toBe('SYP250.50');
+      expect(fracEn).toBe('SYP 250.50');
 
       const fracAr = formatMoneyDisplay(frac, 'ar');
       expect(fracAr).toContain('SYP');
