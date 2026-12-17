@@ -14,7 +14,7 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, sessionError, logout } = useAuth();
   const router = useRouter();
 
   // A session check that never settles must not look like a slow page. The API
@@ -33,12 +33,17 @@ export default function DashboardLayout({
   }, [isLoading]);
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    // Only a server that answered "no" sends the user to sign in; an
+    // unreachable server leaves the screen on its error state instead.
+    if (!isLoading && !user && sessionError !== 'unreachable') {
       router.replace('/login');
     }
-  }, [isLoading, user, router]);
+  }, [isLoading, user, sessionError, router]);
 
-  if (isLoading && gateTimedOut) {
+  // A server that cannot be reached is not a signed-out user. Without this
+  // distinction the gate and the sign-in screen bounce off each other for as
+  // long as the network is down, and the user sees a spinner the whole time.
+  if (sessionError === 'unreachable' || (isLoading && gateTimedOut)) {
     return (
       <div
         style={{

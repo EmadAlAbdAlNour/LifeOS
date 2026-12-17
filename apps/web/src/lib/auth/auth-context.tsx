@@ -9,6 +9,14 @@ import { useTheme } from '@/lib/theme';
 interface AuthContextValue {
   user: UserDto | null;
   isLoading: boolean;
+  /**
+   * Why the session could not be established, when it could not be.
+   * 'unauthorized' means the server said no, so the answer is the sign-in
+   * screen. 'unreachable' means the server could not be asked, which is not
+   * the same thing: sending the user to sign in then would bounce them
+   * between the gate and the login page for as long as the network is down.
+   */
+  sessionError: 'unauthorized' | 'unreachable' | null;
   login: (credentials: LoginInput) => Promise<UserDto>;
   register: (data: RegisterInput) => Promise<UserDto>;
   logout: () => Promise<void>;
@@ -21,6 +29,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionError, setSessionError] = useState<'unauthorized' | 'unreachable' | null>(null);
   const { setLocale } = useTranslation();
   const { setTheme } = useTheme();
 
@@ -55,12 +64,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((userData) => {
         if (active) {
           setUser(userData);
+          setSessionError(null);
           syncPreferencesToUi(userData);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (active) {
           setUser(null);
+          const status = (err as { status?: number } | null)?.status;
+          setSessionError(status === 401 ? 'unauthorized' : 'unreachable');
         }
       })
       .finally(() => {
@@ -124,6 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         isLoading,
+        sessionError,
         login,
         register,
         logout,
