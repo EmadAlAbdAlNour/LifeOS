@@ -219,7 +219,8 @@
       "few": "{done} of {total} milestones",
       "many": "{done} of {total} milestones",
       "other": "{done} of {total} milestones"
-    }
+    },
+    "targetDatePast": "The target date cannot be in the past"
   },
   "goals": {
     "title": "Goals",
@@ -268,7 +269,8 @@
     "deleteConfirmTitle": "Delete Goal",
     "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone.",
     "focusLabel": "Closest goal",
-    "updateProgress": "Update progress"
+    "updateProgress": "Update progress",
+    "currentExceedsTarget": "The current value cannot be greater than the target"
   },
   "habits": {
     "span7": "7d",
@@ -408,7 +410,9 @@
     "categoryName": "Category name",
     "categoryCreated": "Category created successfully",
     "selectCategory": "Select a category",
-    "noCategories": "No finance category found. Create one in Finances first."
+    "noCategories": "No finance category found. Create one in Finances first.",
+    "amountTooLarge": "That amount is too large",
+    "amountPositive": "Enter an amount greater than zero"
   },
   "notes": {
     "focusLabel": "Most recent note",

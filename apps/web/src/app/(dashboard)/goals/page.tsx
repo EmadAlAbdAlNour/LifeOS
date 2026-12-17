@@ -134,6 +134,16 @@ export default function GoalsPage() {
     e.preventDefault();
     if (!goalTitle.trim()) return;
 
+    // A current value past the target makes the progress bar meaningless, and
+    // the API accepts it silently, so it is refused here.
+    if (
+      goalMetricType === 'NUMERIC' &&
+      (parseFloat(goalCurrentValue) || 0) > (parseFloat(goalTargetValue) || 0)
+    ) {
+      showToast({ type: 'error', title: t('common.error'), message: t('goals.currentExceedsTarget') });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const initVal = parseFloat(goalInitialValue) || 0;

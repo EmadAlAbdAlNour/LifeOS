@@ -123,6 +123,12 @@ export default function ProjectsPage() {
     e.preventDefault();
     if (!projectName.trim()) return;
 
+    // A completion date that has already passed cannot be planned against.
+    if (projectTargetDate && projectTargetDate < new Date().toISOString().slice(0, 10)) {
+      showToast({ type: 'error', title: t('common.error'), message: t('projects.targetDatePast') });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       if (activeProject) {

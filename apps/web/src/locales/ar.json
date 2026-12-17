@@ -219,7 +219,8 @@
       "few": "{done} من {total} مراحل",
       "many": "{done} من {total} مرحلة",
       "other": "{done} من {total} مرحلة"
-    }
+    },
+    "targetDatePast": "تاريخ الإنجاز لا يمكن أن يكون في الماضي"
   },
   "goals": {
     "title": "الأهداف",
@@ -268,7 +269,8 @@
     "deleteConfirmTitle": "حذف الهدف",
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا الهدف؟ لا يمكن التراجع عن هذا الإجراء.",
     "focusLabel": "أقرب هدف للخلاص",
-    "updateProgress": "حدّث التقدّم"
+    "updateProgress": "حدّث التقدّم",
+    "currentExceedsTarget": "القيمة الحالية لا يمكن أن تتجاوز الهدف"
   },
   "habits": {
     "span7": "7 أيام",
@@ -408,7 +410,9 @@
     "categoryName": "اسم الفئة",
     "categoryCreated": "تم إنشاء الفئة بنجاح",
     "selectCategory": "اختر فئة",
-    "noCategories": "لا يوجد تصنيف مالي. أنشئ تصنيفاً من صفحة المالية أولاً."
+    "noCategories": "لا يوجد تصنيف مالي. أنشئ تصنيفاً من صفحة المالية أولاً.",
+    "amountTooLarge": "هذا المبلغ أكبر من المسموح",
+    "amountPositive": "أدخل مبلغاً أكبر من صفر"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
