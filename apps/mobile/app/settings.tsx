@@ -188,6 +188,7 @@ export default function SettingsScreen() {
             <Switch
               value={biometricsEnabled}
               onValueChange={handleBiometricToggle}
+              accessibilityLabel={t('settings.biometricsLabel')}
               trackColor={{ false: colors.border.default, true: colors.action.primary }}
             />
           </View>
@@ -204,6 +205,7 @@ export default function SettingsScreen() {
             <Switch
               value={notificationsEnabled}
               onValueChange={handleNotificationToggle}
+              accessibilityLabel={t('settings.notificationsLabel')}
               trackColor={{ false: colors.border.default, true: colors.action.primary }}
             />
           </View>
