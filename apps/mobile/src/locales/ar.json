@@ -437,7 +437,8 @@
     "wipeConfirmInputPrompt": "لتأكيد الحذف، اكتب DELETE_ACCOUNT في الحقل أدناه:",
     "wipeConfirmButton": "حذف نهائي وشامل لكل شيء",
     "confirmWipeButton": "حذف الحساب نهائيًا",
-    "wipeSuccess": "تم محو حسابك وجميع البيانات المرتبطة به نهائياً."
+    "wipeSuccess": "تم محو حسابك وجميع البيانات المرتبطة به نهائياً.",
+    "account": "الحساب"
   },
   "auth": {
     "login": "تسجيل الدخول",

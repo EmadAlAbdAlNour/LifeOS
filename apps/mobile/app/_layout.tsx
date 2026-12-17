@@ -49,7 +49,11 @@ function NavigationStack() {
           every screen. Without it the first line of each screen sat under the
           clock. Bottom insets stay with the tab bar, which already accounts for
           the navigation bar. */}
-      <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.bg.canvas }}>
+      <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.bg.canvas, alignItems: 'center' }}>
+        {/* On a tablet or a desktop browser the phone layout used to stretch
+            edge to edge: buttons 700px wide and a tab bar pinned to the bottom
+            of a 1440px window. The content column keeps its phone width. */}
+        <View style={{ flex: 1, width: '100%', maxWidth: 560 }}>
         <SessionGate>
         <Stack
           screenOptions={{
@@ -70,6 +74,7 @@ function NavigationStack() {
           <Stack.Screen name="goals" options={{ headerShown: false }} />
         </Stack>
         </SessionGate>
+        </View>
       </View>
     </>
   );
