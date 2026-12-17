@@ -410,6 +410,8 @@ const styles = StyleSheet.create({
   tagChip: {
     alignItems: 'center',
     justifyContent: 'center',
+    // A chip is a small pill by design; the target around it is not small.
+    minHeight: 32,
   },
   tagText: {
     fontSize: 13,

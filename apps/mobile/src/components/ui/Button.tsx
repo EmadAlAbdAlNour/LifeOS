@@ -70,7 +70,9 @@ export function Button({
 
     const paddingVertical = size === 'sm' ? spacing[2] : size === 'lg' ? spacing[4] : spacing[3];
     const paddingHorizontal = size === 'sm' ? spacing[3] : size === 'lg' ? spacing[6] : spacing[4];
-    const minHeight = size === 'sm' ? 36 : size === 'lg' ? 52 : 44;
+    // 44 is the smallest comfortable target on a phone; the small size used to
+    // come out at 36 and read as a link rather than a button.
+    const minHeight = size === 'lg' ? 52 : 44;
 
     return {
       backgroundColor,

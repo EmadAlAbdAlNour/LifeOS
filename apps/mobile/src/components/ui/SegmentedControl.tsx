@@ -121,6 +121,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    // The track around it is already a 44px target; a taller segment would
+    // overflow the 3px padding that gives the control its inset.
     minHeight: 38,
   },
   label: {

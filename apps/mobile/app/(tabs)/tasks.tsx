@@ -273,6 +273,8 @@ export default function TasksScreen() {
                 <View style={[styles.taskRow, { flexDirection: rowDirection }]}>
                   <Pressable
                     onPress={() => toggleTaskStatus(task)}
+                    /* The box is 24px; the target around it is not. */
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     style={[
                       styles.checkbox,
                       {
