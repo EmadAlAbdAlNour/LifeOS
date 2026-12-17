@@ -119,6 +119,29 @@ export default function SettingsScreen() {
         {/* The decisions are the page: a rule, a small heading, its controls.
             No card per setting, and the only colour on the screen is the
             danger rule at the bottom. */}
+        {/* Who is signed in, with the way out beside it. Neither client used to
+            name the account, and Log Out sat below the fold at the bottom. */}
+        <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
+          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[2] }]}>
+            {t('settings.account')}
+          </Text>
+          <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: spacing[3] }}>
+            <View style={{ flex: 1 }}>
+              {user?.name ? (
+                <Text style={[styles.switchLabel, { color: colors.text.primary, textAlign }]} numberOfLines={1}>
+                  {user.name}
+                </Text>
+              ) : null}
+              <Text style={[styles.switchDesc, { color: colors.text.secondary, textAlign }]} numberOfLines={1}>
+                {user?.email ?? ''}
+              </Text>
+            </View>
+            <Button variant="outline" size="sm" onPress={handleLogout}>
+              {t('nav.logout')}
+            </Button>
+          </View>
+        </View>
+
         <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
           <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
             {t('language.title')}
@@ -255,14 +278,6 @@ export default function SettingsScreen() {
           </Button>
         </View>
 
-        <Button
-          variant="outline"
-          size="lg"
-          onPress={handleLogout}
-          style={{ marginTop: spacing[2], marginBottom: spacing[6] }}
-        >
-          {t('nav.logout')}
-        </Button>
       </ScrollView>
 
       {/* Account Wipe Confirmation Modal (FR-DATA-003) */}
