@@ -441,6 +441,9 @@ export default function HomeReceiptScreen() {
           onChangeText={setQuickTitle}
           placeholder={t('home.quickTaskPlaceholder')}
           placeholderTextColor={colors.text.muted}
+          returnKeyType="done"
+          onSubmitEditing={createQuickTask}
+          blurOnSubmit={false}
           style={[
             styles.input,
             {
