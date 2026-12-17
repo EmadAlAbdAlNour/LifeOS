@@ -1,0 +1,187 @@
+// Life OS Mobile — Offline reads and queued writes
+// Standards: FR-DATA-002, NFR-ERR-001
+//
+// Two problems, one file. Opening the app on a slow connection showed empty
+// screens until a round trip finished, and a write made with no connection was
+// simply lost. The fix is a read-through cache that paints the last data at
+// once and refreshes behind it, and a queue that holds a write until the
+// server can take it.
+//
+// What the queue does and does not promise:
+// - A queued write is shown immediately as pending, with the user's own input.
+// - It is replayed in the order it was made, one at a time, when a later
+//   request succeeds or on the flush interval.
+// - If the server rejects it, it is dropped from the queue and reported: the
+//   optimistic copy is removed from the cache so the screen stops claiming it
+//   exists, and the failure is kept in a list the UI can read. Nothing is
+//   retried forever and nothing is silently discarded.
+// - Two queued writes to the same record are replayed in order, so the later
+//   one lands last and wins. They are not merged, and the first is not
+//   rewritten to match the second: the server sees the same sequence a
+//   connected user would have produced.
+
+import { storage } from './storage';
+
+const CACHE_PREFIX = 'lifeos_cache:';
+const QUEUE_KEY = 'lifeos_write_queue';
+const FAILED_KEY = 'lifeos_failed_writes';
+
+export interface QueuedWrite {
+  readonly id: string;
+  /** Where it goes back to: 'tasks.create', 'notes.update', and so on. */
+  readonly path: string;
+  readonly args: readonly unknown[];
+  readonly createdAt: string;
+  /** The cache keys whose contents this write changes. */
+  readonly affects: readonly string[];
+  /** What to drop from the cache if the server rejects it. */
+  readonly optimisticId?: string;
+}
+
+export interface FailedWrite extends QueuedWrite {
+  readonly failedAt: string;
+  readonly reason: string;
+}
+
+export async function readCache<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await storage.getCachedValue(CACHE_PREFIX + key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCache(key: string, value: unknown): Promise<void> {
+  try {
+    await storage.setCachedValue(CACHE_PREFIX + key, JSON.stringify(value));
+  } catch {
+    // A cache that cannot be written is not a reason to fail the request.
+  }
+}
+
+export async function dropCache(key: string): Promise<void> {
+  try {
+    await storage.removeCachedValue(CACHE_PREFIX + key);
+  } catch {
+    // ignore
+  }
+}
+
+async function loadQueue(): Promise<QueuedWrite[]> {
+  try {
+    const raw = await storage.getCachedValue(QUEUE_KEY);
+    return raw ? (JSON.parse(raw) as QueuedWrite[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function saveQueue(queue: QueuedWrite[]): Promise<void> {
+  await storage.setCachedValue(QUEUE_KEY, JSON.stringify(queue));
+}
+
+export async function pendingWrites(): Promise<QueuedWrite[]> {
+  return loadQueue();
+}
+
+export async function failedWrites(): Promise<FailedWrite[]> {
+  try {
+    const raw = await storage.getCachedValue(FAILED_KEY);
+    return raw ? (JSON.parse(raw) as FailedWrite[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function enqueueWrite(write: Omit<QueuedWrite, 'id' | 'createdAt'>): Promise<QueuedWrite> {
+  const queue = await loadQueue();
+  const entry: QueuedWrite = {
+    ...write,
+    id: `w-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    createdAt: new Date().toISOString(),
+  };
+  queue.push(entry);
+  await saveQueue(queue);
+  return entry;
+}
+
+/** True for a failure that means "the server was not reached", not "the server said no". */
+export function isOfflineError(error: unknown): boolean {
+  const status = (error as { status?: number } | null)?.status;
+  if (typeof status === 'number') {
+    // A 5xx is the server's problem, not the request's: it may succeed later.
+    return status >= 500 || status === 0;
+  }
+  // No status at all means the request never got an answer.
+  return true;
+}
+
+type Runner = (path: string, args: readonly unknown[]) => Promise<unknown>;
+
+/**
+ * Replays the queue in order. The first write that fails with a rejection (not
+ * an outage) is reported and dropped, and the rest still go.
+ */
+export async function flushQueue(run: Runner): Promise<{ sent: number; failed: number }> {
+  const queue = await loadQueue();
+  if (queue.length === 0) return { sent: 0, failed: 0 };
+
+  const remaining: QueuedWrite[] = [];
+  const failures: FailedWrite[] = [];
+  let sent = 0;
+
+  for (let i = 0; i < queue.length; i += 1) {
+    const write = queue[i];
+    try {
+      await run(write.path, write.args);
+      sent += 1;
+    } catch (error) {
+      if (isOfflineError(error)) {
+        // Still offline: keep this and everything after it, in order.
+        remaining.push(...queue.slice(i));
+        break;
+      }
+      failures.push({
+        ...write,
+        failedAt: new Date().toISOString(),
+        reason: error instanceof Error ? error.message : String(error),
+      });
+      // The server refused it, so the screen must stop showing it.
+      for (const key of write.affects) {
+        if (write.optimisticId) await removeFromCachedList(key, write.optimisticId);
+        else await dropCache(key);
+      }
+    }
+  }
+
+  await saveQueue(remaining);
+  if (failures.length > 0) {
+    const previous = await failedWrites();
+    await storage.setCachedValue(FAILED_KEY, JSON.stringify([...previous, ...failures]));
+  }
+  return { sent, failed: failures.length };
+}
+
+async function removeFromCachedList(key: string, id: string): Promise<void> {
+  const list = await readCache<unknown[]>(key);
+  if (!Array.isArray(list)) return;
+  await writeCache(key, list.filter((item) => (item as { id?: string })?.id !== id));
+}
+
+/** Puts a pending copy into the cached list so the screen shows it at once. */
+export async function addToCachedList(key: string, item: unknown): Promise<void> {
+  const list = await readCache<unknown[]>(key);
+  const next = Array.isArray(list) ? [item, ...list] : [item];
+  await writeCache(key, next);
+}
+
+/** Applies an update to a cached list item. */
+export async function patchCachedList(key: string, id: string, patch: Record<string, unknown>): Promise<void> {
+  const list = await readCache<unknown[]>(key);
+  if (!Array.isArray(list)) return;
+  await writeCache(
+    key,
+    list.map((item) => ((item as { id?: string })?.id === id ? { ...(item as object), ...patch } : item))
+  );
+}

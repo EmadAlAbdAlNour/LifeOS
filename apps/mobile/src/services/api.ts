@@ -3,6 +3,15 @@
 
 import { LifeOsApiClient, TokenProvider } from '@lifeos/api-client';
 import { storage } from './storage';
+import {
+  addToCachedList,
+  enqueueWrite,
+  flushQueue,
+  isOfflineError,
+  pendingWrites,
+  readCache,
+  writeCache,
+} from './offline';
 
 export const getBaseUrl = (): string => {
   if (process.env.EXPO_PUBLIC_API_URL) {
@@ -34,10 +43,161 @@ export const mobileTokenProvider: TokenProvider = {
   },
 };
 
-export const apiClient = new LifeOsApiClient({
+const rawClient = new LifeOsApiClient({
   baseUrl: getBaseUrl(),
   tokenProvider: mobileTokenProvider,
   defaultHeaders: {
     'X-Client-Platform': 'mobile-android',
   },
 });
+
+
+// ---------------------------------------------------------------------------
+// Offline behaviour
+//
+// Every screen used to paint nothing until its request came back, and a write
+// made with no connection was lost. The client is wrapped once here rather than
+// in nine screens: reads are served from the last successful response and
+// refreshed behind it, writes that cannot reach the server are queued and
+// replayed in order.
+// ---------------------------------------------------------------------------
+
+const READ_METHODS = new Set([
+  'list',
+  'get',
+  'me',
+  'weekly',
+  'snapshot',
+  'receipt',
+  'cashFlow',
+  'categories',
+  'records',
+  'export',
+]);
+
+/** A cached copy of the last successful list for a namespace, whatever its filter. */
+const listKey = (namespace: string) => `${namespace}.list`;
+
+/** The exact key the last list call used, so a pending item lands where the screen reads. */
+const lastListKey = new Map<string, string>();
+
+function skeletonFor(namespace: string, input: Record<string, unknown>): Record<string, unknown> {
+  const id = `pending-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  const base = {
+    id,
+    userId: 'pending',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    __pending: true,
+  };
+  switch (namespace) {
+    case 'tasks':
+      return { ...base, title: String(input.title ?? ''), description: null, status: 'TODO', priority: input.priority ?? 'P3_MEDIUM', dueDate: input.dueDate ?? null, projectId: null, goalId: null, checklist: [] };
+    case 'notes':
+      return { ...base, title: String(input.title ?? ''), content: String(input.content ?? ''), tags: input.tags ?? [], isPinned: false, isArchived: false };
+    case 'projects':
+      return { ...base, name: String(input.name ?? ''), description: null, status: input.status ?? 'PLANNING', targetDate: null, milestones: [], progressPercentage: 0, taskCounts: { total: 0, completed: 0 } };
+    case 'goals':
+      return { ...base, title: String(input.title ?? ''), description: null, category: null, metricType: input.metricType ?? 'NUMERIC', status: 'ACTIVE', startValue: 0, currentValue: 0, targetValue: input.targetValue ?? 0, progressPercentage: 0, milestones: [] };
+    case 'habits':
+      return { ...base, title: String(input.title ?? ''), type: input.type ?? 'POSITIVE', isActive: true };
+    default:
+      return base;
+  }
+}
+
+function offlineClient(client: LifeOsApiClient): LifeOsApiClient {
+  const runner = async (path: string, args: readonly unknown[]) => {
+    const [namespace, method] = path.split('.');
+    const target = (client as unknown as Record<string, Record<string, (...a: unknown[]) => Promise<unknown>>>)[namespace];
+    await target[method](...args);
+  };
+
+  let flushing = false;
+  const maybeFlush = () => {
+    if (flushing) return;
+    flushing = true;
+    flushQueue(runner)
+      .catch(() => undefined)
+      .finally(() => {
+        flushing = false;
+      });
+  };
+
+  // Anything that reaches the server is also the moment the queue can move.
+  if (typeof setInterval === 'function') {
+    setInterval(() => {
+      pendingWrites()
+        .then((queue) => {
+          if (queue.length > 0) maybeFlush();
+        })
+        .catch(() => undefined);
+    }, 15000);
+  }
+
+  return new Proxy(client, {
+    get(target, property, receiver) {
+      const namespace = String(property);
+      const group = Reflect.get(target, property, receiver);
+      if (!group || typeof group !== 'object') return group;
+
+      return new Proxy(group as Record<string, unknown>, {
+        get(groupTarget, methodProperty) {
+          const method = String(methodProperty);
+          const original = Reflect.get(groupTarget, methodProperty);
+          if (typeof original !== 'function') return original;
+
+          const path = `${namespace}.${method}`;
+          const isRead = READ_METHODS.has(method);
+
+          return async (...args: unknown[]) => {
+            const exactKey = `${path}:${JSON.stringify(args)}`;
+            if (isRead) {
+              try {
+                const result = await original.apply(groupTarget, args);
+                await writeCache(exactKey, result);
+                if (method === 'list') {
+                  lastListKey.set(namespace, exactKey);
+                  await writeCache(listKey(namespace), result);
+                }
+                maybeFlush();
+                return result;
+              } catch (error) {
+                const cached = (await readCache(exactKey)) ?? (method === 'list' ? await readCache(listKey(namespace)) : null);
+                if (cached !== null) return cached;
+                throw error;
+              }
+            }
+
+            try {
+              const result = await original.apply(groupTarget, args);
+              maybeFlush();
+              return result;
+            } catch (error) {
+              if (!isOfflineError(error)) throw error;
+              const input = (args[0] ?? {}) as Record<string, unknown>;
+              const affects = [listKey(namespace)];
+              if (method === 'create') {
+                const optimistic = skeletonFor(namespace, input);
+                await addToCachedList(listKey(namespace), optimistic);
+                // The screen reads the list it last asked for, which is a
+                // narrower key than the namespace one: put the pending item
+                // where that read will find it.
+                const recent = lastListKey.get(namespace);
+                if (recent) await addToCachedList(recent, optimistic);
+                await enqueueWrite({ path, args, affects, optimisticId: String(optimistic.id) });
+                return optimistic;
+              }
+              await enqueueWrite({ path, args, affects });
+              return input;
+            }
+          };
+        },
+      });
+    },
+  });
+}
+
+// Everything imports apiClient: it is the wrapped client, so no screen has to
+// know whether it is talking to the network or to the cache.
+export const apiClient = offlineClient(rawClient);
