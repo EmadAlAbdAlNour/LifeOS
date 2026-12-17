@@ -167,6 +167,10 @@ export default function NotesScreen() {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            /* Without this the row takes the free height of the column it sits
+               in, leaving a band of empty space between the chips and the note
+               below them. It is a row of chips: it should be as tall as them. */
+            style={{ flexGrow: 0, flexShrink: 0 }}
             contentContainerStyle={[styles.tagFilterRow, { marginBottom: spacing[3] }]}
           >
             <Pressable
