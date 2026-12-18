@@ -413,7 +413,9 @@
     "formatChecklist": "قائمة مهام",
     "saving": "جاري الحفظ…",
     "saved": "تم الحفظ",
-    "notSaved": "لم يُحفظ"
+    "notSaved": "لم يُحفظ",
+    "startWriting": "اكتب هنا…",
+    "edited": "عُدّلت {date}"
   },
   "settings": {
     "exportSuccess": "تم إنشاء حزمة تصدير البيانات بنجاح",
