@@ -138,6 +138,19 @@ describe('a failed read', () => {
     expect(offline.wasServedFromCache('home.getReceipt')).toBe(true);
   });
 
+  it('is still there on the next open of the app', async () => {
+    vi.resetModules();
+    const receipt = { date: '2026-12-18', lines: [{ id: 't1' }], totalCount: 1, closedCount: 0 };
+    const first = await loadWithNetwork();
+    first.mode.body = receipt;
+    await first.api.apiClient.home.getReceipt();
+
+    // A later launch: fresh module state, the same device storage.
+    vi.resetModules();
+    const next = await import('../src/services/offline');
+    expect(await next.readCached('home.getReceipt')).toEqual(receipt);
+  });
+
   it('is dropped from a queue an earlier build poisoned with it', async () => {
     vi.resetModules();
     const { offline } = await loadWithNetwork();
