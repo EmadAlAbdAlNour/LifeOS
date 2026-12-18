@@ -23,6 +23,7 @@ import { apiClient } from '../src/services/api';
 import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
 import { EmptyState } from '../src/components/ui/EmptyState';
+import { LoadError } from '../src/components/ui/LoadError';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { useRtlScrollStart } from '../src/components/ui/useRtlScrollStart';
 import { formatDate } from '../src/lib/receipt-format';
@@ -40,6 +41,7 @@ export default function NotesScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // Until the first answer arrives the list is unknown, not empty: painting the
   // empty state first reads as if every note had gone.
   const [hasLoaded, setHasLoaded] = useState(false);
@@ -51,8 +53,10 @@ export default function NotesScreen() {
     try {
       const res = await apiClient.notes.list({ isArchived: showArchived });
       setNotes(res);
+      setLoadFailed(false);
     } catch {
-      // Offline fallback
+      // Offline fallback. If the cache had nothing, the list is unknown.
+      setLoadFailed(true);
     } finally {
       setIsRefreshing(false);
       setHasLoaded(true);
@@ -223,7 +227,14 @@ export default function NotesScreen() {
           </ScrollView>
         ) : null}
 
-        {!hasLoaded ? null : notes.length === 0 ? (
+        {!hasLoaded ? null : loadFailed && notes.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setHasLoaded(false);
+              void loadNotes();
+            }}
+          />
+        ) : notes.length === 0 ? (
           <EmptyState
             iconName="notes"
             title={t('notes.noNotes')}

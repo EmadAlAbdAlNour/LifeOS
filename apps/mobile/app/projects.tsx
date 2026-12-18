@@ -30,6 +30,7 @@ import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
+import { LoadError } from '../src/components/ui/LoadError';
 import { Modal } from '../src/components/ui/Modal';
 import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
@@ -46,6 +47,7 @@ export default function ProjectsScreen() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // New Project modal state
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -68,15 +70,21 @@ export default function ProjectsScreen() {
   const [milestoneTitle, setMilestoneTitle] = useState('');
 
   const loadData = useCallback(async () => {
+    let failed = false;
     try {
       const [projRes, tasksRes] = await Promise.all([
-        apiClient.projects.list().catch(() => []),
+        apiClient.projects.list().catch(() => {
+          failed = true;
+          return [];
+        }),
         apiClient.tasks.list().catch(() => []),
       ]);
       setProjects(projRes);
       setTasks(tasksRes);
+      setLoadFailed(failed);
     } catch {
-      // Offline fallback
+      // Offline fallback. If the cache had nothing, the list is unknown.
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -311,7 +319,14 @@ export default function ProjectsScreen() {
         ) : null}
 
         {/* Project List */}
-        {projects.length === 0 ? (
+        {loadFailed && projects.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setIsLoading(true);
+              void loadData();
+            }}
+          />
+        ) : projects.length === 0 ? (
           <EmptyState
             iconName="projects"
             title={t('projects.emptyTitle')}

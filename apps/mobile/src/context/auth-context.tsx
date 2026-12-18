@@ -9,7 +9,7 @@ import type {
   UpdateUserPreferencesInput,
 } from '@lifeos/contracts';
 import { shouldClearAuthTokens } from '../lib/auth-guard';
-import { apiClient } from '../services/api';
+import { apiClient, onAuthFailure } from '../services/api';
 import { storage } from '../services/storage';
 
 interface AuthContextType {
@@ -71,6 +71,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     refreshUser();
   }, [refreshUser]);
+
+  // A rejected session used to leave the app signed in with a token the server
+  // no longer accepts: every screen then failed to load while the app kept
+  // showing its own chrome, and only a restart got back to the sign-in screen.
+  useEffect(
+    () =>
+      onAuthFailure(() => {
+        setUser(null);
+        setIsLoading(false);
+      }),
+    []
+  );
 
   const login = async (input: LoginInput): Promise<boolean> => {
     setIsLoading(true);

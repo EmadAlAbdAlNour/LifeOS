@@ -21,7 +21,9 @@ import type { DayReceiptDto, ReceiptLineDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
+import { readCached, wasServedFromCache } from '../../src/services/offline';
 import { Icon } from '../../src/components/ui/Icon';
+import { LoadError } from '../../src/components/ui/LoadError';
 import { Modal } from '../../src/components/ui/Modal';
 import { Button } from '../../src/components/ui/Button';
 import {
@@ -29,6 +31,7 @@ import {
   formatCountdown,
   formatLineDuration,
   formatStampHint,
+  localTodayString,
   millisecondsUntil,
 } from '../../src/lib/receipt-format';
 
@@ -43,6 +46,12 @@ export default function HomeReceiptScreen() {
   const [receipt, setReceipt] = useState<DayReceiptDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // A failed load is a state of its own. Without it the screen cannot tell
+  // "nothing is here" from "nothing arrived", and it used to say the first
+  // when it meant the second.
+  const [error, setError] = useState<string | null>(null);
+  // True when what is on screen came from the cache and the refresh failed.
+  const [isStale, setIsStale] = useState(false);
   const [isStamping, setIsStamping] = useState(false);
   const [busyLineId, setBusyLineId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -54,9 +63,14 @@ export default function HomeReceiptScreen() {
   const load = useCallback(async () => {
     try {
       const data = await apiClient.home.getReceipt();
+      // Whatever the cache held, a completed fetch repaints the screen.
       setReceipt(data);
-    } catch {
-      // Offline: keep the last receipt on screen rather than blanking it.
+      setIsStale(wasServedFromCache('home.getReceipt'));
+      setError(null);
+    } catch (err: unknown) {
+      // The receipt that was here stays here; if there was none, the screen
+      // says the load failed instead of pretending the day is empty.
+      setError(err instanceof Error ? err.message : 'load-failed');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -64,7 +78,19 @@ export default function HomeReceiptScreen() {
   }, []);
 
   useEffect(() => {
+    let alive = true;
+    // The last receipt paints first, so a second open shows the day at once
+    // instead of a spinner. The refresh below replaces it when it lands.
+    void readCached<DayReceiptDto>('home.getReceipt').then((cached) => {
+      if (!alive || !cached) return;
+      setReceipt((current) => current ?? cached);
+      setIsStale(true);
+      setIsLoading(false);
+    });
     void load();
+    return () => {
+      alive = false;
+    };
   }, [load]);
 
   // One minute is enough resolution for a countdown shown in hours and minutes,
@@ -140,16 +166,15 @@ export default function HomeReceiptScreen() {
     }
   };
 
-  if (isLoading) {
-    return (
-      <View style={[styles.center, { backgroundColor: colors.receipt.ground }]}>
-        <ActivityIndicator color={colors.receipt.accent} />
-      </View>
-    );
-  }
-
   const remaining = receipt ? millisecondsUntil(receipt.dayEndsAt, now) : 0;
   const openCount = receipt ? receipt.totalCount - receipt.closedCount : 0;
+  // The date in the header is the receipt's own day once it is here, and the
+  // device's today until then: the header is chrome, so it is on screen in
+  // every state, not only when data has arrived.
+  const headerDate = receipt ? receipt.date : localTodayString();
+  // On screen from the cache, or here from before a refresh that failed: either
+  // way what is shown may not be today's, and the screen says so.
+  const showingSaved = receipt !== null && (isStale || error !== null);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.receipt.ground }}>
@@ -168,15 +193,31 @@ export default function HomeReceiptScreen() {
       >
         <View style={[styles.topline, { flexDirection: rowDirection }]}>
           <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-            {receipt ? formatDate(receipt.date, locale) : ''}
+            {formatDate(headerDate, locale)}
           </Text>
           <Text style={{ color: colors.receipt.accent, fontWeight: '700' }}>LifeOS</Text>
         </View>
 
-        {!receipt ? (
-          <Text style={{ color: colors.receipt.groundMuted, marginTop: spacing[6] }}>
-            {t('receipt.empty')}
+        {showingSaved ? (
+          <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize, marginTop: spacing[1] }}>
+            {t('common.showingSaved')}
           </Text>
+        ) : null}
+
+        {!receipt ? (
+          isLoading ? (
+            <View style={styles.loadingBlock}>
+              <ActivityIndicator color={colors.receipt.accent} />
+            </View>
+          ) : (
+            <LoadError
+              title={t('common.loadFailed')}
+              onRetry={() => {
+                setIsLoading(true);
+                void load();
+              }}
+            />
+          )
         ) : receipt.isClosed ? (
           <>
             <Text
@@ -502,6 +543,9 @@ function TallyRow({
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  // The scroll view's content has no height of its own, so a spinner laid out
+  // with flex would sit at the top edge with nothing under it.
+  loadingBlock: { minHeight: 320, alignItems: 'center', justifyContent: 'center' },
   topline: { justifyContent: 'space-between', alignItems: 'center' },
   paper: { padding: 18, marginTop: 16, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 8 } },
   paperHead: { justifyContent: 'space-between', alignItems: 'baseline' },

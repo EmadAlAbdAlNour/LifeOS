@@ -6,9 +6,12 @@ import { storage } from './storage';
 import { deviceTimeZoneHeaders } from '../lib/device-timezone';
 import {
   addToCachedList,
+  cacheKeyFor,
   enqueueWrite,
   flushQueue,
   isOfflineError,
+  isReadCall,
+  markServedFromCache,
   pendingWrites,
   readCache,
   writeCache,
@@ -26,6 +29,20 @@ export const getBaseUrl = (): string => {
   return 'http://10.0.2.2:3000';
 };
 
+// A session that has definitively ended has to take the app back to the
+// sign-in screen. Only the client sees the 401, so it publishes the fact and
+// the auth provider decides what that means for the app.
+type AuthFailureListener = () => void;
+const authFailureListeners = new Set<AuthFailureListener>();
+
+/** Notified when the server has definitively rejected the session. */
+export function onAuthFailure(listener: AuthFailureListener): () => void {
+  authFailureListeners.add(listener);
+  return () => {
+    authFailureListeners.delete(listener);
+  };
+}
+
 export const mobileTokenProvider: TokenProvider = {
   getAccessToken: async () => {
     return storage.getAccessToken();
@@ -41,6 +58,13 @@ export const mobileTokenProvider: TokenProvider = {
   },
   onAuthenticationFailed: async () => {
     await storage.clearAuthTokens();
+    authFailureListeners.forEach((listener) => {
+      try {
+        listener();
+      } catch {
+        // A listener that throws is not a reason to keep a dead session.
+      }
+    });
   },
 };
 
@@ -66,20 +90,7 @@ const rawClient = new LifeOsApiClient({
 // replayed in order.
 // ---------------------------------------------------------------------------
 
-const READ_METHODS = new Set([
-  'list',
-  'get',
-  'me',
-  'weekly',
-  'snapshot',
-  'receipt',
-  'cashFlow',
-  'categories',
-  'records',
-  'export',
-]);
-
-/** A cached copy of the last successful list for a namespace, whatever its filter. */
+// A cached copy of the last successful list for a namespace, whatever its filter.
 const listKey = (namespace: string) => `${namespace}.list`;
 
 /** The exact key the last list call used, so a pending item lands where the screen reads. */
@@ -141,10 +152,10 @@ function offlineClient(client: LifeOsApiClient): LifeOsApiClient {
 
   const wrapMethod = (namespace: string, method: string, call: (...a: unknown[]) => Promise<unknown>) => {
     const path = `${namespace}.${method}`;
-    const isRead = READ_METHODS.has(method);
+    const isRead = isReadCall(path);
 
     return async (...args: unknown[]): Promise<unknown> => {
-      const exactKey = `${path}:${JSON.stringify(args)}`;
+      const exactKey = cacheKeyFor(path, args);
       if (isRead) {
         try {
           const result = await call(...args);
@@ -153,13 +164,21 @@ function offlineClient(client: LifeOsApiClient): LifeOsApiClient {
             lastListKey.set(namespace, exactKey);
             await writeCache(listKey(namespace), result);
           }
+          markServedFromCache(path, false);
           maybeFlush();
           return result;
         } catch (error) {
           const cached =
             (await readCache(exactKey)) ??
             (method === 'list' ? await readCache(listKey(namespace)) : null);
-          if (cached !== null) return cached;
+          if (cached !== null) {
+            markServedFromCache(path, true);
+            return cached;
+          }
+          // Nothing cached to fall back on. The caller gets the failure, so the
+          // screen can say what happened. It must never get a made-up answer:
+          // an object shaped like data that isn't data renders as a broken
+          // screen or, worse, as "you have nothing".
           throw error;
         }
       }

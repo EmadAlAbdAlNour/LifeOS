@@ -70,6 +70,12 @@ export function dayOfWeekOf(dateStr: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
+/** The device's own calendar date as YYYY-MM-DD, for chrome shown before the server answers. */
+export function localTodayString(now: Date = new Date()): string {
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 /** Adds calendar days to a YYYY-MM-DD string without drifting over a month end. */
 export function addDays(dateStr: string, days: number): string {
   const [year, month, day] = dateStr.split('-').map(Number);
