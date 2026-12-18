@@ -4,6 +4,26 @@ This log records the chronological history of milestones, architectural decision
 
 ---
 
+## 2026-12-18: Phone Notes — a plain list, a note page, and a markdown toolbar
+
+### Problem
+The phone's Notes screen was a hierarchy: the most recently touched note led the screen in a focus card, the rest were filed under an "N other notes" heading, and opening a note produced a read-only sheet with a separate edit modal behind a Save button. The owner rejected it twice ("its design and its whole way of working are bad"). A notes screen is a list, and a note is a page you write on.
+
+### Change
+- `apps/mobile/app/notes.tsx`: the list is now uniform and newest first. No focus card, no "other notes" split, no section headings; every note is one row of the same weight (title, then date and tags). Search, the All / Archived switch and the tag filter are unchanged. The tag row now opens at the reading start in Arabic, using the same `useRtlScrollStart` the review strip uses. Rows reload on focus, so a note written on its own page is in the list the moment the user comes back.
+- `apps/mobile/app/note/[id].tsx` (new): a note opens as its own full-screen route. Title and body are edited in place; there is no Save button. Writes are debounced 700 ms after the last keystroke and flushed when the page is left, and the bar reports `Saving…` / `Saved` / `Not saved` (tap to retry). Archiving, deleting and editing tags moved to the `⋯` sheet in that bar, so nothing the old sheet could do was lost.
+- `apps/mobile/src/lib/markdown-format.ts` (new): pure functions that insert and remove the markdown the web client already stores and renders (`**bold**`, `_italic_`, `## heading`, `- bullet`, `1. numbered`, `- [ ] checklist`). No second storage format: the toolbar only types characters markdown already means.
+- `apps/mobile/src/components/notes/FormatToolbar.tsx` (new): the six controls, one row, above the keyboard.
+- `ScreenHeader` gained an optional `onBack`, so a screen can write before it leaves.
+- Locales: the nine new strings in `en` and `ar`.
+
+### Verification
+- `pnpm typecheck`, `pnpm lint` (0 errors) and `pnpm test` (635 tests, 84 files) pass; the new `apps/mobile/test/markdown-format.test.ts` covers wrap, unwrap, caret placement, per-line prefixes, numbering and blank lines.
+- The exported phone client was driven at 390x844 against the live backend with a seeded account: the plain list, an opened note, an edit with the `Saved` state, and bold applied to a selected word through the toolbar (the stored note then read `أضفت سطر **جديد** من التلفون`, which is what the web client renders). The test account was deleted afterwards.
+- Drawing is explicitly out of scope for this pass.
+
+---
+
 ## 2026-12-15: Deploy Pipeline — Migrations Run During the Vercel Build
 
 ### Problem

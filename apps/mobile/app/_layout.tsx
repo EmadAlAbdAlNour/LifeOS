@@ -69,6 +69,8 @@ function NavigationStack() {
           <Stack.Screen name="habits" options={{ headerShown: false }} />
           <Stack.Screen name="finances" options={{ headerShown: false }} />
           <Stack.Screen name="notes" options={{ headerShown: false }} />
+          {/* A note opens on its own page, pushed over the list it came from. */}
+          <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ headerShown: false }} />
           <Stack.Screen name="projects" options={{ headerShown: false }} />
           <Stack.Screen name="goals" options={{ headerShown: false }} />
