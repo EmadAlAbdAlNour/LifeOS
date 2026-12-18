@@ -270,7 +270,7 @@ export default function NotesScreen() {
                   style={[styles.rowMeta, { color: colors.text.tertiary, textAlign, marginTop: 4 }]}
                 >
                   {[
-                    formatDate(note.updatedAt, locale),
+                    formatDate(note.createdAt, locale),
                     note.tags && note.tags.length > 0
                       ? note.tags.map((tag) => `#${tag}`).join('  ')
                       : null,

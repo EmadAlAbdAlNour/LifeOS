@@ -1,11 +1,11 @@
 // Life OS Mobile — One note, on its own page
 // Standards: FR-NOTE-001..006, NFR-A11Y-002, FR-I18N-004
 //
-// The list is a list; a note opens here, full screen, and is edited in place.
-// There is no Save button: the page writes as the text settles and on the way
-// out, and says so in the bar. The body is markdown, the same markdown the web
-// client stores and renders, so the toolbar only ever types characters that
-// already mean something.
+// The list is a list; a note opens here, full screen, and is written on the page
+// itself: a heading looks like a heading, a bullet like a bullet, bold like bold.
+// There is no Save button. The page writes as the text settles and on the way
+// out, and says so in the bar. What is stored is markdown, the same markdown the
+// web client reads, so the two clients keep sharing one format.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -31,8 +31,14 @@ import { Button } from '../../src/components/ui/Button';
 import { Icon } from '../../src/components/ui/Icon';
 import { Modal } from '../../src/components/ui/Modal';
 import { ActionSheet, type SheetAction } from '../../src/components/ui/ActionSheet';
-import { FormatToolbar, type NoteFormatAction } from '../../src/components/notes/FormatToolbar';
-import { applyFormat, type TextRange } from '../../src/lib/markdown-format';
+import { NoteBodyEditor } from '../../src/components/notes/NoteBodyEditor';
+import {
+  ensureBlocks,
+  firstStrongDirection,
+  parseNoteBody,
+  serializeNoteBody,
+  type NoteBlock,
+} from '../../src/lib/note-blocks';
 import { formatDate } from '../../src/lib/receipt-format';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -47,13 +53,14 @@ export default function NoteScreen() {
 
   const router = useRouter();
   const { colors, spacing, radii } = useTheme();
-  const { t, locale, textAlign, rowDirection } = useTranslation();
+  const { t, locale, rowDirection, isRTL } = useTranslation();
   const insets = useSafeAreaInsets();
 
   const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [blocks, setBlocks] = useState<NoteBlock[]>(() => ensureBlocks([]));
   const [tags, setTags] = useState<readonly string[]>([]);
   const [isArchived, setIsArchived] = useState(false);
+  const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!isNew);
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -61,12 +68,8 @@ export default function NoteScreen() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [tagsVisible, setTagsVisible] = useState(false);
   const [tagsDraft, setTagsDraft] = useState('');
-
-  const [bodySelection, setBodySelection] = useState<TextRange>({ start: 0, end: 0 });
-  const [pendingSelection, setPendingSelection] = useState<TextRange | undefined>(undefined);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  const bodyRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   const titleRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
 
   const noteIdRef = useRef<string | null>(isNew ? null : routeId);
@@ -97,7 +100,10 @@ export default function NoteScreen() {
           content: snapshot.content,
           tags: snapshot.tags,
         });
-        if (alive.current) setUpdatedAt(saved.updatedAt);
+        if (alive.current) {
+          setCreatedAt(saved.createdAt);
+          setUpdatedAt(saved.updatedAt);
+        }
       } else {
         const created = await apiClient.notes.create({
           title: trimmedTitle,
@@ -105,7 +111,10 @@ export default function NoteScreen() {
           tags: snapshot.tags,
         });
         noteIdRef.current = created.id;
-        if (alive.current) setUpdatedAt(created.updatedAt);
+        if (alive.current) {
+          setCreatedAt(created.createdAt);
+          setUpdatedAt(created.updatedAt);
+        }
       }
       dirty.current = false;
       if (alive.current) setSaveState('saved');
@@ -150,9 +159,10 @@ export default function NoteScreen() {
         const note = await apiClient.notes.get(routeId);
         if (cancelled) return;
         setTitle(note.title);
-        setContent(note.content);
+        setBlocks(ensureBlocks(parseNoteBody(note.content)));
         setTags(note.tags ?? []);
         setIsArchived(note.isArchived);
+        setCreatedAt(note.createdAt);
         setUpdatedAt(note.updatedAt);
         latest.current = { title: note.title, content: note.content, tags: note.tags ?? [] };
         noteIdRef.current = note.id;
@@ -195,26 +205,14 @@ export default function NoteScreen() {
     scheduleSave();
   };
 
-  const handleContentChange = (value: string) => {
-    setContent(value);
-    latest.current = { ...latest.current, content: value };
-    scheduleSave();
-  };
-
-  const handleSelectionChange = (range: TextRange) => {
-    setBodySelection(range);
-    if (pendingSelection) setPendingSelection(undefined);
-  };
-
-  const handleFormat = (action: NoteFormatAction) => {
-    const result = applyFormat(latest.current.content, bodySelection, action);
-    setContent(result.text);
-    latest.current = { ...latest.current, content: result.text };
-    setBodySelection(result.selection);
-    setPendingSelection(result.selection);
-    scheduleSave();
-    bodyRef.current?.focus();
-  };
+  const handleBlocksChange = useCallback(
+    (next: NoteBlock[]) => {
+      setBlocks(next);
+      latest.current = { ...latest.current, content: serializeNoteBody(next) };
+      scheduleSave();
+    },
+    [scheduleSave]
+  );
 
   const handleBack = async () => {
     await flush();
@@ -297,6 +295,19 @@ export default function NoteScreen() {
     if (key === 'delete') handleDelete();
   };
 
+  // The title follows its own first strong character too: an English title in an
+  // Arabic note should not be laid out from the right.
+  // The header shows the date it was written. An edit made on another day is
+  // worth naming; an edit made the same day is the same writing, and two dates
+  // that read alike are only noise.
+  const wasEditedLater =
+    createdAt !== null &&
+    updatedAt !== null &&
+    new Date(updatedAt).toDateString() !== new Date(createdAt).toDateString();
+
+  const titleDirection = firstStrongDirection(title) ?? (isRTL ? 'rtl' : 'ltr');
+  const titleAlign = titleDirection === 'rtl' ? ('right' as const) : ('left' as const);
+
   const statusLabel =
     saveState === 'saving'
       ? t('notes.saving')
@@ -327,10 +338,7 @@ export default function NoteScreen() {
                 <Text
                   style={[
                     styles.statusText,
-                    {
-                      color:
-                        saveState === 'error' ? colors.feedback.error : colors.text.tertiary,
-                    },
+                    { color: saveState === 'error' ? colors.feedback.error : colors.text.tertiary },
                   ]}
                 >
                   {statusLabel}
@@ -367,20 +375,24 @@ export default function NoteScreen() {
             placeholderTextColor={colors.text.tertiary}
             autoFocus={isNew}
             returnKeyType="next"
-            onSubmitEditing={() => bodyRef.current?.focus()}
             accessibilityLabel={t('notes.noteTitle')}
             style={[
               styles.titleInput,
               {
                 color: colors.text.primary,
-                textAlign,
+                textAlign: titleAlign,
+                writingDirection: titleDirection,
                 paddingHorizontal: spacing[4],
                 paddingTop: spacing[3],
               },
             ]}
           />
 
-          {tags.length > 0 || updatedAt ? (
+          {/* The date it was written stays on the page, in the read view and
+              while it is being edited. When it has also been edited since, that
+              second time appears only if it is far enough from the first to
+              mean something. */}
+          {createdAt ? (
             <View
               style={[
                 styles.metaRow,
@@ -392,41 +404,23 @@ export default function NoteScreen() {
                   {tags.map((tag) => `#${tag}`).join('  ')}
                 </Text>
               ) : null}
-              {tags.length > 0 && updatedAt ? (
+              {tags.length > 0 ? (
                 <Text style={[styles.meta, { color: colors.text.tertiary }]}>·</Text>
               ) : null}
-              {updatedAt ? (
-                <Text style={[styles.meta, { color: colors.text.tertiary }]}>
-                  {formatDate(updatedAt, locale)}
+              <Text style={[styles.meta, { color: colors.text.tertiary }]}>
+                {formatDate(createdAt, locale)}
+              </Text>
+              {wasEditedLater ? (
+                <Text numberOfLines={1} style={[styles.meta, { color: colors.text.tertiary }]}>
+                  · {t('notes.edited', { date: formatDate(updatedAt ?? createdAt, locale) })}
                 </Text>
               ) : null}
             </View>
           ) : null}
 
-          <TextInput
-            ref={bodyRef}
-            value={content}
-            onChangeText={handleContentChange}
-            onSelectionChange={(event) => handleSelectionChange(event.nativeEvent.selection)}
-            selection={pendingSelection}
-            placeholder={t('notes.placeholderContent')}
-            placeholderTextColor={colors.text.tertiary}
-            multiline
-            textAlignVertical="top"
-            accessibilityLabel={t('notes.noteContent')}
-            style={[
-              styles.bodyInput,
-              {
-                color: colors.text.primary,
-                textAlign,
-                paddingHorizontal: spacing[4],
-                paddingTop: spacing[2],
-              },
-            ]}
-          />
-
-          <FormatToolbar
-            onFormat={handleFormat}
+          <NoteBodyEditor
+            blocks={blocks}
+            onChange={handleBlocksChange}
             bottomInset={keyboardVisible ? 0 : insets.bottom}
           />
         </KeyboardAvoidingView>
@@ -500,11 +494,5 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
-  },
-  bodyInput: {
-    flex: 1,
-    fontSize: 16,
-    lineHeight: 24,
-    paddingBottom: 8,
   },
 });

@@ -10,9 +10,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
 import { Icon, type IconName } from '../ui/Icon';
-import type { InlineFormat, LineFormat } from '../../lib/markdown-format';
+import type { BlockType } from '../../lib/note-blocks';
 
-export type NoteFormatAction = InlineFormat | LineFormat;
+export type NoteFormatAction = 'bold' | 'italic' | BlockType;
 
 interface ToolbarControl {
   readonly key: NoteFormatAction;

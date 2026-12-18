@@ -413,7 +413,9 @@
     "formatChecklist": "Checklist",
     "saving": "Saving…",
     "saved": "Saved",
-    "notSaved": "Not saved"
+    "notSaved": "Not saved",
+    "startWriting": "Start writing…",
+    "edited": "Edited {date}"
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
