@@ -40,6 +40,9 @@ export default function NotesScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // Until the first answer arrives the list is unknown, not empty: painting the
+  // empty state first reads as if every note had gone.
+  const [hasLoaded, setHasLoaded] = useState(false);
   // Archiving a note has to leave a way back to it, or the note is gone from
   // the phone for good. The web has the same two-way switch.
   const [showArchived, setShowArchived] = useState(false);
@@ -52,6 +55,7 @@ export default function NotesScreen() {
       // Offline fallback
     } finally {
       setIsRefreshing(false);
+      setHasLoaded(true);
     }
   }, [showArchived]);
 
@@ -219,7 +223,7 @@ export default function NotesScreen() {
           </ScrollView>
         ) : null}
 
-        {notes.length === 0 ? (
+        {!hasLoaded ? null : notes.length === 0 ? (
           <EmptyState
             iconName="notes"
             title={t('notes.noNotes')}
