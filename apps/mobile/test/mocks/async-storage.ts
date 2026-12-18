@@ -1,5 +1,10 @@
 // Life OS Mobile — Vitest Test Mock for @react-native-async-storage/async-storage
-const storage = new Map<string, string>();
+//
+// Backed by a global so the store outlives a module reset, the way a phone's
+// storage outlives the app process. Without that, a test cannot tell the
+// difference between "the cache was never written" and "the app restarted".
+const scope = globalThis as { __asyncStorageMock?: Map<string, string> };
+const storage = (scope.__asyncStorageMock ??= new Map<string, string>());
 
 const AsyncStorage = {
   getItem: async (key: string) => storage.get(key) ?? null,
