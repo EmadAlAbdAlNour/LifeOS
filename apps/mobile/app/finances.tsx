@@ -34,6 +34,7 @@ import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
+import { LoadError } from '../src/components/ui/LoadError';
 import { Modal } from '../src/components/ui/Modal';
 import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
@@ -77,6 +78,8 @@ export default function FinancesScreen() {
   const [savingsTargets, setSavingsTargets] = useState<SavingsTargetDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // One failed section is enough to stop the screen claiming there is nothing.
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // New Transaction modal
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -102,21 +105,20 @@ export default function FinancesScreen() {
   const currentMonthStr = new Date().toISOString().slice(0, 7); // YYYY-MM
 
   const loadFinancialData = useCallback(async () => {
+    let failed = false;
+    const guard = <T,>(promise: Promise<T>, fallback: T): Promise<T> =>
+      promise.catch(() => {
+        failed = true;
+        return fallback;
+      });
+
     try {
       const [cfRes, txRes, bRes, stRes, catRes] = await Promise.all([
-        apiClient.finances.cashFlow
-          .getMonthlySummary(currentMonthStr, activeCurrency)
-          .catch(() => null),
-        apiClient.finances.transactions
-          .list({ currency: activeCurrency })
-          .catch(() => []),
-        apiClient.finances.budgets
-          .list(currentMonthStr, activeCurrency)
-          .catch(() => []),
-        apiClient.finances.savingsTargets
-          .list(activeCurrency)
-          .catch(() => []),
-        apiClient.finances.categories.list().catch(() => []),
+        guard(apiClient.finances.cashFlow.getMonthlySummary(currentMonthStr, activeCurrency), null),
+        guard(apiClient.finances.transactions.list({ currency: activeCurrency }), []),
+        guard(apiClient.finances.budgets.list(currentMonthStr, activeCurrency), []),
+        guard(apiClient.finances.savingsTargets.list(activeCurrency), []),
+        guard(apiClient.finances.categories.list(), []),
       ]);
 
       setCashFlow(cfRes);
@@ -124,8 +126,10 @@ export default function FinancesScreen() {
       setBudgets(bRes);
       setSavingsTargets(stRes);
       setCategories(catRes);
+      setLoadFailed(failed);
     } catch {
-      // Offline fallback
+      // Offline fallback. If nothing came back, the screen says so.
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -365,7 +369,14 @@ export default function FinancesScreen() {
           </Text>
         </View>
 
-        {budgets.length === 0 ? (
+        {loadFailed && budgets.length === 0 && transactions.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setIsLoading(true);
+              void loadFinancialData();
+            }}
+          />
+        ) : budgets.length === 0 ? (
           <EmptyState
             iconName="finances"
             title={t('finances.noBudgets')}

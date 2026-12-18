@@ -29,6 +29,7 @@ import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { ProgressBar } from '../src/components/ui/ProgressBar';
 import { EmptyState } from '../src/components/ui/EmptyState';
+import { LoadError } from '../src/components/ui/LoadError';
 import { Modal } from '../src/components/ui/Modal';
 import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { Icon } from '../src/components/ui/Icon';
@@ -43,6 +44,7 @@ export default function GoalsScreen() {
   const [metricFilter, setMetricFilter] = useState<'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // New Goal modal state
   const [createModalVisible, setCreateModalVisible] = useState(false);
@@ -72,8 +74,10 @@ export default function GoalsScreen() {
     try {
       const res = await apiClient.goals.list();
       setGoals(res);
+      setLoadFailed(false);
     } catch {
-      // Offline fallback
+      // Offline fallback. If the cache had nothing, the list is unknown.
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -284,7 +288,14 @@ export default function GoalsScreen() {
           />
         ) : null}
 
-        {goals.length === 0 ? (
+        {loadFailed && goals.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setIsLoading(true);
+              void loadGoals();
+            }}
+          />
+        ) : goals.length === 0 ? (
           <EmptyState
             iconName="target"
             title={t('goals.emptyTitle')}

@@ -43,6 +43,59 @@ export interface FailedWrite extends QueuedWrite {
   readonly reason: string;
 }
 
+/**
+ * Which client calls are reads.
+ *
+ * A read is a GET: it can be answered from the last successful response and it
+ * must never be queued as a write. The names here are the client's own method
+ * names, and a test walks the real client so a new method cannot land on the
+ * wrong side of this line. Reading the wrong side is not cosmetic: a failed
+ * read that is treated as a write gets a fabricated `{}` back, which every
+ * screen then renders as if it were data.
+ */
+const READ_METHODS: ReadonlySet<string> = new Set([
+  'me',
+  'list',
+  'get',
+  'getMonthlySummary',
+  'getSnapshot',
+  'getReceipt',
+  'getWeekly',
+  'exportCsv',
+  'exportMarkdown',
+  'exportBatch',
+  'export',
+]);
+
+/** True for a `namespace.method` path that only reads. */
+export function isReadCall(path: string): boolean {
+  const method = path.split('.').pop() ?? '';
+  return READ_METHODS.has(method);
+}
+
+/** The cache key one call's answer lives under: the path and its exact arguments. */
+export function cacheKeyFor(path: string, args: readonly unknown[]): string {
+  return `${path}:${JSON.stringify(args)}`;
+}
+
+/** The last successful answer for one call, for a screen to paint before it asks again. */
+export async function readCached<T>(path: string, args: readonly unknown[] = []): Promise<T | null> {
+  return readCache<T>(cacheKeyFor(path, args));
+}
+
+// A read that the cache answered is not fresh. Screens ask right after a load so
+// they can say so instead of showing old numbers as if they were today's.
+const servedFromCachePaths = new Set<string>();
+
+export function markServedFromCache(path: string, fromCache: boolean): void {
+  if (fromCache) servedFromCachePaths.add(path);
+  else servedFromCachePaths.delete(path);
+}
+
+export function wasServedFromCache(path: string): boolean {
+  return servedFromCachePaths.has(path);
+}
+
 export async function readCache<T>(key: string): Promise<T | null> {
   try {
     const raw = await storage.getCachedValue(CACHE_PREFIX + key);
@@ -133,6 +186,10 @@ export async function flushQueue(run: Runner): Promise<{ sent: number; failed: n
 
   for (let i = 0; i < queue.length; i += 1) {
     const write = queue[i];
+    // A read can only be in the queue by mistake: it is not a write to replay,
+    // and sending it again would be a request nobody asked for. Dropping it
+    // also cleans up a queue poisoned by an earlier build.
+    if (isReadCall(write.path)) continue;
     try {
       await run(write.path, write.args);
       sent += 1;

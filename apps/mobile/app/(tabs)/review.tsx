@@ -21,6 +21,8 @@ import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
+import { readCached, wasServedFromCache } from '../../src/services/offline';
+import { LoadError } from '../../src/components/ui/LoadError';
 import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
 import { useRtlScrollStart } from '../../src/components/ui/useRtlScrollStart';
 
@@ -32,13 +34,16 @@ export default function WeeklyReviewScreen() {
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isStale, setIsStale] = useState(false);
   const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       setReview(await apiClient.review.getWeekly());
+      setIsStale(wasServedFromCache('review.getWeekly'));
     } catch {
-      // Keep the last review on screen when offline.
+      // Keep the last review on screen when offline. With nothing to keep, the
+      // screen below says the load failed instead of printing an empty week.
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -46,7 +51,18 @@ export default function WeeklyReviewScreen() {
   }, []);
 
   useEffect(() => {
+    let alive = true;
+    // The last review paints first; the refresh replaces it when it lands.
+    void readCached<WeeklyReviewDto>('review.getWeekly').then((cached) => {
+      if (!alive || !cached) return;
+      setReview((current) => current ?? cached);
+      setIsStale(true);
+      setIsLoading(false);
+    });
     void load();
+    return () => {
+      alive = false;
+    };
   }, [load]);
 
   const setStatus = async (project: ProjectMovementDto, status: 'ARCHIVED' | 'DROPPED') => {
@@ -71,8 +87,15 @@ export default function WeeklyReviewScreen() {
 
   if (!review) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.receipt.ground }]}>
-        <Text style={{ color: colors.receipt.groundMuted }}>{t('review.error')}</Text>
+      <View style={{ flex: 1, backgroundColor: colors.receipt.ground, padding: spacing[4] }}>
+        <LoadError
+          title={t('review.error')}
+          description=""
+          onRetry={() => {
+            setIsLoading(true);
+            void load();
+          }}
+        />
       </View>
     );
   }
@@ -94,6 +117,12 @@ export default function WeeklyReviewScreen() {
         />
       }
     >
+      {isStale ? (
+        <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize, marginBottom: spacing[2] }}>
+          {t('common.showingSaved')}
+        </Text>
+      ) : null}
+
       <View style={[styles.head, { flexDirection: rowDirection }]}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.receipt.groundText, fontSize: typography.xl.fontSize, fontWeight: '700', textAlign }}>

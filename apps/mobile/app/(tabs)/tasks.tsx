@@ -30,6 +30,7 @@ import { Button } from '../../src/components/ui/Button';
 import { Input } from '../../src/components/ui/Input';
 import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
 import { EmptyState } from '../../src/components/ui/EmptyState';
+import { LoadError } from '../../src/components/ui/LoadError';
 import { Modal } from '../../src/components/ui/Modal';
 import { ActionSheet, RowMenuButton, type SheetAction } from '../../src/components/ui/ActionSheet';
 import { Icon } from '../../src/components/ui/Icon';
@@ -47,6 +48,8 @@ export default function TasksScreen() {
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'P1' | 'P2' | 'P3' | 'P4'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // A load that failed is not a list with nothing in it.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
   // Edit and delete sit behind the row's own menu: the web can put them beside
@@ -69,8 +72,10 @@ export default function TasksScreen() {
     try {
       const res = await apiClient.tasks.list();
       setTasks(res);
+      setLoadFailed(false);
     } catch {
-      // Offline fallback
+      // Nothing cached to fall back on: the list on screen is unknown, not empty.
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -306,7 +311,14 @@ export default function TasksScreen() {
         ) : null}
 
         {/* Task List */}
-        {tasks.length === 0 ? (
+        {loadFailed && tasks.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setIsLoading(true);
+              void loadTasks();
+            }}
+          />
+        ) : tasks.length === 0 ? (
           <EmptyState
             iconName="tasks"
             title={t('tasks.noTasks')}

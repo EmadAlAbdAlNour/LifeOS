@@ -25,6 +25,7 @@ import { Button } from '../src/components/ui/Button';
 import { Input } from '../src/components/ui/Input';
 import { SegmentedControl } from '../src/components/ui/SegmentedControl';
 import { EmptyState } from '../src/components/ui/EmptyState';
+import { LoadError } from '../src/components/ui/LoadError';
 import { Modal } from '../src/components/ui/Modal';
 import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
 import { FocusCard } from '../src/components/ui/FocusCard';
@@ -39,6 +40,7 @@ export default function HabitsScreen() {
   const [filterType, setFilterType] = useState<'ALL' | 'POSITIVE' | 'UNWANTED'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // New habit modal state
   const [newModalVisible, setNewModalVisible] = useState(false);
@@ -67,8 +69,10 @@ export default function HabitsScreen() {
     try {
       const res = await apiClient.habits.list();
       setHabits(res);
+      setLoadFailed(false);
     } catch {
-      // Offline fallback
+      // Offline fallback. If the cache had nothing, the list is unknown.
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -309,7 +313,14 @@ export default function HabitsScreen() {
           />
         ) : null}
 
-        {habits.length === 0 ? (
+        {loadFailed && habits.length === 0 ? (
+          <LoadError
+            onRetry={() => {
+              setIsLoading(true);
+              void loadHabits();
+            }}
+          />
+        ) : habits.length === 0 ? (
           <EmptyState
             iconName="habits"
             title={t('habits.noHabits')}
