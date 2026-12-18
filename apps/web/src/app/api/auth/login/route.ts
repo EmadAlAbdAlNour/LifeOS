@@ -27,8 +27,22 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     // 1. Persistent rate limiting (NFR-SEC-005) on IP and Email
-    const ipLimit = await checkRateLimit('login_ip', clientIp, { maxAttempts: 10, windowSeconds: 900 });
-    const emailLimit = await checkRateLimit('login_email', normalizedEmail, { maxAttempts: 5, windowSeconds: 900 });
+    // Same reasoning as the account window below: a phone and a browser on one
+    // home network share this address, and ten attempts in a quarter of an hour
+    // is ordinary use for one person. Twenty keeps the wall and stops a network
+    // from being used as a guessing proxy.
+    const ipLimit = await checkRateLimit('login_ip', clientIp, {
+      maxAttempts: 20,
+      windowSeconds: 900,
+    });
+    // Five attempts in a quarter of an hour locked the owner out of his own
+    // single-user app: a phone and a browser on the same account reach the cap
+    // while he is switching between them. Twenty is still a wall for a guessing
+    // script, and the per-IP window above is the same size.
+    const emailLimit = await checkRateLimit('login_email', normalizedEmail, {
+      maxAttempts: 20,
+      windowSeconds: 900,
+    });
 
     if (!ipLimit.allowed || !emailLimit.allowed) {
       return errorResponse({
