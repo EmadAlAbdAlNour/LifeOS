@@ -15,7 +15,7 @@ import {
   localDateStartUtc,
   localDayEndUtc,
   localDayStartUtc,
-  resolveTimeZone,
+  FALLBACK_TIME_ZONE,
 } from '../timezone';
 import { ServiceError } from './base.service';
 import {
@@ -45,13 +45,13 @@ function toIsoString(value: Date | string | null): string | null {
 export class WeeklyReviewService {
   static async getWeeklyReview(
     userId: string,
-    options: { weekStart?: string | null; now?: Date } = {}
+    options: { weekStart?: string | null; now?: Date } = {},
+    timeZone: string = FALLBACK_TIME_ZONE
   ): Promise<WeeklyReviewDto> {
     const preferences = await db.userPreferences.findUnique({
       where: { userId },
-      select: { timezone: true, weekStartsOn: true },
+      select: { weekStartsOn: true },
     });
-    const timeZone = resolveTimeZone(preferences?.timezone);
     const weekStartsOn = preferences?.weekStartsOn ?? 1;
     const now = options.now ?? new Date();
     const today = getLocalDateString(timeZone, now);

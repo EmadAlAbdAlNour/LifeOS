@@ -1,6 +1,7 @@
 'use client';
 
 import { LifeOsApiClient } from '@lifeos/api-client';
+import { deviceTimeZoneHeaders } from '../device-timezone';
 
 // An expired session must not look like a slow page. When the API answers 401
 // and the cookie refresh cannot recover it, the client calls this and the user
@@ -36,6 +37,9 @@ export const apiClient = new LifeOsApiClient({
   baseUrl: '',
   credentials: 'include',
   timeoutMs: 15000,
+  // The day the API works out ("today", due dates, the receipt's countdown) is
+  // the day this browser is in, so every call carries the browser's zone.
+  dynamicHeaders: deviceTimeZoneHeaders,
   tokenProvider: {
     // The web client authenticates with httpOnly cookies, so there is no token
     // to hand out; the provider exists for the failure callback.

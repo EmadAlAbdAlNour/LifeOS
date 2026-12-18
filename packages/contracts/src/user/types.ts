@@ -11,6 +11,7 @@ export interface UserPreferences {
   readonly defaultCurrency: SupportedCurrency;
   /** 0 = Sunday, 1 = Monday, 6 = Saturday */
   readonly weekStartsOn: 0 | 1 | 6;
-  readonly timezone: string; // IANA identifier e.g. "Asia/Damascus", "Africa/Cairo", "UTC"
+  // The zone is no longer a preference: every client reports its device's own
+  // zone on each request. The database column stays, unread and unexposed.
   readonly updatedAt: ISODateTimeString;
 }

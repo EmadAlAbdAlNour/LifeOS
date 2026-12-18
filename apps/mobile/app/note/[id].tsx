@@ -68,7 +68,9 @@ export default function NoteScreen() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [tagsVisible, setTagsVisible] = useState(false);
   const [tagsDraft, setTagsDraft] = useState('');
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  // The keyboard's height, not just whether it is up: on Android the page makes
+  // room for it itself, and the bar and the block being edited move with it.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const titleRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
 
@@ -191,8 +193,10 @@ export default function NoteScreen() {
   }, []);
 
   useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    const show = Keyboard.addListener('keyboardDidShow', (event) =>
+      setKeyboardHeight(event.endCoordinates?.height ?? 0)
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
     return () => {
       show.remove();
       hide.remove();
@@ -421,7 +425,8 @@ export default function NoteScreen() {
           <NoteBodyEditor
             blocks={blocks}
             onChange={handleBlocksChange}
-            bottomInset={keyboardVisible ? 0 : insets.bottom}
+            keyboardHeight={keyboardHeight}
+            bottomInset={insets.bottom}
           />
         </KeyboardAvoidingView>
       )}

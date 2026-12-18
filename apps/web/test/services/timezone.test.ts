@@ -7,6 +7,7 @@ import {
   getLocalDayInfo,
   isValidTimeZone,
   localDateStartUtc,
+  resolveRequestTimeZone,
   resolveTimeZone,
 } from '../../src/lib/timezone';
 
@@ -50,5 +51,22 @@ describe('User timezone day resolution', () => {
 
   it('builds date-only boundaries at UTC midnight so @db.Date comparisons stay exact', () => {
     expect(localDateStartUtc('2026-12-16').toISOString()).toBe('2026-12-16T00:00:00.000Z');
+  });
+});
+
+describe('the zone a request names', () => {
+  const withZone = (zone?: string) =>
+    new Request('http://localhost:3000/api/home/snapshot', {
+      headers: zone ? { 'x-client-timezone': zone } : {},
+    });
+
+  it('reads the device zone the client sent', () => {
+    expect(resolveRequestTimeZone(withZone('Africa/Cairo'))).toBe('Africa/Cairo');
+    expect(resolveRequestTimeZone(withZone('Pacific/Kiritimati'))).toBe('Pacific/Kiritimati');
+  });
+
+  it('reads a request that names nothing, or names nonsense, as UTC', () => {
+    expect(resolveRequestTimeZone(withZone())).toBe('UTC');
+    expect(resolveRequestTimeZone(withZone('Mars/Olympus'))).toBe('UTC');
   });
 });

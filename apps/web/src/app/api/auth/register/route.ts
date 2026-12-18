@@ -61,7 +61,6 @@ export async function POST(request: Request): Promise<NextResponse> {
           theme: 'SYSTEM',
           defaultCurrency: defaultCurrency || 'USD',
           weekStartsOn: 1,
-          timezone: 'UTC',
         },
       });
 
@@ -101,7 +100,6 @@ export async function POST(request: Request): Promise<NextResponse> {
           theme: newUser.preferences.theme as 'LIGHT' | 'DARK' | 'SYSTEM',
           defaultCurrency: newUser.preferences.defaultCurrency as 'USD' | 'EGP' | 'SYP',
           weekStartsOn: newUser.preferences.weekStartsOn as 0 | 1 | 6,
-          timezone: newUser.preferences.timezone,
           updatedAt: newUser.preferences.updatedAt.toISOString(),
         },
       },

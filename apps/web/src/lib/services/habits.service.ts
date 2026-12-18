@@ -114,12 +114,12 @@ export function serializeHabitWithSchedule(
   };
 }
 
-async function getUserTimeZone(userId: string): Promise<string> {
-  const preferences = await db.userPreferences.findUnique({
-    where: { userId },
-    select: { timezone: true },
-  });
-  return resolveTimeZone(preferences?.timezone);
+/**
+ * "Today" comes from the device that made the request. A request that names no
+ * zone is read as UTC; nothing is stored, so it cannot go stale.
+ */
+function requestTimeZone(timeZone?: string | null): string {
+  return resolveTimeZone(timeZone);
 }
 
 export class HabitsService {
@@ -130,9 +130,10 @@ export class HabitsService {
 
   static async listHabits(
     userId: string,
-    filter?: HabitQueryFilter
+    filter?: HabitQueryFilter,
+    zone?: string | null
   ): Promise<{ items: HabitWithScheduleDto[]; total: number; page: number; limit: number; hasMore: boolean }> {
-    const timeZone = await getUserTimeZone(userId);
+    const timeZone = requestTimeZone(zone);
     const { page, limit, skip, take } = parsePagination(filter);
 
     const where: Prisma.HabitDefinitionWhereInput = {
@@ -171,7 +172,7 @@ export class HabitsService {
     };
   }
 
-  static async getHabit(userId: string, id: string): Promise<HabitWithScheduleDto> {
+  static async getHabit(userId: string, id: string, zone?: string | null): Promise<HabitWithScheduleDto> {
     const habit = await db.habitDefinition.findFirst({
       where: { id, userId },
       include: {
@@ -186,10 +187,14 @@ export class HabitsService {
     if (!habit) {
       throw ServiceError.notFound('Habit not found');
     }
-    return serializeHabitWithSchedule(habit, await getUserTimeZone(userId));
+    return serializeHabitWithSchedule(habit, requestTimeZone(zone));
   }
 
-  static async createHabit(userId: string, input: CreateHabitDefinitionInput): Promise<HabitWithScheduleDto> {
+  static async createHabit(
+    userId: string,
+    input: CreateHabitDefinitionInput,
+    zone?: string | null
+  ): Promise<HabitWithScheduleDto> {
     // Cross-user relationship validation: replacementHabitId
     if (input.replacementHabitId) {
       const replacement = await db.habitDefinition.findFirst({
@@ -233,13 +238,14 @@ export class HabitsService {
       },
     });
 
-    return serializeHabitWithSchedule(created, await getUserTimeZone(userId));
+    return serializeHabitWithSchedule(created, requestTimeZone(zone));
   }
 
   static async updateHabit(
     userId: string,
     id: string,
-    input: UpdateHabitDefinitionInput
+    input: UpdateHabitDefinitionInput,
+    zone?: string | null
   ): Promise<HabitWithScheduleDto> {
     const existing = await db.habitDefinition.findFirst({
       where: { id, userId },
@@ -298,7 +304,7 @@ export class HabitsService {
       });
     }
 
-    return this.getHabit(userId, id);
+    return this.getHabit(userId, id, zone);
   }
 
   static async deleteHabit(userId: string, id: string): Promise<void> {

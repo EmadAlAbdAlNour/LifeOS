@@ -81,7 +81,6 @@ export class DataService {
             theme: preferences.theme as ThemeMode,
             defaultCurrency: preferences.defaultCurrency as SupportedCurrency,
             weekStartsOn: preferences.weekStartsOn as 0 | 1 | 6,
-            timezone: preferences.timezone,
             updatedAt: preferences.updatedAt.toISOString(),
           }
         : null,

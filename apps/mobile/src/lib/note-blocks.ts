@@ -353,6 +353,17 @@ export function blockDirection(block: NoteBlock, fallback: 'rtl' | 'ltr'): 'rtl'
   return firstStrongDirection(blockPlainText(block)) ?? fallback;
 }
 
+/**
+ * A new empty paragraph after the last block. The space under the body is a tap
+ * target on a note page, and this is what it opens.
+ */
+export function appendParagraph(
+  blocks: readonly NoteBlock[]
+): { blocks: NoteBlock[]; focusId: string } {
+  const block: NoteBlock = { id: newBlockId(), type: 'paragraph', checked: false, spans: [] };
+  return { blocks: [...blocks, block], focusId: block.id };
+}
+
 export function ensureBlocks(blocks: readonly NoteBlock[]): NoteBlock[] {
   if (blocks.length > 0) return [...blocks];
   return [{ id: newBlockId(), type: 'paragraph', checked: false, spans: [{ text: '' }] }];

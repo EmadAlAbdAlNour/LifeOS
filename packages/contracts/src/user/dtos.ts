@@ -9,7 +9,6 @@ export interface UpdateUserPreferencesInput {
   readonly theme?: ThemeMode;
   readonly defaultCurrency?: SupportedCurrency;
   readonly weekStartsOn?: 0 | 1 | 6;
-  readonly timezone?: string;
 }
 
 export type UserPreferencesDto = UserPreferences;

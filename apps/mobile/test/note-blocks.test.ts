@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  appendParagraph,
   applyInlineStyle,
   blockDirection,
   firstStrongDirection,
@@ -213,5 +214,23 @@ describe('wordRangeAt', () => {
 
   it('returns nothing when the caret sits between two spaces', () => {
     expect(wordRangeAt('a  b', 2)).toBeNull();
+  });
+});
+
+describe('appendParagraph', () => {
+  it('adds one empty paragraph after the last block and says where the caret goes', () => {
+    const blocks = parseNoteBody('Hello');
+    const appended = appendParagraph(blocks);
+    expect(appended.blocks).toHaveLength(2);
+    expect(appended.blocks[1].type).toBe('paragraph');
+    expect(blockPlainText(appended.blocks[1])).toBe('');
+    expect(appended.focusId).toBe(appended.blocks[1].id);
+    // The existing block is untouched: the note so far is still what it was.
+    expect(appended.blocks[0]).toBe(blocks[0]);
+  });
+
+  it('keeps the empty paragraph out of the stored markdown', () => {
+    const appended = appendParagraph(parseNoteBody('Hello'));
+    expect(serializeNoteBody(appended.blocks)).toBe('Hello\n');
   });
 });

@@ -6,6 +6,7 @@ import {
   View,
   Text,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Alert,
@@ -33,7 +34,6 @@ export default function SettingsScreen() {
   const [defaultCurrency, setDefaultCurrency] = useState<SupportedCurrency>(
     (user?.preferences?.defaultCurrency as SupportedCurrency) || 'USD'
   );
-  const [timezone, setTimezone] = useState(user?.preferences?.timezone ?? 'UTC');
   const [weekStartsOn, setWeekStartsOn] = useState<'0' | '1' | '6'>(
     String(user?.preferences?.weekStartsOn ?? 0) as '0' | '1' | '6'
   );
@@ -62,27 +62,68 @@ export default function SettingsScreen() {
     await updatePreferences({ weekStartsOn: Number(value) as 0 | 1 | 6 });
   };
 
-  const handleTimezoneCommit = async () => {
-    const next = timezone.trim() || 'UTC';
-    setTimezone(next);
-    await updatePreferences({ timezone: next });
-  };
-
+  // The switch is the app lock. Turning it on is only honest if this device can
+  // actually authenticate, so it checks the hardware, asks for one unlock to
+  // prove it works, and only then stores the setting.
   const handleBiometricToggle = async (val: boolean) => {
-    setBiometricsEnabled(val);
-    await biometricService.setEnabled(val);
+    if (!val) {
+      setBiometricsEnabled(false);
+      await biometricService.setEnabled(false);
+      return;
+    }
+    const status = await biometricService.checkAvailability();
+    if (!status.isAvailable) {
+      Alert.alert(t('settings.biometricsLabel'), t('settings.biometricsUnavailable'));
+      setBiometricsEnabled(false);
+      return;
+    }
+    const result = await biometricService.authenticateWithResult(t('settings.biometricsConfirm'), {
+      bypassStoredFlag: true,
+    });
+    if (!result.success) {
+      Alert.alert(t('settings.biometricsLabel'), t('settings.biometricsFailed'));
+      setBiometricsEnabled(false);
+      return;
+    }
+    setBiometricsEnabled(true);
+    await biometricService.setEnabled(true);
   };
 
+  // Reminders are only reminders if Android agrees to show them. The switch used
+  // to turn itself on over a denied permission, so nothing ever arrived.
   const handleNotificationToggle = async (val: boolean) => {
-    setNotificationsEnabled(val);
-    await notificationService.setEnabled(val);
+    if (!val) {
+      setNotificationsEnabled(false);
+      await notificationService.setEnabled(false);
+      return;
+    }
+    const granted = await notificationService.requestPermissions();
+    if (!granted) {
+      Alert.alert(t('settings.notificationsLabel'), t('settings.notificationsDenied'));
+      setNotificationsEnabled(false);
+      await notificationService.setEnabled(false);
+      return;
+    }
+    setNotificationsEnabled(true);
+    await notificationService.setEnabled(true);
   };
 
+  // The phone has no downloads folder, so the export leaves through the share
+  // sheet: the JSON goes to a file manager, Drive, mail, or wherever the user
+  // sends it. Before this the button said "exported" and produced nothing.
   const handleDataExport = async () => {
+    setExportSuccessMessage('');
     try {
       const data = await apiClient.data.export();
-      setExportSuccessMessage(t('settings.exportSuccess'));
-    } catch (err: unknown) {
+      const json = JSON.stringify(data, null, 2);
+      const result = await Share.share({
+        title: t('settings.exportData'),
+        message: json,
+      });
+      if (result.action === Share.sharedAction) {
+        setExportSuccessMessage(t('settings.exportSuccess'));
+      }
+    } catch {
       setExportSuccessMessage(t('settings.exportFailed'));
     }
   };
@@ -210,18 +251,6 @@ export default function SettingsScreen() {
         </View>
 
         <View style={[styles.section, { borderTopColor: colors.border.subtle, paddingTop: spacing[4] }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
-            {t('settings.timezone')}
-          </Text>
-          <Input
-            value={timezone}
-            onChangeText={setTimezone}
-            onBlur={handleTimezoneCommit}
-            onSubmitEditing={handleTimezoneCommit}
-            placeholder="Africa/Cairo"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
           <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, marginBottom: spacing[3] }]}>
             {t('settings.weekStartsOn')}
           </Text>

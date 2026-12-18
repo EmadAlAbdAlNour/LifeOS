@@ -9,7 +9,7 @@ import {
 } from '@lifeos/contracts';
 import { db, type Task, type ChecklistItem } from '@lifeos/database';
 import { serializeHabitWithSchedule, type HabitWithRelations } from './habits.service';
-import { getLocalDateString, getLocalDayInfo, localDateStartUtc, resolveTimeZone } from '../timezone';
+import { FALLBACK_TIME_ZONE, getLocalDateString, getLocalDayInfo, localDateStartUtc } from '../timezone';
 
 function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
   return {
@@ -43,14 +43,10 @@ function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
 export class HomeService {
   static async getDailySnapshot(
     userId: string,
-    targetDate: Date = new Date()
+    targetDate: Date = new Date(),
+    timeZone: string = FALLBACK_TIME_ZONE
   ): Promise<DailyPlanningSnapshotDto> {
-    // The day boundary follows the user's stored timezone, not the server's UTC day.
-    const preferences = await db.userPreferences.findUnique({
-      where: { userId },
-      select: { timezone: true },
-    });
-    const timeZone = resolveTimeZone(preferences?.timezone);
+    // The day boundary follows the device that asked, not the server's UTC day.
     const { dateStr: todayStr, dayOfWeek } = getLocalDayInfo(timeZone, targetDate);
     const todayStart = localDateStartUtc(todayStr);
     const sevenDaysLater = new Date(todayStart.getTime() + 7 * 24 * 60 * 60 * 1000);

@@ -5,6 +5,7 @@ import { successResponse } from '../../../../lib/api/response';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
 import { HomeService } from '../../../../lib/services/home.service';
+import { resolveRequestTimeZone } from '../../../../lib/timezone';
 
 export async function GET(request: Request) {
   const auth = await requireAuthenticatedUser(request);
@@ -15,7 +16,11 @@ export async function GET(request: Request) {
   const targetDate = dateParam ? new Date(dateParam) : new Date();
 
   try {
-    const snapshot = await HomeService.getDailySnapshot(auth.user.id, targetDate);
+    const snapshot = await HomeService.getDailySnapshot(
+      auth.user.id,
+      targetDate,
+      resolveRequestTimeZone(request)
+    );
     return successResponse(snapshot, 200);
   } catch (error) {
     return handleServiceError(error);

@@ -1,9 +1,13 @@
 // Life OS — User Timezone Day Resolution
 // Standards: FR-HOME-001, FR-HABIT-003, NFR-L10N-001
 //
-// "Today" must be the user's local calendar day (their stored IANA timezone),
-// never the server's UTC day. A Cairo user's day rolls over at 00:00 EET
-// (22:00 UTC the previous day), not at 02:00 local as UTC boundaries produce.
+// "Today" must be the day the user is living in, never the server's UTC day. A
+// Cairo user's day rolls over at 00:00 EET (22:00 UTC the previous day), not at
+// 02:00 local as UTC boundaries produce.
+//
+// The zone comes from the device that made the request: every client sends its
+// own zone in the X-Client-Timezone header. Nothing is stored, so the app cannot
+// drift from the phone it runs on.
 
 export interface LocalDayInfo {
   /** Calendar date in the user's timezone, formatted YYYY-MM-DD. */
@@ -12,7 +16,10 @@ export interface LocalDayInfo {
   readonly dayOfWeek: number;
 }
 
-const FALLBACK_TIME_ZONE = 'UTC';
+export const FALLBACK_TIME_ZONE = 'UTC';
+
+/** Header the clients use to name the device's own IANA zone. */
+export const CLIENT_TIME_ZONE_HEADER = 'x-client-timezone';
 
 export function isValidTimeZone(timeZone: string | null | undefined): boolean {
   if (!timeZone) return false;
@@ -26,6 +33,14 @@ export function isValidTimeZone(timeZone: string | null | undefined): boolean {
 
 export function resolveTimeZone(timeZone: string | null | undefined): string {
   return isValidTimeZone(timeZone) ? (timeZone as string) : FALLBACK_TIME_ZONE;
+}
+
+/**
+ * The zone of the device behind this request. A request that names no zone, or
+ * names one the runtime does not know, is read as UTC.
+ */
+export function resolveRequestTimeZone(request: Request): string {
+  return resolveTimeZone(request.headers.get(CLIENT_TIME_ZONE_HEADER));
 }
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();

@@ -28,6 +28,13 @@ export interface ClientConfig {
   readonly tokenProvider?: TokenProvider;
   /** Default headers added to every request. */
   readonly defaultHeaders?: Record<string, string>;
+  /**
+   * Headers that are worked out when the request is made rather than when the
+   * client is built. The device's timezone is one of these: it has to be read in
+   * the browser or on the phone, and reading it once at import time would freeze
+   * the server's zone into the page.
+   */
+  readonly dynamicHeaders?: () => Record<string, string> | undefined;
   /** Default fetch credentials mode ('include' for cookies, 'same-origin', or 'omit'). */
   readonly credentials?: RequestCredentials;
   /**

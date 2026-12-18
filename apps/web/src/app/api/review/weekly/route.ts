@@ -7,6 +7,7 @@ import { successResponse } from '../../../../lib/api/response';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
 import { WeeklyReviewService } from '../../../../lib/services/review.service';
+import { resolveRequestTimeZone } from '../../../../lib/timezone';
 
 export async function GET(request: Request) {
   const auth = await requireAuthenticatedUser(request);
@@ -23,9 +24,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const review = await WeeklyReviewService.getWeeklyReview(auth.user.id, {
-      weekStart: parsed.data.weekStart ?? null,
-    });
+    const review = await WeeklyReviewService.getWeeklyReview(
+      auth.user.id,
+      { weekStart: parsed.data.weekStart ?? null },
+      resolveRequestTimeZone(request)
+    );
     return successResponse(review, 200);
   } catch (error) {
     return handleServiceError(error);

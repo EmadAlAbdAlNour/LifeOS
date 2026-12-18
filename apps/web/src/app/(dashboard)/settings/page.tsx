@@ -27,7 +27,6 @@ export default function SettingsPage() {
   const [prefTheme, setPrefTheme] = useState<ThemeMode>(user?.preferences?.theme ?? theme);
   const [prefCurrency, setPrefCurrency] = useState<SupportedCurrency>(user?.preferences?.defaultCurrency ?? 'USD');
   const [prefWeekStart, setPrefWeekStart] = useState<WeekStartsOn>(user?.preferences?.weekStartsOn ?? 0);
-  const [prefTimezone, setPrefTimezone] = useState(user?.preferences?.timezone ?? 'UTC');
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
 
   // Data Export State
@@ -47,7 +46,6 @@ export default function SettingsPage() {
         theme: prefTheme,
         defaultCurrency: prefCurrency,
         weekStartsOn: prefWeekStart,
-        timezone: prefTimezone.trim() || 'UTC',
       });
       // Synchronize immediate UI state
       setLocale(prefLocale);
@@ -205,12 +203,6 @@ export default function SettingsPage() {
                 ]}
               />
 
-              <Input
-                id="pref-timezone-input"
-                label={t('settings.timezone')}
-                value={prefTimezone}
-                onChange={(e) => setPrefTimezone(e.target.value)}
-              />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-2)' }}>

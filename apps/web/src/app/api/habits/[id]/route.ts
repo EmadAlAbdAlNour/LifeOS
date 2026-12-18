@@ -7,6 +7,7 @@ import { validateJson } from '../../../../lib/api/validate';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
 import { HabitsService } from '../../../../lib/services/habits.service';
+import { resolveRequestTimeZone } from '../../../../lib/timezone';
 
 export async function GET(
   request: Request,
@@ -17,7 +18,7 @@ export async function GET(
 
   try {
     const { id } = await params;
-    const habit = await HabitsService.getHabit(auth.user.id, id);
+    const habit = await HabitsService.getHabit(auth.user.id, id, resolveRequestTimeZone(request));
     return successResponse(habit, 200, {
       disclaimers: HabitsService.MEDICAL_DISCLAIMER,
     });
@@ -38,7 +39,12 @@ export async function PATCH(
 
   try {
     const { id } = await params;
-    const habit = await HabitsService.updateHabit(auth.user.id, id, validation.data);
+    const habit = await HabitsService.updateHabit(
+      auth.user.id,
+      id,
+      validation.data,
+      resolveRequestTimeZone(request)
+    );
     return successResponse(habit, 200, {
       disclaimers: HabitsService.MEDICAL_DISCLAIMER,
     });

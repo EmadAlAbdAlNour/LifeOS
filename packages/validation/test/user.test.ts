@@ -8,13 +8,19 @@ describe('User Preferences Validation Schemas (packages/validation)', () => {
       theme: 'DARK',
       defaultCurrency: 'EGP',
       weekStartsOn: 6, // Saturday
-      timezone: 'Africa/Cairo',
     });
     expect(prefs.locale).toBe('ar');
     expect(prefs.theme).toBe('DARK');
     expect(prefs.defaultCurrency).toBe('EGP');
     expect(prefs.weekStartsOn).toBe(6);
-    expect(prefs.timezone).toBe('Africa/Cairo');
+  });
+
+  it('drops a timezone from an old client: the zone is no longer a preference', () => {
+    const prefs = updateUserPreferencesSchema.parse({
+      locale: 'en',
+      timezone: 'Africa/Cairo',
+    });
+    expect(prefs).not.toHaveProperty('timezone');
   });
 
   it('rejects unsupported locales, themes, or week start values', () => {
