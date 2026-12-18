@@ -67,7 +67,7 @@ afterAll(async () => {
 
 describe('Day receipt boundary and week strip', () => {
   it("puts the user's own local day on the receipt, not the day before", async () => {
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW });
+    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW }, TZ);
     expect(receipt.date).toBe('2026-12-16');
     const titles = receipt.lines.map((line) => line.title);
     expect(titles).toContain('Today open');
@@ -75,7 +75,7 @@ describe('Day receipt boundary and week strip', () => {
   });
 
   it('runs seven cells from today forward, counting only open work due that day', async () => {
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW });
+    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW }, TZ);
     expect(receipt.week.days).toHaveLength(7);
     expect(receipt.week.days[0].date).toBe('2026-12-16');
     expect(receipt.week.days[6].date).toBe('2026-12-22');
@@ -92,8 +92,8 @@ describe('Day receipt boundary and week strip', () => {
   });
 
   it('counts the same week as the review, so the two screens cannot disagree', async () => {
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW });
-    const review = await WeeklyReviewService.getWeeklyReview(USER_ID, { now: NOW });
+    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW }, TZ);
+    const review = await WeeklyReviewService.getWeeklyReview(USER_ID, { now: NOW }, TZ);
 
     expect(receipt.week.weekStart).toBe(review.weekStart);
     expect(receipt.week.weekEnd).toBe(review.weekEnd);
@@ -103,7 +103,7 @@ describe('Day receipt boundary and week strip', () => {
   });
 
   it("counts the next local day's open work on the next-day card", async () => {
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW });
+    const receipt = await ReceiptService.getDayReceipt(USER_ID, { now: NOW }, TZ);
     // The 17th holds only a cancelled task, so nothing is ready for it.
     expect(receipt.nextDay.date).toBe('2026-12-17');
     expect(receipt.nextDay.readyCount).toBe(0);

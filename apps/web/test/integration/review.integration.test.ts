@@ -115,10 +115,14 @@ describe('Weekly review service (real database)', () => {
   });
 
   it('answers the four questions from the stored rows', async () => {
-    const review = await WeeklyReviewService.getWeeklyReview(USER_ID, {
-      weekStart: '2026-12-14',
-      now: new Date('2026-12-17T18:00:00.000Z'),
-    });
+    const review = await WeeklyReviewService.getWeeklyReview(
+      USER_ID,
+      {
+        weekStart: '2026-12-14',
+        now: new Date('2026-12-17T18:00:00.000Z'),
+      },
+      TZ
+    );
 
     expect(review.weekStart).toBe('2026-12-14');
     expect(review.weekEnd).toBe('2026-12-20');
@@ -177,10 +181,14 @@ describe('Day receipt service (real database)', () => {
   });
 
   it('builds the receipt for a day with lines, tally and the day end', async () => {
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, {
-      date: '2026-12-14',
-      now: new Date('2026-12-14T18:00:00.000Z'),
-    });
+    const receipt = await ReceiptService.getDayReceipt(
+      USER_ID,
+      {
+        date: '2026-12-14',
+        now: new Date('2026-12-14T18:00:00.000Z'),
+      },
+      TZ
+    );
 
     expect(receipt.date).toBe('2026-12-14');
     expect(receipt.totalCount).toBeGreaterThan(0);
@@ -239,10 +247,14 @@ describe('Day receipt service (real database)', () => {
       data: { userId: USER_ID, title: 'Loose task', status: 'DONE', dueDate: doneThatDay, completedAt: doneThatDay },
     });
 
-    const receipt = await ReceiptService.getDayReceipt(USER_ID, {
-      date: '2026-12-20',
-      now: new Date('2026-12-20T10:00:00.000Z'),
-    });
+    const receipt = await ReceiptService.getDayReceipt(
+      USER_ID,
+      {
+        date: '2026-12-20',
+        now: new Date('2026-12-20T10:00:00.000Z'),
+      },
+      TZ
+    );
     const line = (id: string) => receipt.lines.find((candidate) => candidate.id === id);
 
     // Through the project.
