@@ -404,7 +404,16 @@
     "placeholderContent": "يدعم ماركداون...",
     "placeholderTags": "مثال: شخصي، فكرة، مالية (بينهم فاصلة)",
     "archive": "أرشفة",
-    "unarchive": "إلغاء الأرشفة"
+    "unarchive": "إلغاء الأرشفة",
+    "formatBold": "عريض",
+    "formatItalic": "مائل",
+    "formatHeading": "عنوان",
+    "formatBullet": "نقاط",
+    "formatNumbered": "ترقيم",
+    "formatChecklist": "قائمة مهام",
+    "saving": "جاري الحفظ…",
+    "saved": "تم الحفظ",
+    "notSaved": "لم يُحفظ"
   },
   "settings": {
     "exportSuccess": "تم إنشاء حزمة تصدير البيانات بنجاح",

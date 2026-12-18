@@ -46,6 +46,12 @@ import {
   Palette,
   X,
   MoreHorizontal,
+  Bold,
+  Italic,
+  Heading2,
+  List,
+  ListOrdered,
+  ListChecks,
   LucideIcon,
 } from 'lucide-react-native';
 
@@ -91,7 +97,13 @@ export type IconName =
   | 'download'
   | 'palette'
   | 'close'
-  | 'more';
+  | 'more'
+  | 'bold'
+  | 'italic'
+  | 'heading'
+  | 'bulletList'
+  | 'numberedList'
+  | 'checklist';
 
 const iconMap: Record<IconName, LucideIcon> = {
   home: Home,
@@ -136,6 +148,12 @@ const iconMap: Record<IconName, LucideIcon> = {
   palette: Palette,
   close: X,
   more: MoreHorizontal,
+  bold: Bold,
+  italic: Italic,
+  heading: Heading2,
+  bulletList: List,
+  numberedList: ListOrdered,
+  checklist: ListChecks,
 };
 
 export interface IconProps {

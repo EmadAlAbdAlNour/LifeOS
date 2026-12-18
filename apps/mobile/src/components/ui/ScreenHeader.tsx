@@ -19,9 +19,11 @@ interface ScreenHeaderProps {
   readonly title?: string;
   /** Trailing control, such as the Add button on projects and goals. */
   readonly action?: ReactNode;
+  /** Overrides the plain pop, so a screen can write before it leaves. */
+  readonly onBack?: () => void;
 }
 
-export function ScreenHeader({ title, action }: ScreenHeaderProps) {
+export function ScreenHeader({ title, action, onBack }: ScreenHeaderProps) {
   const router = useRouter();
   const { colors, spacing, typography } = useTheme();
   const { t, rowDirection, textAlign } = useTranslation();
@@ -41,7 +43,7 @@ export function ScreenHeader({ title, action }: ScreenHeaderProps) {
       <Button
         variant="ghost"
         size="sm"
-        onPress={() => router.back()}
+        onPress={onBack ?? (() => router.back())}
         accessibilityLabel={t('common.back')}
       >
         {t('common.back')}

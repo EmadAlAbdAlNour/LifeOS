@@ -404,7 +404,16 @@
     "placeholderContent": "Markdown supported...",
     "placeholderTags": "e.g. personal, idea, finance (comma separated)",
     "archive": "Archive",
-    "unarchive": "Unarchive"
+    "unarchive": "Unarchive",
+    "formatBold": "Bold",
+    "formatItalic": "Italic",
+    "formatHeading": "Heading",
+    "formatBullet": "Bullet list",
+    "formatNumbered": "Numbered list",
+    "formatChecklist": "Checklist",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved"
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
