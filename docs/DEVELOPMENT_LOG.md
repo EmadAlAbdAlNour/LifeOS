@@ -4,6 +4,19 @@ This log records the chronological history of milestones, architectural decision
 
 ---
 
+## 2026-12-18: Login Rate Limit — Twenty Attempts per Account, Not Five
+
+### Problem
+The login route counted two windows: `login_ip` (10 attempts per 15 minutes) and `login_email` (5 attempts per 15 minutes). The account window is a fixed window that starts at the first attempt and does not reset on a successful login, so ordinary use across a phone and a browser reached five and locked the owner out of his own single-user app for the rest of the quarter hour.
+
+### Change
+- `apps/web/src/app/api/auth/login/route.ts`: both windows are now 20 attempts per 15 minutes, the per-account one and the per-IP one. The limits stay; nothing became unlimited.
+
+### Consequence
+Neither counter bites during normal use across a phone and a browser now. The per-IP window is still shared by every device on one network, so twenty attempts from the same address in fifteen minutes returns 429 whatever account they name. A successful login does not reset either counter; both are fixed windows that expire fifteen minutes after the first attempt in them.
+
+---
+
 ## 2026-12-18: Phone Notes — a plain list, a note page, and a markdown toolbar
 
 ### Problem
