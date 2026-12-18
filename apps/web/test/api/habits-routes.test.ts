@@ -92,10 +92,6 @@ describe('Habits API Routes & Analytics', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // Habit serialization resolves "today" in the user's stored timezone.
-    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
-      timezone: 'Africa/Cairo',
-    } as never);
   });
 
   describe('GET /api/habits & Medical Disclaimers', () => {
@@ -103,7 +99,10 @@ describe('Habits API Routes & Analytics', () => {
       vi.mocked(db.habitDefinition.findMany).mockResolvedValueOnce([mockDbHabit as any]);
       vi.mocked(db.habitDefinition.count).mockResolvedValueOnce(1);
 
-      const req = await createAuthenticatedRequest('http://localhost:3000/api/habits', USER_A);
+      // The habits' "today" is the day the device that asked is in.
+      const req = await createAuthenticatedRequest('http://localhost:3000/api/habits', USER_A, {
+        headers: { 'x-client-timezone': 'Africa/Cairo' },
+      });
       const res = await getHabits(req);
       const json = await res.json();
 

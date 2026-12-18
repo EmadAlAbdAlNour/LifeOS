@@ -575,7 +575,6 @@ describe('Authentication Route Handlers Integration', () => {
           theme: 'DARK',
           defaultCurrency: 'SYP',
           weekStartsOn: 6,
-          timezone: 'Asia/Damascus',
         }),
       });
 
@@ -588,7 +587,8 @@ describe('Authentication Route Handlers Integration', () => {
       expect(json.data.preferences.theme).toBe('DARK');
       expect(json.data.preferences.defaultCurrency).toBe('SYP');
       expect(json.data.preferences.weekStartsOn).toBe(6);
-      expect(json.data.preferences.timezone).toBe('Asia/Damascus');
+      // The zone is the device's business now, and it is not part of the profile.
+      expect(json.data.preferences).not.toHaveProperty('timezone');
       expect(db.userPreferences.upsert).toHaveBeenCalledWith({
         where: { userId: user.id },
         create: {
@@ -597,14 +597,12 @@ describe('Authentication Route Handlers Integration', () => {
           theme: 'DARK',
           defaultCurrency: 'SYP',
           weekStartsOn: 6,
-          timezone: 'Asia/Damascus',
         },
         update: {
           locale: 'ar',
           theme: 'DARK',
           defaultCurrency: 'SYP',
           weekStartsOn: 6,
-          timezone: 'Asia/Damascus',
         },
       });
     });

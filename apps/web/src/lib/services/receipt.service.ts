@@ -14,7 +14,7 @@ import {
   localDateStartUtc,
   localDayEndUtc,
   localDayStartUtc,
-  resolveTimeZone,
+  FALLBACK_TIME_ZONE,
 } from '../timezone';
 import { ServiceError } from './base.service';
 import { computeGoalProgress } from './goals.service';
@@ -59,31 +59,25 @@ function toReceiptGoal(
   };
 }
 
-async function loadPreferences(userId: string): Promise<{ timeZone: string; weekStartsOn: number }> {
+async function loadWeekStartsOn(userId: string): Promise<number> {
   const preferences = await db.userPreferences.findUnique({
     where: { userId },
-    select: { timezone: true, weekStartsOn: true },
+    select: { weekStartsOn: true },
   });
-  return {
-    timeZone: resolveTimeZone(preferences?.timezone),
-    weekStartsOn: preferences?.weekStartsOn ?? 1,
-  };
-}
-
-async function loadTimeZone(userId: string): Promise<string> {
-  return (await loadPreferences(userId)).timeZone;
+  return preferences?.weekStartsOn ?? 1;
 }
 
 export class ReceiptService {
   static async getDayReceipt(
     userId: string,
-    options: { date?: string | null; now?: Date } = {}
+    options: { date?: string | null; now?: Date } = {},
+    timeZone: string = FALLBACK_TIME_ZONE
   ): Promise<DayReceiptDto> {
     if (options.date && !DATE_PATTERN.test(options.date)) {
       throw ServiceError.badRequest('date must be a YYYY-MM-DD date');
     }
 
-    const { timeZone, weekStartsOn } = await loadPreferences(userId);
+    const weekStartsOn = await loadWeekStartsOn(userId);
     const now = options.now ?? new Date();
     const { dateStr: todayStr, dayOfWeek } = getLocalDayInfo(timeZone, now);
     const date = options.date ?? todayStr;
@@ -303,8 +297,11 @@ export class ReceiptService {
   }
 
   /** Stamps the day as finished. Idempotent: stamping twice keeps the first time. */
-  static async closeDay(userId: string, options: { date?: string | null; now?: Date } = {}): Promise<DayReceiptDto> {
-    const timeZone = await loadTimeZone(userId);
+  static async closeDay(
+    userId: string,
+    options: { date?: string | null; now?: Date } = {},
+    timeZone: string = FALLBACK_TIME_ZONE
+  ): Promise<DayReceiptDto> {
     const now = options.now ?? new Date();
     const date = options.date ?? getLocalDateString(timeZone, now);
     if (!DATE_PATTERN.test(date)) {
@@ -317,12 +314,15 @@ export class ReceiptService {
       update: {},
     });
 
-    return ReceiptService.getDayReceipt(userId, { date, now });
+    return ReceiptService.getDayReceipt(userId, { date, now }, timeZone);
   }
 
   /** Undoes the stamp, so the day is open on the receipt again. */
-  static async reopenDay(userId: string, options: { date?: string | null; now?: Date } = {}): Promise<DayReceiptDto> {
-    const timeZone = await loadTimeZone(userId);
+  static async reopenDay(
+    userId: string,
+    options: { date?: string | null; now?: Date } = {},
+    timeZone: string = FALLBACK_TIME_ZONE
+  ): Promise<DayReceiptDto> {
     const now = options.now ?? new Date();
     const date = options.date ?? getLocalDateString(timeZone, now);
     if (!DATE_PATTERN.test(date)) {
@@ -330,7 +330,7 @@ export class ReceiptService {
     }
 
     await db.dayReceipt.deleteMany({ where: { userId, date: new Date(`${date}T00:00:00.000Z`) } });
-    return ReceiptService.getDayReceipt(userId, { date, now });
+    return ReceiptService.getDayReceipt(userId, { date, now }, timeZone);
   }
 }
 

@@ -1,7 +1,7 @@
 // Life OS Mobile — Root Layout
 // Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { Stack, Redirect, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -10,6 +10,8 @@ import { TranslationProvider } from '../src/lib/i18n';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { AuthProvider, useAuth } from '../src/context/auth-context';
 import { CrashBoundary, CrashGuard, installCrashGuard } from '../src/lib/crash-guard';
+import { notificationService } from '../src/services/notifications';
+import { AppLock } from '../src/components/AppLock';
 
 // Installed before anything renders: a fatal JS error on the way up would
 // otherwise terminate the app with nothing on screen.
@@ -76,6 +78,9 @@ function NavigationStack() {
           <Stack.Screen name="goals" options={{ headerShown: false }} />
         </Stack>
         </SessionGate>
+        {/* The lock covers the app, not the session: whatever page the user left
+            is still underneath it when they unlock. */}
+        <AppLock />
         </View>
       </View>
     </>
@@ -83,6 +88,13 @@ function NavigationStack() {
 }
 
 export default function RootLayout() {
+  // Reminders are scheduled by the OS, and a new install or an app update can
+  // arrive with none on the device. One pass at launch puts them back; it does
+  // nothing while the switch is off.
+  useEffect(() => {
+    void notificationService.rescheduleAll();
+  }, []);
+
   return (
     <CrashGuard>
       <CrashBoundary>

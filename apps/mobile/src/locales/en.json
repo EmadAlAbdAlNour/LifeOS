@@ -432,7 +432,6 @@
     "language": "Interface Language",
     "theme": "Theme Mode",
     "defaultCurrency": "Default Wallet Currency",
-    "timezone": "Timezone",
     "weekStartsOn": "First Day of Week",
     "sunday": "Sunday",
     "monday": "Monday",
@@ -452,7 +451,15 @@
     "wipeConfirmButton": "Permanently Delete Everything",
     "confirmWipeButton": "Permanently Delete Account",
     "wipeSuccess": "Your account and all associated data have been permanently wiped.",
-    "account": "Account"
+    "account": "Account",
+    "biometricsUnavailable": "This device has no fingerprint or face unlock set up, so the app lock cannot be switched on.",
+    "biometricsConfirm": "Unlock once to switch the app lock on.",
+    "biometricsPrompt": "Unlock Life OS",
+    "biometricsFailed": "Not recognised. The app lock is still off.",
+    "appLocked": "Life OS is locked",
+    "appLockedDesc": "Unlock to get back to your day.",
+    "unlock": "Unlock",
+    "notificationsDenied": "Android has not allowed notifications, so reminders stay off. Allow notifications for Life OS in system settings, then try again."
   },
   "auth": {
     "login": "Sign In",

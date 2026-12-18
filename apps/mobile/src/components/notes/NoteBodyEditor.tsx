@@ -6,8 +6,14 @@
 // checkbox, bold text is bold. Tapping a block turns it into an input that holds
 // that block's plain text, so the markers are never on screen. Markdown is what
 // is stored; it is parsed on the way in and written back on the way out.
+//
+// A body always has somewhere to type. The first block of an empty note is a
+// paragraph with a placeholder, the space under the last block is a tap target
+// that opens a new one, and a block that is being edited takes focus for real:
+// the input is focused by the editor rather than left to a tap that the platform
+// may have already spent.
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -16,13 +22,16 @@ import {
   Text,
   TextInput,
   View,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
 import { Icon } from '../ui/Icon';
 import { FormatToolbar, type NoteFormatAction } from './FormatToolbar';
+import { keyboardPadding } from '../../lib/keyboard-inset';
 import {
   applyInlineStyle,
+  appendParagraph,
   blockDirection,
   blockPlainText,
   mergeBlockIntoPrevious,
@@ -37,10 +46,18 @@ import {
 export interface NoteBodyEditorProps {
   readonly blocks: readonly NoteBlock[];
   readonly onChange: (blocks: NoteBlock[]) => void;
+  /** Height of the on-screen keyboard; 0 while it is down. */
+  readonly keyboardHeight?: number;
+  /** Bottom safe-area inset, so the bar clears the navigation bar. */
   readonly bottomInset?: number;
 }
 
-export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEditorProps) {
+export function NoteBodyEditor({
+  blocks,
+  onChange,
+  keyboardHeight = 0,
+  bottomInset = 0,
+}: NoteBodyEditorProps) {
   const { colors, spacing, radii } = useTheme();
   const { t, isRTL } = useTranslation();
   const appDirection = isRTL ? 'rtl' : 'ltr';
@@ -53,17 +70,59 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
   // last real selection is kept for exactly that moment.
   const lastSelectionRef = useRef<InlineRange | null>(null);
   const inputs = useRef(new Map<string, React.ComponentRef<typeof TextInput> | null>());
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  // Where each block sits inside the scrolling body, so the one being edited can
+  // be brought above the keyboard instead of under it.
+  const offsets = useRef(new Map<string, number>());
+  // Set when the next render should put the caret in the block that is opening.
+  const pendingFocus = useRef(false);
 
   useEffect(() => {
     selectionRef.current = { start: 0, end: 0 };
   }, [editingId]);
 
+  const focusBlock = useCallback((blockId: string) => {
+    const input = inputs.current.get(blockId);
+    if (!input || typeof input.focus !== 'function') return;
+    input.focus();
+    const y = offsets.current.get(blockId);
+    if (typeof y === 'number') {
+      // A line of air above the block, so the caret is not against the keyboard.
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
+    }
+  }, []);
+
+  // A block that opens is a block the writer can type in: the input mounts in
+  // this commit, and focus is asked for in the same commit rather than left to
+  // the tap. A layout effect means the caret is already in the new block before
+  // the next keystroke arrives, which matters when Enter splits a line.
+  useLayoutEffect(() => {
+    if (!editingId || !pendingFocus.current) return;
+    pendingFocus.current = false;
+    focusBlock(editingId);
+  }, [editingId, focusBlock]);
+
   const startEditing = useCallback((blockId: string) => {
     // A selection belongs to the block it was made in.
     lastSelectionRef.current = null;
+    pendingFocus.current = true;
     setEditingId(blockId);
     setLastFocusedId(blockId);
   }, []);
+
+  /** The empty space under the last block opens a new one, ready to type. */
+  const handleEmptySpacePress = useCallback(() => {
+    const last = blocks[blocks.length - 1];
+    if (last && blockPlainText(last).length === 0) {
+      startEditing(last.id);
+      return;
+    }
+    const appended = appendParagraph(blocks);
+    pendingFocus.current = true;
+    onChange(appended.blocks);
+    setEditingId(appended.focusId);
+    setLastFocusedId(appended.focusId);
+  }, [blocks, onChange, startEditing]);
 
   const handleTextChange = useCallback(
     (block: NoteBlock, value: string) => {
@@ -74,6 +133,7 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
         return;
       }
       const split = splitBlock(blocks, block.id, newline);
+      pendingFocus.current = true;
       onChange(split.blocks);
       setEditingId(split.focusId);
       setLastFocusedId(split.focusId);
@@ -87,6 +147,7 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
       if (blockPlainText(block).length > 0) return;
       const merged = mergeBlockIntoPrevious(blocks, block.id);
       if (!merged) return;
+      pendingFocus.current = true;
       onChange(merged.blocks);
       setEditingId(merged.focusId);
       setLastFocusedId(merged.focusId);
@@ -166,24 +227,39 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
     };
   };
 
+  const measure = (blockId: string) => (event: LayoutChangeEvent) => {
+    offsets.current.set(blockId, event.nativeEvent.layout.y);
+  };
+
   let numberedIndex = 0;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        // Android draws the app behind the keyboard, so the body takes the
+        // keyboard's height itself: the block being edited and the bar under it
+        // stay on the screen instead of underneath it.
+        { paddingBottom: Platform.OS === 'android' ? keyboardPadding(keyboardHeight) : 0 },
+      ]}
+    >
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={{
+          flexGrow: 1,
           paddingHorizontal: spacing[4],
           paddingTop: spacing[2],
           paddingBottom: spacing[6],
         }}
-        keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="always"
       >
         {blocks.map((block) => {
           const plain = blockPlainText(block);
           const isEditing = editingId === block.id;
           const layout = directionOf(block);
           const ordered = block.type === 'numbered' ? (numberedIndex += 1) : (numberedIndex = 0);
+          const isEmpty = plain.length === 0;
 
           const text = isEditing ? (
             <TextInput
@@ -223,14 +299,14 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
               style={[
                 bodyStyle(block),
                 {
-                  color: colors.text.primary,
+                  color: isEmpty ? colors.text.tertiary : colors.text.primary,
                   textAlign: layout.textAlign,
                   writingDirection: layout.writingDirection,
                 },
               ]}
             >
-              {block.spans.length === 0
-                ? ' '
+              {isEmpty
+                ? t('notes.startWriting')
                 : block.spans.map((span, index) => (
                     <Text
                       key={`${block.id}-${index}`}
@@ -246,11 +322,16 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
             </Text>
           );
 
-          const content = (
+          // The input is never wrapped in the press that opened it: on the phone
+          // a touch that lands on a disabled press target does not reach the
+          // input inside it.
+          const content = isEditing ? (
+            <View style={styles.blockPressable}>{text}</View>
+          ) : (
             <Pressable
               onPress={() => startEditing(block.id)}
-              disabled={isEditing}
-              style={styles.blockPressable}
+              hitSlop={8}
+              style={[styles.blockPressable, isEmpty && styles.emptyBlock]}
               accessibilityRole="button"
               accessibilityLabel={plain || t('notes.startWriting')}
             >
@@ -262,6 +343,7 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
             return (
               <View
                 key={block.id}
+                onLayout={measure(block.id)}
                 style={[styles.row, { flexDirection: layout.rowDirection, marginTop: spacing[1] }]}
               >
                 <Pressable
@@ -292,6 +374,7 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
             return (
               <View
                 key={block.id}
+                onLayout={measure(block.id)}
                 style={[styles.row, { flexDirection: layout.rowDirection, marginTop: spacing[1] }]}
               >
                 <Text
@@ -310,15 +393,25 @@ export function NoteBodyEditor({ blocks, onChange, bottomInset = 0 }: NoteBodyEd
           return (
             <View
               key={block.id}
+              onLayout={measure(block.id)}
               style={{ marginTop: block.type === 'heading' ? spacing[2] : 0 }}
             >
               {content}
             </View>
           );
         })}
+
+        {/* Everything under the last block is a way to keep writing: a tap here
+            opens the next block at that point and puts the caret in it. */}
+        <Pressable
+          onPress={handleEmptySpacePress}
+          style={styles.emptySpace}
+          accessibilityRole="button"
+          accessibilityLabel={t('notes.startWriting')}
+        />
       </ScrollView>
 
-      <FormatToolbar onFormat={handleFormat} bottomInset={bottomInset} />
+      <FormatToolbar onFormat={handleFormat} bottomInset={keyboardHeight > 0 ? 0 : bottomInset} />
     </View>
   );
 }
@@ -332,6 +425,15 @@ const styles = StyleSheet.create({
   },
   blockPressable: {
     flex: 1,
+  },
+  emptyBlock: {
+    // An empty paragraph still has to look like a line to tap on.
+    minHeight: 40,
+    justifyContent: 'center',
+  },
+  emptySpace: {
+    flex: 1,
+    minHeight: 160,
   },
   input: {
     flex: 1,

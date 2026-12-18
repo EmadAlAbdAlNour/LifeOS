@@ -6,6 +6,7 @@ import { errorResponse, successResponse } from '../../../../lib/api/response';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
 import { ReceiptService } from '../../../../lib/services/receipt.service';
+import { resolveRequestTimeZone } from '../../../../lib/timezone';
 
 export async function GET(request: Request) {
   const auth = await requireAuthenticatedUser(request);
@@ -22,7 +23,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const receipt = await ReceiptService.getDayReceipt(auth.user.id, { date: parsed.data.date ?? null });
+    const receipt = await ReceiptService.getDayReceipt(
+      auth.user.id,
+      { date: parsed.data.date ?? null },
+      resolveRequestTimeZone(request)
+    );
     return successResponse(receipt, 200);
   } catch (error) {
     return handleServiceError(error);

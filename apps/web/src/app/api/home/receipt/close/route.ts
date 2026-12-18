@@ -10,6 +10,7 @@ import { validateJson } from '../../../../../lib/api/validate';
 import { requireAuthenticatedUser } from '../../../../../lib/auth/session';
 import { handleServiceError } from '../../../../../lib/services/base.service';
 import { ReceiptService } from '../../../../../lib/services/receipt.service';
+import { resolveRequestTimeZone } from '../../../../../lib/timezone';
 
 export async function POST(request: Request) {
   const auth = await requireAuthenticatedUser(request);
@@ -28,9 +29,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const receipt = await ReceiptService.closeDay(auth.user.id, {
-      date: body.date ?? null,
-    });
+    const receipt = await ReceiptService.closeDay(
+      auth.user.id,
+      { date: body.date ?? null },
+      resolveRequestTimeZone(request)
+    );
     return successResponse(receipt, 200);
   } catch (error) {
     return handleServiceError(error);
@@ -45,9 +48,11 @@ export async function DELETE(request: Request) {
   const parsed = closeDayReceiptSchema.safeParse(Object.fromEntries(url.searchParams.entries()));
 
   try {
-    const receipt = await ReceiptService.reopenDay(auth.user.id, {
-      date: parsed.success ? parsed.data.date ?? null : null,
-    });
+    const receipt = await ReceiptService.reopenDay(
+      auth.user.id,
+      { date: parsed.success ? parsed.data.date ?? null : null },
+      resolveRequestTimeZone(request)
+    );
     return successResponse(receipt, 200);
   } catch (error) {
     return handleServiceError(error);

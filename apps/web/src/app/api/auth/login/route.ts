@@ -99,7 +99,6 @@ export async function POST(request: Request): Promise<NextResponse> {
               theme: user.preferences.theme as 'LIGHT' | 'DARK' | 'SYSTEM',
               defaultCurrency: user.preferences.defaultCurrency as 'USD' | 'EGP' | 'SYP',
               weekStartsOn: user.preferences.weekStartsOn as 0 | 1 | 6,
-              timezone: user.preferences.timezone,
               updatedAt: user.preferences.updatedAt.toISOString(),
             }
           : undefined,

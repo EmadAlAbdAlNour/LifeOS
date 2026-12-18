@@ -34,10 +34,6 @@ describe('Home Daily Planning Snapshot API', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    // "Today" is resolved in the user's stored timezone.
-    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
-      timezone: 'Africa/Cairo',
-    } as never);
   });
 
   it('aggregates daily snapshot with priorities, overdue, upcoming, habits, and progress', async () => {
@@ -191,19 +187,16 @@ describe('Home Daily Planning Snapshot API', () => {
     expect(prioritiesArgs.where.status).toEqual({ notIn: ['DONE', 'CANCELLED'] });
   });
 
-  it('resolves "today" in the user\'s stored timezone', async () => {
+  it('resolves "today" in the timezone the request names', async () => {
     vi.mocked(db.task.findMany).mockResolvedValue([] as never);
     vi.mocked(db.task.count).mockResolvedValue(0 as never);
     vi.mocked(db.project.findMany).mockResolvedValue([] as never);
     vi.mocked(db.goal.findMany).mockResolvedValue([] as never);
     vi.mocked(db.habitDefinition.findMany).mockResolvedValue([] as never);
-    vi.mocked(db.userPreferences.findUnique).mockResolvedValue({
-      timezone: 'Pacific/Kiritimati', // UTC+14
-    } as never);
-
     const req = await createAuthenticatedRequest(
       'http://localhost:3000/api/home/snapshot?date=2026-12-15T12:00:00.000Z',
-      USER_A
+      USER_A,
+      { headers: { 'x-client-timezone': 'Pacific/Kiritimati' } } // UTC+14
     );
     const res = await getHomeSnapshot(req);
     const json = await res.json();

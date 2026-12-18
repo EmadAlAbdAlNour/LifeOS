@@ -3,6 +3,7 @@
 
 import { LifeOsApiClient, TokenProvider } from '@lifeos/api-client';
 import { storage } from './storage';
+import { deviceTimeZoneHeaders } from '../lib/device-timezone';
 import {
   addToCachedList,
   enqueueWrite,
@@ -49,6 +50,9 @@ const rawClient = new LifeOsApiClient({
   defaultHeaders: {
     'X-Client-Platform': 'mobile-android',
   },
+  // "Today", due dates and the receipt's countdown are the phone's day, so every
+  // call says which zone the phone is in.
+  dynamicHeaders: deviceTimeZoneHeaders,
 });
 
 

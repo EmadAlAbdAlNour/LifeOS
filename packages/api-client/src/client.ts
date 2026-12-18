@@ -75,6 +75,7 @@ export class LifeOsApiClient {
   private readonly fetchImpl: typeof fetch;
   private readonly tokenProvider?: ClientConfig['tokenProvider'];
   private readonly defaultHeaders: Record<string, string>;
+  private readonly dynamicHeaders?: () => Record<string, string> | undefined;
   private readonly credentials?: RequestCredentials;
   private readonly timeoutMs: number;
   private refreshPromise: Promise<string | null> | null = null;
@@ -84,6 +85,7 @@ export class LifeOsApiClient {
     this.fetchImpl = config.fetch ?? (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : (undefined as unknown as typeof fetch));
     this.tokenProvider = config.tokenProvider;
     this.defaultHeaders = config.defaultHeaders ?? {};
+    this.dynamicHeaders = config.dynamicHeaders;
     this.credentials = config.credentials;
     this.timeoutMs = config.timeoutMs === undefined ? 60000 : config.timeoutMs;
   }
@@ -193,9 +195,20 @@ export class LifeOsApiClient {
     const normalizedPath = path.startsWith('/') ? path : `/${path}`;
     const url = this.buildUrl(normalizedPath, options.params);
 
+    let dynamic: Record<string, string> | undefined;
+    if (this.dynamicHeaders) {
+      try {
+        dynamic = this.dynamicHeaders();
+      } catch {
+        // A header that cannot be worked out must not fail the request.
+        dynamic = undefined;
+      }
+    }
+
     const headers: Record<string, string> = {
       Accept: 'application/json',
       ...this.defaultHeaders,
+      ...(dynamic ?? {}),
       ...options.headers,
     };
 

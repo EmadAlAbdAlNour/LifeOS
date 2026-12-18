@@ -5,8 +5,8 @@ import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
-import { useAuth } from '@/lib/auth/auth-context';
 import { getLocalDateString } from '@/lib/timezone';
+import { browserTimeZone } from '@/lib/device-timezone';
 import type {
   TaskDto,
   TaskPriority,
@@ -30,10 +30,19 @@ import { DataText } from '@/components/ui/data-text';
 export default function TasksPage() {
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
-  const { user } = useAuth();
-  // Due times are wall-clock in the user's own timezone, so the task carries
-  // that timezone alongside the time instead of dropping it.
-  const userTimezone = user?.preferences?.timezone ?? 'UTC';
+  // Due times are wall-clock in the device's own timezone, so the task carries
+  // that zone alongside the time instead of dropping it. The browser is the only
+  // place that knows it: during server rendering there is no zone to read, and
+  // the page uses UTC until the client takes over.
+  const [userTimezone, setUserTimezone] = useState(() => browserTimeZone() ?? 'UTC');
+  useEffect(() => {
+    const zone = browserTimeZone();
+    // The zone only exists in the browser, so the first render cannot know it and
+    // the server's render must not guess it. One correction after mount is the
+    // point here, not a cascade of renders.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (zone) setUserTimezone(zone);
+  }, []);
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [projects, setProjects] = useState<ProjectDto[]>([]);

@@ -17,6 +17,17 @@ export interface BiometricAuthResult {
   cancelled?: boolean;
 }
 
+/** Screens that care about the app lock hear about it the moment it changes. */
+type AppLockListener = (enabled: boolean) => void;
+const appLockListeners = new Set<AppLockListener>();
+
+export function onAppLockChanged(listener: AppLockListener): () => void {
+  appLockListeners.add(listener);
+  return () => {
+    appLockListeners.delete(listener);
+  };
+}
+
 class BiometricService {
   /**
    * Checks whether biometric hardware is available and enrolled on the device.
@@ -70,6 +81,13 @@ class BiometricService {
    */
   async setEnabled(enabled: boolean): Promise<void> {
     await storage.setBiometricEnabled(enabled);
+    for (const listener of appLockListeners) {
+      try {
+        listener(enabled);
+      } catch {
+        // A listener that throws must not stop the setting from being stored.
+      }
+    }
   }
 
   /**
@@ -104,9 +122,14 @@ class BiometricService {
   /**
    * Detailed authentication prompt returning full result with cancellation flags.
    */
-  async authenticateWithResult(promptMessage: string): Promise<BiometricAuthResult> {
+  async authenticateWithResult(
+    promptMessage: string,
+    options: { bypassStoredFlag?: boolean } = {}
+  ): Promise<BiometricAuthResult> {
     const status = await this.checkAvailability();
-    if (!status.isEnabled) {
+    // Turning the lock on is proved by one real unlock, before anything is
+    // stored; everywhere else the stored setting decides whether to ask.
+    if (!status.isEnabled && !options.bypassStoredFlag) {
       return { success: true };
     }
 

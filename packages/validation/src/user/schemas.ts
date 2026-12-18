@@ -11,7 +11,6 @@ export const updateUserPreferencesSchema = z
     theme: themeModeSchema.optional(),
     defaultCurrency: supportedCurrencySchema.optional(),
     weekStartsOn: weekStartsOnSchema.optional(),
-    timezone: z.string().trim().max(100).optional(),
   })
   .strip();
 
