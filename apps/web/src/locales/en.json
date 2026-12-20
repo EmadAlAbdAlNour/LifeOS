@@ -847,14 +847,23 @@
     "sub": "Make today count, one step at a time.",
     "quote": "Discipline today, freedom tomorrow.",
     "openReceipt": "Open the day's receipt",
-    "itemsCount": "{count} items",
+    "itemsCount": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
     "remaining": "{time} left",
     "ofCount": "{closed} of {total}",
-    "lateNow": "{count} still need doing now",
+    "lateNow": {
+      "one": "{count} still to do now",
+      "other": "{count} still to do now"
+    },
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
     "tasks": "Today's tasks",
-    "openCount": "{count} open",
+    "openCount": {
+      "one": "{count} open",
+      "other": "{count} open"
+    },
     "viewAll": "See all",
     "noTasks": "No open tasks today.",
     "overdue": "Overdue",
@@ -863,7 +872,10 @@
     "activeProjects": "active projects",
     "goals": "Goals",
     "habits": "Habits",
-    "habitFoot": "{count} habit check-ins this week — keep the rhythm",
+    "habitFoot": {
+      "one": "{count} habit check-in this week — keep the rhythm",
+      "other": "{count} habit check-ins this week — keep the rhythm"
+    },
     "finance": "Money",
     "thisMonth": "This month",
     "income": "Income",

@@ -20,7 +20,6 @@ interface MoreItem {
 }
 
 const ITEMS: readonly MoreItem[] = [
-  { key: 'habits', labelKey: 'nav.habits', icon: 'habits', href: '/habits' },
   { key: 'finances', labelKey: 'nav.finances', icon: 'finances', href: '/finances' },
   { key: 'notes', labelKey: 'nav.notes', icon: 'notes', href: '/notes' },
   { key: 'projects', labelKey: 'nav.projects', icon: 'projects', href: '/projects' },

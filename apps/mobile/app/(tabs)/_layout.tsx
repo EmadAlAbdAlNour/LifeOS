@@ -79,22 +79,22 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="review"
-        options={{
-          title: t('nav.review'),
-          tabBarLabel: t('nav.review'),
-          tabBarIcon: ({ color, focused }) => (
-            <Icon name="target" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="tasks"
         options={{
           title: t('nav.tasks'),
           tabBarLabel: t('nav.tasks'),
           tabBarIcon: ({ color, focused }) => (
             <Icon name="tasks" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="habits"
+        options={{
+          title: t('nav.habits'),
+          tabBarLabel: t('nav.habits'),
+          tabBarIcon: ({ color, focused }) => (
+            <Icon name="habits" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
           ),
         }}
       />
@@ -108,9 +108,10 @@ export default function TabsLayout() {
           ),
         }}
       />
-      {/* Habits, finances, notes and settings are root-stack routes, pushed
-          from More, so a tap opens the screen and back returns to More. They
-          used to sit here as href: null tabs, which a push cannot reach. */}
+      {/* The bar follows the sidebar's order: home, then the work of the day
+          (tasks, then habits), then everything else behind More. Review and
+          settings are pushed from More, so they stay one tap away without
+          taking a slot here. */}
     </Tabs>
   );
 }

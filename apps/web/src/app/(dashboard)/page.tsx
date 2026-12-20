@@ -226,7 +226,7 @@ export default function HomePage() {
             <span className="home-receipt-foot-text">
               <b>
                 {lateCount > 0
-                  ? t('homeDash.lateNow', { count: formatNumber(lateCount, locale) })
+                  ? t('homeDash.lateNow', { count: lateCount })
                   : closed === 0
                     ? t('homeDash.nothingYet')
                     : t('homeDash.greatProgress')}

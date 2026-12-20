@@ -17,20 +17,20 @@ import type {
   HabitRecordType,
   HabitRollingTrends,
 } from '@lifeos/contracts';
-import { useTheme } from '../src/theme';
-import { useTranslation } from '../src/lib/i18n';
-import { formatNumber } from '../src/lib/receipt-format';
-import { apiClient } from '../src/services/api';
-import { Button } from '../src/components/ui/Button';
-import { Input } from '../src/components/ui/Input';
-import { SegmentedControl } from '../src/components/ui/SegmentedControl';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { LoadError } from '../src/components/ui/LoadError';
-import { Modal } from '../src/components/ui/Modal';
-import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
-import { FocusCard } from '../src/components/ui/FocusCard';
-import { ScreenHeader } from '../src/components/ui/ScreenHeader';
-import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../src/lib/edit-forms';
+import { useTheme } from '../../src/theme';
+import { useTranslation } from '../../src/lib/i18n';
+import { formatNumber } from '../../src/lib/receipt-format';
+import { apiClient } from '../../src/services/api';
+import { Button } from '../../src/components/ui/Button';
+import { Input } from '../../src/components/ui/Input';
+import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { LoadError } from '../../src/components/ui/LoadError';
+import { Modal } from '../../src/components/ui/Modal';
+import { ActionSheet, RowMenuButton, type SheetAction } from '../../src/components/ui/ActionSheet';
+import { FocusCard } from '../../src/components/ui/FocusCard';
+import { ScreenHeader } from '../../src/components/ui/ScreenHeader';
+import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../../src/lib/edit-forms';
 
 export default function HabitsScreen() {
   const { colors, spacing, radii, isDark } = useTheme();

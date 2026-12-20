@@ -81,7 +81,7 @@ function Ring({
 
 export default function HomeScreen() {
   const { colors, home, radii } = useTheme();
-  const { t, locale } = useTranslation();
+  const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
   // One hero slot, two frames: the wide frame on a tablet or desktop window,
   // the narrow one on a phone. The gradient underneath shows until a frame is
   // set, and stays if it never is.
@@ -283,7 +283,7 @@ export default function HomeScreen() {
           <View
             key={task.id}
             style={{
-              flexDirection: 'row',
+              flexDirection: rowDirection,
               alignItems: 'center',
               justifyContent: 'space-between',
               paddingVertical: 10,
@@ -292,7 +292,12 @@ export default function HomeScreen() {
               gap: 8,
             }}
           >
-            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel={t('home.markDone')}
+              style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
+            />
+            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
               <Text
                 numberOfLines={1}
                 style={{ color: task.isOverdue ? home.danger : home.textPrimary, fontSize: 13, fontWeight: '600' }}
@@ -308,11 +313,6 @@ export default function HomeScreen() {
                 <Text style={{ color: home.danger, fontSize: 10.5, fontWeight: '600' }}>{t('homeDash.overdue')}</Text>
               </View>
             ) : null}
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={t('home.markDone')}
-              style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
-            />
           </View>
         ))}
       </View>
