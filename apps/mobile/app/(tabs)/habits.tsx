@@ -1,49 +1,52 @@
-// Life OS Mobile — Habit Management & Check-In Screen
+// Life OS Mobile — Habits
 // Standards: FR-HABIT-001..015, Non-Punitive Architecture, Medical Disclaimer
 
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  RefreshControl,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
 import type {
   HabitWithScheduleDto,
   HabitType,
   HabitRecordType,
-  HabitRollingTrends,
 } from '@lifeos/contracts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatNumber } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
-import { Button } from '../../src/components/ui/Button';
-import { Input } from '../../src/components/ui/Input';
-import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { LoadError } from '../../src/components/ui/LoadError';
-import { Modal } from '../../src/components/ui/Modal';
-import { ActionSheet, RowMenuButton, type SheetAction } from '../../src/components/ui/ActionSheet';
-import { FocusCard } from '../../src/components/ui/FocusCard';
-import { ScreenHeader } from '../../src/components/ui/ScreenHeader';
+import {
+  Screen,
+  PageHead,
+  Card,
+  CardHead,
+  Row,
+  Button,
+  Pill,
+  FilterRow,
+  Sheet,
+  Field,
+  TextField,
+  EmptyState,
+  Loading,
+  Figure,
+} from '../../src/components/design';
 import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../../src/lib/edit-forms';
 
+type TypeFilter = 'ALL' | 'POSITIVE' | 'UNWANTED';
+
 export default function HabitsScreen() {
-  const { colors, spacing, radii, isDark } = useTheme();
+  const { home } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
-  const [filterType, setFilterType] = useState<'ALL' | 'POSITIVE' | 'UNWANTED'>('ALL');
+  const [filterType, setFilterType] = useState<TypeFilter>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // A load that failed is not a list with nothing in it.
   const [loadFailed, setLoadFailed] = useState(false);
 
-  // New habit modal state
-  const [newModalVisible, setNewModalVisible] = useState(false);
+  // Create
+  const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newType, setNewType] = useState<HabitType>('POSITIVE');
   const [newDesiredOutcome, setNewDesiredOutcome] = useState('');
@@ -51,16 +54,13 @@ export default function HabitsScreen() {
   const [newConsequences, setNewConsequences] = useState('');
   const [formError, setFormError] = useState('');
 
-  // Edit & delete behind the row's menu
-  const [sheetHabit, setSheetHabit] = useState<HabitWithScheduleDto | null>(null);
+  // The record's one editor: fields, the check-in, the slip reflection, and
+  // the only place a habit is deleted.
   const [editingHabit, setEditingHabit] = useState<HabitWithScheduleDto | null>(null);
   const [editDraft, setEditDraft] = useState<HabitDraft | null>(null);
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
-
-  // Slip logging modal state (FR-HABIT-007)
-  const [slipModalVisible, setSlipModalVisible] = useState(false);
-  const [activeHabitForSlip, setActiveHabitForSlip] = useState<HabitWithScheduleDto | null>(null);
+  const [slipOpen, setSlipOpen] = useState(false);
   const [slipTrigger, setSlipTrigger] = useState('');
   const [slipEmotion, setSlipEmotion] = useState('');
   const [slipRecovery, setSlipRecovery] = useState('');
@@ -71,7 +71,6 @@ export default function HabitsScreen() {
       setHabits(res);
       setLoadFailed(false);
     } catch {
-      // Offline fallback. If the cache had nothing, the list is unknown.
       setLoadFailed(true);
     } finally {
       setIsLoading(false);
@@ -88,7 +87,6 @@ export default function HabitsScreen() {
     loadHabits();
   };
 
-  // Quick 1-tap completion (FR-HABIT-005, FR-HABIT-010)
   const handleRecord = async (
     habitId: string,
     recordType: HabitRecordType,
@@ -102,17 +100,27 @@ export default function HabitsScreen() {
       });
       loadHabits();
     } catch {
-      // Handled
+      // The row keeps its state; a retry is the same tap.
     }
   };
 
-  const handleCreateHabit = async () => {
+  // The unwanted habit is the one with a slip flow, so it is the branch that
+  // has to be named explicitly: an older stored value must not turn a habit
+  // that is meant to be built into one that is being given up.
+  const isUnwanted = (habit: HabitWithScheduleDto): boolean => habit.type === 'UNWANTED';
+
+  const recordLabel = (habit: HabitWithScheduleDto) =>
+    isUnwanted(habit) ? t('habits.resistedTrigger') : t('habits.regularCompletion');
+
+  const recordType = (habit: HabitWithScheduleDto): HabitRecordType =>
+    isUnwanted(habit) ? 'RESISTED_TRIGGER' : 'REGULAR_COMPLETION';
+
+  const handleCreate = async () => {
     if (!newTitle.trim()) {
       setFormError(t('common.required'));
       return;
     }
     setFormError('');
-
     try {
       await apiClient.habits.create({
         title: newTitle.trim(),
@@ -125,42 +133,30 @@ export default function HabitsScreen() {
       setNewDesiredOutcome('');
       setNewTriggers('');
       setNewConsequences('');
-      setNewModalVisible(false);
+      setCreateOpen(false);
       loadHabits();
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Error creating habit');
+      setFormError(err instanceof Error ? err.message : t('common.error'));
     }
   };
 
-  const submitSlip = async () => {
-    if (!activeHabitForSlip) return;
-    await handleRecord(activeHabitForSlip.id, 'SLIP', {
-      contextNote: slipTrigger.trim() || undefined,
-      emotionalState: slipEmotion.trim() || undefined,
-      recoveryAction: slipRecovery.trim() || undefined,
-    });
-    setSlipModalVisible(false);
-    setSlipTrigger('');
-    setSlipEmotion('');
-    setSlipRecovery('');
-    setActiveHabitForSlip(null);
-  };
-
-  const openHabitMenu = (habit: HabitWithScheduleDto) => setSheetHabit(habit);
-
-  const openHabitEdit = (habit: HabitWithScheduleDto) => {
+  const openHabit = (habit: HabitWithScheduleDto) => {
     setEditingHabit(habit);
     setEditDraft(habitDraftFrom(habit));
     setEditError('');
   };
 
-  const closeHabitEdit = () => {
+  const closeHabit = () => {
     setEditingHabit(null);
     setEditDraft(null);
     setEditError('');
+    setSlipOpen(false);
+    setSlipTrigger('');
+    setSlipEmotion('');
+    setSlipRecovery('');
   };
 
-  const handleSaveHabitEdit = async () => {
+  const handleSaveEdit = async () => {
     if (!editingHabit || !editDraft) return;
     if (!editDraft.title.trim()) {
       setEditError(t('common.required'));
@@ -170,7 +166,7 @@ export default function HabitsScreen() {
     setIsSavingEdit(true);
     try {
       await apiClient.habits.update(editingHabit.id, habitUpdateFrom(editDraft));
-      closeHabitEdit();
+      closeHabit();
       loadHabits();
     } catch (err: unknown) {
       setEditError(err instanceof Error ? err.message : t('common.error'));
@@ -183,6 +179,7 @@ export default function HabitsScreen() {
     try {
       await apiClient.habits.delete(habit.id);
       setHabits((prev) => prev.filter((item) => item.id !== habit.id));
+      closeHabit();
       loadHabits();
     } catch {
       Alert.alert(t('common.error'), t('common.retry'));
@@ -196,27 +193,28 @@ export default function HabitsScreen() {
     ]);
   };
 
-  const handleSheetAction = (key: string) => {
-    const habit = sheetHabit;
-    setSheetHabit(null);
-    if (!habit) return;
-    if (key === 'edit') openHabitEdit(habit);
-    if (key === 'delete') confirmDeleteHabit(habit);
+  const submitSlip = async () => {
+    if (!editingHabit) return;
+    await handleRecord(editingHabit.id, 'SLIP', {
+      contextNote: slipTrigger.trim() || undefined,
+      emotionalState: slipEmotion.trim() || undefined,
+      recoveryAction: slipRecovery.trim() || undefined,
+    });
+    setSlipOpen(false);
+    setSlipTrigger('');
+    setSlipEmotion('');
+    setSlipRecovery('');
+    closeHabit();
   };
 
-  const habitActions: SheetAction[] = [
-    { key: 'edit', label: t('habits.editHabit'), icon: 'edit' },
-    { key: 'delete', label: t('habits.deleteHabit'), icon: 'trash', destructive: true },
-  ];
+  const doneToday = (habit: HabitWithScheduleDto): boolean => Boolean(habit.todayRecord);
 
-  const filteredHabits = habits.filter((h) => {
-    if (filterType === 'ALL') return true;
-    return h.type === filterType;
-  });
+  const filteredHabits = habits.filter(
+    (h) => filterType === 'ALL' || (filterType === 'UNWANTED' ? isUnwanted(h) : !isUnwanted(h))
+  );
 
   // The habit that most needs attention today leads: not checked in yet, and
   // the weakest week behind it. The rest are rows under it.
-  const doneToday = (habit: HabitWithScheduleDto): boolean => Boolean(habit.todayRecord);
   const pendingHabits = filteredHabits.filter((habit) => !doneToday(habit));
   const focusHabit =
     (pendingHabits.length > 0 ? pendingHabits : filteredHabits)
@@ -226,457 +224,348 @@ export default function HabitsScreen() {
     ? filteredHabits.filter((habit) => habit.id !== focusHabit.id)
     : filteredHabits;
 
-  return (
-    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
-      <ScreenHeader />
-      <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.action.primary}
-          />
-        }
-      >
-        {/* Header */}
-        <View style={[styles.header, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
-              {t('habits.title')}
-            </Text>
-            <Text
-              style={[
-                styles.subtitle,
-                { color: colors.text.secondary, textAlign, marginTop: 2 },
-              ]}
-            >
-              {t('habits.total', { count: habits.length })}
-            </Text>
-          </View>
-          <Button
-            variant="primary"
-            size="sm"
-            onPress={() => setNewModalVisible(true)}
-            accessibilityLabel={t('habits.newHabit')}
-          >
-            {t('habits.newHabit')}
-          </Button>
-        </View>
+  const habitMeta = (habit: HabitWithScheduleDto): string =>
+    [
+      isUnwanted(habit) ? t('habits.unwanted') : t('habits.positive'),
+      habit.trends
+        ? `${t('habits.span7')} ${formatNumber(Math.round(habit.trends.consistency7Days), locale)}%`
+        : null,
+      doneToday(habit) ? t('habits.doneToday') : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
 
-        {/* Permanent Medical Disclaimer (FR-HABIT-015): present, but small print
-            rather than a card that competes with the habit under it. */}
-        <Text
-          style={[
-            styles.disclaimerText,
-            { color: colors.text.tertiary, textAlign, fontSize: 11.5, lineHeight: 16, marginBottom: spacing[3] },
-          ]}
-        >
+  const check = (habit: HabitWithScheduleDto) => (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: doneToday(habit) }}
+      accessibilityLabel={recordLabel(habit)}
+      hitSlop={10}
+      onPress={() => void handleRecord(habit.id, recordType(habit))}
+      style={{
+        width: 20,
+        height: 20,
+        borderRadius: 6,
+        borderWidth: 1.5,
+        borderColor: doneToday(habit) ? home.accent : home.textMuted,
+        backgroundColor: doneToday(habit) ? home.accent : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {doneToday(habit) ? <Text style={{ color: home.accentText, fontSize: 11 }}>✓</Text> : null}
+    </Pressable>
+  );
+
+  return (
+    <Screen>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
+      >
+        <PageHead
+          title={t('habits.title')}
+          subtitle={t('habits.total', { count: habits.length })}
+          action={<Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
+        />
+
+        {/* Permanent medical disclaimer (FR-HABIT-015): present, but small print
+            rather than a card that competes with the habits under it. */}
+        <Text style={{ color: home.textMuted, fontSize: 11.5, lineHeight: 16, textAlign }}>
           {t('habits.medicalDisclaimer')}
         </Text>
 
-        {/* Filter */}
-        <SegmentedControl
-          options={[
-            { value: 'ALL', label: t('habits.allHabits') },
-            { value: 'POSITIVE', label: t('habits.positiveHabits') },
-            { value: 'UNWANTED', label: t('habits.unwantedHabits') },
-          ]}
-          value={filterType}
-          onChange={setFilterType}
-          style={{ marginBottom: spacing[3] }}
-        />
+        <FilterRow>
+          {(['ALL', 'POSITIVE', 'UNWANTED'] as const).map((value) => (
+            <Pill
+              key={value}
+              label={
+                value === 'ALL'
+                  ? t('habits.allHabits')
+                  : value === 'POSITIVE'
+                    ? t('habits.positive')
+                    : t('habits.unwanted')
+              }
+              active={filterType === value}
+              onPress={() => setFilterType(value)}
+            />
+          ))}
+        </FilterRow>
 
-        {focusHabit ? (
-          <FocusCard
-            label={t('habits.focusLabel')}
-            title={focusHabit.title}
-            meta={[
-              focusHabit.type === 'POSITIVE' ? t('habits.positive') : t('habits.unwanted'),
-              focusHabit.trends
-                ? `${t('habits.span7')} ${formatNumber(Math.round(focusHabit.trends.consistency7Days), locale)}%`
-                : null,
-              doneToday(focusHabit) ? t('habits.doneToday') : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            actionLabel={
-              focusHabit.type === 'POSITIVE' ? t('habits.regularCompletion') : t('habits.resisted')
-            }
-            onAction={() =>
-              handleRecord(
-                focusHabit.id,
-                focusHabit.type === 'POSITIVE' ? 'REGULAR_COMPLETION' : 'RESISTED_TRIGGER'
-              )
-            }
-            onMenu={() => openHabitMenu(focusHabit)}
-          />
-        ) : null}
-
-        {loadFailed && habits.length === 0 ? (
-          <LoadError
-            onRetry={() => {
-              setIsLoading(true);
-              void loadHabits();
-            }}
-          />
+        {isLoading ? (
+          <Loading />
+        ) : loadFailed && habits.length === 0 ? (
+          <Card>
+            <EmptyState title={t('common.loadFailed')} description={t('common.loadFailedBody')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('common.retry')} variant="secondary" onPress={() => void loadHabits()} />
+            </View>
+          </Card>
         ) : habits.length === 0 ? (
-          <EmptyState
-            iconName="habits"
-            title={t('habits.noHabits')}
-            description={t('habits.emptyDescription')}
-            actionLabel={t('habits.newHabit')}
-            onAction={() => setNewModalVisible(true)}
-          />
-        ) : filteredHabits.length === 0 ? (
-          <EmptyState
-            iconName="filter"
-            title={t('habits.noHabits')}
-            description={t('habits.type')}
-            actionLabel={t('common.all')}
-            onAction={() => setFilterType('ALL')}
-          />
-        ) : listHabits.length > 0 ? (
-          <View>
-            <Text
-              style={[
-                styles.sectionLabel,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[2] },
-              ]}
-            >
-              {t('habits.rowsHeading', { count: listHabits.length })}
-            </Text>
-            {listHabits.map((habit) => {
-              const isPositive = habit.type === 'POSITIVE';
-              const tr = habit.trends;
-
-              return (
-                <View
-                  key={habit.id}
-                  style={{
-                    borderBottomWidth: 1,
-                    borderBottomColor: colors.border.subtle,
-                    paddingVertical: spacing[3],
-                  }}
-                >
-                  <View style={{ flexDirection: rowDirection, alignItems: 'center' }}>
-                    <Text
-                      style={[
-                        styles.habitTitle,
-                        { flex: 1, color: colors.text.primary, textAlign, fontWeight: '600' },
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {habit.title}
-                    </Text>
-                    <RowMenuButton
-                      label={t('common.actions')}
-                      onPress={() => openHabitMenu(habit)}
+          <Card>
+            <EmptyState title={t('habits.noHabits')} description={t('habits.emptyDescription')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />
+            </View>
+          </Card>
+        ) : (
+          <>
+            {focusHabit ? (
+              <Card label={t('habits.focusLabel')}>
+                <CardHead title={t('habits.focusLabel')} />
+                <Row
+                  first
+                  title={focusHabit.title}
+                  meta={habitMeta(focusHabit)}
+                  check={check(focusHabit)}
+                  onOpen={() => openHabit(focusHabit)}
+                />
+                <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={recordLabel(focusHabit)}
+                      onPress={() => void handleRecord(focusHabit.id, recordType(focusHabit))}
                     />
                   </View>
-                  <View
-                    style={[
-                      styles.actionRow,
-                      { flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] },
-                    ]}
-                  >
-                    <Text style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}>
-                      {isPositive ? t('habits.positive') : t('habits.unwanted')}
-                    </Text>
-                    {tr ? (
-                      <Text
-                        style={[styles.rowMeta, { color: colors.text.tertiary, marginEnd: spacing[2] }]}
-                      >
-                        {t('habits.span7')} {formatNumber(Math.round(tr.consistency7Days), locale)}% ·{' '}
-                        {t('habits.span30')} {formatNumber(Math.round(tr.consistency30Days), locale)}%
-                      </Text>
-                    ) : null}
-                    {doneToday(habit) ? (
-                      <Text style={[styles.rowMeta, { color: colors.action.primary }]}>
-                        {t('habits.doneToday')}
-                      </Text>
-                    ) : null}
-                  </View>
-
-                  <View
-                    style={[
-                      styles.actionRow,
-                      { flexDirection: rowDirection, marginTop: spacing[2] },
-                    ]}
-                  >
-                    <Button
-                      variant={isPositive ? 'primary' : 'secondary'}
-                      size="sm"
-                      onPress={() =>
-                        handleRecord(
-                          habit.id,
-                          isPositive ? 'REGULAR_COMPLETION' : 'RESISTED_TRIGGER'
-                        )
-                      }
-                      style={{ flex: 1, marginEnd: isPositive ? 0 : spacing[2] }}
-                    >
-                      {isPositive ? t('habits.regularCompletion') : t('habits.resisted')}
-                    </Button>
-                    {!isPositive ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => {
-                          setActiveHabitForSlip(habit);
-                          setSlipModalVisible(true);
-                        }}
-                        style={{ flex: 1 }}
-                      >
-                        {t('habits.slip')}
-                      </Button>
-                    ) : null}
-                  </View>
                 </View>
-              );
-            })}
-          </View>
-        ) : null}
+              </Card>
+            ) : null}
+
+            {filteredHabits.length === 0 ? (
+              <Card>
+                <EmptyState title={t('habits.emptyTitle')} description={t('habits.type')} />
+                <View style={{ marginTop: 12 }}>
+                  <Button
+                    label={t('common.all')}
+                    variant="secondary"
+                    onPress={() => setFilterType('ALL')}
+                  />
+                </View>
+              </Card>
+            ) : (
+              <Card>
+                <CardHead title={t('habits.rowsHeading', { count: listHabits.length })} />
+                {listHabits.length === 0 ? (
+                  <EmptyState title={t('habits.doneToday')} />
+                ) : (
+                  listHabits.map((habit, index) => (
+                    <Row
+                      key={habit.id}
+                      first={index === 0}
+                      title={habit.title}
+                      meta={habitMeta(habit)}
+                      check={check(habit)}
+                      onOpen={() => openHabit(habit)}
+                    />
+                  ))
+                )}
+              </Card>
+            )}
+          </>
+        )}
       </ScrollView>
 
-      {/* Constructive Slip Reflection Modal (FR-HABIT-007, FR-HABIT-008 - No Shame) */}
-      <Modal
-        visible={slipModalVisible}
-        onClose={() => setSlipModalVisible(false)}
-        title={t('habits.slipTitle')}
-      >
-        <Text
-          style={[
-            styles.slipHelpText,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[3] },
-          ]}
-        >
-          {activeHabitForSlip?.title}
-        </Text>
-
-        <Input
-          label={t('habits.slipTrigger')}
-          placeholder={t('habits.placeholderTrigger')}
-          value={slipTrigger}
-          onChangeText={setSlipTrigger}
-          multiline
-        />
-
-        <Input
-          label={t('habits.slipEmotion')}
-          placeholder={t('habits.placeholderEmotion')}
-          value={slipEmotion}
-          onChangeText={setSlipEmotion}
-        />
-
-        <Input
-          label={t('habits.slipRecovery')}
-          placeholder={t('habits.placeholderRecovery')}
-          value={slipRecovery}
-          onChangeText={setSlipRecovery}
-          multiline
-        />
-
-        <Button
-          variant="primary"
-          size="lg"
-          onPress={submitSlip}
-          style={{ marginTop: spacing[3] }}
-        >
-          {t('common.save')}
-        </Button>
-      </Modal>
-
-      {/* Create Habit Modal */}
-      <Modal
-        visible={newModalVisible}
-        onClose={() => setNewModalVisible(false)}
+      {/* create */}
+      <Sheet
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
         title={t('habits.newHabit')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('common.cancel')}
+                variant="secondary"
+                onPress={() => setCreateOpen(false)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.create')} onPress={() => void handleCreate()} />
+            </View>
+          </>
+        }
       >
-        <Input
-          label={t('habits.habitTitle')}
-          value={newTitle}
-          onChangeText={setNewTitle}
-          error={formError}
-          autoFocus
-        />
-
-        <Text
-          style={[
-            styles.label,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-          ]}
-        >
-          {t('habits.habitType')}
-        </Text>
-        <SegmentedControl
-          options={[
-            { value: 'POSITIVE', label: t('habits.positive') },
-            { value: 'UNWANTED', label: t('habits.unwanted') },
-          ]}
-          value={newType}
-          onChange={(val) => setNewType(val as HabitType)}
-          style={{ marginBottom: spacing[3] }}
-        />
-
-        <Input
-          label={t('habits.desiredOutcome')}
-          placeholder={t('habits.placeholderOutcome')}
-          value={newDesiredOutcome}
-          onChangeText={setNewDesiredOutcome}
-        />
-
+        <Field label={t('habits.habitTitle')}>
+          <TextField value={newTitle} onChangeText={setNewTitle} autoFocus />
+        </Field>
+        <Field label={t('habits.habitType')}>
+          <View style={{ flexDirection: rowDirection, gap: 8 }}>
+            {(['POSITIVE', 'UNWANTED'] as const).map((value) => (
+              <Pill
+                key={value}
+                label={value === 'POSITIVE' ? t('habits.positive') : t('habits.unwanted')}
+                active={newType === value}
+                onPress={() => setNewType(value)}
+              />
+            ))}
+          </View>
+        </Field>
+        <Field label={t('habits.desiredOutcome')}>
+          <TextField
+            value={newDesiredOutcome}
+            onChangeText={setNewDesiredOutcome}
+            placeholder={t('habits.placeholderOutcome')}
+          />
+        </Field>
         {newType === 'UNWANTED' ? (
           <>
-            <Input
-              label={t('habits.cues')}
-              placeholder={t('habits.placeholderCues')}
-              value={newTriggers}
-              onChangeText={setNewTriggers}
-              multiline
-            />
-            <Input
-              label={t('habits.consequences')}
-              placeholder={t('habits.placeholderRelapse')}
-              value={newConsequences}
-              onChangeText={setNewConsequences}
-              multiline
-            />
+            <Field label={t('habits.cues')}>
+              <TextField
+                value={newTriggers}
+                onChangeText={setNewTriggers}
+                placeholder={t('habits.placeholderCues')}
+                multiline
+              />
+            </Field>
+            <Field label={t('habits.consequences')}>
+              <TextField
+                value={newConsequences}
+                onChangeText={setNewConsequences}
+                placeholder={t('habits.placeholderRelapse')}
+                multiline
+              />
+            </Field>
           </>
         ) : null}
+        {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
+      </Sheet>
 
-        <Button
-          variant="primary"
-          size="lg"
-          onPress={handleCreateHabit}
-          style={{ marginTop: spacing[3] }}
-        >
-          {t('common.create')}
-        </Button>
-      </Modal>
-
-      <ActionSheet
-        visible={sheetHabit !== null}
-        title={sheetHabit?.title}
-        actions={habitActions}
-        onSelect={handleSheetAction}
-        onClose={() => setSheetHabit(null)}
-      />
-
-      {/* Edit Habit Modal */}
-      <Modal visible={editingHabit !== null} onClose={closeHabitEdit} title={t('habits.editHabit')}>
-        {editDraft ? (
+      {/* the record's editor */}
+      <Sheet
+        open={!!editingHabit}
+        onClose={closeHabit}
+        title={editingHabit?.title ?? t('habits.editHabit')}
+        footer={
           <>
-            <Input
-              label={t('habits.habitTitle')}
-              value={editDraft.title}
-              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
-              error={editError}
-            />
-            <Input
-              label={t('habits.desiredOutcome')}
-              placeholder={t('habits.placeholderOutcome')}
-              value={editDraft.desiredOutcome}
-              onChangeText={(value) => setEditDraft({ ...editDraft, desiredOutcome: value })}
-            />
-            <Input
-              label={t('habits.cues')}
-              placeholder={t('habits.placeholderCues')}
-              value={editDraft.cues}
-              onChangeText={(value) => setEditDraft({ ...editDraft, cues: value })}
-              multiline
-            />
-            <Input
-              label={t('habits.consequences')}
-              placeholder={t('habits.placeholderRelapse')}
-              value={editDraft.consequences}
-              onChangeText={(value) => setEditDraft({ ...editDraft, consequences: value })}
-              multiline
-            />
-            <Button
-              variant="primary"
-              size="lg"
-              onPress={handleSaveHabitEdit}
-              loading={isSavingEdit}
-              style={{ marginTop: spacing[3] }}
-            >
-              {t('common.save')}
-            </Button>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('habits.deleteHabit')}
+                variant="danger"
+                onPress={() => editingHabit && confirmDeleteHabit(editingHabit)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('common.save')}
+                disabled={isSavingEdit}
+                onPress={() => void handleSaveEdit()}
+              />
+            </View>
+          </>
+        }
+      >
+        {editingHabit ? (
+          <>
+            <View style={{ flexDirection: rowDirection, gap: 20 }}>
+              <Figure
+                label={t('habits.consistency7d')}
+                value={`${formatNumber(Math.round(editingHabit.trends?.consistency7Days ?? 0), locale)}%`}
+              />
+              <Figure
+                label={t('habits.consistency30d')}
+                value={`${formatNumber(Math.round(editingHabit.trends?.consistency30Days ?? 0), locale)}%`}
+              />
+            </View>
+
+            <View style={{ flexDirection: rowDirection, gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label={recordLabel(editingHabit)}
+                  variant={doneToday(editingHabit) ? 'secondary' : 'primary'}
+                  onPress={() => void handleRecord(editingHabit.id, recordType(editingHabit))}
+                />
+              </View>
+              {isUnwanted(editingHabit) && !slipOpen ? (
+                <View style={{ flex: 1 }}>
+                  <Button
+                    label={t('habits.logSlip')}
+                    variant="secondary"
+                    onPress={() => setSlipOpen(true)}
+                  />
+                </View>
+              ) : null}
+            </View>
+
+            {slipOpen ? (
+              <View style={{ gap: 12 }}>
+                <Text style={{ color: home.textSecondary, fontSize: 12, textAlign }}>
+                  {t('habits.slipTitle')}
+                </Text>
+                <Field label={t('habits.slipTrigger')}>
+                  <TextField
+                    value={slipTrigger}
+                    onChangeText={setSlipTrigger}
+                    placeholder={t('habits.placeholderTrigger')}
+                    multiline
+                  />
+                </Field>
+                <Field label={t('habits.slipEmotion')}>
+                  <TextField
+                    value={slipEmotion}
+                    onChangeText={setSlipEmotion}
+                    placeholder={t('habits.placeholderEmotion')}
+                  />
+                </Field>
+                <Field label={t('habits.slipRecovery')}>
+                  <TextField
+                    value={slipRecovery}
+                    onChangeText={setSlipRecovery}
+                    placeholder={t('habits.placeholderRecovery')}
+                    multiline
+                  />
+                </Field>
+                <View style={{ flexDirection: rowDirection, gap: 8 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      label={t('common.cancel')}
+                      variant="secondary"
+                      onPress={() => setSlipOpen(false)}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Button label={t('common.save')} onPress={() => void submitSlip()} />
+                  </View>
+                </View>
+              </View>
+            ) : null}
+
+            {editDraft ? (
+              <>
+                <Field label={t('habits.habitTitle')}>
+                  <TextField
+                    value={editDraft.title}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, title: next })}
+                  />
+                </Field>
+                <Field label={t('habits.desiredOutcome')}>
+                  <TextField
+                    value={editDraft.desiredOutcome}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, desiredOutcome: next })}
+                    placeholder={t('habits.placeholderOutcome')}
+                  />
+                </Field>
+                <Field label={t('habits.cues')}>
+                  <TextField
+                    value={editDraft.cues}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, cues: next })}
+                    placeholder={t('habits.placeholderCues')}
+                    multiline
+                  />
+                </Field>
+                <Field label={t('habits.consequences')}>
+                  <TextField
+                    value={editDraft.consequences}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, consequences: next })}
+                    placeholder={t('habits.placeholderRelapse')}
+                    multiline
+                  />
+                </Field>
+                {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
+              </>
+            ) : null}
           </>
         ) : null}
-      </Modal>
-    </View>
+      </Sheet>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-  },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 14,
-  },
-  disclaimerCard: {
-    borderWidth: 1,
-    marginBottom: 16,
-  },
-  disclaimerRow: {
-    alignItems: 'center',
-  },
-  rowMeta: {
-    fontSize: 12,
-  },
-  sectionLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  disclaimerText: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  habitHeader: {
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  habitTitle: {
-    fontSize: 16,
-  },
-  outcomeText: {
-    fontSize: 13,
-  },
-  trendContainer: {
-    width: '100%',
-  },
-  trendRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  trendLabel: {
-    fontSize: 12,
-  },
-  trendValue: {
-    fontSize: 13,
-  },
-  actionRow: {
-    alignItems: 'center',
-  },
-  slipHelpText: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-});
