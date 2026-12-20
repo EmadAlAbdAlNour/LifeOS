@@ -167,7 +167,10 @@
     "goal": "Goal",
     "markComplete": "Mark as complete",
     "none": "None",
-    "dueTime": "Due time"
+    "dueTime": "Due time",
+    "focusOnly": "One task on screen, and it is the focus above.",
+    "toDo": "To do",
+    "blocked": "Blocked"
   },
   "projects": {
     "title": "Projects",
@@ -220,7 +223,8 @@
       "many": "{done} of {total} milestones",
       "other": "{done} of {total} milestones"
     },
-    "targetDatePast": "The target date cannot be in the past"
+    "targetDatePast": "The target date cannot be in the past",
+    "focusOnly": "One project on screen, and it is the focus above."
   },
   "goals": {
     "title": "Goals",
@@ -270,7 +274,9 @@
     "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone.",
     "focusLabel": "Closest goal",
     "updateProgress": "Update progress",
-    "currentExceedsTarget": "The current value cannot be greater than the target"
+    "currentExceedsTarget": "The current value cannot be greater than the target",
+    "unitHint": "e.g. kg, hours, books",
+    "focusOnly": "One goal on screen, and it is the focus above."
   },
   "habits": {
     "span7": "7d",
@@ -338,7 +344,14 @@
     "deleteConfirmDesc": "Are you sure you want to delete this habit? All recorded check-in history will be preserved in logs.",
     "emptyTitle": "No habits found",
     "emptyDescription": "Build positive daily routines or track unwanted habit replacements with non-punitive trend metrics.",
-    "recordsLocked": "Habit records cannot be unchecked"
+    "recordsLocked": "Habit records cannot be unchecked",
+    "slipIntro": "A slip is a learning event, not a reset. Life OS never sends your streak back to Day 0. Record what happened to build resilience.",
+    "slipTriggerHint": "e.g. late deadline, fatigue, an environmental cue",
+    "slipEmotionHint": "e.g. stressed, bored, anxious, overwhelmed",
+    "slipRecoveryHint": "e.g. five minutes of breathing, a short walk, a glass of water",
+    "desiredOutcomeHint": "e.g. more focus, better sleep, a clearer head",
+    "cuesHint": "e.g. the afternoon slump, notifications, boredom",
+    "consequencesHint": "e.g. brain fog, lost productive time"
   },
   "finances": {
     "title": "Finances",
@@ -412,7 +425,8 @@
     "selectCategory": "Select a category",
     "noCategories": "No finance category found. Create one in Finances first.",
     "amountTooLarge": "That amount is too large",
-    "amountPositive": "Enter an amount greater than zero"
+    "amountPositive": "Enter an amount greater than zero",
+    "importHint": "Paste CSV data with the columns:"
   },
   "notes": {
     "focusLabel": "Most recent note",
@@ -823,5 +837,74 @@
   },
   "progress": {
     "complete": "{count}% complete"
+  },
+  "homeDash": {
+    "greetingLabel": "Today's greeting",
+    "greetingMorning": "Good morning, {name}",
+    "greetingAfternoon": "Good afternoon, {name}",
+    "greetingEvening": "Good evening, {name}",
+    "sub": "Make today count, one step at a time.",
+    "quote": "Discipline today, freedom tomorrow.",
+    "openReceipt": "Open the day's receipt",
+    "itemsCount": "{count} items",
+    "remaining": "{time} left",
+    "ofCount": "{closed} of {total}",
+    "lateNow": "{count} still need doing now",
+    "seeTasks": "See today's tasks",
+    "noLate": "Nothing is late today.",
+    "tasks": "Today's tasks",
+    "openCount": "{count} open",
+    "viewAll": "See all",
+    "noTasks": "No open tasks today.",
+    "overdue": "Overdue",
+    "wasDue": "was {time}",
+    "overview": "Your life at a glance",
+    "activeProjects": "active projects",
+    "goals": "Goals",
+    "habits": "Habits",
+    "habitFoot": "{count} habit check-ins this week — keep the rhythm",
+    "finance": "Money",
+    "thisMonth": "This month",
+    "income": "Income",
+    "expense": "Spent",
+    "underCeiling": "Spending is under the ceiling",
+    "overCeiling": "Spending is over the ceiling",
+    "projects": "Projects",
+    "noProjects": "No active projects.",
+    "upcoming": "Upcoming",
+    "noUpcoming": "Nothing due soon.",
+    "thisWeek": "This week",
+    "onTrack": "You are on track",
+    "vsLastWeek": "vs last week",
+    "search": "Search a task or a note...",
+    "dayInitials": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "more": "More",
+    "behindLastWeek": "Behind last week",
+    "balance": "Balance",
+    "completed": "completed",
+    "greatProgress": "Great progress!",
+    "aheadOfSchedule": "You're ahead of schedule.",
+    "keepGoing": "Keep going!",
+    "buildingHabits": "You're building great habits.",
+    "ringTasks": "Tasks",
+    "ringHabits": "Habits",
+    "ringGoals": "Goals",
+    "ringBalance": "Balance",
+    "languageToggle": "العربية",
+    "ofTotal": "{closed} of {total}",
+    "nothingYet": "Nothing closed yet",
+    "startOne": "Start with one line.",
+    "timeLeftHM": "{hours}h {minutes}m left today",
+    "timeLeftM": "{minutes}m left today",
+    "noHabits": "No habits tracked yet.",
+    "noMoney": "No money moved this month."
   }
 }

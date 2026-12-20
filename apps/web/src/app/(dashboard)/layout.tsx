@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home, CheckSquare, Flame, LayoutGrid } from 'lucide-react';
 import { Sidebar } from '@/components/shell/sidebar';
 import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
@@ -14,14 +17,23 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, isLoading, sessionError, logout } = useAuth();
+  const { user, isLoading, sessionError } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   // A session check that never settles must not look like a slow page. The API
   // client bounds every request, and this is the second net: if the gate is
   // still unresolved after ten seconds the user gets a message and a way out
   // rather than an endless spinner.
   const [gateTimedOut, setGateTimedOut] = useState(false);
+  // The tab bar's labels come from the stored locale, which the server cannot
+  // know; drawing it only after mount keeps the first paint identical on both
+  // sides instead of regenerating the tree.
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isLoading) return;
@@ -101,90 +113,58 @@ export default function DashboardLayout({
               animation: 'spin 1s linear infinite',
             }}
           />
-          <p style={{ margin: 0, fontSize: 'var(--font-size-sm)' }}>
-            {t('common.loading') || 'Loading Life OS...'}
-          </p>
+          {/* No translated text here: the server cannot know the stored
+              locale, and a label that differs between server and client is a
+              hydration mismatch, not a loading state. */}
+          <span className="sr-only">Life OS</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '100vh',
-        backgroundColor: 'var(--color-bg-canvas)',
-      }}
-    >
+    <div className="app-shell">
       {/* Skip link for keyboard accessibility */}
-      <a
-        href="#main-content"
-        style={{
-          position: 'absolute',
-          transform: 'translateY(-100%)',
-          transition: 'transform var(--motion-duration-fast) var(--motion-ease-out)',
-          backgroundColor: 'var(--color-accent-primary)',
-          color: '#FFFFFF',
-          padding: 'var(--space-2) var(--space-4)',
-          borderRadius: 'var(--radius-md)',
-          zIndex: 9999,
-          fontWeight: 'var(--font-weight-medium)',
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.transform = 'translateY(0)';
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.transform = 'translateY(-100%)';
-        }}
-      >
+      <a href="#main-content" className="app-skip-link">
         {t('common.skipToContent')}
       </a>
 
-      {/* One frame: the header spans the width, the sidebar sits under it. */}
-      <Topbar
-        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-        userEmail={user?.email}
-        onLogout={logout}
-      />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        {/* Responsive Sidebar */}
-        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="app-main" data-over-hero={pathname === '/' ? 'true' : undefined}>
+        <Topbar
+          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+          userEmail={user?.email}
+          userName={user?.name ?? undefined}
+        />
 
-        {/* Main Content Area */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            flex: 1,
-            minWidth: 0,
-            overflow: 'hidden',
-          }}
-        >
-        <main
-          id="main-content"
-          tabIndex={-1}
-          style={{
-            flex: 1,
-            padding: 'var(--space-8)',
-            overflowY: 'auto',
-            outline: 'none',
-          }}
-        >
-          <div
-            style={{
-              maxWidth: '1200px',
-              margin: '0 auto',
-              width: '100%',
-            }}
-          >
-            {children}
-          </div>
+        <main id="main-content" tabIndex={-1} className="app-content">
+          <div className="app-content-inner">{children}</div>
         </main>
       </div>
-      </div>
+
+      {/* On a phone the four sections a person moves between sit at the thumb,
+          not behind a drawer. */}
+      {isMounted ? (
+        <nav className="home-bottom-nav" aria-label={t('common.navigation')}>
+          <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+            <Home size={19} strokeWidth={1.8} aria-hidden="true" />
+            {t('nav.home')}
+          </Link>
+          <Link href="/tasks" aria-current={pathname === '/tasks' ? 'page' : undefined}>
+            <CheckSquare size={19} strokeWidth={1.8} aria-hidden="true" />
+            {t('nav.tasks')}
+          </Link>
+          <Link href="/habits" aria-current={pathname === '/habits' ? 'page' : undefined}>
+            <Flame size={19} strokeWidth={1.8} aria-hidden="true" />
+            {t('nav.habits')}
+          </Link>
+          <Link href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}>
+            <LayoutGrid size={19} strokeWidth={1.8} aria-hidden="true" />
+            {t('homeDash.more')}
+          </Link>
+        </nav>
+      ) : null}
     </div>
   );
 }

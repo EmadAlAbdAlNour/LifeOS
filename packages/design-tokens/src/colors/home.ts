@@ -1,0 +1,194 @@
+// Life OS — Home surface tokens
+// The home screen's own surface set: a cool near-white canvas, white cards that
+// lift on a soft shadow instead of a border, a white navigation column, and one
+// blue that means "active" and "primary" everywhere.
+//
+// These are the values of the 9:24 reference: the palette it was drawn in,
+// light and its dark counterpart. Both renderers read this file — the web app
+// mirrors it into CSS custom properties (apps/web/src/styles/tokens.css) and the
+// mobile app maps it into React Native styles. A visual change is a value here,
+// never a re-layout.
+
+export interface HomeColors {
+  /** The page behind everything. */
+  readonly canvas: string;
+  /** A card lying on the canvas. */
+  readonly card: string;
+  /** The card's shadow; cards carry no border. */
+  readonly cardShadow: string;
+  /** The navigation column. */
+  readonly sidebar: string;
+  /** The hairline at the sidebar's edge. */
+  readonly sidebarDivider: string;
+  /** The quiet panel at the foot of the sidebar. */
+  readonly trendCard: string;
+  /** A field or a quiet surface inside a card. */
+  readonly inset: string;
+
+  /** The active navigation pill and its label. */
+  readonly navActiveBg: string;
+  readonly navActiveText: string;
+  readonly navInactiveText: string;
+
+  readonly textPrimary: string;
+  readonly textSecondary: string;
+  readonly textMuted: string;
+  /** Dates, counts and other quiet metadata. */
+  readonly textMeta: string;
+
+  /** The one accent: active nav, primary buttons, the receipt's progress. */
+  readonly accent: string;
+  readonly accentText: string;
+  /** A tinted accent surface (icon chips, the period chip). */
+  readonly accentSoft: string;
+  readonly accentSoftText: string;
+
+  readonly success: string;
+  readonly successBg: string;
+  readonly danger: string;
+  readonly dangerBg: string;
+  readonly warning: string;
+  readonly warningBg: string;
+
+  /** The unfilled part of a ring or bar. */
+  readonly ringTrack: string;
+  readonly ringBlue: string;
+  readonly ringTeal: string;
+  readonly ringGreen: string;
+  readonly ringPurple: string;
+  readonly ringMint: string;
+  readonly ringGoals: string;
+  readonly ringHabits: string;
+  readonly ringReceipt: string;
+
+  readonly sparkline: string;
+  readonly chartLine: string;
+  readonly chartFill: string;
+  readonly chartBar: string;
+  readonly chartBarToday: string;
+  readonly divider: string;
+
+  /** The tinted tile an icon sits in, per hue. */
+  readonly tileBlueBg: string;
+  readonly tileBlueFg: string;
+  readonly tileAmberBg: string;
+  readonly tileAmberFg: string;
+  readonly tileGreenBg: string;
+  readonly tileGreenFg: string;
+  readonly tilePurpleBg: string;
+  readonly tilePurpleFg: string;
+}
+
+export const homeLight: HomeColors = {
+  canvas: '#F1F3F9',
+  card: '#FFFFFF',
+  cardShadow: '0 8px 28px rgba(23, 37, 84, 0.07)',
+  sidebar: '#FFFFFF',
+  sidebarDivider: '#EDF0F8',
+  trendCard: '#F4F6FB',
+  inset: '#F4F6FB',
+
+  navActiveBg: '#2563EB',
+  navActiveText: '#FFFFFF',
+  navInactiveText: '#46536E',
+
+  textPrimary: '#0E1A33',
+  textSecondary: '#5A6784',
+  textMuted: '#8A97B1',
+  textMeta: '#8A97B1',
+
+  accent: '#2563EB',
+  accentText: '#FFFFFF',
+  accentSoft: '#E8EEFE',
+  accentSoftText: '#1D4ED8',
+
+  success: '#128A5F',
+  successBg: '#E6F7F0',
+  danger: '#C2353A',
+  dangerBg: '#FDECEC',
+  warning: '#A9700A',
+  warningBg: '#FEF4E4',
+
+  ringTrack: '#E9EDF6',
+  ringBlue: '#2563EB',
+  ringTeal: '#22A7BE',
+  ringGreen: '#23B26D',
+  ringPurple: '#8B5CF6',
+  ringMint: '#45C99B',
+  ringGoals: '#8B5CF6',
+  ringHabits: '#23B26D',
+  ringReceipt: '#22A7BE',
+
+  sparkline: '#2563EB',
+  chartLine: '#23B26D',
+  chartFill: 'rgba(35, 178, 109, 0.16)',
+  chartBar: '#DCE4F4',
+  chartBarToday: '#2563EB',
+  divider: '#EEF1F8',
+
+  tileBlueBg: '#E9F0FE',
+  tileBlueFg: '#2563EB',
+  tileAmberBg: '#FEF3E2',
+  tileAmberFg: '#E08A00',
+  tileGreenBg: '#E7F7EF',
+  tileGreenFg: '#1FA97A',
+  tilePurpleBg: '#F1ECFE',
+  tilePurpleFg: '#7C4DF0',
+};
+
+export const homeDark: HomeColors = {
+  canvas: '#0A1020',
+  card: '#121B2E',
+  cardShadow: '0 10px 28px rgba(2, 6, 16, 0.5)',
+  sidebar: '#0D1626',
+  sidebarDivider: '#1B2740',
+  trendCard: '#18233A',
+  inset: '#18233A',
+
+  navActiveBg: '#2563EB',
+  navActiveText: '#FFFFFF',
+  navInactiveText: '#A9B7D0',
+
+  textPrimary: '#F2F6FE',
+  textSecondary: '#A9B7D0',
+  textMuted: '#7B8AA6',
+  textMeta: '#7B8AA6',
+
+  accent: '#3B82F6',
+  accentText: '#FFFFFF',
+  accentSoft: '#17264A',
+  accentSoftText: '#8FB4FF',
+
+  success: '#3DDC97',
+  successBg: '#12291F',
+  danger: '#FF8085',
+  dangerBg: '#3A1A1E',
+  warning: '#FBBF24',
+  warningBg: '#3A2A10',
+
+  ringTrack: '#22304C',
+  ringBlue: '#4C8DFF',
+  ringTeal: '#35B9D0',
+  ringGreen: '#3DDC97',
+  ringPurple: '#A98BFF',
+  ringMint: '#55D6A8',
+  ringGoals: '#A98BFF',
+  ringHabits: '#3DDC97',
+  ringReceipt: '#35B9D0',
+
+  sparkline: '#4C8DFF',
+  chartLine: '#3DDC97',
+  chartFill: 'rgba(61, 220, 151, 0.18)',
+  chartBar: '#22304C',
+  chartBarToday: '#4C8DFF',
+  divider: '#1E2A42',
+
+  tileBlueBg: '#16274C',
+  tileBlueFg: '#7FB0FF',
+  tileAmberBg: '#3A2A10',
+  tileAmberFg: '#FBBF24',
+  tileGreenBg: '#12291F',
+  tileGreenFg: '#3DDC97',
+  tilePurpleBg: '#241A45',
+  tilePurpleFg: '#B49BFF',
+};

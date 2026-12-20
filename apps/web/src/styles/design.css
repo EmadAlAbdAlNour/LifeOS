@@ -1,0 +1,1168 @@
+/* ==========================================================================
+   Life OS — Design primitives
+   The one layer every screen draws from. Colour comes from the --home-* roles
+   in tokens.css, shape and rhythm from the numbers here. A component never
+   hard-codes a hue, so the whole app moves when a role moves.
+
+   The language: a cool near-white ground, white cards that lift on a soft
+   shadow rather than a border, 20px card radius, one blue for every action,
+   tinted rounded tiles behind icons, and outline icons at 1.8 stroke.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------- card */
+
+.ui-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--radius-2xl);
+  background-color: var(--home-card);
+  box-shadow: var(--home-card-shadow);
+}
+
+.ui-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.ui-card-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--home-text-primary);
+}
+
+.ui-card-title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--home-accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ui-card-link:hover {
+  color: var(--home-accent-soft-text);
+}
+
+.ui-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* The tinted tile an icon sits in. */
+.ui-icon-chip {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background-color: var(--home-tile-blue-bg);
+  color: var(--home-tile-blue-fg);
+}
+
+.ui-icon-chip--accent { background-color: var(--home-tile-blue-bg); color: var(--home-tile-blue-fg); }
+.ui-icon-chip--success { background-color: var(--home-tile-green-bg); color: var(--home-tile-green-fg); }
+.ui-icon-chip--warning { background-color: var(--home-tile-amber-bg); color: var(--home-tile-amber-fg); }
+.ui-icon-chip--teal { background-color: var(--home-tile-teal-bg); color: var(--home-tile-teal-fg); }
+.ui-icon-chip--purple { background-color: var(--home-tile-purple-bg); color: var(--home-tile-purple-fg); }
+.ui-icon-chip--danger { background-color: var(--home-tile-red-bg); color: var(--home-tile-red-fg); }
+
+/* A tile that carries a row, rather than a card head. */
+.ui-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background-color: var(--home-tile-blue-bg);
+  color: var(--home-tile-blue-fg);
+}
+
+.ui-tile--blue { background-color: var(--home-tile-blue-bg); color: var(--home-tile-blue-fg); }
+.ui-tile--amber { background-color: var(--home-tile-amber-bg); color: var(--home-tile-amber-fg); }
+.ui-tile--green { background-color: var(--home-tile-green-bg); color: var(--home-tile-green-fg); }
+.ui-tile--purple { background-color: var(--home-tile-purple-bg); color: var(--home-tile-purple-fg); }
+.ui-tile--red { background-color: var(--home-tile-red-bg); color: var(--home-tile-red-fg); }
+.ui-tile--teal { background-color: var(--home-tile-teal-bg); color: var(--home-tile-teal-fg); }
+
+/* ----------------------------------------------------------------- button */
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+    transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ui-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ui-button--primary {
+  background-color: var(--home-accent);
+  color: var(--home-accent-text);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  background-color: var(--color-action-primary-hover);
+}
+
+/* Sits on the hero photograph: white pill, blue word. */
+.ui-button--onImage {
+  background-color: #FFFFFF;
+  color: var(--home-accent);
+  box-shadow: 0 8px 20px rgba(8, 18, 40, 0.22);
+}
+
+.ui-button--onImage:hover:not(:disabled) {
+  background-color: #F3F7FF;
+}
+
+.ui-button--ghost {
+  background-color: transparent;
+  color: var(--home-text-secondary);
+}
+
+.ui-button--ghost:hover:not(:disabled) {
+  background-color: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+.ui-icon-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--home-text-secondary);
+  background-color: transparent;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-icon-button:hover {
+  background-color: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+.ui-icon-button--active {
+  background-color: var(--home-accent-soft);
+  color: var(--home-accent-soft-text);
+}
+
+.ui-icon-button-dot {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--home-danger);
+  box-shadow: 0 0 0 2px var(--home-card);
+}
+
+/* ----------------------------------------------------------------- avatar */
+
+.ui-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #4C8DFF, #2563EB);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* -------------------------------------------------------------- nav item */
+
+.ui-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--home-nav-inactive-text);
+  text-decoration: none;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-nav-item svg {
+  flex: none;
+  color: var(--home-nav-inactive-icon);
+}
+
+.ui-nav-item:hover {
+  background-color: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+.ui-nav-item--active,
+.ui-nav-item--active:hover {
+  background: linear-gradient(180deg, var(--home-nav-active-bg-end), var(--home-nav-active-bg));
+  color: var(--home-nav-active-text);
+  font-weight: 600;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+}
+
+.ui-nav-item--active svg,
+.ui-nav-item--active:hover svg {
+  color: var(--home-nav-active-text);
+}
+
+/* ------------------------------------------------------------------ chips */
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.ui-chip--late { background-color: var(--home-danger-bg); color: var(--home-danger); }
+.ui-chip--soon { background-color: var(--home-warning-bg); color: var(--home-warning); }
+.ui-chip--done { background-color: var(--home-success-bg); color: var(--home-success); }
+.ui-chip--quiet { background-color: var(--home-inset); color: var(--home-text-secondary); }
+
+/* The period control on a card head: soft blue pill with a chevron. */
+.ui-chip--period {
+  gap: 6px;
+  padding: 6px 11px;
+  border: 0;
+  background-color: var(--home-accent-soft);
+  color: var(--home-accent-soft-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-chip--period:hover {
+  background-color: var(--home-inset-strong);
+}
+
+/* A figure that leads a card: the money, the count. */
+.ui-figure {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--home-text-primary);
+}
+
+.ui-figure-unit {
+  margin-inline-start: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--home-text-muted);
+}
+
+/* A change chip: up is good, down is not. */
+.ui-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ui-delta--up { background-color: var(--home-success-bg); color: var(--home-success); }
+.ui-delta--down { background-color: var(--home-danger-bg); color: var(--home-danger); }
+
+/* ------------------------------------------------------------------ page */
+
+.ui-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: var(--space-6);
+}
+
+.ui-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ui-page-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--home-text-primary);
+}
+
+.ui-page-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------------ list */
+
+.ui-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--home-divider);
+}
+
+.ui-list .ui-row:last-child,
+.ui-card .ui-row:last-child {
+  border-bottom: 0;
+}
+
+.ui-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-row-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--home-text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Done is colour and the tick, never a line through the words. */
+.ui-row-title--done {
+  color: var(--home-text-muted);
+  font-weight: 400;
+}
+
+.ui-row-title--overdue {
+  color: var(--home-danger);
+}
+
+.ui-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--home-text-muted);
+}
+
+.ui-row-meta > span + span::before {
+  content: '·';
+  margin-inline-end: 8px;
+}
+
+.ui-row-side {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.ui-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.ui-row-bar {
+  display: block;
+  margin-top: 4px;
+}
+
+.ui-row-flag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--home-text-muted);
+}
+
+.ui-row-action {
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--home-text-secondary);
+  background-color: transparent;
+}
+
+.ui-row-action:hover {
+  background-color: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+.ui-row-action[data-danger='true'] {
+  color: var(--home-danger);
+}
+
+.ui-row-action[data-danger='true']:hover {
+  background-color: var(--home-danger-bg);
+}
+
+/* --------------------------------------------------------------- checkbox */
+
+.ui-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 1.6px solid var(--color-border-strong);
+  border-radius: 50%;
+  background-color: transparent;
+  color: transparent;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    border-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-check[aria-checked='true'] {
+  background-color: var(--home-accent);
+  border-color: var(--home-accent);
+  color: #FFFFFF;
+}
+
+.ui-check:disabled {
+  opacity: 0.5;
+}
+
+/* ----------------------------------------------------------------- field */
+
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ui-field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--home-text-secondary);
+}
+
+.ui-input,
+.ui-textarea,
+.ui-select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-input-bg);
+  color: var(--home-text-primary);
+  font-size: 14px;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-out),
+    background-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-input:focus,
+.ui-textarea:focus,
+.ui-select:focus {
+  outline: none;
+  border-color: var(--home-accent);
+  background-color: var(--home-card);
+  box-shadow: 0 0 0 3px var(--home-accent-soft);
+}
+
+.ui-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.ui-select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ui-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ui-form-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ui-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ui-inline-label {
+  font-size: 13.5px;
+  color: var(--home-text-secondary);
+}
+
+/* ----------------------------------------------------------------- sheet */
+
+.ui-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: var(--color-bg-overlay);
+  backdrop-filter: blur(3px);
+  animation: lifeos-fade-in var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(480px, 100%);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: var(--radius-3xl);
+  background-color: var(--home-card);
+  box-shadow: var(--shadow-xl);
+  animation: lifeos-scale-up var(--motion-duration-normal) var(--motion-ease-out);
+}
+
+.ui-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ui-sheet-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--home-text-primary);
+}
+
+.ui-sheet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.ui-sheet-divider {
+  height: 1px;
+  background-color: var(--home-divider);
+}
+
+/* ----------------------------------------------------------- empty state */
+
+.ui-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 20px;
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.ui-empty-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--home-text-primary);
+}
+
+.ui-empty-desc {
+  max-width: 42ch;
+  font-size: 13px;
+  color: var(--home-text-muted);
+}
+
+.ui-empty {
+  font-size: 13.5px;
+  color: var(--home-text-muted);
+}
+
+.ui-note {
+  font-size: 12.5px;
+  color: var(--home-text-muted);
+  line-height: 1.6;
+}
+
+.ui-disclaimer {
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+/* --------------------------------------------------------------- filters */
+
+.ui-filters,
+.ui-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ui-filter-chip {
+  padding: 7px 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  background-color: var(--home-card);
+  color: var(--home-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out),
+    border-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-filter-chip:hover {
+  background-color: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+.ui-filter-chip--active,
+.ui-filter-chip--active:hover {
+  background-color: var(--home-accent);
+  border-color: var(--home-accent);
+  color: var(--home-accent-text);
+}
+
+/* ----------------------------------------------------------------- focus */
+
+.ui-focus {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ui-focus-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ui-focus-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--home-text-muted);
+}
+
+.ui-focus-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+}
+
+.ui-focus-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ------------------------------------------------------------ data marks */
+
+.ui-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--ring-size, 88px);
+  height: var(--ring-size, 88px);
+}
+
+.ui-ring > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.ui-ring-icon {
+  display: grid;
+  place-items: center;
+  line-height: 0;
+}
+
+.ui-ring-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.ui-ring-value b {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--home-text-primary);
+}
+
+.ui-ring-value > span {
+  font-size: 11.5px;
+  color: var(--home-text-muted);
+}
+
+.ui-ring-icon {
+  color: var(--home-accent);
+}
+
+.ui-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--home-ring-track);
+  overflow: hidden;
+}
+
+.ui-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--home-accent);
+  transition: width var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.ui-bar-fill--accent { background-color: var(--home-accent); }
+.ui-bar-fill--success { background-color: var(--home-ring-green); }
+.ui-bar-fill--goals { background-color: var(--home-ring-purple); }
+.ui-bar-fill--warning { background-color: var(--home-warning); }
+.ui-bar-fill--danger { background-color: var(--home-danger); }
+
+/* A bar and its percentage, side by side. */
+.ui-metric {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-metric .ui-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-metric-value {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-sparkline {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Time runs the same way the language does. */
+[dir='rtl'] .ui-sparkline {
+  transform: scaleX(-1);
+}
+
+/* The area chart: a line with its fill beneath it. */
+.ui-area {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+[dir='rtl'] .ui-area {
+  transform: scaleX(-1);
+}
+
+.ui-legend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.ui-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--home-text-secondary);
+}
+
+.ui-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ui-legend-dot--income { background-color: var(--home-ring-green); }
+.ui-legend-dot--expense { background-color: var(--home-danger); }
+
+.ui-legend-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ misc */
+
+.ui-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--home-text-primary);
+}
+
+.ui-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+/* ------------------------------------------------------------- search box */
+
+.ui-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background-color: var(--home-inset);
+  color: var(--home-text-muted);
+  transition: box-shadow var(--motion-duration-fast) var(--motion-ease-out),
+    background-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.ui-search:focus-within {
+  background-color: var(--home-card);
+  box-shadow: 0 0 0 1.5px var(--home-accent), 0 6px 18px rgba(37, 99, 235, 0.14);
+}
+
+.ui-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--home-text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.ui-search input::placeholder {
+  color: var(--home-text-muted);
+}
+
+.ui-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.ui-search-key {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: var(--home-card);
+  color: var(--home-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+}
+
+/* ------------------------------------------------------------ hero media */
+
+.ui-hero-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.ui-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+.ui-hero-img--ready {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------- loading */
+
+.ui-skeleton {
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    90deg,
+    var(--home-inset) 25%,
+    var(--home-inset-strong) 37%,
+    var(--home-inset) 63%
+  );
+  background-size: 400% 100%;
+  animation: lifeos-shimmer 1.4s ease infinite;
+}
+
+@keyframes lifeos-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@media (max-width: 600px) {
+  .ui-card {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 18px;
+  }
+
+  .ui-page-title {
+    font-size: 22px;
+  }
+
+  .ui-figure {
+    font-size: 26px;
+  }
+
+  .ui-form-grid,
+  .ui-form-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Direction follows the language: the arrow points the way the line reads. */
+[dir='rtl'] .ui-arrow {
+  transform: scaleX(-1);
+}
+
+/* A page's controls, above its list: one search field, then the filters as
+   pills. No labels in boxes, no form in a card. */
+.ui-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ui-toolbar-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+}
+
+.ui-toolbar-select {
+  flex: none;
+  height: 42px;
+  padding: 0 34px 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--home-card);
+  color: var(--home-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--home-card-shadow);
+  appearance: none;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+[dir='rtl'] .ui-toolbar-select {
+  padding: 0 14px 0 34px;
+  background-position: 18px 19px, 13px 19px;
+}
+
+/* A checklist inside a row stacks under its meta line instead of crowding it. */
+.ui-row-meta {
+  flex-wrap: wrap;
+}
+
+.ui-row-meta .ui-checklist {
+  flex-basis: 100%;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.ui-row-meta .ui-checklist-item {
+  padding: 2px 0;
+}
+
+/* A row that opens something: the text block is the button, the chevron is the
+   only thing that says so. No Edit and Delete links per row. */
+.ui-row-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ui-row-open .ui-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-row-open:hover .ui-row-title {
+  color: var(--home-accent);
+}
+
+.ui-row-chevron {
+  flex: none;
+  color: var(--home-text-muted);
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.ui-row-open:hover .ui-row-chevron,
+.ui-row-open:focus-visible .ui-row-chevron {
+  opacity: 1;
+}
+
+.ui-row-open:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 2px;
+}
+
+/* A sheet's footer with a destructive action at the far end of the row. */
+.ui-sheet-actions--split {
+  justify-content: space-between;
+}
+
+.ui-sheet-actions--split > .ui-sheet-actions-end {
+  display: flex;
+  gap: 10px;
+}
+
+.ui-button--danger {
+  color: var(--home-danger);
+}
+
+.ui-button--danger:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--home-danger) 10%, transparent);
+}
+
+/* A filter pill: the select is invisible as a control, the chevron is drawn. */
+.ui-pill-select {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.ui-pill-select-input {
+  height: 42px;
+  padding: 0 34px 0 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--home-card);
+  color: var(--home-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--home-card-shadow);
+  appearance: none;
+  cursor: pointer;
+}
+
+[dir='rtl'] .ui-pill-select-input {
+  padding: 0 16px 0 34px;
+}
+
+.ui-pill-select-arrow {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--home-text-muted);
+  pointer-events: none;
+}

@@ -59,6 +59,7 @@ import {
   type NoteQueryFilter,
   type DailyPlanningSnapshotDto,
   type DayReceiptDto,
+  type HomeDashboardDto,
   type WeeklyReviewDto,
   type UserDataExportDto,
   type AccountWipeInput,
@@ -792,6 +793,10 @@ export class LifeOsApiClient {
       });
     },
     /** The day's receipt: one line per item, the countdown target and the closing tally. */
+    /** Everything the home screen prints, computed server-side from the model. */
+    getDashboard: async (): Promise<HomeDashboardDto> => {
+      return this.get<HomeDashboardDto>('/api/home/dashboard');
+    },
     getReceipt: async (date?: string): Promise<DayReceiptDto> => {
       return this.get<DayReceiptDto>('/api/home/receipt', {
         params: date ? { date } : undefined,

@@ -139,3 +139,112 @@ export interface DayReceiptDto {
   readonly nextDay: ReceiptNextDayDto;
   readonly week: ReceiptWeekDto;
 }
+
+/** One open task as the home's task card prints it. */
+export interface HomeTaskItemDto {
+  readonly id: string;
+  readonly title: string;
+  readonly projectName: string | null;
+  /** "HH:MM" local time the task was due, or null. */
+  readonly dueTime: string | null;
+  /** The task's due date has passed and it is still open. */
+  readonly isOverdue: boolean;
+  readonly isDueToday: boolean;
+}
+
+/** One project row on the home's projects card. */
+export interface HomeProjectItemDto {
+  readonly id: string;
+  readonly name: string;
+  /** 0..100, computed exactly as the projects screen computes it. */
+  readonly progressPercentage: number;
+}
+
+/** One upcoming deadline row. */
+export interface HomeUpcomingItemDto {
+  readonly id: string;
+  readonly title: string;
+  readonly kind: 'TASK' | 'PROJECT' | 'GOAL';
+  readonly dueDate: ISODateString;
+  /** "HH:MM" for tasks that carry a time, else null. */
+  readonly dueTime: string | null;
+}
+
+/**
+ * The home dashboard's own numbers. Every field is nullable on purpose: a
+ * number the model cannot supply is absent, and the screen prints «—» rather
+ * than a placeholder.
+ */
+export interface HomeOverviewDto {
+  readonly activeProjects: number | null;
+  /** Mean progress across active goals, 0..100. */
+  readonly goalsProgress: number | null;
+  /** Habit completions over the last seven days, 0..100. */
+  readonly habitsAdherence: number | null;
+  /** How many habit check-ins that percentage is built from. */
+  readonly habitsCheckIns: number | null;
+  /**
+   * Completions per day for the last seven days, oldest first. The habits card
+   * draws this as its area chart; a day with no completions is a real zero.
+   */
+  readonly habitsSeries: readonly number[];
+  /**
+   * The money metric: this month's income minus expense. It is the fourth
+   * overview ring, so it is null (and the ring prints «—») when the month has
+   * no transactions to add up.
+   */
+  readonly balance: number | null;
+  readonly balanceCurrency: string;
+}
+
+export interface HomeFinanceDto {
+  readonly currency: string;
+  readonly income: number | null;
+  readonly expense: number | null;
+  /** income − expense for the month. */
+  readonly net: number | null;
+  /** Cumulative spend, one point per day of the month so far. */
+  readonly series: readonly number[];
+  /** Sum of this month's budgets, when any exist. */
+  readonly budgetCeiling: number | null;
+  /** True when the month's spending is at or under the ceiling. */
+  readonly withinBudget: boolean | null;
+  /**
+   * This month's net against the same number of days of last month, percent.
+   * Null when last month had nothing to compare against.
+   */
+  readonly changePercentage: number | null;
+}
+
+export interface HomeWeekDayDto {
+  readonly date: ISODateString;
+  /** 0 = Sunday … 6 = Saturday, in the user's timezone. */
+  readonly dayOfWeek: number;
+  readonly openCount: number;
+  readonly isToday: boolean;
+}
+
+export interface HomeWeekDto {
+  readonly days: readonly HomeWeekDayDto[];
+  readonly doneThisWeek: number;
+  /** Completions in the previous calendar week; null when there is nothing to compare. */
+  readonly doneLastWeek: number | null;
+  /** Week-over-week change in completions, percent. Null without a previous week. */
+  readonly deltaPercentage: number | null;
+}
+
+/** Everything the home screen prints, in one payload. */
+export interface HomeDashboardDto {
+  readonly greetingName: string | null;
+  readonly date: ISODateString;
+  readonly timezone: string;
+  readonly nowIso: ISODateTimeString;
+  readonly receipt: DayReceiptDto;
+  readonly openTasks: readonly HomeTaskItemDto[];
+  readonly overdueCount: number;
+  readonly overview: HomeOverviewDto;
+  readonly finance: HomeFinanceDto;
+  readonly projects: readonly HomeProjectItemDto[];
+  readonly upcoming: readonly HomeUpcomingItemDto[];
+  readonly week: HomeWeekDto;
+}

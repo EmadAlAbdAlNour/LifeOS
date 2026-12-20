@@ -1,417 +1,538 @@
 'use client';
 
-// Life OS — Home: the day as a receipt (design direction A)
+// Life OS — Home
 // Standards: FR-HOME-001..006, NFR-A11Y-002, AGENTS.md §3.2
 //
-// There is no shift and no start/stop. The receipt exists for the day, fills as
-// items are closed, counts down to the end of the day, and can be stamped
-// finished at any time with «أنهيت اليوم».
+// The reference screen. A photograph names the day and one quote sits on it;
+// then six cards answer the same question from six sides — the day's receipt,
+// the shape of the week, what is coming, habits, projects and money.
+//
+// Every figure comes from GET /api/home/dashboard, which computes it from the
+// user's own rows. Where the model cannot supply a number the screen prints «—»
+// and never a placeholder.
 
-import React, { useCallback, useEffect, useState } from 'react';
-import type { DailyPlanningSnapshotDto, DayReceiptDto, ReceiptLineDto } from '@lifeos/contracts';
-import { useTranslation } from '@/lib/i18n';
-import { formatNumber, millisecondsUntil } from '@/lib/i18n/format-duration';
-import { displayText } from '@/lib/text';
-import { getLocalTimeString } from '@/lib/timezone';
-import { apiClient } from '@/lib/api';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
-  ClosingReceipt,
-  ReceiptSheet,
-  SegmentedProgress,
-} from '@/components/receipt/receipt-sheet';
-import { WeekStrip } from '@/components/receipt/week-strip';
-import { QuickAddDialogs, type QuickAddKind } from '@/components/receipt/quick-add';
-import { useToast } from '@/components/ui/toast';
-import { Plus } from 'lucide-react';
+  ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Flame,
+  Folder,
+  Hand,
+  PieChart,
+  Sparkles,
+  Sprout,
+  Trophy,
+  Wallet,
+} from 'lucide-react';
+import type { HomeDashboardDto } from '@lifeos/contracts';
+import { useTranslation } from '@/lib/i18n';
+import { displayText } from '@/lib/text';
+import { formatNumber, splitMinutes } from '@/lib/i18n/format-duration';
+import {
+  AreaChart,
+  Button,
+  Card,
+  CardHead,
+  CardLink,
+  CardTitle,
+  EmptyLine,
+  HeroMedia,
+  IconChip,
+  ProgressBar,
+  Ring,
+} from '@/components/design';
 
-export default function HomeReceiptPage() {
-  const { t, locale } = useTranslation();
-  const { showToast } = useToast();
+const CLIENT_TIME_ZONE_HEADER = 'x-client-timezone';
+const DASH = '—';
 
-  const [receipt, setReceipt] = useState<DayReceiptDto | null>(null);
-  const [snapshot, setSnapshot] = useState<DailyPlanningSnapshotDto | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+function useDashboard() {
+  const [dashboard, setDashboard] = useState<HomeDashboardDto | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [quickAdd, setQuickAdd] = useState<QuickAddKind>(null);
-  const [busyLineId, setBusyLineId] = useState<string | null>(null);
-  // Stamping with work still open asks first: the app must not write a record
-  // that says the day is closed over lines the person did not finish.
-  const [confirmStamp, setConfirmStamp] = useState(false);
-  const [isStamping, setIsStamping] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const load = useCallback(async () => {
     try {
-      const [nextReceipt, nextSnapshot] = await Promise.all([
-        apiClient.home.getReceipt(),
-        apiClient.home.getSnapshot().catch(() => null),
-      ]);
-      setReceipt(nextReceipt);
-      setSnapshot(nextSnapshot);
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const response = await fetch('/api/home/dashboard', {
+        headers: { [CLIENT_TIME_ZONE_HEADER]: timeZone },
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const body = await response.json();
+      if (!response.ok || !body?.success) {
+        throw new Error(body?.error?.message ?? 'Could not load the dashboard');
+      }
+      setDashboard(body.data as HomeDashboardDto);
       setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(err instanceof Error ? err.message : 'Could not load the dashboard');
     } finally {
       setIsLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    Promise.all([apiClient.home.getReceipt(), apiClient.home.getSnapshot().catch(() => null)])
-      .then(([nextReceipt, nextSnapshot]) => {
-        if (!active) return;
-        setReceipt(nextReceipt);
-        setSnapshot(nextSnapshot);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : t('common.error'));
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
+    void load();
+  }, [load]);
 
-    return () => {
-      active = false;
-    };
-  }, [t]);
+  return { dashboard, error, isLoading, reload: load };
+}
 
-  // A receipt is a day: keep the countdown honest across a midnight rollover.
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (receipt && millisecondsUntil(receipt.dayEndsAt) === 0) void load();
-    }, 60_000);
-    return () => clearInterval(timer);
-  }, [receipt, load]);
+export default function HomePage() {
+  const { t, locale } = useTranslation();
+  const { dashboard, error, isLoading, reload } = useDashboard();
 
-  const handleToggleLine = async (line: ReceiptLineDto) => {
-    setBusyLineId(line.id);
-    try {
-      if (line.kind === 'TASK') {
-        if (line.isDone) {
-          await apiClient.tasks.update(line.id, { status: 'TODO' });
-        } else {
-          await apiClient.tasks.complete(line.id);
-        }
-      } else if (!line.isDone) {
-        await apiClient.habits.records.create({
-          habitDefinitionId: line.id,
-          recordType: 'REGULAR_COMPLETION',
-        });
-      } else {
-        showToast({ type: 'info', title: t('habits.recordsLocked') });
-        return;
-      }
-      await load();
-    } catch (err: unknown) {
-      showToast({
-        type: 'error',
-        title: t('common.error'),
-        message: err instanceof Error ? err.message : undefined,
-      });
-    } finally {
-      setBusyLineId(null);
-    }
-  };
-
-  const requestStamp = () => {
-    const open = receipt ? receipt.totalCount - receipt.closedCount : 0;
-    if (open > 0) {
-      setConfirmStamp(true);
-      return;
-    }
-    void handleStamp();
-  };
-
-  const handleStamp = async () => {
-    setIsStamping(true);
-    try {
-      const closed = await apiClient.home.closeDay();
-      setReceipt(closed);
-      showToast({ type: 'success', title: t('receipt.stampAction') });
-    } catch (err: unknown) {
-      showToast({
-        type: 'error',
-        title: t('common.error'),
-        message: err instanceof Error ? err.message : undefined,
-      });
-    } finally {
-      setIsStamping(false);
-    }
-  };
-
-  const handleReopen = async () => {
-    setIsStamping(true);
-    try {
-      const reopened = await apiClient.home.reopenDay();
-      setReceipt(reopened);
-    } catch (err: unknown) {
-      showToast({
-        type: 'error',
-        title: t('common.error'),
-        message: err instanceof Error ? err.message : undefined,
-      });
-    } finally {
-      setIsStamping(false);
-    }
-  };
+  const now = useMemo(() => new Date(), []);
 
   if (isLoading) {
     return (
-      <div className="receipt-page">
-        <div className="receipt-page-inner receipt-page-inner--narrow">
-          <div className="review-skeleton" />
+      <div className="home">
+        <div className="ui-skeleton hero" />
+        <div className="home-grid">
+          {[0, 1, 2, 3, 4, 5].map((key) => (
+            <div key={key} className="ui-skeleton home-col-4" style={{ minHeight: 190 }} />
+          ))}
         </div>
       </div>
     );
   }
 
-  if (error || !receipt) {
+  if (error || !dashboard) {
     return (
-      <div className="receipt-page">
-        <div className="receipt-page-inner receipt-page-inner--narrow">
-          <p className="review-empty">{error ?? t('common.error')}</p>
-          <button type="button" className="receipt-primary-link" onClick={() => void load()}>
+      <div className="home">
+        <Card role="alert">
+          <EmptyLine>{error ?? t('common.error')}</EmptyLine>
+          <Button variant="primary" onClick={() => void reload()}>
             {t('common.retry')}
-          </button>
-        </div>
+          </Button>
+        </Card>
       </div>
     );
   }
 
-  const now = new Date();
-  const openCount = receipt.totalCount - receipt.closedCount;
-  const overdueCount = snapshot?.overdueTasks.length ?? 0;
+  const { receipt, overview, finance, projects, upcoming } = dashboard;
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      hour12: false,
+      timeZone: dashboard.timezone,
+    }).format(now)
+  );
+  const greetingKey =
+    hour < 12 ? 'homeDash.greetingMorning' : hour < 18 ? 'homeDash.greetingAfternoon' : 'homeDash.greetingEvening';
+  // The name is wrapped in bidi isolates: an Arabic name inside an English
+  // sentence (or the reverse) keeps its own direction instead of dragging the
+  // line with it.
+  const isolatedName = `\u2068${dashboard.greetingName ?? ''}\u2069`;
+  const greeting = t(greetingKey, { name: isolatedName }).trim();
 
-  // One question: what do I do now? The first open line is the answer, and it
-  // gets the only filled button on the screen. Everything else is context.
-  const nextLine = receipt.lines.find((line) => !line.isDone) ?? null;
-  const isDayEmpty = receipt.lines.length === 0;
-  // The slip prints every line except the one the hero carries, so the count
-  // beside it and the segments under it describe exactly what is printed.
-  const slipLines = nextLine ? receipt.lines.filter((line) => line.id !== nextLine.id) : receipt.lines;
-  const slipClosed = slipLines.filter((line) => line.isDone).length;
-  const nowClock = getLocalTimeString(receipt.timezone, now);
-  const minutesToDue = (dueTime: string): number => {
-    const [dueHour, dueMinute] = dueTime.split(':').map(Number);
-    const [nowHour, nowMinute] = nowClock.split(':').map(Number);
-    return dueHour * 60 + dueMinute - (nowHour * 60 + nowMinute);
-  };
-  const goalFraction = (goal: { currentValue: number | null; targetValue: number | null; progressPercentage: number }): string =>
-    goal.currentValue !== null && goal.targetValue !== null
-      ? `${formatNumber(goal.currentValue, locale, { grouping: true })} / ${formatNumber(goal.targetValue, locale, { grouping: true })}`
-      : `${formatNumber(goal.progressPercentage, locale)}%`;
-  const nextIsSoon =
-    nextLine?.dueTime != null && !nextLine.isLate && minutesToDue(nextLine.dueTime) >= 0 && minutesToDue(nextLine.dueTime) <= 120;
+  const dateLabel = new Intl.DateTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: dashboard.timezone,
+  }).format(now);
+
+  const closed = receipt.closedCount;
+  const total = receipt.totalCount;
+  const percent = total > 0 ? Math.round((closed / total) * 100) : 0;
+  const remainingMinutes = receipt.lines
+    .filter((line) => !line.isDone)
+    .reduce((sum, line) => sum + line.durationMinutes, 0);
+  const lateCount = dashboard.overdueCount;
+
+  const money = (value: number | null, currency: string) =>
+    value === null ? DASH : `${formatNumber(value, locale, { grouping: true })} ${currency}`;
+
+  // The fourth ring is money: how much of what came in this month is still
+  // there. With nothing coming in there is no share to draw, so the ring stays
+  // empty and the figure prints «—» rather than a made-up arc.
+  const balanceShare =
+    finance.income !== null && finance.income > 0 && finance.net !== null
+      ? Math.max(0, Math.min(100, (finance.net / finance.income) * 100))
+      : 0;
+
+  const deltaUp = finance.changePercentage !== null && finance.changePercentage >= 0;
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner receipt-page-inner--narrow">
-        <h1 className="sr-only">{t('receipt.title')}</h1>
+    <div className="home">
+      {/* ------------------------------------------------------------- hero */}
+      <section className="hero" aria-label={t('homeDash.greetingLabel')}>
+        <HeroMedia desktop="/home/hero-desktop.png" mobile="/home/hero-mobile.png" />
 
-        {/* One focal point: the thing to do now, with the only filled button
-            on the screen. Everything below it is context. */}
-        {receipt.isClosed ? (
-          <section className="home-hero home-hero--closed" aria-label={t('home.nextUp')}>
-            <span className="home-hero-label">{t('receipt.stamped')}</span>
-            <span className="home-hero-title">{t('home.nothingOpen')}</span>
-          </section>
-        ) : isDayEmpty ? (
-          <section className="home-hero" aria-label={t('home.emptyTitle')}>
-            <span className="home-hero-label">{t('home.nextUp')}</span>
-            <span className="home-hero-title">{t('home.emptyTitle')}</span>
-            <p className="home-hero-body">{t('home.emptyBody')}</p>
-            <div className="home-hero-actions">
-              <button type="button" className="home-hero-primary" onClick={() => setQuickAdd('task')}>
-                {t('home.addFirstTask')}
-              </button>
-              <a className="home-hero-link" href="/habits">
-                {t('home.addFirstHabit')}
-              </a>
-            </div>
-          </section>
-        ) : nextLine ? (
-          <section className="home-hero" aria-label={t('home.nextUp')}>
-            {/* Where this task is heading. Context, not a heading: muted, one
-                line, no accent. Absent when the project carries no goal. */}
-            {nextLine.goal ? (
-              <div className="home-hero-goal">
-                <span className="home-hero-goal-name">{displayText(nextLine.goal.title)}</span>
-                <span className="home-hero-goal-progress">
-                  <span
-                    className="home-hero-goal-bar"
-                    role="progressbar"
-                    aria-label={nextLine.goal.title}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={nextLine.goal.progressPercentage}
-                  >
-                    <span
-                      className="home-hero-goal-fill"
-                      style={{ width: `${Math.min(100, Math.max(0, nextLine.goal.progressPercentage))}%` }}
-                    />
-                  </span>
-                  <bdi className="home-hero-goal-fraction receipt-numeric">{goalFraction(nextLine.goal)}</bdi>
-                </span>
-              </div>
-            ) : null}
-            <span className="home-hero-label">{t('home.nextUp')}</span>
-            <span className="home-hero-title">{displayText(nextLine.title)}</span>
-            <span className="home-hero-meta">
-              {nextLine.projectName ? <span>{nextLine.projectName}</span> : null}
-              {nextLine.dueTime ? <span className="receipt-numeric">{nextLine.dueTime}</span> : null}
-              {nextLine.isLate ? (
-                <span className="home-chip home-chip--late">{t('home.chipLate')}</span>
-              ) : nextIsSoon ? (
-                <span className="home-chip home-chip--soon">{t('home.chipSoon')}</span>
-              ) : null}
-            </span>
-            <div className="home-hero-actions">
-              <button
-                type="button"
-                className="home-hero-primary"
-                disabled={busyLineId === nextLine.id}
-                onClick={() => void handleToggleLine(nextLine)}
-              >
-                {nextLine.kind === 'HABIT' ? t('home.markHabit') : t('home.markDone')}
-              </button>
-              <a className="home-hero-link" href="/tasks">
-                {t('home.allTasks')}
-              </a>
-            </div>
-          </section>
-        ) : (
-          <section className="home-hero" aria-label={t('home.nextUp')}>
-            <span className="home-hero-label">{t('receipt.tallyDone')}</span>
-            <span className="home-hero-title">{t('home.nothingOpen')}</span>
-            <div className="home-hero-actions">
-              <button
-                type="button"
-                className="home-hero-primary"
-                onClick={() => void handleStamp()}
-                disabled={isStamping}
-              >
-                {t('receipt.stampAction')}
-              </button>
-              <a className="home-hero-link" href="/review">
-                {t('receipt.viewReview')}
-              </a>
-            </div>
-          </section>
-        )}
+        <div className="hero-body">
+          <h1 className="hero-greeting">
+            {greeting}
+            <Hand className="hero-wave" size={26} aria-hidden="true" />
+          </h1>
+          <p className="hero-sub">{t('homeDash.sub')}</p>
+          <p className="hero-date">{dateLabel}</p>
+          <Button variant="onImage" href="/review" className="hero-cta">
+            {t('homeDash.openReceipt')}
+            <ArrowRight className="ui-arrow" size={15} aria-hidden="true" />
+          </Button>
+        </div>
 
-        {!receipt.isClosed && !isDayEmpty ? (
-          <div className="home-meta">
-            <span className="home-meta-count">
-              {t('receipt.closedCount', { closed: slipClosed, total: slipLines.length })}
-            </span>
-          </div>
-        ) : null}
+        <figure className="hero-quote">
+          <span className="hero-quote-mark" aria-hidden="true">
+            &ldquo;
+          </span>
+          <p className="hero-quote-text">{t('homeDash.quote')}</p>
+        </figure>
+      </section>
 
-        {!receipt.isClosed && !isDayEmpty ? (
-          <SegmentedProgress closed={slipClosed} total={slipLines.length} />
-        ) : null}
+      <div className="home-grid">
+        {/* ------------------------------------------------------ receipt */}
+        <Card className="home-col-4" label={t('receipt.title')}>
+          <CardHead>
+            <CardTitle icon={<CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('receipt.title')}
+            </CardTitle>
+          </CardHead>
 
-        {overdueCount > 0 ? (
-          <div className="receipt-overdue">
-            <span>
-              {t('home.overdueTasks')} · {formatNumber(overdueCount, locale)}
-            </span>
-            <a href="/tasks">{t('nav.tasks')}</a>
-          </div>
-        ) : null}
+          <p className="home-receipt-date">{dateLabel}</p>
 
-        {receipt.isClosed ? (
-          <>
-            <ClosingReceipt receipt={receipt} onReopen={handleReopen} busy={isStamping} />
-            <WeekStrip week={receipt.week} />
-          </>
-        ) : (
-          <>
-            {isDayEmpty ? null : (
-              <ReceiptSheet
-                receipt={receipt}
-                onToggleLine={handleToggleLine}
-                busyLineId={busyLineId}
-                lines={slipLines}
+          <div className="home-receipt-body">
+            <div className="home-receipt-ring">
+              <Ring
+                value={percent}
+                size={106}
+                stroke={9.5}
+                color="var(--home-ring-receipt)"
+                label={`${formatNumber(percent, locale)}%`}
               />
-            )}
-
-            {/* Under the slip's foot row and above the stamp: the page reads
-                now, today, then the week. */}
-            <WeekStrip week={receipt.week} />
-
-            {confirmStamp ? (
-              <div className="receipt-confirm" role="group" aria-label={t('receipt.confirmTitle')}>
-                <p className="receipt-confirm-text">
-                  {t('receipt.confirmBody', { count: openCount })}
-                </p>
-                <div className="receipt-confirm-actions">
-                  <button
-                    type="button"
-                    className="receipt-confirm-close"
-                    disabled={isStamping}
-                    onClick={() => {
-                      setConfirmStamp(false);
-                      void handleStamp();
-                    }}
-                  >
-                    {t('receipt.confirmAction')}
-                  </button>
-                  <button
-                    type="button"
-                    className="receipt-confirm-safe"
-                    onClick={() => setConfirmStamp(false)}
-                  >
-                    {t('receipt.confirmCancel')}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {isDayEmpty ? null : (
-              <div className="receipt-actions">
-                <button
-                  type="button"
-                  className="receipt-add"
-                  aria-label={t('receipt.quickAdd')}
-                  onClick={() => setQuickAdd('task')}
-                >
-                  <Plus size={20} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="receipt-stamp-button"
-                  onClick={requestStamp}
-                  disabled={isStamping}
-                >
-                  <span className="receipt-stamp-button-label">{t('receipt.stampAction')}</span>
-                  <span className="receipt-stamp-button-hint">
-                    {t('receipt.stampHint', { count: openCount })}
-                  </span>
-                </button>
-              </div>
-            )}
-
-            <div className="receipt-quick-actions">
-              <button type="button" className="receipt-quick-action" onClick={() => setQuickAdd('task')}>
-                <Plus size={14} aria-hidden="true" />
-                {t('home.quickTask')}
-              </button>
-              <button type="button" className="receipt-quick-action" onClick={() => setQuickAdd('note')}>
-                <Plus size={14} aria-hidden="true" />
-                {t('home.quickNote')}
-              </button>
-              <button type="button" className="receipt-quick-action" onClick={() => setQuickAdd('transaction')}>
-                <Plus size={14} aria-hidden="true" />
-                {t('home.quickTransaction')}
-              </button>
             </div>
-          </>
-        )}
-      </div>
+            <div className="home-receipt-count">
+              <span className="home-receipt-figure">
+                {t('homeDash.ofTotal', {
+                  closed: formatNumber(closed, locale),
+                  total: formatNumber(total, locale),
+                })}
+              </span>
+              <span className="home-receipt-figure-label">{t('homeDash.completed')}</span>
+            </div>
+          </div>
 
-      <QuickAddDialogs open={quickAdd} onClose={() => setQuickAdd(null)} onSaved={() => void load()} />
+          <ProgressBar value={percent} />
+
+          <div className="home-receipt-foot">
+            <IconChip tone="warning">
+              <Trophy size={16} strokeWidth={1.9} aria-hidden="true" />
+            </IconChip>
+            <span className="home-receipt-foot-text">
+              <b>
+                {lateCount > 0
+                  ? t('homeDash.lateNow', { count: formatNumber(lateCount, locale) })
+                  : closed === 0
+                    ? t('homeDash.nothingYet')
+                    : t('homeDash.greatProgress')}
+              </b>
+              <span className="home-receipt-foot-sub">
+                {lateCount > 0 ? (
+                  <Link className="ui-card-link" href="/tasks">
+                    {t('homeDash.seeTasks')}
+                  </Link>
+                ) : closed === 0 ? (
+                  t('homeDash.startOne')
+                ) : (
+                  (() => {
+                    const { hours, minutes } = splitMinutes(remainingMinutes);
+                    return hours > 0
+                      ? t('homeDash.timeLeftHM', {
+                          hours: formatNumber(hours, locale),
+                          minutes: formatNumber(minutes, locale),
+                        })
+                      : t('homeDash.timeLeftM', { minutes: formatNumber(minutes, locale) });
+                  })()
+                )}
+              </span>
+            </span>
+            <span className="home-receipt-spark" aria-hidden="true">
+              <Sparkles size={18} strokeWidth={1.7} />
+            </span>
+          </div>
+        </Card>
+
+        {/* ----------------------------------------------------- overview */}
+        <Card className="home-col-5" label={t('homeDash.overview')}>
+          <CardHead>
+            <CardTitle icon={<PieChart size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.overview')}
+            </CardTitle>
+            <span className="ui-chip ui-chip--period">
+              {t('homeDash.thisWeek')}
+              <ChevronDown size={13} strokeWidth={2.2} aria-hidden="true" />
+            </span>
+          </CardHead>
+
+          <div className="home-rings">
+            <div className="home-ring-cell">
+              <Ring value={percent} size={88} stroke={9} color="var(--home-ring-blue)">
+                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-blue)' }}>
+                  <Check size={20} strokeWidth={2.6} aria-hidden="true" />
+                </span>
+              </Ring>
+              <span className="home-ring-label">{t('homeDash.ringTasks')}</span>
+              <span className="home-ring-value">{formatNumber(percent, locale)}%</span>
+            </div>
+
+            <div className="home-ring-cell">
+              <Ring
+                value={overview.habitsAdherence ?? 0}
+                size={88}
+                stroke={9}
+                color="var(--home-ring-green)"
+              >
+                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-green)' }}>
+                  <Flame size={20} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+              </Ring>
+              <span className="home-ring-label">{t('homeDash.ringHabits')}</span>
+              <span className="home-ring-value">
+                {overview.habitsAdherence === null
+                  ? DASH
+                  : `${formatNumber(overview.habitsAdherence, locale)}%`}
+              </span>
+            </div>
+
+            <div className="home-ring-cell">
+              <Ring
+                value={overview.goalsProgress ?? 0}
+                size={88}
+                stroke={9}
+                color="var(--home-ring-purple)"
+              >
+                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-purple)' }}>
+                  <Target20 />
+                </span>
+              </Ring>
+              <span className="home-ring-label">{t('homeDash.ringGoals')}</span>
+              <span className="home-ring-value">
+                {overview.goalsProgress === null
+                  ? DASH
+                  : `${formatNumber(overview.goalsProgress, locale)}%`}
+              </span>
+            </div>
+
+            <div className="home-ring-cell">
+              <Ring value={balanceShare} size={88} stroke={9} color="var(--home-ring-balance)">
+                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-balance)' }}>
+                  <Wallet size={20} strokeWidth={1.9} aria-hidden="true" />
+                </span>
+              </Ring>
+              <span className="home-ring-label">{t('homeDash.ringBalance')}</span>
+              <span className="home-ring-value">
+                {overview.balance === null ? (
+                  DASH
+                ) : (
+                  <>
+                    {formatNumber(overview.balance, locale, { grouping: true })}
+                    <span className="home-ring-unit">{overview.balanceCurrency}</span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+        </Card>
+
+        {/* ------------------------------------------------------ upcoming */}
+        <Card className="home-col-3" label={t('homeDash.upcoming')}>
+          <CardHead>
+            <CardTitle icon={<CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.upcoming')}
+            </CardTitle>
+            <CardLink href="/tasks">{t('homeDash.viewAll')}</CardLink>
+          </CardHead>
+
+          {upcoming.length === 0 ? (
+            <EmptyLine>{t('homeDash.noUpcoming')}</EmptyLine>
+          ) : (
+            <div className="home-upcoming">
+              {upcoming.map((item) => (
+                <div key={`${item.kind}-${item.id}`} className="home-upcoming-row">
+                  <span
+                    className={`ui-tile ${
+                      item.kind === 'GOAL'
+                        ? 'ui-tile--amber'
+                        : item.kind === 'PROJECT'
+                          ? 'ui-tile--green'
+                          : 'ui-tile--blue'
+                    }`}
+                  >
+                    {item.kind === 'GOAL' ? (
+                      <Trophy size={18} strokeWidth={1.9} aria-hidden="true" />
+                    ) : item.kind === 'PROJECT' ? (
+                      <Folder size={18} strokeWidth={1.9} aria-hidden="true" />
+                    ) : (
+                      <CalendarDays size={18} strokeWidth={1.9} aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="home-upcoming-main">
+                    <span className="home-upcoming-title">{displayText(item.title)}</span>
+                    <span className="home-upcoming-meta">
+                      {new Intl.DateTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                      }).format(new Date(`${item.dueDate}T12:00:00Z`))}
+                      {item.dueTime ? ` · ${item.dueTime}` : ''}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* ------------------------------------------------------- habits */}
+        <Card className="home-col-4" label={t('homeDash.habits')}>
+          <CardHead>
+            <CardTitle icon={<Flame size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.habits')}
+            </CardTitle>
+            <CardLink href="/habits">{t('homeDash.viewAll')}</CardLink>
+          </CardHead>
+
+          <div className="home-habits-lead">
+            <span className="ui-tile ui-tile--green">
+              <Sprout size={19} strokeWidth={1.9} aria-hidden="true" />
+            </span>
+            <div>
+              <div className="home-habits-title">{t('homeDash.keepGoing')}</div>
+              <div className="home-habits-sub">{t('homeDash.buildingHabits')}</div>
+            </div>
+          </div>
+
+          <div className="home-habits-chart">
+            {overview.habitsSeries.length >= 2 ? (
+              <AreaChart
+                series={overview.habitsSeries}
+                color="var(--home-chart-line)"
+                fill="var(--home-chart-fill)"
+                height={104}
+              />
+            ) : (
+              <EmptyLine>{t('homeDash.noHabits')}</EmptyLine>
+            )}
+          </div>
+        </Card>
+
+        {/* ----------------------------------------------------- projects */}
+        <Card className="home-col-4" label={t('homeDash.projects')}>
+          <CardHead>
+            <CardTitle icon={<Folder size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.projects')}
+            </CardTitle>
+            <CardLink href="/projects">{t('homeDash.viewAll')}</CardLink>
+          </CardHead>
+
+          {projects.length === 0 ? (
+            <EmptyLine>{t('homeDash.noProjects')}</EmptyLine>
+          ) : (
+            <div className="home-projects">
+              {projects.map((project, index) => (
+                <div key={project.id} className="home-project-row">
+                  <span
+                    className={`ui-tile ${
+                      index === 1 ? 'ui-tile--purple' : index === 2 ? 'ui-tile--amber' : 'ui-tile--blue'
+                    }`}
+                  >
+                    <Folder size={18} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <div className="home-project-main">
+                    <span className="home-project-name">{displayText(project.name)}</span>
+                    <ProgressBar
+                      value={project.progressPercentage}
+                      tone={index === 1 ? 'goals' : index === 2 ? 'warning' : 'accent'}
+                    />
+                  </div>
+                  <span className="home-project-pct">
+                    {formatNumber(project.progressPercentage, locale)}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* ------------------------------------------------------ finance */}
+        <Card className="home-col-4" label={t('homeDash.finance')}>
+          <CardHead>
+            <CardTitle icon={<Wallet size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.finance')}
+            </CardTitle>
+            <span className="ui-chip ui-chip--period">
+              {t('homeDash.thisMonth')}
+              <ChevronDown size={13} strokeWidth={2.2} aria-hidden="true" />
+            </span>
+          </CardHead>
+
+          <div className="home-finance-top">
+            <div>
+              <span className="ui-figure">
+                {finance.net === null ? DASH : formatNumber(finance.net, locale, { grouping: true })}
+              </span>
+              <span className="ui-figure-unit">{finance.currency}</span>
+            </div>
+            {finance.changePercentage !== null ? (
+              <span className={`ui-delta ui-delta--${deltaUp ? 'up' : 'down'}`}>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                  style={deltaUp ? undefined : { transform: 'rotate(90deg)' }}
+                />
+                {`${finance.changePercentage > 0 ? '+' : ''}${finance.changePercentage}%`}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="home-finance-chart">
+            {finance.series.length >= 2 ? (
+              <AreaChart
+                series={finance.series}
+                color="var(--home-chart-blue-line)"
+                fill="var(--home-chart-blue-fill)"
+                height={84}
+              />
+            ) : (
+              <EmptyLine>{t('homeDash.noMoney')}</EmptyLine>
+            )}
+          </div>
+
+          <div className="home-finance-legend">
+            <div className="home-finance-legend-item">
+              <span className="home-finance-legend-label">
+                <i className="ui-legend-dot ui-legend-dot--income" aria-hidden="true" />
+                {t('homeDash.income')}
+              </span>
+              <span className="ui-legend-value">{money(finance.income, finance.currency)}</span>
+            </div>
+            <div className="home-finance-legend-item">
+              <span className="home-finance-legend-label">
+                <i className="ui-legend-dot ui-legend-dot--expense" aria-hidden="true" />
+                {t('homeDash.expense')}
+              </span>
+              <span className="ui-legend-value">{money(finance.expense, finance.currency)}</span>
+            </div>
+          </div>
+        </Card>
+      </div>
     </div>
+  );
+}
+
+/** The goals ring carries the target mark, drawn at the ring's own weight. */
+function Target20() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
   );
 }

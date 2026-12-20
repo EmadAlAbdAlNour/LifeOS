@@ -1,26 +1,144 @@
 /* ==========================================================================
-   Life OS — Application shell
-   Desktop keeps the sticky 260px sidebar. Below the tablet breakpoint the same
-   sidebar becomes an overlay drawer, so the page gets the full width and the
-   header's menu button is the only way in.
+   Life OS — Application frame
+   One row: the navigation column holds its full height with the wordmark at its
+   head; the content column carries the search bar and then the page. Below the
+   tablet breakpoint the column becomes a drawer and the four sections a person
+   moves between sit at the thumb.
    ========================================================================== */
 
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--home-canvas);
+}
+
+/* --------------------------------------------------------------- sidebar */
+
 .app-sidebar {
-  width: 260px;
-  height: calc(100vh - 64px);
   position: sticky;
-  top: 64px;
+  top: 0;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
-  background-color: var(--color-bg-surface);
-  border-inline-end: 1px solid var(--color-border-subtle);
-  padding: var(--space-6) var(--space-4);
+  flex: none;
+  width: 240px;
+  height: 100vh;
+  padding: 18px 14px 16px;
   overflow-y: auto;
+  background-color: var(--home-sidebar);
+  border-inline-end: 1px solid var(--home-sidebar-border);
   z-index: var(--z-drawer, 95);
 }
 
+.app-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 6px 0;
+  margin-bottom: 22px;
+  text-decoration: none;
+  color: var(--home-text-primary);
+}
+
+.home-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, #3B7BFB, #2563EB);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+}
+
+.home-brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--home-text-primary);
+}
+
+.app-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app-sidebar-divider {
+  height: 1px;
+  margin: 12px 8px;
+  background-color: var(--home-divider);
+}
+
 .app-sidebar-backdrop {
+  display: none;
+}
+
+/* ------------------------------------------------------------ main column */
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ----------------------------------------------------------------- topbar */
+
+.app-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  height: 72px;
+  padding: 0 24px;
+}
+
+.app-topbar-search {
+  flex: 0 1 400px;
+  min-width: 0;
+}
+
+.app-topbar-spacer {
+  flex: 1;
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.app-topbar-lang {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-topbar-menu {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- content */
+
+.app-content {
+  flex: 1;
+  min-height: 0;
+  padding: 0 24px 18px;
+  overflow-y: auto;
+  outline: none;
+}
+
+.app-content-inner {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* ------------------------------------------------------------ phone frame */
+
+.home-bottom-nav {
   display: none;
 }
 
@@ -29,18 +147,16 @@
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
-    width: 280px;
-    max-width: 86vw;
+    width: 264px;
+    max-width: 84vw;
     height: 100%;
+    padding-top: 22px;
     transform: translateX(-100%);
-    /* Hidden while closed so its links stay out of the tab order and away from
-       screen readers; on desktop the sidebar is always visible. */
     visibility: hidden;
     transition: transform var(--motion-duration-normal) var(--motion-ease-out);
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 24px 48px rgba(4, 10, 24, 0.28);
   }
 
-  /* RTL mirrors the drawer, so it waits off the right edge instead. */
   [dir='rtl'] .app-sidebar {
     transform: translateX(100%);
   }
@@ -52,14 +168,95 @@
 
   .app-sidebar-backdrop {
     display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-drawer, 95) - 1);
+    background-color: var(--color-bg-overlay);
+    backdrop-filter: blur(2px);
   }
 
   .app-topbar {
-    padding-inline: var(--space-3);
+    height: 64px;
+    padding: 0 14px;
+    gap: 10px;
   }
 
-  /* The email is the first thing to give up on a narrow header. */
-  .app-topbar-email {
+  .app-topbar-menu {
+    display: grid;
+  }
+
+  .app-topbar-search {
+    flex: 1;
+  }
+
+  .app-topbar-actions > .app-topbar-lang {
+    display: none;
+  }
+
+  .app-content {
+    /* The floating tab bar plus its safe area, so the last card clears it. */
+    padding: 0 14px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  /* The home page's header floats on the photograph, the way the reference's
+     phone frame does: the picture runs to the top edge and the controls sit on
+     it. Every other screen keeps the solid header. */
+  .app-main[data-over-hero='true'] .app-topbar {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 3;
+    background: transparent;
+  }
+
+  .app-main[data-over-hero='true'] .app-topbar .ui-icon-button {
+    color: #FFFFFF;
+  }
+
+  .app-main[data-over-hero='true'] .app-topbar .ui-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .app-main[data-over-hero='true'] .app-topbar .ui-icon-button-dot {
+    box-shadow: 0 0 0 2px rgba(12, 22, 44, 0.55);
+  }
+
+  /* Four sections at the thumb, with the page's own primary action above. */
+  .home-bottom-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--home-card) 95%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--home-sidebar-border);
+  }
+
+  .home-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--home-text-muted);
+    text-decoration: none;
+  }
+
+  .home-bottom-nav a[aria-current='page'] {
+    color: var(--home-accent);
+  }
+}
+
+@media (max-width: 520px) {
+  .app-topbar-search {
     display: none;
   }
 }
@@ -70,55 +267,22 @@
   }
 }
 
-/* On a phone the header keeps the menu and the page's own content; the
-   language, theme and sign-out controls move into the drawer. */
-@media (max-width: 899px) {
-  .app-topbar-actions {
-    display: none !important;
-  }
+/* The first tab stop: out of the way until it is focused. */
+.app-skip-link {
+  position: absolute;
+  top: -80px;
+  inset-inline-start: 16px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--home-accent);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--motion-duration-fast) var(--motion-ease-out);
 }
 
-/* Drawer-only controls, hidden on desktop where the header carries them. */
-.app-sidebar-actions {
-  display: none;
-}
-
-@media (max-width: 899px) {
-  .app-sidebar-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-border-subtle);
-  }
-
-  .app-sidebar-action {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    border: 0;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .app-sidebar-action:hover {
-    background-color: var(--color-interactive-hover);
-    color: var(--color-text-primary);
-  }
-}
-
-/* Forms: a two- or three-up row becomes one column before the fields start
-   clipping their values on a phone. */
-@media (max-width: 600px) {
-  .settings-grid-2,
-  .settings-grid-3 {
-    grid-template-columns: 1fr !important;
-  }
+.app-skip-link:focus {
+  top: 12px;
 }

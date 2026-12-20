@@ -1,0 +1,590 @@
+/* ==========================================================================
+   Life OS — Home
+   The reference screen: a photograph that names the day, then six cards in two
+   rows of three. Everything here reads the --home-* roles; no hue is written
+   in this file.
+   ========================================================================== */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ------------------------------------------------------------------ hero */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 214px;
+  aspect-ratio: 5.4 / 1;
+  padding: 22px 26px;
+  overflow: hidden;
+  border-radius: var(--radius-3xl);
+  background: linear-gradient(135deg, #1B2A52, #3B4E7E 45%, #6D7BA6);
+  box-shadow: var(--home-card-shadow);
+  isolation: isolate;
+}
+
+/* The photograph sinks into the copy side so the words stay legible on any
+   frame, including one that loads slowly. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 15, 34, 0.78) 0%,
+    rgba(7, 15, 34, 0.52) 34%,
+    rgba(7, 15, 34, 0.08) 68%,
+    rgba(7, 15, 34, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* A little extra shade at the top, so the header's controls stay legible
+   wherever the photograph is bright. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 12, 28, 0.5), rgba(6, 12, 28, 0));
+  pointer-events: none;
+}
+
+[dir='rtl'] .hero::after {
+  background: linear-gradient(
+    270deg,
+    rgba(7, 15, 34, 0.78) 0%,
+    rgba(7, 15, 34, 0.52) 34%,
+    rgba(7, 15, 34, 0.08) 68%,
+    rgba(7, 15, 34, 0) 100%
+  );
+}
+
+.hero-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(62%, 620px);
+}
+
+.hero-greeting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #FFFFFF;
+  text-shadow: 0 2px 18px rgba(4, 10, 24, 0.35);
+}
+
+.hero-wave {
+  flex: none;
+  color: #FFC85A;
+  transform-origin: 70% 80%;
+  animation: home-wave 3.4s ease-in-out 0.6s 2;
+}
+
+@keyframes home-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(12deg); }
+  40% { transform: rotate(-4deg); }
+}
+
+.hero-sub {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.hero-cta {
+  margin-top: 6px;
+}
+
+.hero-date {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* The quote that floats on the photograph's open side. */
+.hero-quote {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 236px;
+  padding: 18px 20px;
+  border: 1px solid var(--home-quote-border);
+  border-radius: 18px;
+  background: var(--home-quote-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.hero-quote-mark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  line-height: 0.9;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.hero-quote-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* ------------------------------------------------------------------ grid */
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.home-col-3 { grid-column: span 3; }
+.home-col-4 { grid-column: span 4; }
+.home-col-5 { grid-column: span 5; }
+
+/* --------------------------------------------------------------- receipt */
+
+.home-receipt-date {
+  margin-top: -10px;
+  font-size: 13px;
+  color: var(--home-text-muted);
+}
+
+.home-receipt-body {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.home-receipt-count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-receipt-figure {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-receipt-figure-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--home-accent);
+}
+
+.home-receipt-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+  font-size: 13px;
+  color: var(--home-text-secondary);
+}
+
+.home-receipt-foot b {
+  font-weight: 700;
+  color: var(--home-text-primary);
+}
+
+.home-receipt-foot-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.home-receipt-foot-sub {
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+.home-receipt-spark {
+  margin-inline-start: auto;
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* -------------------------------------------------------------- overview */
+
+.home-rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.home-ring-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+}
+
+.home-ring-label {
+  font-size: 12.5px;
+  color: var(--home-text-secondary);
+}
+
+.home-ring-value {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------- upcoming */
+
+.home-upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-upcoming-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  min-width: 0;
+}
+
+.home-upcoming-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-upcoming-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--home-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-upcoming-meta {
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+/* ---------------------------------------------------------------- habits */
+
+.home-habits-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-habits-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--home-text-primary);
+}
+
+.home-habits-sub {
+  font-size: 12.5px;
+  color: var(--home-text-muted);
+}
+
+.home-habits-chart {
+  margin-top: auto;
+  margin-bottom: -4px;
+}
+
+/* -------------------------------------------------------------- projects */
+
+.home-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.home-project-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.home-project-main {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+
+.home-project-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--home-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-project-pct {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------- finance */
+
+.home-finance-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home-finance-chart {
+  margin: 2px 0 -2px;
+}
+
+.home-finance-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.home-finance-legend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.home-finance-legend-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--home-text-secondary);
+}
+
+/* ------------------------------------------------------- sidebar summary */
+
+.home-sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 18px 12px 16px;
+  border-radius: 18px;
+  background: var(--home-inset);
+  text-align: center;
+}
+
+.home-sidebar-foot-title {
+  font-size: 12.5px;
+  color: var(--home-text-secondary);
+}
+
+.home-sidebar-foot-value {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-success);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-sidebar-foot-value--behind {
+  color: var(--home-danger);
+}
+
+.home-sidebar-foot-sub {
+  font-size: 11.5px;
+  color: var(--home-text-muted);
+}
+
+.home-sidebar-logout {
+  margin-top: 10px;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.home-sidebar-foot-bars {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--home-card);
+}
+
+.home-sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.home-sidebar-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--home-text-muted);
+  text-align: start;
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
+    color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.home-sidebar-action:hover {
+  background: var(--home-inset);
+  color: var(--home-text-primary);
+}
+
+/* ---------------------------------------------------------------- narrow */
+
+@media (max-width: 1180px) {
+  .home-col-4 { grid-column: span 6; }
+  .home-col-5 { grid-column: span 6; }
+  .home-col-3 { grid-column: span 6; }
+  .hero-quote { display: none; }
+}
+
+@media (max-width: 899px) {
+  .home {
+    gap: 14px;
+  }
+
+  /* On a phone the photograph runs to the top edge and the first card tucks
+     under it, the way the reference's phone frame does. */
+  .hero {
+    min-height: 268px;
+    aspect-ratio: auto;
+    padding: 78px 18px 44px;
+    margin-inline: -14px;
+    margin-top: 0;
+    border-radius: 0 0 26px 26px;
+  }
+
+  .hero-body {
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  .hero-greeting {
+    font-size: 25px;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+  }
+
+  .hero-date {
+    display: none;
+  }
+
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: -58px;
+  }
+
+  .home-col-3,
+  .home-col-4,
+  .home-col-5 {
+    grid-column: span 1;
+  }
+
+  .home-grid > .ui-card:first-child {
+    border-radius: 24px;
+  }
+
+  .home-receipt-body {
+    gap: 16px;
+  }
+
+  .home-ring-cell {
+    gap: 7px;
+  }
+
+  /* Four rings still fit a phone, just smaller. */
+  .home-ring-cell .ui-ring {
+    --ring-size: 72px;
+  }
+
+  .home-receipt-ring .ui-ring {
+    --ring-size: 100px;
+  }
+
+  .ui-card-title {
+    font-size: 15px;
+    gap: 9px;
+  }
+
+  .ui-card-title .ui-icon-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  .ui-chip--period {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-wave {
+    animation: none;
+  }
+}
+
+.home-receipt-ring .ui-ring-value b {
+  font-size: 30px;
+}
+
+.home-receipt-spark {
+  display: grid;
+  place-items: center;
+  color: var(--home-warning);
+}
+
+.home-ring-unit {
+  margin-inline-start: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--home-text-muted);
+}
