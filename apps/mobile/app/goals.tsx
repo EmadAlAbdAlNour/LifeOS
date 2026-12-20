@@ -173,10 +173,15 @@ export default function GoalsScreen() {
   // thousands separators: "62,000 / 100,000", not "62000 / 100000". No bidi
   // isolate here: "6 / 24 كتاب" already reads current-then-target in Arabic,
   // and isolating it made the fraction jump to the other side of the date.
-  const fractionOfGoal = (goal: GoalDto): string | null =>
-    goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
-      ? `${formatNumber(goal.currentValue ?? 0, locale)} / ${formatNumber(goal.targetValue, locale)} ${goal.unit || ''}`.trim()
-      : null;
+  const fractionOfGoal = (goal: GoalDto): string | null => {
+    if (goal.metricType !== 'NUMERIC' || goal.targetValue === null || goal.targetValue === undefined) return null;
+    const unit = (goal.unit || '').trim();
+    // A goal measured in percent has no fraction to show: "62 / 100 %" reads as
+    // sixty-two over one hundred percent. It says "62%" and nothing else.
+    if (unit === '%') return `${formatNumber(goal.currentValue ?? 0, locale)}%`;
+    const values = `${formatNumber(goal.currentValue ?? 0, locale)} / ${formatNumber(goal.targetValue, locale)}`;
+    return unit ? `${values} ${unit}` : values;
+  };
 
   // The fraction already carries the unit, so the bare percentage is only
   // there for the goals that have no numbers of their own.

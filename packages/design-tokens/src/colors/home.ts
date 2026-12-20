@@ -95,7 +95,7 @@ export const homeLight: HomeColors = {
   textPrimary: '#0E1A33',
   textSecondary: '#5A6784',
   textMuted: '#5F6C88',
-  textMeta: '#5F6C88',
+  textMeta: '#4F5C74',
 
   accent: '#2563EB',
   accentText: '#FFFFFF',

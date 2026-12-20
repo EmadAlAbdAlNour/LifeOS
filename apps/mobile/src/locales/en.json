@@ -228,7 +228,7 @@
     "emptyTitle": "No goals found",
     "emptyDescription": "Define long-term personal or professional targets to track your milestones and forward momentum.",
     "filterByMetricType": "Filter by metric type",
-    "focusLabel": "Closest goal",
+    "focusLabel": "Closest to done",
     "updateProgress": "Update progress",
     "placeholderTitle": "e.g. Read 24 books",
     "placeholderCategory": "e.g. Personal growth",
@@ -305,7 +305,10 @@
     "placeholderRecovery": "e.g. a 5-minute walk, deep breathing",
     "placeholderOutcome": "e.g. clear mental focus",
     "placeholderCues": "e.g. sitting on the couch after dinner",
-    "placeholderRelapse": "e.g. low energy, regret"
+    "placeholderRelapse": "e.g. low energy, regret",
+    "medicalNote": "A personal tool, not medical advice",
+    "actionDone": "Done today",
+    "actionResisted": "Stayed off it today"
   },
   "finances": {
     "title": "Finances",

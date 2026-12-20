@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import type {
   HabitWithScheduleDto,
   HabitType,
@@ -40,6 +41,8 @@ export default function HabitsScreen() {
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
   const [filterType, setFilterType] = useState<TypeFilter>('ALL');
+  // The disclaimer is a legal note, not the first thing to read every visit.
+  const [noteOpen, setNoteOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // A load that failed is not a list with nothing in it.
@@ -109,8 +112,10 @@ export default function HabitsScreen() {
   // that is meant to be built into one that is being given up.
   const isUnwanted = (habit: HabitWithScheduleDto): boolean => habit.type === 'UNWANTED';
 
+  // Plain words for the daily action: the clinical record type belongs in the
+  // data, not on a button a person taps every morning.
   const recordLabel = (habit: HabitWithScheduleDto) =>
-    isUnwanted(habit) ? t('habits.resistedTrigger') : t('habits.regularCompletion');
+    isUnwanted(habit) ? t('habits.actionResisted') : t('habits.actionDone');
 
   const recordType = (habit: HabitWithScheduleDto): HabitRecordType =>
     isUnwanted(habit) ? 'RESISTED_TRIGGER' : 'REGULAR_COMPLETION';
@@ -269,11 +274,27 @@ export default function HabitsScreen() {
           action={<Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
         />
 
-        {/* Permanent medical disclaimer (FR-HABIT-015): present, but small print
-            rather than a card that competes with the habits under it. */}
-        <Text style={{ color: home.textMuted, fontSize: 11.5, lineHeight: 16, textAlign }}>
-          {t('habits.medicalDisclaimer')}
-        </Text>
+        {/* Permanent medical disclaimer (FR-HABIT-015): still on the screen every
+            time, as one quiet line that opens for the full wording. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: noteOpen }}
+          accessibilityLabel={noteOpen ? t('habits.medicalDisclaimer') : t('habits.medicalNote')}
+          onPress={() => setNoteOpen((open) => !open)}
+          style={{ flexDirection: rowDirection, alignItems: 'center', gap: 4 }}
+        >
+          <Text
+            numberOfLines={noteOpen ? undefined : 1}
+            style={{ color: home.textMuted, fontSize: 11.5, lineHeight: 16, textAlign, flexShrink: 1 }}
+          >
+            {noteOpen ? t('habits.medicalDisclaimer') : t('habits.medicalNote')}
+          </Text>
+          {noteOpen ? (
+            <ChevronUp size={12} color={home.textMuted} />
+          ) : (
+            <ChevronDown size={12} color={home.textMuted} />
+          )}
+        </Pressable>
 
         <FilterRow>
           {(['ALL', 'POSITIVE', 'UNWANTED'] as const).map((value) => (
@@ -313,11 +334,12 @@ export default function HabitsScreen() {
             {focusHabit ? (
               <Card label={t('habits.focusLabel')}>
                 <CardHead title={t('habits.focusLabel')} />
+                {/* The card's button is this record's one action; the box would be
+                    the same action twice. */}
                 <Row
                   first
                   title={focusHabit.title}
                   meta={habitMeta(focusHabit)}
-                  check={check(focusHabit)}
                   onOpen={() => openHabit(focusHabit)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>

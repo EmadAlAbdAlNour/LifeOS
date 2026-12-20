@@ -228,7 +228,7 @@
     "emptyTitle": "لم يتم العثور على أهداف",
     "emptyDescription": "حدد أهدافاً شخصية أو مهنية طويلة الأجل لمتابعة مراحل تقدمك واستمراريتك.",
     "filterByMetricType": "تصفية حسب نوع القياس",
-    "focusLabel": "أقرب هدف للخلاص",
+    "focusLabel": "الأقرب للإنجاز",
     "updateProgress": "حدّث التقدّم",
     "placeholderTitle": "مثال: اقرأ 24 كتاب في السنة",
     "placeholderCategory": "مثال: تطوير شخصي",
@@ -305,7 +305,10 @@
     "placeholderRecovery": "مثال: مشي 5 دقايق، تنفس عميق",
     "placeholderOutcome": "مثال: صفاء ذهني",
     "placeholderCues": "مثال: القعدة على الكنبة بعد العشا",
-    "placeholderRelapse": "مثال: طاقة قليلة، ندم"
+    "placeholderRelapse": "مثال: طاقة قليلة، ندم",
+    "medicalNote": "أداة شخصية، وليست استشارة طبية",
+    "actionDone": "أنجزت اليوم",
+    "actionResisted": "قاومت اليوم"
   },
   "finances": {
     "title": "المالية الشخصية",

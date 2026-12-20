@@ -196,7 +196,7 @@ HOME = {
     "--home-text-primary": ("#0E1A33", "#F2F6FE"),
     "--home-text-secondary": ("#5A6784", "#A9B7D0"),
     "--home-text-muted": ("#5F6C88", "#93A2BE"),
-    "--home-text-meta": ("#5F6C88", "#93A2BE"),
+    "--home-text-meta": ("#4F5C74", "#93A2BE"),
     # One accent
     "--home-accent": ("#2563EB", "#2B6BE0"),
     # The accent as words rather than as a fill: on a dark surface the fill's
