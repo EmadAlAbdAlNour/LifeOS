@@ -56,7 +56,8 @@
     "logout": "Log Out",
     "profile": "Profile",
     "today": "Today",
-    "more": "More"
+    "more": "More",
+    "weeklyReview": "Weekly review"
   },
   "theme": {
     "title": "Theme",
@@ -386,7 +387,16 @@
     "noSavingsTargets": "No savings targets defined for this currency.",
     "placeholderCategory": "e.g. groceries, hardware tools",
     "ledger": "Transactions",
-    "invalidAmount": "Invalid amount"
+    "invalidAmount": "Invalid amount",
+    "of": "of",
+    "ledgerCount": {
+      "zero": "No transactions",
+      "one": "One transaction",
+      "two": "Two transactions",
+      "few": "{count} transactions",
+      "many": "{count} transactions",
+      "other": "{count} transactions"
+    }
   },
   "notes": {
     "focusLabel": "Most recent note",

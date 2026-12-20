@@ -39,6 +39,7 @@ import {
 import {
   categoriesForType,
   categoryNameFor,
+  localizedCategoryName,
   categoryNameMap,
   nextSelectedCategoryId,
 } from '../src/lib/finances';
@@ -276,7 +277,7 @@ export default function FinancesScreen() {
     ]);
   };
 
-  const categoryNames = categoryNameMap(categories);
+  const categoryNames = categoryNameMap(categories, locale);
 
   const formatMoney = (amount: string | number) =>
     formatMoneyDisplay({ amount: String(amount), currency: activeCurrency }, locale);
@@ -306,7 +307,7 @@ export default function FinancesScreen() {
         {options.map((category) => (
           <Pill
             key={category.id}
-            label={category.name}
+            label={localizedCategoryName(category.name, locale)}
             active={category.id === selectedId}
             onPress={() => onSelect(category.id)}
           />
@@ -323,7 +324,6 @@ export default function FinancesScreen() {
       >
         <PageHead
           title={t('finances.title')}
-          subtitle={t('currency.newSypOnly')}
           action={<Button label={t('finances.newTransaction')} onPress={openCreate} />}
         />
 
@@ -346,6 +346,12 @@ export default function FinancesScreen() {
           ))}
         </FilterRow>
 
+        {activeCurrency === 'SYP' ? (
+          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
+            {t('currency.newSypOnly')}
+          </Text>
+        ) : null}
+
         {isLoading ? (
           <Loading />
         ) : loadFailed && transactions.length === 0 && budgets.length === 0 ? (
@@ -358,8 +364,8 @@ export default function FinancesScreen() {
         ) : (
           <>
             {/* The month's one number: what came in, what went out, what is left. */}
-            <Card label={`${t('finances.netCashFlow')} · ${activeCurrency}`}>
-              <CardHead title={`${t('finances.netCashFlow')} · ${activeCurrency}`} />
+            <Card label={t('finances.netCashFlow')}>
+              <CardHead title={t('finances.netCashFlow')} />
               <Text
                 style={{
                   color: home.textPrimary,
@@ -400,7 +406,7 @@ export default function FinancesScreen() {
                       key={budget.id}
                       first={index === 0}
                       title={categoryNameFor(categoryNames, budget.categoryId, t('finances.category'))}
-                      meta={`${formatMoney(spent.toFixed(2))} / ${formatMoney(budget.amount)}`}
+                      meta={`${formatMoney(spent.toFixed(2))} ${t('finances.of')} ${formatMoney(budget.amount)}`}
                       progress={pct}
                       chip={
                         over || near ? (
@@ -438,7 +444,7 @@ export default function FinancesScreen() {
 
             {/* The ledger (FR-FIN-001) */}
             <Card>
-              <CardHead title={`${t('finances.ledger')} · ${formatNumber(transactions.length, locale)}`} />
+              <CardHead title={t('finances.ledgerCount', { count: transactions.length })} />
               {transactions.length === 0 ? (
                 <>
                   <EmptyState

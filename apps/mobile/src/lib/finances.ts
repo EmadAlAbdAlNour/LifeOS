@@ -6,7 +6,9 @@
 // send free text plus a placeholder id that cannot exist, so every save failed.
 // These helpers keep the form pointed at a real category.
 
+import { DEFAULT_FINANCE_CATEGORIES } from '@lifeos/contracts';
 import type { FinanceCategoryDto, TransactionType } from '@lifeos/contracts';
+import type { SupportedLocale } from './i18n';
 
 export function categoriesForType(
   categories: readonly FinanceCategoryDto[],
@@ -29,11 +31,33 @@ export function nextSelectedCategoryId(
   return typed.some((category) => category.id === selectedId) ? selectedId : typed[0].id;
 }
 
+/**
+ * The built-in categories are seeded once, at sign-up, in whichever language the
+ * account was created in, and the row stores that single name. So a user who
+ * signs up in Arabic keeps Arabic category names after switching the app to
+ * English. Map the built-ins back to the active language by name; a category the
+ * user named themselves keeps the words they typed.
+ */
+const BUILT_IN_CATEGORY_NAMES = new Map<string, Record<SupportedLocale, string>>();
+for (const category of DEFAULT_FINANCE_CATEGORIES) {
+  const names = { ar: category.nameAr, en: category.nameEn };
+  BUILT_IN_CATEGORY_NAMES.set(category.nameAr, names);
+  BUILT_IN_CATEGORY_NAMES.set(category.nameEn, names);
+}
+
+export function localizedCategoryName(name: string, locale: SupportedLocale): string {
+  const builtIn = BUILT_IN_CATEGORY_NAMES.get(name.trim());
+  return builtIn ? builtIn[locale] : name;
+}
+
 /** Category id to name, so budget and transaction rows show a name, not a UUID. */
 export function categoryNameMap(
-  categories: readonly FinanceCategoryDto[]
+  categories: readonly FinanceCategoryDto[],
+  locale: SupportedLocale
 ): Map<string, string> {
-  return new Map(categories.map((category) => [category.id, category.name]));
+  return new Map(
+    categories.map((category) => [category.id, localizedCategoryName(category.name, locale)])
+  );
 }
 
 export function categoryNameFor(

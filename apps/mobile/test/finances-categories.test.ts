@@ -7,6 +7,7 @@ import {
   categoriesForType,
   categoryNameFor,
   categoryNameMap,
+  localizedCategoryName,
   nextSelectedCategoryId,
 } from '../src/lib/finances';
 
@@ -33,8 +34,17 @@ describe('Mobile finance category selection', () => {
     expect(nextSelectedCategoryId(categories, 'INCOME', 'cat-food')).toBe('cat-salary');
   });
 
+  it('shows a built-in category in the language the app is in', () => {
+    // Seeded at sign-up, so the stored name is the sign-up language.
+    expect(localizedCategoryName('طعام', 'en')).toBe('Food');
+    expect(localizedCategoryName('Food', 'ar')).toBe('طعام');
+    // A category the user named keeps their own words in both languages.
+    expect(localizedCategoryName('برمجيات', 'en')).toBe('برمجيات');
+    expect(categoryNameMap(categories, 'ar').get('cat-food')).toBe('طعام');
+  });
+
   it('maps category ids to names for rows', () => {
-    const names = categoryNameMap(categories);
+    const names = categoryNameMap(categories, 'en');
     expect(categoryNameFor(names, 'cat-food', 'Category')).toBe('Food');
     expect(categoryNameFor(names, 'missing', 'Category')).toBe('Category');
     expect(categoryNameFor(names, null, 'Category')).toBe('Category');

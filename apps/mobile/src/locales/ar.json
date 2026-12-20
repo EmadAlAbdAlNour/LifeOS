@@ -56,7 +56,8 @@
     "logout": "تسجيل الخروج",
     "profile": "الملف الشخصي",
     "today": "اليوم",
-    "more": "المزيد"
+    "more": "المزيد",
+    "weeklyReview": "المراجعة الأسبوعية"
   },
   "theme": {
     "title": "المظهر",
@@ -386,7 +387,16 @@
     "noSavingsTargets": "لا توجد أهداف ادخار محددة لهذه العملة.",
     "placeholderCategory": "مثال: بقالة، أدوات",
     "ledger": "المعاملات",
-    "invalidAmount": "مبلغ غير صالح"
+    "invalidAmount": "مبلغ غير صالح",
+    "of": "من",
+    "ledgerCount": {
+      "zero": "لا معاملات",
+      "one": "معاملة واحدة",
+      "two": "معاملتان",
+      "few": "{count} معاملات",
+      "many": "{count} معاملة",
+      "other": "{count} معاملة"
+    }
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",

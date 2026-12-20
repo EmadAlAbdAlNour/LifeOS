@@ -8,7 +8,7 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Banknote, FileText, FolderKanban, Target, Settings } from 'lucide-react-native';
+import { Banknote, CalendarCheck, FileText, FolderKanban, Target, Settings } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -28,6 +28,8 @@ export default function MoreScreen() {
   const { t } = useTranslation();
 
   const ITEMS: readonly MoreItem[] = [
+    // The weekly review is the point of the app, and it had no door at all.
+    { key: 'review', labelKey: 'nav.weeklyReview', icon: <CalendarCheck size={18} color={home.accent} />, href: '/review' },
     { key: 'finances', labelKey: 'nav.finances', icon: <Banknote size={18} color={home.accent} />, href: '/finances' },
     { key: 'notes', labelKey: 'nav.notes', icon: <FileText size={18} color={home.accent} />, href: '/notes' },
     { key: 'projects', labelKey: 'nav.projects', icon: <FolderKanban size={18} color={home.accent} />, href: '/projects' },

@@ -258,6 +258,7 @@ export function Button({
 /** A filter or a state: one pill, no border on the page. */
 export function Pill({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   const { home } = useTheme();
+  const { isRTL } = useTranslation();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}
@@ -270,7 +271,18 @@ export function Pill({ label, active, onPress }: { label: string; active?: boole
         paddingHorizontal: 12,
       }}
     >
-      <Text style={{ color: active ? home.accentText : home.textSecondary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
+      {/* The pill's own paragraph direction: a leading # is neutral, and in an
+          LTR paragraph it lands on the wrong side of an Arabic word. */}
+      <Text
+        style={{
+          color: active ? home.accentText : home.textSecondary,
+          fontSize: 12,
+          fontWeight: '600',
+          writingDirection: isRTL ? 'rtl' : 'ltr',
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

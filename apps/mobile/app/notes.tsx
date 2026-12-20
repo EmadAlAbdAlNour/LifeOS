@@ -30,7 +30,7 @@ import {
 export default function NotesScreen() {
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
-  const { t, locale } = useTranslation();
+  const { t, locale, textAlign } = useTranslation();
   const router = useRouter();
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
@@ -125,17 +125,23 @@ export default function NotesScreen() {
         </FilterRow>
 
         {allTags.length > 0 ? (
-          <FilterRow>
-            <Pill label={t('common.all')} active={selectedTag === null} onPress={() => setSelectedTag(null)} />
-            {allTags.map((tag) => (
-              <Pill
-                key={tag}
-                label={`#${tag}`}
-                active={selectedTag === tag}
-                onPress={() => setSelectedTag(selectedTag === tag ? null : tag)}
-              />
-            ))}
-          </FilterRow>
+          <View style={{ gap: 6 }}>
+            <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>{t('common.tags')}</Text>
+            {/* No "all" pill: with no tag chosen every note is already shown, so a
+                second selected "all" would compete with the archive switch. */}
+            <FilterRow>
+              {allTags.map((tag) => (
+                <Pill
+                  key={tag}
+                  // The hash is neutral, so without a right-to-left mark the pill
+                  // paints it at the wrong end of the word.
+                  label={`\u200F#${tag}`}
+                  active={selectedTag === tag}
+                  onPress={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                />
+              ))}
+            </FilterRow>
+          </View>
         ) : null}
 
         {!hasLoaded ? null : loadFailed && notes.length === 0 ? (
