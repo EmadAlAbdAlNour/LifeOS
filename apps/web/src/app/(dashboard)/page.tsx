@@ -362,7 +362,7 @@ export default function HomePage() {
         <Card label={t('homeDash.upcoming')}>
           <CardHead>
             <CardTitle icon={<CheckCircle2 size={17} strokeWidth={1.9} aria-hidden="true" />}>
-              {t('homeDash.upcoming')}
+              {t('homeDash.tasks')}
             </CardTitle>
             <CardLink href="/tasks">{t('homeDash.viewAll')}</CardLink>
           </CardHead>
