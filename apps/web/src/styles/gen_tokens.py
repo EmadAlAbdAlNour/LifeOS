@@ -121,7 +121,7 @@ ROLES = {
     "--color-status-success-bg-subtle": ("#E6F7F0", "#12291F"),
     "--color-status-success-border": ("#A9E8D2", "#1D5238"),
     "--color-status-success-solid": ("#1FA97A", "#3DDC97"),
-    "--color-status-warning-text": ("#A9700A", "#FBBF24"),
+    "--color-status-warning-text": ("#8F5D06", "#FBBF24"),
     "--color-status-warning-bg-subtle": ("#FEF4E4", "#3A2A10"),
     "--color-status-warning-border": ("#FADFAE", "#5C4318"),
     "--color-status-warning-solid": ("#E08A00", "#F59E0B"),
@@ -210,7 +210,7 @@ HOME = {
     "--home-success-bg": ("#E6F7F0", "#12291F"),
     "--home-danger": ("#C2353A", "#FF8085"),
     "--home-danger-bg": ("#FDECEC", "#3A1A1E"),
-    "--home-warning": ("#A9700A", "#FBBF24"),
+    "--home-warning": ("#8F5D06", "#FBBF24"),
     "--home-warning-bg": ("#FEF4E4", "#3A2A10"),
     # Data marks — the five hues
     "--home-ring-track": ("#E9EDF6", "#22304C"),

@@ -106,7 +106,7 @@ export const homeLight: HomeColors = {
   successBg: '#E6F7F0',
   danger: '#C2353A',
   dangerBg: '#FDECEC',
-  warning: '#A9700A',
+  warning: '#8F5D06',
   warningBg: '#FEF4E4',
 
   ringTrack: '#E9EDF6',

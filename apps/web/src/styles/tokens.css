@@ -114,7 +114,7 @@
   --color-status-success-bg-subtle: #E6F7F0;
   --color-status-success-border: #A9E8D2;
   --color-status-success-solid: #1FA97A;
-  --color-status-warning-text: #A9700A;
+  --color-status-warning-text: #8F5D06;
   --color-status-warning-bg-subtle: #FEF4E4;
   --color-status-warning-border: #FADFAE;
   --color-status-warning-solid: #E08A00;
@@ -366,7 +366,7 @@
   --home-success-bg: #E6F7F0;
   --home-danger: #C2353A;
   --home-danger-bg: #FDECEC;
-  --home-warning: #A9700A;
+  --home-warning: #8F5D06;
   --home-warning-bg: #FEF4E4;
   --home-ring-track: #E9EDF6;
   --home-ring-blue: #2563EB;
