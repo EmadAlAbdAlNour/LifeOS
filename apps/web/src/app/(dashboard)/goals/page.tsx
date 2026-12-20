@@ -9,15 +9,25 @@ import { keepWordHyphens } from '@/lib/text';
 import { formatNumber } from '@/lib/i18n/format-duration';
 import type { GoalDto, GoalStatus, GoalMetricType } from '@lifeos/contracts';
 import { calculateNumericGoalProgress } from '@lifeos/contracts';
-import { Button } from '@/components/ui/button';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  ProgressBar,
+  Row,
+  RowAction,
+  SelectInput,
+  Sheet,
+  TextArea,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
-import { DataText } from '@/components/ui/data-text';
 
 export default function GoalsPage() {
   const { t, locale } = useTranslation();
@@ -257,394 +267,344 @@ export default function GoalsPage() {
       : null;
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* The title and the one way to add, both quieter than the focus. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('goals.title')}</h1>
-        <button type="button" className="screen-head-action" onClick={openCreateGoalModal}>
-          + {t('goals.create')}
-        </button>
-      </div>
+    <Page>
+      <PageHead title={t('goals.title')}>
+        <Button onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>
+      </PageHead>
 
       {/* Filters size to their controls: a full-width rule around two selects
           is a box with nothing in it. */}
-      <div className="screen-filters">
-        <div><Select
-              id="goals-status-filter"
-              aria-label={t('goals.filterByStatus') || 'Filter by status'}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: 'ALL', label: t('goals.allStatuses') },
-                { value: 'ACTIVE', label: 'Active' },
-                { value: 'COMPLETED', label: 'Completed' },
-                { value: 'ARCHIVED', label: 'Archived' },
-              ]}
-            /></div>
-        <div><Select
-              id="goals-metric-filter"
-              aria-label={t('goals.filterByMetricType') || 'Filter by metric type'}
-              value={metricFilter}
-              onChange={(e) => setMetricFilter(e.target.value)}
-              options={[
-                { value: 'ALL', label: t('goals.allMetricTypes') },
-                { value: 'NUMERIC', label: t('goals.numeric') },
-                { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
-                { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
-              ]}
-            /></div>
+      <div className="ui-page-tools">
+        <Field label={t('goals.filterByStatus') || 'Status'} htmlFor="goals-status-filter">
+          <SelectInput
+            id="goals-status-filter"
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value)}
+            options={[
+              { value: 'ALL', label: t('goals.allStatuses') },
+              { value: 'ACTIVE', label: 'Active' },
+              { value: 'COMPLETED', label: 'Completed' },
+              { value: 'ARCHIVED', label: 'Archived' },
+            ]}
+          />
+        </Field>
+        <Field label={t('goals.filterByMetricType') || 'Metric'} htmlFor="goals-metric-filter">
+          <SelectInput
+            id="goals-metric-filter"
+            value={metricFilter}
+            onChange={(event) => setMetricFilter(event.target.value)}
+            options={[
+              { value: 'ALL', label: t('goals.allMetricTypes') },
+              { value: 'NUMERIC', label: t('goals.numeric') },
+              { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
+              { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
+            ]}
+          />
+        </Field>
       </div>
 
       {focusGoal ? (
-        <section className="home-hero" aria-label={t('goals.focusLabel')}>
-          <span className="home-hero-label">{t('goals.focusLabel')}</span>
-          <span className="home-hero-title"><DataText>{keepWordHyphens(focusGoal.title)}</DataText></span>
-          <span className="home-hero-meta">
-            <span>{enumLabel(t, focusGoal.status, GOAL_STATUS_KEYS)}</span>
-            {focusGoal.velocityStatus ? (
-              <span>{enumLabel(t, focusGoal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
-            ) : null}
-            {fractionOf(focusGoal) ? (
-              <bdi className="receipt-numeric">{fractionOf(focusGoal)}</bdi>
-            ) : null}
-            {focusGoal.targetDate ? (
-              <span className="receipt-numeric">{formatDate(focusGoal.targetDate, locale)}</span>
-            ) : null}
-          </span>
-          <ProgressBar
-            value={progressOf(focusGoal)}
-            label={`${formatNumber(progressOf(focusGoal), locale)}%`}
-            variant="primary"
-          />
-          <div className="home-hero-actions">
-            <button
-              type="button"
-              className="home-hero-primary"
-              onClick={() => openEditGoalModal(focusGoal)}
-            >
-              {t('goals.updateProgress')}
-            </button>
-            <button
-              type="button"
-              className="home-hero-link"
-              data-danger="true"
-              onClick={() => {
-                setActiveGoal(focusGoal);
-                setIsDeleteModalOpen(true);
-              }}
-            >
-              {t('common.delete')}
-            </button>
+        <FocusCard
+          label={t('goals.focusLabel')}
+          title={keepWordHyphens(focusGoal.title)}
+          meta={
+            <>
+              <span>{enumLabel(t, focusGoal.status, GOAL_STATUS_KEYS)}</span>
+              {focusGoal.velocityStatus ? (
+                <span>{enumLabel(t, focusGoal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
+              ) : null}
+              {fractionOf(focusGoal) ? <span>{fractionOf(focusGoal)}</span> : null}
+              {focusGoal.targetDate ? <span>{formatDate(focusGoal.targetDate, locale)}</span> : null}
+            </>
+          }
+          actions={
+            <>
+              <Button onClick={() => openEditGoalModal(focusGoal)}>{t('goals.updateProgress')}</Button>
+              <RowAction
+                danger
+                onClick={() => {
+                  setActiveGoal(focusGoal);
+                  setIsDeleteModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </RowAction>
+            </>
+          }
+        >
+          <div className="ui-metric">
+            <ProgressBar value={progressOf(focusGoal)} />
+            <span className="ui-metric-value">{formatNumber(progressOf(focusGoal), locale)}%</span>
           </div>
-        </section>
+        </FocusCard>
       ) : null}
 
-      {/* Goals Grid */}
-      {isLoading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          <Skeleton height="220px" />
-          <Skeleton height="220px" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          title={t('common.error')}
-          description={error}
-          action={
-            <Button variant="primary" onClick={fetchGoals}>
-              {t('common.retry')}
-            </Button>
-          }
-        />
-      ) : goals.length === 0 ? (
-        <EmptyState
-          title={t('goals.emptyTitle')}
-          description={t('goals.emptyDescription')}
-          action={
-            <Button variant="primary" onClick={openCreateGoalModal}>
-              + {t('goals.create')}
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="screen-rows">
-          {listGoals.map((goal) => {
-            const progress = progressOf(goal);
-            const fraction = fractionOf(goal);
-            const milestones = goal.milestones ?? [];
+      {/* The card holds the rest of the list. When the focused goal is the only
+          one there is no list, so there is no card and no remark about it. */}
+      {isLoading || error || goals.length === 0 || listGoals.length > 0 ? (
+      <Card>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : error ? (
+          <EmptyState
+            title={t('common.error')}
+            description={error}
+            action={<Button onClick={fetchGoals}>{t('common.retry')}</Button>}
+          />
+        ) : goals.length === 0 ? (
+          <EmptyState
+            title={t('goals.emptyTitle')}
+            description={t('goals.emptyDescription')}
+            action={<Button onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>}
+          />
+        ) : (
+          <List>
+            {listGoals.map((goal) => {
+              const progress = progressOf(goal);
+              const fraction = fractionOf(goal);
+              const milestones = goal.milestones ?? [];
 
-            return (
-              <li key={goal.id} className="screen-row">
-                <div className="screen-row-main">
-                  <span className="screen-row-title"><DataText>{keepWordHyphens(goal.title)}</DataText></span>
-                  <span className="screen-row-meta">
-                    <span>{enumLabel(t, goal.status, GOAL_STATUS_KEYS)}</span>
-                    {goal.velocityStatus ? (
-                      <span>{enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
-                    ) : null}
-                    {fraction ? <bdi className="receipt-numeric">{fraction}</bdi> : null}
-                    {goal.targetDate ? (
-                      <span className="receipt-numeric">{formatDate(goal.targetDate, locale)}</span>
-                    ) : null}
-                  </span>
-
-                  <ProgressBar
-                    value={progress}
-                    label={`${formatNumber(progress, locale)}%`}
-                    variant={progress === 100 ? 'success' : 'primary'}
-                  />
-
-                  {milestones.length > 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                      {milestones.map((m) => (
-                        <span
-                          key={m.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--space-2)',
-                            fontSize: 'var(--font-size-xs)',
-                            color: m.isCompleted ? 'var(--color-text-tertiary)' : 'var(--color-text-secondary)',
-                            textDecoration: m.isCompleted ? 'line-through' : 'none',
-                          }}
-                        >
-                          {m.isCompleted ? <span aria-hidden="true">✓</span> : null}
-                          <DataText>{m.title}</DataText>
+              return (
+                <Row
+                  key={goal.id}
+                  title={keepWordHyphens(goal.title)}
+                  meta={
+                    <>
+                      <span>{enumLabel(t, goal.status, GOAL_STATUS_KEYS)}</span>
+                      {goal.velocityStatus ? (
+                        <span>{enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
+                      ) : null}
+                      {fraction ? <span>{fraction}</span> : null}
+                      {goal.targetDate ? <span>{formatDate(goal.targetDate, locale)}</span> : null}
+                      <span>{formatNumber(progress, locale)}%</span>
+                      {milestones.length > 0 ? (
+                        <span className="ui-checklist">
+                          {milestones.map((milestone) => (
+                            <span key={milestone.id} className="ui-checklist-item">
+                              {milestone.isCompleted ? <span aria-hidden="true">✓</span> : null}
+                              <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                                {milestone.title}
+                              </span>
+                            </span>
+                          ))}
                         </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="screen-row-actions">
-                  <button
-                    type="button"
-                    className="screen-row-action"
-                    onClick={() => openAddMilestoneModal(goal)}
-                  >
-                    + {t('goals.addMilestone')}
-                  </button>
-                  <button type="button" className="screen-row-action" onClick={() => openEditGoalModal(goal)}>
-                    {t('common.edit')}
-                  </button>
-                  <button
-                    type="button"
-                    className="screen-row-action"
-                    data-danger="true"
-                    onClick={() => {
-                      setActiveGoal(goal);
-                      setIsDeleteModalOpen(true);
-                    }}
-                  >
-                    {t('common.delete')}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                      ) : null}
+                    </>
+                  }
+                  side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
+                  actions={
+                    <>
+                      <RowAction onClick={() => openAddMilestoneModal(goal)}>
+                        + {t('goals.addMilestone')}
+                      </RowAction>
+                      <RowAction onClick={() => openEditGoalModal(goal)}>{t('common.edit')}</RowAction>
+                      <RowAction
+                        danger
+                        onClick={() => {
+                          setActiveGoal(goal);
+                          setIsDeleteModalOpen(true);
+                        }}
+                      >
+                        {t('common.delete')}
+                      </RowAction>
+                    </>
+                  }
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
+      ) : null}
 
       {/* Goal Modal */}
-      <Dialog
-        isOpen={isGoalModalOpen}
+      <Sheet
+        open={isGoalModalOpen}
         onClose={() => setIsGoalModalOpen(false)}
         title={activeGoal ? t('goals.edit') : t('goals.create')}
       >
-        <form onSubmit={handleSaveGoal} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="goal-title-input"
-            label={t('goals.name')}
-            value={goalTitle}
-            onChange={(e) => setGoalTitle(e.target.value)}
-            required
-            autoFocus
-          />
+        <form onSubmit={handleSaveGoal} className="ui-form">
+          <Field label={t('goals.name')} htmlFor="goal-title-input">
+            <TextInput
+              id="goal-title-input"
+              value={goalTitle}
+              onChange={(event) => setGoalTitle(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <div>
-            <label
-              htmlFor="goal-desc-input"
-              style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                fontWeight: 'var(--font-weight-medium)',
-                marginBottom: 'var(--space-1)',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              {t('goals.description')}
-            </label>
-            <textarea
+          <Field label={t('goals.description')} htmlFor="goal-desc-input">
+            <TextArea
               id="goal-desc-input"
               value={goalDesc}
-              onChange={(e) => setGoalDesc(e.target.value)}
+              onChange={(event) => setGoalDesc(event.target.value)}
               rows={3}
-              style={{
-                width: '100%',
-                padding: 'var(--space-2) var(--space-3)',
-                backgroundColor: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-subtle)',
-                borderRadius: 'var(--radius-md)',
-                color: 'var(--color-text-primary)',
-                fontSize: 'var(--font-size-sm)',
-                fontFamily: 'inherit',
-                outline: 'none',
-              }}
             />
+          </Field>
+
+          <div className="ui-form-grid">
+            <Field label={t('goals.category')} htmlFor="goal-category-input">
+              <TextInput
+                id="goal-category-input"
+                value={goalCategory}
+                onChange={(event) => setGoalCategory(event.target.value)}
+              />
+            </Field>
+
+            <Field label={t('goals.targetDate')} htmlFor="goal-target-date">
+              <TextInput
+                id="goal-target-date"
+                type="date"
+                value={goalTargetDate}
+                onChange={(event) => setGoalTargetDate(event.target.value)}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Input
-              id="goal-category-input"
-              label={t('goals.category')}
-              value={goalCategory}
-              onChange={(e) => setGoalCategory(e.target.value)}
-            />
+          <div className="ui-form-grid">
+            <Field label={t('goals.metricType')} htmlFor="goal-metric-type">
+              <SelectInput
+                id="goal-metric-type"
+                value={goalMetricType}
+                onChange={(event) => setGoalMetricType(event.target.value as GoalMetricType)}
+                options={[
+                  { value: 'NUMERIC', label: t('goals.numeric') },
+                  { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
+                  { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
+                ]}
+                disabled={Boolean(activeGoal)}
+              />
+            </Field>
 
-            <Input
-              id="goal-target-date"
-              type="date"
-              label={t('goals.targetDate')}
-              value={goalTargetDate}
-              onChange={(e) => setGoalTargetDate(e.target.value)}
-            />
+            <Field label={t('goals.status')} htmlFor="goal-status-select">
+              <SelectInput
+                id="goal-status-select"
+                value={goalStatus}
+                onChange={(event) => setGoalStatus(event.target.value as GoalStatus)}
+                options={[
+                  { value: 'ACTIVE', label: 'Active' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                  { value: 'ARCHIVED', label: 'Archived' },
+                ]}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="goal-metric-type"
-              label={t('goals.metricType')}
-              value={goalMetricType}
-              onChange={(e) => setGoalMetricType(e.target.value as GoalMetricType)}
-              options={[
-                { value: 'NUMERIC', label: t('goals.numeric') },
-                { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
-                { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
-              ]}
-              disabled={!!activeGoal}
-            />
-
-            <Select
-              id="goal-status-select"
-              label={t('goals.status')}
-              value={goalStatus}
-              onChange={(e) => setGoalStatus(e.target.value as GoalStatus)}
-              options={[
-                { value: 'ACTIVE', label: 'Active' },
-                { value: 'COMPLETED', label: 'Completed' },
-                { value: 'ARCHIVED', label: 'Archived' },
-              ]}
-            />
-          </div>
-
-          {goalMetricType === 'NUMERIC' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 'var(--space-3)', borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-3)' }}>
-              <Input
-                id="goal-initial-val"
-                type="number"
-                label={t('goals.initialValue')}
-                value={goalInitialValue}
-                onChange={(e) => setGoalInitialValue(e.target.value)}
-              />
-              <Input
-                id="goal-current-val"
-                type="number"
-                label={t('goals.currentValue')}
-                value={goalCurrentValue}
-                onChange={(e) => setGoalCurrentValue(e.target.value)}
-              />
-              <Input
-                id="goal-target-val"
-                type="number"
-                label={t('goals.targetValue')}
-                value={goalTargetValue}
-                onChange={(e) => setGoalTargetValue(e.target.value)}
-              />
-              <Input
-                id="goal-unit"
-                label={t('goals.unit')}
-                placeholder="kg, hrs, books"
-                value={goalUnit}
-                onChange={(e) => setGoalUnit(e.target.value)}
-              />
+          {goalMetricType === 'NUMERIC' ? (
+            <div className="ui-sheet-divider">
+              <div className="ui-form-grid">
+                <Field label={t('goals.initialValue')} htmlFor="goal-initial-val">
+                  <TextInput
+                    id="goal-initial-val"
+                    type="number"
+                    value={goalInitialValue}
+                    onChange={(event) => setGoalInitialValue(event.target.value)}
+                  />
+                </Field>
+                <Field label={t('goals.currentValue')} htmlFor="goal-current-val">
+                  <TextInput
+                    id="goal-current-val"
+                    type="number"
+                    value={goalCurrentValue}
+                    onChange={(event) => setGoalCurrentValue(event.target.value)}
+                  />
+                </Field>
+                <Field label={t('goals.targetValue')} htmlFor="goal-target-val">
+                  <TextInput
+                    id="goal-target-val"
+                    type="number"
+                    value={goalTargetValue}
+                    onChange={(event) => setGoalTargetValue(event.target.value)}
+                  />
+                </Field>
+                <Field label={t('goals.unit')} htmlFor="goal-unit">
+                  <TextInput
+                    id="goal-unit"
+                    placeholder={t('goals.unitHint')}
+                    value={goalUnit}
+                    onChange={(event) => setGoalUnit(event.target.value)}
+                  />
+                </Field>
+              </div>
             </div>
-          )}
+          ) : null}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsGoalModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsGoalModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Add Milestone Modal */}
-      <Dialog
-        isOpen={isMilestoneModalOpen}
+      <Sheet
+        open={isMilestoneModalOpen}
         onClose={() => setIsMilestoneModalOpen(false)}
         title={t('goals.addMilestone')}
       >
-        <form onSubmit={handleAddMilestone} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="goal-milestone-title"
-            label={t('goals.milestoneTitle')}
-            value={milestoneTitle}
-            onChange={(e) => setMilestoneTitle(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Input
-              id="goal-milestone-date"
-              type="date"
-              label={t('goals.targetDate')}
-              value={milestoneTargetDate}
-              onChange={(e) => setMilestoneTargetDate(e.target.value)}
+        <form onSubmit={handleAddMilestone} className="ui-form">
+          <Field label={t('goals.milestoneTitle')} htmlFor="goal-milestone-title">
+            <TextInput
+              id="goal-milestone-title"
+              value={milestoneTitle}
+              onChange={(event) => setMilestoneTitle(event.target.value)}
+              required
+              autoFocus
             />
+          </Field>
 
-            <Input
-              id="goal-milestone-val"
-              type="number"
-              label={t('goals.targetValue')}
-              value={milestoneTargetValue}
-              onChange={(e) => setMilestoneTargetValue(e.target.value)}
-            />
+          <div className="ui-form-grid">
+            <Field label={t('goals.targetDate')} htmlFor="goal-milestone-date">
+              <TextInput
+                id="goal-milestone-date"
+                type="date"
+                value={milestoneTargetDate}
+                onChange={(event) => setMilestoneTargetDate(event.target.value)}
+              />
+            </Field>
+
+            <Field label={t('goals.targetValue')} htmlFor="goal-milestone-val">
+              <TextInput
+                id="goal-milestone-val"
+                type="number"
+                value={milestoneTargetValue}
+                onChange={(event) => setMilestoneTargetValue(event.target.value)}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Delete Goal Modal */}
-      <Dialog
-        isOpen={isDeleteModalOpen}
+      <Sheet
+        open={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         title={t('goals.deleteConfirmTitle')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {t('goals.deleteConfirmDesc')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-empty-desc">{t('goals.deleteConfirmDesc')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteGoal} isLoading={isSubmitting}>
+          <Button onClick={handleDeleteGoal} disabled={isSubmitting}>
             {t('common.delete')}
           </Button>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

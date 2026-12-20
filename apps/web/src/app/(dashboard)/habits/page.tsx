@@ -12,13 +12,26 @@ import type {
   HabitFrequency,
   TimeOfDay,
 } from '@lifeos/contracts';
-import { Button } from '@/components/ui/button';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  CardHead,
+  CardTitle,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FilterChip,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  ProgressBar,
+  Row,
+  RowAction,
+  SelectInput,
+  Sheet,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
 
 export default function HabitsPage() {
@@ -273,392 +286,354 @@ export default function HabitsPage() {
     : filteredHabits;
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <div className="screen-head">
-        <h1 className="screen-title">{t('habits.title')}</h1>
-        <button type="button" className="screen-head-action" onClick={openCreateHabitModal}>
-          + {t('habits.create')}
-        </button>
-      </div>
+    <Page>
+      <PageHead title={t('habits.title')}>
+        <Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>
+      </PageHead>
 
       {/* The type filter is three chips; the counts live in the heading above
           the rows, so a number here cannot drift from what is under it. */}
-      <div className="screen-filters">
-        {([
-          ['ALL', t('habits.allHabits')],
-          ['POSITIVE', t('habits.positiveHabits')],
-          ['UNWANTED', t('habits.unwantedHabits')],
-        ] as const).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="screen-head-action"
-            aria-pressed={typeFilter === value}
-            onClick={() => setTypeFilter(value)}
-            style={{
-              flex: '0 0 auto',
-              ...(typeFilter === value
-                ? { borderColor: 'var(--color-receipt-accent)', color: 'var(--color-receipt-accent)' }
-                : {}),
-            }}
-          >
+      <div className="ui-page-tools">
+        {(
+          [
+            ['ALL', t('habits.allHabits')],
+            ['POSITIVE', t('habits.positiveHabits')],
+            ['UNWANTED', t('habits.unwantedHabits')],
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={typeFilter === value} onClick={() => setTypeFilter(value)}>
             {label}
-          </button>
+          </FilterChip>
         ))}
       </div>
 
       {focusHabit ? (
-        <section className="home-hero" aria-label={t('habits.focusLabel')}>
-          <span className="home-hero-label">{t('habits.focusLabel')}</span>
-          <span className="home-hero-title">{keepWordHyphens(focusHabit.title)}</span>
-          <span className="home-hero-meta">
-            <span>{isPositiveHabit(focusHabit) ? t('habits.positive') : t('habits.unwanted')}</span>
-            {focusHabit.schedule ? (
-              <span>{enumLabel(t, focusHabit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
-            ) : null}
-            {focusHabit.trends ? (
-              <bdi className="receipt-numeric">
-                {t('habits.span7')} {formatNumber(focusHabit.trends.consistency7Days, locale)}%
-              </bdi>
-            ) : null}
-            {doneToday(focusHabit) ? <span>{t('habits.doneToday')}</span> : null}
-          </span>
+        <FocusCard
+          label={t('habits.focusLabel')}
+          title={keepWordHyphens(focusHabit.title)}
+          meta={
+            <>
+              <span>{isPositiveHabit(focusHabit) ? t('habits.positive') : t('habits.unwanted')}</span>
+              {focusHabit.schedule ? (
+                <span>{enumLabel(t, focusHabit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
+              ) : null}
+              {focusHabit.trends ? (
+                <span>
+                  {t('habits.span7')} {formatNumber(focusHabit.trends.consistency7Days, locale)}%
+                </span>
+              ) : null}
+              {doneToday(focusHabit) ? <span>{t('habits.doneToday')}</span> : null}
+            </>
+          }
+          actions={
+            <>
+              <Button
+                onClick={() =>
+                  isPositiveHabit(focusHabit)
+                    ? handlePositiveCheckIn(focusHabit)
+                    : handleResistedTrigger(focusHabit)
+                }
+              >
+                {isPositiveHabit(focusHabit) ? t('habits.checkIn') : t('habits.resisted')}
+              </Button>
+              {!isPositiveHabit(focusHabit) ? (
+                <RowAction onClick={() => openSlipModal(focusHabit)}>{t('habits.logSlip')}</RowAction>
+              ) : null}
+              <RowAction onClick={() => openEditHabitModal(focusHabit)}>{t('common.edit')}</RowAction>
+            </>
+          }
+        >
           {!isPositiveHabit(focusHabit) &&
           focusHabit.trends?.triggerResiliencePercentage !== undefined ? (
-            <ProgressBar
-              value={focusHabit.trends.triggerResiliencePercentage}
-              label={`${t('habits.triggerResilience')}: ${formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%`}
-              variant={focusHabit.trends.triggerResiliencePercentage >= 70 ? 'success' : 'warning'}
-            />
+            <>
+              <span className="ui-row-meta">
+                {t('habits.triggerResilience')}
+              </span>
+              <div className="ui-metric">
+                <ProgressBar
+                  value={focusHabit.trends.triggerResiliencePercentage}
+                  tone={focusHabit.trends.triggerResiliencePercentage >= 70 ? 'success' : 'accent'}
+                />
+                <span className="ui-metric-value">
+                  {formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%
+                </span>
+              </div>
+            </>
           ) : null}
-          <div className="home-hero-actions" data-stack="true">
-            <button
-              type="button"
-              className="home-hero-primary"
-              onClick={() =>
-                isPositiveHabit(focusHabit)
-                  ? handlePositiveCheckIn(focusHabit)
-                  : handleResistedTrigger(focusHabit)
-              }
-            >
-              {isPositiveHabit(focusHabit) ? t('habits.checkIn') : t('habits.resisted')}
-            </button>
-            {!isPositiveHabit(focusHabit) ? (
-              <button type="button" className="home-hero-link" onClick={() => openSlipModal(focusHabit)}>
-                {t('habits.logSlip')}
-              </button>
-            ) : null}
-            <button type="button" className="home-hero-link" onClick={() => openEditHabitModal(focusHabit)}>
-              {t('common.edit')}
-            </button>
-          </div>
-        </section>
+        </FocusCard>
       ) : null}
 
-      {/* Habits Grid */}
-      {isLoading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          <Skeleton height="240px" />
-          <Skeleton height="240px" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          title={t('common.error')}
-          description={error}
-          action={
-            <Button variant="primary" onClick={fetchHabits}>
-              {t('common.retry')}
-            </Button>
-          }
-        />
-      ) : filteredHabits.length === 0 ? (
-        <EmptyState
-          title={t('habits.noHabits')}
-          action={
-            <Button variant="primary" onClick={openCreateHabitModal}>
-              + {t('habits.create')}
-            </Button>
-          }
-        />
-      ) : listHabits.length === 0 ? null : (
-        <div className="screen-section">
-          <h2 className="screen-section-title">
-            {t('habits.rowsHeading', { count: listHabits.length })}
-          </h2>
-          <ul className="screen-rows">
-            {listHabits.map((habit) => {
-              const positive = isPositiveHabit(habit);
-              const trends = habit.trends;
+      <Card>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : error ? (
+          <EmptyState
+            title={t('common.error')}
+            description={error}
+            action={<Button onClick={fetchHabits}>{t('common.retry')}</Button>}
+          />
+        ) : filteredHabits.length === 0 ? (
+          <EmptyState
+            title={t('habits.noHabits')}
+            action={<Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>}
+          />
+        ) : listHabits.length === 0 ? null : (
+          <>
+            <CardHead>
+              <CardTitle>{t('habits.rowsHeading', { count: listHabits.length })}</CardTitle>
+            </CardHead>
+            <List>
+              {listHabits.map((habit) => {
+                const positive = isPositiveHabit(habit);
+                const trends = habit.trends;
 
-              return (
-                <li
-                  key={habit.id}
-                  className="screen-row"
-                  data-done={doneToday(habit) ? 'true' : undefined}
-                  data-stack="true"
-                >
-                  <div className="screen-row-main">
-                    <span className="screen-row-title">{keepWordHyphens(habit.title)}</span>
-                    <span className="screen-row-meta">
-                      <span>{positive ? t('habits.positive') : t('habits.unwanted')}</span>
-                      {habit.schedule ? (
-                        <span>{enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
-                      ) : null}
-                      {trends ? (
-                        <bdi className="receipt-numeric">
-                          {t('habits.span7')} {formatNumber(trends.consistency7Days, locale)}%
-                        </bdi>
-                      ) : null}
-                      {trends ? (
-                        <bdi className="receipt-numeric">
-                          {t('habits.span30')} {formatNumber(trends.consistency30Days, locale)}%
-                        </bdi>
-                      ) : null}
-                      {doneToday(habit) ? <span>{t('habits.doneToday')}</span> : null}
-                      {!positive && habit.replacementHabit ? (
-                        <span>
-                          {t('habits.replacement')}: {habit.replacementHabit.title}
-                        </span>
-                      ) : null}
-                    </span>
-                  </div>
-
-                  <div
-                    className="screen-row-actions"
-                    style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}
-                  >
-                    <button
-                      type="button"
-                      className="screen-row-action"
-                      onClick={() =>
-                        positive ? handlePositiveCheckIn(habit) : handleResistedTrigger(habit)
-                      }
-                    >
-                      {positive ? t('habits.checkIn') : t('habits.resisted')}
-                    </button>
-                    {!positive ? (
-                      <button
-                        type="button"
-                        className="screen-row-action"
-                        onClick={() => openSlipModal(habit)}
-                      >
-                        {t('habits.logSlip')}
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="screen-row-action"
-                      onClick={() => openEditHabitModal(habit)}
-                    >
-                      {t('common.edit')}
-                    </button>
-                    <button
-                      type="button"
-                      className="screen-row-action"
-                      data-danger="true"
-                      onClick={() => {
-                        setActiveHabit(habit);
-                        setIsDeleteModalOpen(true);
-                      }}
-                    >
-                      {t('common.delete')}
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+                return (
+                  <Row
+                    key={habit.id}
+                    title={keepWordHyphens(habit.title)}
+                    done={doneToday(habit)}
+                    meta={
+                      <>
+                        <span>{positive ? t('habits.positive') : t('habits.unwanted')}</span>
+                        {habit.schedule ? (
+                          <span>{enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
+                        ) : null}
+                        {trends ? (
+                          <span>
+                            {t('habits.span7')} {formatNumber(trends.consistency7Days, locale)}%
+                          </span>
+                        ) : null}
+                        {trends ? (
+                          <span>
+                            {t('habits.span30')} {formatNumber(trends.consistency30Days, locale)}%
+                          </span>
+                        ) : null}
+                        {doneToday(habit) ? <span>{t('habits.doneToday')}</span> : null}
+                        {!positive && habit.replacementHabit ? (
+                          <span>
+                            {t('habits.replacement')}: {habit.replacementHabit.title}
+                          </span>
+                        ) : null}
+                      </>
+                    }
+                    actions={
+                      <>
+                        <RowAction
+                          onClick={() =>
+                            positive ? handlePositiveCheckIn(habit) : handleResistedTrigger(habit)
+                          }
+                        >
+                          {positive ? t('habits.checkIn') : t('habits.resisted')}
+                        </RowAction>
+                        {!positive ? (
+                          <RowAction onClick={() => openSlipModal(habit)}>{t('habits.logSlip')}</RowAction>
+                        ) : null}
+                        <RowAction onClick={() => openEditHabitModal(habit)}>{t('common.edit')}</RowAction>
+                        <RowAction
+                          danger
+                          onClick={() => {
+                            setActiveHabit(habit);
+                            setIsDeleteModalOpen(true);
+                          }}
+                        >
+                          {t('common.delete')}
+                        </RowAction>
+                      </>
+                    }
+                  />
+                );
+              })}
+            </List>
+          </>
+        )}
+      </Card>
 
       {/* Permanent Medical Disclaimer (FR-HABIT-015). Fine print belongs at the
           foot of the page: it has to be present, it does not have to be the
           first thing read. */}
-      <p
-        role="region"
-        aria-label="Medical Disclaimer"
-        style={{
-          margin: 0,
-          fontSize: 'var(--font-size-xs)',
-          lineHeight: 1.6,
-          color: 'var(--color-text-tertiary)',
-        }}
-      >
+      <p className="ui-disclaimer" role="region" aria-label="Medical Disclaimer">
         {t('habits.medicalDisclaimer')}
       </p>
 
       {/* Constructive Slip Learning Dialog (FR-HABIT-008 - Zero Shame / No Day 0) */}
-      <Dialog
-        isOpen={isSlipModalOpen}
+      <Sheet
+        open={isSlipModalOpen}
         onClose={() => setIsSlipModalOpen(false)}
         title={t('habits.slipTitle')}
       >
-        <form onSubmit={handleSaveSlip} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-            Slips are constructive learning events. Life OS does not reset streaks to Day 0. Record what happened to build resilience.
+        <form onSubmit={handleSaveSlip} className="ui-form">
+          <p className="ui-empty-desc" style={{ textAlign: 'start' }}>
+            {t('habits.slipIntro')}
           </p>
 
-          <Input
-            id="slip-trigger-input"
-            label={t('habits.slipTrigger')}
-            placeholder="e.g. Late work deadline, fatigue, environmental cue"
-            value={slipTrigger}
-            onChange={(e) => setSlipTrigger(e.target.value)}
-            required
-            autoFocus
-          />
+          <Field label={t('habits.slipTrigger')} htmlFor="slip-trigger-input">
+            <TextInput
+              id="slip-trigger-input"
+              placeholder={t('habits.slipTriggerHint')}
+              value={slipTrigger}
+              onChange={(event) => setSlipTrigger(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <Input
-            id="slip-emotion-input"
-            label={t('habits.slipEmotion')}
-            placeholder="e.g. Stressed, bored, anxious, overwhelmed"
-            value={slipEmotion}
-            onChange={(e) => setSlipEmotion(e.target.value)}
-          />
+          <Field label={t('habits.slipEmotion')} htmlFor="slip-emotion-input">
+            <TextInput
+              id="slip-emotion-input"
+              placeholder={t('habits.slipEmotionHint')}
+              value={slipEmotion}
+              onChange={(event) => setSlipEmotion(event.target.value)}
+            />
+          </Field>
 
-          <Input
-            id="slip-recovery-input"
-            label={t('habits.slipRecovery')}
-            placeholder="e.g. 5-minute deep breathing, step outside, drink water"
-            value={slipRecovery}
-            onChange={(e) => setSlipRecovery(e.target.value)}
-          />
+          <Field label={t('habits.slipRecovery')} htmlFor="slip-recovery-input">
+            <TextInput
+              id="slip-recovery-input"
+              placeholder={t('habits.slipRecoveryHint')}
+              value={slipRecovery}
+              onChange={(event) => setSlipRecovery(event.target.value)}
+            />
+          </Field>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsSlipModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsSlipModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Create / Edit Habit Dialog */}
-      <Dialog
-        isOpen={isHabitModalOpen}
+      <Sheet
+        open={isHabitModalOpen}
         onClose={() => setIsHabitModalOpen(false)}
         title={activeHabit ? t('habits.edit') : t('habits.create')}
       >
-        <form onSubmit={handleSaveHabit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="habit-title-input"
-            label={t('habits.name')}
-            value={formTitle}
-            onChange={(e) => setFormTitle(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="habit-type-select"
-              label={t('habits.type')}
-              value={formType}
-              onChange={(e) => setFormType(e.target.value as HabitType)}
-              options={[
-                { value: 'POSITIVE', label: t('habits.positive') },
-                { value: 'UNWANTED', label: t('habits.unwanted') },
-              ]}
-              disabled={!!activeHabit}
+        <form onSubmit={handleSaveHabit} className="ui-form">
+          <Field label={t('habits.name')} htmlFor="habit-title-input">
+            <TextInput
+              id="habit-title-input"
+              value={formTitle}
+              onChange={(event) => setFormTitle(event.target.value)}
+              required
+              autoFocus
             />
+          </Field>
 
-            <Select
-              id="habit-freq-select"
-              label={t('habits.frequency')}
-              value={formFrequency}
-              onChange={(e) => setFormFrequency(e.target.value as HabitFrequency)}
-              options={[
-                { value: 'DAILY', label: 'Daily' },
-                { value: 'SPECIFIC_DAYS', label: 'Specific Days' },
-                { value: 'TARGET_COUNT_PER_WEEK', label: 'Target Count/Week' },
-              ]}
-            />
-          </div>
-
-          <Select
-            id="habit-timing-select"
-            label={t('habits.preferredTime')}
-            value={formTimeOfDay}
-            onChange={(e) => setFormTimeOfDay(e.target.value as TimeOfDay)}
-            options={[
-              { value: 'ANY_TIME', label: 'Any time' },
-              { value: 'MORNING', label: 'Morning' },
-              { value: 'AFTERNOON', label: 'Afternoon' },
-              { value: 'EVENING', label: 'Evening' },
-              { value: 'NIGHT', label: 'Night' },
-            ]}
-          />
-
-          {formType === 'POSITIVE' ? (
-            <Input
-              id="habit-outcome-input"
-              label={t('habits.desiredOutcome')}
-              placeholder="e.g. Increased focus, better sleep, mental clarity"
-              value={formDesiredOutcome}
-              onChange={(e) => setFormDesiredOutcome(e.target.value)}
-            />
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-              <Input
-                id="habit-cues-input"
-                label={t('habits.cues')}
-                placeholder="e.g. Afternoon slump, notifications, boredom"
-                value={formCues}
-                onChange={(e) => setFormCues(e.target.value)}
-              />
-              <Input
-                id="habit-consequences-input"
-                label={t('habits.consequences')}
-                placeholder="e.g. Brain fog, lost productive time"
-                value={formConsequences}
-                onChange={(e) => setFormConsequences(e.target.value)}
-              />
-              <Select
-                id="habit-replacement-select"
-                label={t('habits.replacement')}
-                value={formReplacementHabitId}
-                onChange={(e) => setFormReplacementHabitId(e.target.value)}
+          <div className="ui-form-grid">
+            <Field label={t('habits.type')} htmlFor="habit-type-select">
+              <SelectInput
+                id="habit-type-select"
+                value={formType}
+                onChange={(event) => setFormType(event.target.value as HabitType)}
                 options={[
-                  { value: '', label: t('tasks.none') },
-                  ...positiveHabits.map((h) => ({ value: h.id, label: h.title })),
+                  { value: 'POSITIVE', label: t('habits.positive') },
+                  { value: 'UNWANTED', label: t('habits.unwanted') },
+                ]}
+                disabled={Boolean(activeHabit)}
+              />
+            </Field>
+
+            <Field label={t('habits.frequency')} htmlFor="habit-freq-select">
+              <SelectInput
+                id="habit-freq-select"
+                value={formFrequency}
+                onChange={(event) => setFormFrequency(event.target.value as HabitFrequency)}
+                options={[
+                  { value: 'DAILY', label: 'Daily' },
+                  { value: 'SPECIFIC_DAYS', label: 'Specific Days' },
+                  { value: 'TARGET_COUNT_PER_WEEK', label: 'Target Count/Week' },
                 ]}
               />
-            </div>
+            </Field>
+          </div>
+
+          <Field label={t('habits.preferredTime')} htmlFor="habit-timing-select">
+            <SelectInput
+              id="habit-timing-select"
+              value={formTimeOfDay}
+              onChange={(event) => setFormTimeOfDay(event.target.value as TimeOfDay)}
+              options={[
+                { value: 'ANY_TIME', label: 'Any time' },
+                { value: 'MORNING', label: 'Morning' },
+                { value: 'AFTERNOON', label: 'Afternoon' },
+                { value: 'EVENING', label: 'Evening' },
+                { value: 'NIGHT', label: 'Night' },
+              ]}
+            />
+          </Field>
+
+          {formType === 'POSITIVE' ? (
+            <Field label={t('habits.desiredOutcome')} htmlFor="habit-outcome-input">
+              <TextInput
+                id="habit-outcome-input"
+                placeholder={t('habits.desiredOutcomeHint')}
+                value={formDesiredOutcome}
+                onChange={(event) => setFormDesiredOutcome(event.target.value)}
+              />
+            </Field>
+          ) : (
+            <>
+              <Field label={t('habits.cues')} htmlFor="habit-cues-input">
+                <TextInput
+                  id="habit-cues-input"
+                  placeholder={t('habits.cuesHint')}
+                  value={formCues}
+                  onChange={(event) => setFormCues(event.target.value)}
+                />
+              </Field>
+              <Field label={t('habits.consequences')} htmlFor="habit-consequences-input">
+                <TextInput
+                  id="habit-consequences-input"
+                  placeholder={t('habits.consequencesHint')}
+                  value={formConsequences}
+                  onChange={(event) => setFormConsequences(event.target.value)}
+                />
+              </Field>
+              <Field label={t('habits.replacement')} htmlFor="habit-replacement-select">
+                <SelectInput
+                  id="habit-replacement-select"
+                  value={formReplacementHabitId}
+                  onChange={(event) => setFormReplacementHabitId(event.target.value)}
+                  options={[
+                    { value: '', label: t('tasks.none') },
+                    ...positiveHabits.map((habit) => ({ value: habit.id, label: habit.title })),
+                  ]}
+                />
+              </Field>
+            </>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Delete Habit Confirmation Dialog */}
-      <Dialog
-        isOpen={isDeleteModalOpen}
+      <Sheet
+        open={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         title={t('habits.deleteConfirmTitle')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {t('habits.deleteConfirmDesc')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-empty-desc">{t('habits.deleteConfirmDesc')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteHabit} isLoading={isSubmitting}>
+          <Button onClick={handleDeleteHabit} disabled={isSubmitting}>
             {t('common.delete')}
           </Button>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

@@ -16,16 +16,29 @@ import type {
   ProjectDto,
   GoalDto,
 } from '@lifeos/contracts';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  Check,
+  Chip,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  Row,
+  SearchField,
+  RowAction,
+  SelectPill,
+  SelectInput,
+  Sheet,
+  TextArea,
+  TextInput,
+} from '@/components/design';
+import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
-import { Check, X } from 'lucide-react';
-import { DataText } from '@/components/ui/data-text';
 
 export default function TasksPage() {
   const { t, locale } = useTranslation();
@@ -77,7 +90,10 @@ export default function TasksPage() {
 
   const fetchTasks = useCallback(async () => {
     try {
-      const filter: Record<string, string | number | boolean | undefined> = {};
+      // One page holds the whole list: the screen sorts and picks its focus
+      // itself, so a server-side page boundary must not hide the open work
+      // behind a screenful of finished tasks.
+      const filter: Record<string, string | number | boolean | undefined> = { limit: 100 };
       if (statusFilter !== 'ALL') filter.status = statusFilter;
       if (priorityFilter !== 'ALL') filter.priority = priorityFilter;
 
@@ -97,7 +113,7 @@ export default function TasksPage() {
 
   useEffect(() => {
     let active = true;
-    const filter: Record<string, string | number | boolean | undefined> = {};
+    const filter: Record<string, string | number | boolean | undefined> = { limit: 100 };
     if (statusFilter !== 'ALL') filter.status = statusFilter;
     if (priorityFilter !== 'ALL') filter.priority = priorityFilter;
 
@@ -335,153 +351,97 @@ export default function TasksPage() {
     projects.find((project) => project.id === task.projectId)?.name ?? null;
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* The title and the one way to add. Everything else on the page is
-          quieter than the focus below. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('tasks.title')}</h1>
-        <button type="button" className="screen-head-action" onClick={openCreateModal}>
-          + {t('tasks.create')}
-        </button>
+    <Page>
+      <PageHead title={t('tasks.title')}>
+        <Button onClick={openCreateModal}>+ {t('tasks.create')}</Button>
+      </PageHead>
+
+      <div className="ui-toolbar">
+        <div className="ui-toolbar-search">
+          <SearchField
+            id="tasks-search"
+            placeholder={t('common.search')}
+            value={searchQuery}
+            onChange={setSearchQuery}
+          />
+        </div>
+
+        <SelectPill
+          aria-label={t('tasks.filterByStatus') || 'Status'}
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value)}
+          options={[
+            { value: 'ALL', label: t('tasks.allStatuses') },
+            { value: 'TODO', label: t('tasks.toDo') },
+            { value: 'IN_PROGRESS', label: t('tasks.inProgress') },
+            { value: 'BLOCKED', label: t('tasks.blocked') },
+            { value: 'DONE', label: t('tasks.completed') },
+            { value: 'CANCELLED', label: t('tasks.cancelled') },
+          ]}
+        />
+
+        <SelectPill
+          aria-label={t('tasks.filterByPriority') || 'Priority'}
+          value={priorityFilter}
+          onChange={(event) => setPriorityFilter(event.target.value)}
+          options={[
+            { value: 'ALL', label: t('tasks.allPriorities') },
+            ...(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
+              value,
+              label: enumLabel(t, value, TASK_PRIORITY_KEYS),
+            })),
+          ]}
+        />
       </div>
 
-      {/* Filters Bar */}
-      <Card className="filter-row">
-        <CardContent
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 'var(--space-4)',
-            alignItems: 'center',
-            // One ruled band, so the fields sit on the rule, not in a box.
-            padding: 'var(--space-3) 0',
-          }}
-        >
-          <div style={{ flex: 1, minWidth: '200px' }}>
-            <Input
-              id="tasks-search"
-              aria-label={t('common.search')}
-              placeholder={t('common.search')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-
-          <div style={{ flex: '1 1 150px', minWidth: '150px' }}>
-            <Select
-              id="tasks-status-filter"
-              aria-label={t('tasks.filterByStatus') || 'Filter by status'}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              options={[
-                { value: 'ALL', label: t('tasks.allStatuses') },
-                { value: 'TODO', label: 'To Do' },
-                { value: 'IN_PROGRESS', label: t('tasks.inProgress') },
-                { value: 'BLOCKED', label: 'Blocked' },
-                { value: 'DONE', label: t('tasks.completed') },
-                { value: 'CANCELLED', label: t('tasks.cancelled') },
-              ]}
-            />
-          </div>
-
-          <div style={{ flex: '1 1 150px', minWidth: '150px' }}>
-            <Select
-              id="tasks-priority-filter"
-              aria-label={t('tasks.filterByPriority') || 'Filter by priority'}
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              options={[
-                { value: 'ALL', label: t('tasks.allPriorities') },
-                ...(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
-                  value,
-                  label: enumLabel(t, value, TASK_PRIORITY_KEYS),
-                })),
-              ]}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
       {focusTask ? (
-        <section className="home-hero" aria-label={t('home.nextUp')}>
-          <span className="home-hero-label">{t('home.nextUp')}</span>
-          <span className="home-hero-title"><DataText>{focusTask.title}</DataText></span>
-          <span className="home-hero-meta">
-            {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
-            {focusTask.dueDate ? (
-              <span
-                className="receipt-numeric"
-                style={{
-                  color:
-                    focusTask.dueDate.split('T')[0] < todayStr
-                      ? 'var(--color-status-danger)'
-                      : undefined,
-                }}
-              >
-                {formatDate(focusTask.dueDate, locale)}
-              </span>
-            ) : null}
-            <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
-          </span>
-          <div className="home-hero-actions">
-            <button
-              type="button"
-              className="home-hero-primary"
-              onClick={() => handleCompleteTask(focusTask)}
-            >
-              {t('home.markDone')}
-            </button>
-            {/* The focused task is left out of the list below, so without these
-                a screen holding one task has no way to correct or remove it. */}
-            <button type="button" className="home-hero-link" onClick={() => openEditModal(focusTask)}>
-              {t('common.edit')}
-            </button>
-            <button
-              type="button"
-              className="home-hero-link"
-              data-danger="true"
-              onClick={() => {
-                setActiveTask(focusTask);
-                setIsDeleteModalOpen(true);
-              }}
-            >
-              {t('common.delete')}
-            </button>
-          </div>
-        </section>
+        <FocusCard
+          label={t('home.nextUp')}
+          title={displayText(focusTask.title)}
+          meta={
+            <>
+              {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
+              {focusTask.dueDate ? (
+                <span
+                  style={{
+                    color:
+                      focusTask.dueDate.split('T')[0] < todayStr ? 'var(--home-danger)' : undefined,
+                  }}
+                >
+                  {formatDate(focusTask.dueDate, locale)}
+                </span>
+              ) : null}
+              <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
+            </>
+          }
+          actions={
+            <>
+              <Button onClick={() => handleCompleteTask(focusTask)}>{t('home.markDone')}</Button>
+              <RowAction onClick={() => openEditModal(focusTask)}>{t('common.edit')}</RowAction>
+            </>
+          }
+        />
       ) : null}
 
-      {/* Tasks List */}
-      {isLoading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          <Skeleton height="70px" />
-          <Skeleton height="70px" />
-          <Skeleton height="70px" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          title={t('common.error')}
-          description={error}
-          action={
-            <Button variant="primary" onClick={fetchTasks}>
-              {t('common.retry')}
-            </Button>
-          }
-        />
-      ) : filteredTasks.length === 0 ? (
-        <EmptyState
-          title={t('tasks.emptyTitle')}
-          description={t('tasks.emptyDescription')}
-          action={
-            <Button variant="primary" onClick={openCreateModal}>
-              + {t('tasks.create')}
-            </Button>
-          }
-        />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          <ul className="screen-rows">
+      <Card>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : error ? (
+          <EmptyState
+            title={t('common.error')}
+            description={error}
+            action={<Button onClick={fetchTasks}>{t('common.retry')}</Button>}
+          />
+        ) : filteredTasks.length === 0 ? (
+          <EmptyState
+            title={t('tasks.emptyTitle')}
+            description={t('tasks.emptyDescription')}
+            action={<Button onClick={openCreateModal}>+ {t('tasks.create')}</Button>}
+          />
+        ) : listTasks.length === 0 ? (
+          <EmptyLine>{t('tasks.focusOnly')}</EmptyLine>
+        ) : (
+          <List>
             {listTasks.map((task) => {
               const isDone = task.status === 'DONE';
               const dueOn = task.dueDate ? task.dueDate.split('T')[0] : null;
@@ -489,316 +449,262 @@ export default function TasksPage() {
               const projectName = projectNameOf(task);
 
               return (
-                <li key={task.id} className="screen-row" data-done={isDone ? 'true' : undefined}>
-                  <button
-                    type="button"
-                    className="screen-row-check"
-                    onClick={() => handleCompleteTask(task)}
-                    disabled={isDone}
-                    aria-label={isDone ? t('tasks.completed') : t('home.markDone')}
-                  >
-                    {isDone ? <Check size={12} strokeWidth={3} /> : null}
-                  </button>
-
-                  <div className="screen-row-main">
-                    <span className="screen-row-title"><DataText>{task.title}</DataText></span>
-                    <span className="screen-row-meta" data-late={isOverdue ? 'true' : undefined}>
+                <Row
+                  key={task.id}
+                  check={
+                    <Check
+                      checked={isDone}
+                      disabled={isDone}
+                      label={isDone ? t('tasks.completed') : t('home.markDone')}
+                      onChange={() => handleCompleteTask(task)}
+                    />
+                  }
+                  title={displayText(task.title)}
+                  overdue={isOverdue}
+                  done={isDone}
+                  meta={
+                    <>
                       {projectName ? <span>{projectName}</span> : null}
-                      {task.dueDate ? (
-                        <span className="receipt-numeric">{formatDate(task.dueDate, locale)}</span>
-                      ) : null}
-                      {isOverdue ? <span>{t('home.chipLate')}</span> : null}
+                      {task.dueDate ? <span>{formatDate(task.dueDate, locale)}</span> : null}
+                      {isOverdue ? <Chip tone="late">{t('home.chipLate')}</Chip> : null}
                       <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
                       {task.recurrenceRule ? (
                         <span>{enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}</span>
                       ) : null}
-                    </span>
-
-                    {task.checklist && task.checklist.length > 0 ? (
-                      <div className="screen-row-main">
-                        {task.checklist.map((item) => (
-                          <label
-                            key={item.id}
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 'var(--space-2)',
-                              fontSize: 'var(--font-size-xs)',
-                              color: 'var(--color-text-secondary)',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={item.isCompleted}
-                              onChange={() => handleToggleChecklistItem(task, item)}
-                              aria-label={item.title}
-                            />
-                            <span style={{ textDecoration: item.isCompleted ? 'line-through' : 'none' }}>
-                              <DataText>{item.title}</DataText>
+                      {task.checklist && task.checklist.length > 0 ? (
+                        <span className="ui-checklist">
+                          {task.checklist.map((item) => (
+                            <span key={item.id} className="ui-checklist-item">
+                              <Check
+                                checked={item.isCompleted}
+                                label={item.title}
+                                onChange={() => handleToggleChecklistItem(task, item)}
+                              />
+                              <span className={item.isCompleted ? 'ui-row-title--done' : undefined}>
+                                {displayText(item.title)}
+                              </span>
                             </span>
-                          </label>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-
-                  <div className="screen-row-actions">
-                    <button type="button" className="screen-row-action" onClick={() => openEditModal(task)}>
-                      {t('common.edit')}
-                    </button>
-                    <button
-                      type="button"
-                      className="screen-row-action"
-                      data-danger="true"
-                      onClick={() => {
-                        setActiveTask(task);
-                        setIsDeleteModalOpen(true);
-                      }}
-                    >
-                      {t('common.delete')}
-                    </button>
-                  </div>
-                </li>
+                          ))}
+                        </span>
+                      ) : null}
+                    </>
+                  }
+                  onOpen={() => openEditModal(task)}
+                />
               );
             })}
-          </ul>
-        </div>
-      )}
+          </List>
+        )}
+      </Card>
 
-      {/* Task Edit/Create Modal */}
-      <Dialog
-        isOpen={isModalOpen}
+      <Sheet
+        open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={activeTask ? t('tasks.edit') : t('tasks.create')}
-        maxWidth="600px"
       >
-        <form onSubmit={handleSaveTask} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="task-form-title"
-            label={t('tasks.title')}
-            value={formTitle}
-            onChange={(e) => setFormTitle(e.target.value)}
-            required
-            autoFocus
-          />
+        <form onSubmit={handleSaveTask} className="ui-form">
+          <Field label={t('tasks.title')} htmlFor="task-form-title">
+            <TextInput
+              id="task-form-title"
+              value={formTitle}
+              onChange={(event) => setFormTitle(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <div>
-            <label
-              htmlFor="task-form-description"
-              style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                fontWeight: 'var(--font-weight-medium)',
-                marginBottom: 'var(--space-1)',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              {t('tasks.description')}
-            </label>
-            <textarea
+          <Field label={t('tasks.description')} htmlFor="task-form-description">
+            <TextArea
               id="task-form-description"
               value={formDescription}
-              onChange={(e) => setFormDescription(e.target.value)}
+              onChange={(event) => setFormDescription(event.target.value)}
               rows={3}
-              style={{
-                width: '100%',
-                padding: 'var(--space-2) var(--space-3)',
-                backgroundColor: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-subtle)',
-                borderRadius: 'var(--radius-md)',
-                color: 'var(--color-text-primary)',
-                fontSize: 'var(--font-size-sm)',
-                fontFamily: 'inherit',
-                outline: 'none',
-              }}
             />
+          </Field>
+
+          <div className="ui-form-grid ui-form-grid--3">
+            <Field label={t('tasks.priority')} htmlFor="task-form-priority">
+              <SelectInput
+                id="task-form-priority"
+                value={formPriority}
+                onChange={(event) => setFormPriority(event.target.value as TaskPriority)}
+                options={(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
+                  value,
+                  label: enumLabel(t, value, TASK_PRIORITY_KEYS),
+                }))}
+              />
+            </Field>
+
+            <Field label={t('tasks.dueDate')} htmlFor="task-form-duedate">
+              <TextInput
+                id="task-form-duedate"
+                type="date"
+                value={formDueDate}
+                onChange={(event) => setFormDueDate(event.target.value)}
+              />
+            </Field>
+
+            <Field label={t('tasks.dueTime')} htmlFor="task-form-duetime">
+              <TextInput
+                id="task-form-duetime"
+                type="time"
+                value={formDueTime}
+                onChange={(event) => setFormDueTime(event.target.value)}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="task-form-priority"
-              label={t('tasks.priority')}
-              value={formPriority}
-              onChange={(e) => setFormPriority(e.target.value as TaskPriority)}
-              options={(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
-                value,
-                label: enumLabel(t, value, TASK_PRIORITY_KEYS),
-              }))}
-            />
+          <div className="ui-form-grid">
+            <Field label={t('tasks.project')} htmlFor="task-form-project">
+              <SelectInput
+                id="task-form-project"
+                value={formProjectId}
+                onChange={(event) => setFormProjectId(event.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...projects.map((project) => ({ value: project.id, label: project.name })),
+                ]}
+              />
+            </Field>
 
-            <Input
-              id="task-form-duedate"
-              type="date"
-              label={t('tasks.dueDate')}
-              value={formDueDate}
-              onChange={(e) => setFormDueDate(e.target.value)}
-            />
-
-            <Input
-              id="task-form-duetime"
-              type="time"
-              label={t('tasks.dueTime')}
-              value={formDueTime}
-              onChange={(e) => setFormDueTime(e.target.value)}
-            />
+            <Field label={t('tasks.goal')} htmlFor="task-form-goal">
+              <SelectInput
+                id="task-form-goal"
+                value={formGoalId}
+                onChange={(event) => setFormGoalId(event.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...goals.map((goal) => ({ value: goal.id, label: goal.title })),
+                ]}
+              />
+            </Field>
           </div>
 
-          {/* Project & Goal Links */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="task-form-project"
-              label={t('tasks.project')}
-              value={formProjectId}
-              onChange={(e) => setFormProjectId(e.target.value)}
-              options={[
-                { value: '', label: t('tasks.none') },
-                ...projects.map((p) => ({ value: p.id, label: p.name })),
-              ]}
-            />
-
-            <Select
-              id="task-form-goal"
-              label={t('tasks.goal')}
-              value={formGoalId}
-              onChange={(e) => setFormGoalId(e.target.value)}
-              options={[
-                { value: '', label: t('tasks.none') },
-                ...goals.map((g) => ({ value: g.id, label: g.title })),
-              ]}
-            />
-          </div>
-
-          {/* Checklist Items */}
-          <div>
-            <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', display: 'block', marginBottom: 'var(--space-2)' }}>
-              {t('tasks.checklist')}
-            </span>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
-              <Input
+          <Field label={t('tasks.checklist')} htmlFor="task-checklist-input">
+            <div className="ui-inline">
+              <TextInput
                 id="task-checklist-input"
                 placeholder={t('tasks.addChecklistItem')}
                 value={newChecklistText}
-                onChange={(e) => setNewChecklistText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
+                onChange={(event) => setNewChecklistText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
                     addChecklistItem();
                   }
                 }}
               />
-              <Button type="button" variant="secondary" onClick={addChecklistItem}>
+              <Button variant="ghost" onClick={addChecklistItem}>
                 +
               </Button>
             </div>
+          </Field>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-              {formChecklist.map((item, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: 'var(--space-1) var(--space-2)',
-                    backgroundColor: 'var(--color-bg-elevated)',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: 'var(--font-size-sm)',
-                  }}
-                >
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={item.isCompleted || false}
-                      onChange={() => toggleChecklistItem(idx)}
+          {formChecklist.length > 0 ? (
+            <List>
+              {formChecklist.map((item, index) => (
+                <Row
+                  key={`${item.title}-${index}`}
+                  check={
+                    <Check
+                      checked={Boolean(item.isCompleted)}
+                      label={item.title}
+                      onChange={() => toggleChecklistItem(index)}
                     />
-                    <span style={{ textDecoration: item.isCompleted ? 'line-through' : 'none' }}>
-                      <DataText>{item.title}</DataText>
-                    </span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => removeChecklistItem(idx)}
-                    style={{ background: 'none', border: 'none', color: 'var(--color-text-tertiary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
+                  }
+                  title={item.title}
+                  done={Boolean(item.isCompleted)}
+                  actions={
+                    <RowAction danger onClick={() => removeChecklistItem(index)}>
+                      {t('common.delete')}
+                    </RowAction>
+                  }
+                />
               ))}
-            </div>
-          </div>
+            </List>
+          ) : null}
 
-          {/* Recurrence Rule Settings */}
-          <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: 'var(--space-3)' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer' }}>
+          <div className="ui-sheet-divider">
+            <label className="ui-inline-label">
               <input
                 type="checkbox"
                 aria-label={t('tasks.repeatTask')}
                 checked={hasRecurrence}
-                onChange={(e) => setHasRecurrence(e.target.checked)}
+                onChange={(event) => setHasRecurrence(event.target.checked)}
               />
-              <span style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
-                {t('tasks.repeatTask')}
-              </span>
+              <span>{t('tasks.repeatTask')}</span>
             </label>
 
-            {hasRecurrence && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)', marginTop: 'var(--space-3)' }}>
-                <Select
-                  id="task-recurrence-freq"
-                  label={t('tasks.frequency')}
-                  value={recurrenceFrequency}
-                  onChange={(e) => setRecurrenceFrequency(e.target.value as RecurrenceFrequency)}
-                  options={[
-                    { value: 'DAILY', label: 'Daily' },
-                    { value: 'WEEKLY', label: 'Weekly' },
-                    { value: 'MONTHLY', label: 'Monthly' },
-                    { value: 'YEARLY', label: 'Yearly' },
-                  ]}
-                />
-                <Input
-                  id="task-recurrence-interval"
-                  type="number"
-                  min="1"
-                  label={t('tasks.interval')}
-                  value={recurrenceInterval}
-                  onChange={(e) => setRecurrenceInterval(e.target.value)}
-                />
+            {hasRecurrence ? (
+              <div className="ui-form-grid" style={{ marginTop: 10 }}>
+                <Field label={t('tasks.frequency')} htmlFor="task-recurrence-freq">
+                  <SelectInput
+                    id="task-recurrence-freq"
+                    value={recurrenceFrequency}
+                    onChange={(event) => setRecurrenceFrequency(event.target.value as RecurrenceFrequency)}
+                    options={[
+                      { value: 'DAILY', label: 'Daily' },
+                      { value: 'WEEKLY', label: 'Weekly' },
+                      { value: 'MONTHLY', label: 'Monthly' },
+                      { value: 'YEARLY', label: 'Yearly' },
+                    ]}
+                  />
+                </Field>
+                <Field label={t('tasks.interval')} htmlFor="task-recurrence-interval">
+                  <TextInput
+                    id="task-recurrence-interval"
+                    type="number"
+                    min="1"
+                    value={recurrenceInterval}
+                    onChange={(event) => setRecurrenceInterval(event.target.value)}
+                  />
+                </Field>
               </div>
-            )}
+            ) : null}
           </div>
 
-          {/* Footer Actions */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeTask ? (
+              <Button
+                variant="ghost"
+                className="ui-button--danger"
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setIsDeleteModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Delete Confirmation Modal */}
-      <Dialog
-        isOpen={isDeleteModalOpen}
+      <Sheet
+        open={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         title={t('tasks.deleteConfirmTitle')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {t('tasks.deleteConfirmDesc')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-empty-desc">{t('tasks.deleteConfirmDesc')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteTask} isLoading={isSubmitting}>
+          <Button onClick={handleDeleteTask} disabled={isSubmitting}>
             {t('common.delete')}
           </Button>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

@@ -9,15 +9,26 @@ import { keepWordHyphens } from '@/lib/text';
 import { formatNumber } from '@/lib/i18n/format-duration';
 import { enumLabel, PROJECT_STATUS_KEYS } from '@/lib/i18n/enums';
 import { calculateProjectProgress } from '@lifeos/contracts';
-import { Button } from '@/components/ui/button';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  Check,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  ProgressBar,
+  Row,
+  RowAction,
+  SelectInput,
+  Sheet,
+  TextArea,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
-import { DataText } from '@/components/ui/data-text';
 
 export default function ProjectsPage() {
   const { t, locale } = useTranslation();
@@ -243,24 +254,18 @@ export default function ProjectsPage() {
   const listProjects = projects.filter((project) => project.id !== focusProject?.id);
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* The title and the one way to add, both quieter than the focus. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('projects.title')}</h1>
-        <button type="button" className="screen-head-action" onClick={openCreateProjectModal}>
-          + {t('projects.create')}
-        </button>
-      </div>
+    <Page>
+      <PageHead title={t('projects.title')}>
+        <Button onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>
+      </PageHead>
 
       {/* The filter sizes to its control. */}
-      <div className="screen-filters">
-        <div>
-  <Select
+      <div className="ui-page-tools">
+        <Field label={t('projects.filterByStatus') || 'Status'} htmlFor="projects-status-filter">
+          <SelectInput
             id="projects-status-filter"
-            aria-label={t('projects.filterByStatus') || 'Filter by status'}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(event) => setStatusFilter(event.target.value)}
             options={[
               { value: 'ALL', label: t('projects.allStatuses') },
               ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
@@ -269,348 +274,280 @@ export default function ProjectsPage() {
               })),
             ]}
           />
-        </div>
+        </Field>
       </div>
 
       {focusProject ? (
-        <section className="home-hero" aria-label={t('projects.focusLabel')}>
-          <span className="home-hero-label">{t('projects.focusLabel')}</span>
-          <span className="home-hero-title"><DataText>{keepWordHyphens(focusProject.name)}</DataText></span>
-          <span className="home-hero-meta">
-            <span>{enumLabel(t, focusProject.status, PROJECT_STATUS_KEYS)}</span>
-            <span className="receipt-numeric">
-              {t('projects.tasksDone', {
-                done: focusProject.taskCounts?.completed ?? 0,
-                total: focusProject.taskCounts?.total ?? 0,
-              })}
-            </span>
-            {focusProject.targetDate ? (
-              <span className="receipt-numeric">{formatDate(focusProject.targetDate, locale)}</span>
-            ) : null}
-          </span>
-          <ProgressBar
-            value={progressOf(focusProject)}
-            label={`${formatNumber(progressOf(focusProject), locale)}%`}
-            variant="primary"
-          />
-          <div className="home-hero-actions">
-            <button
-              type="button"
-              className="home-hero-primary"
-              onClick={() => openAddMilestoneModal(focusProject)}
-            >
-              + {t('projects.addMilestone')}
-            </button>
-            <button type="button" className="home-hero-link" onClick={() => openEditProjectModal(focusProject)}>
-              {t('common.edit')}
-            </button>
-            <button
-              type="button"
-              className="home-hero-link"
-              data-danger="true"
-              onClick={() => {
-                setActiveProject(focusProject);
-                setIsDeleteModalOpen(true);
-              }}
-            >
-              {t('common.delete')}
-            </button>
+        <FocusCard
+          label={t('projects.focusLabel')}
+          title={keepWordHyphens(focusProject.name)}
+          meta={
+            <>
+              <span>{enumLabel(t, focusProject.status, PROJECT_STATUS_KEYS)}</span>
+              <span>
+                {t('projects.tasksDone', {
+                  done: focusProject.taskCounts?.completed ?? 0,
+                  total: focusProject.taskCounts?.total ?? 0,
+                })}
+              </span>
+              {focusProject.targetDate ? <span>{formatDate(focusProject.targetDate, locale)}</span> : null}
+            </>
+          }
+          actions={
+            <>
+              <Button onClick={() => openAddMilestoneModal(focusProject)}>
+                + {t('projects.addMilestone')}
+              </Button>
+              <RowAction onClick={() => openEditProjectModal(focusProject)}>{t('common.edit')}</RowAction>
+              <RowAction
+                danger
+                onClick={() => {
+                  setActiveProject(focusProject);
+                  setIsDeleteModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </RowAction>
+            </>
+          }
+        >
+          <div className="ui-metric">
+            <ProgressBar value={progressOf(focusProject)} />
+            <span className="ui-metric-value">{formatNumber(progressOf(focusProject), locale)}%</span>
           </div>
           {/* The focused project is not in the list below, so its milestones
               have to stay reachable here or they could not be ticked at all. */}
           {(focusProject.milestones ?? []).length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-              {(focusProject.milestones ?? []).map((m) => (
-                <label
-                  key={m.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)',
-                    fontSize: 'var(--font-size-xs)',
-                    color: 'var(--color-receipt-ink-muted)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={m.isCompleted}
-                    onChange={() => handleToggleMilestone(focusProject.id, m)}
-                    aria-label={m.title}
+            <span className="ui-checklist">
+              {(focusProject.milestones ?? []).map((milestone) => (
+                <span key={milestone.id} className="ui-checklist-item">
+                  <Check
+                    checked={milestone.isCompleted}
+                    label={milestone.title}
+                    onChange={() => handleToggleMilestone(focusProject.id, milestone)}
                   />
-                  <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}><DataText>{m.title}</DataText></span>
-                </label>
+                  <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                    {milestone.title}
+                  </span>
+                </span>
               ))}
-            </div>
+            </span>
           ) : null}
-        </section>
+        </FocusCard>
       ) : null}
 
-      {/* Projects Grid */}
-      {isLoading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-6)' }}>
-          <Skeleton height="220px" />
-          <Skeleton height="220px" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          title={t('common.error')}
-          description={error}
-          action={
-            <Button variant="primary" onClick={fetchProjects}>
-              {t('common.retry')}
-            </Button>
-          }
-        />
-      ) : projects.length === 0 ? (
-        <EmptyState
-          title={t('projects.emptyTitle')}
-          description={t('projects.emptyDescription')}
-          action={
-            <Button variant="primary" onClick={openCreateProjectModal}>
-              + {t('projects.create')}
-            </Button>
-          }
-        />
-      ) : (
-        <ul className="screen-rows">
-          {listProjects.map((project) => {
-            const totalTasks = project.taskCounts?.total || 0;
-            const completedTasks = project.taskCounts?.completed || 0;
-            const progress = progressOf(project);
-            const milestones = project.milestones ?? [];
-            const milestonesDone = milestones.filter((m) => m.isCompleted).length;
+      {/* The card holds the rest of the list. When the focused project is the
+          only one there is no list, so there is no card and no remark. */}
+      {isLoading || error || projects.length === 0 || listProjects.length > 0 ? (
+      <Card>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : error ? (
+          <EmptyState
+            title={t('common.error')}
+            description={error}
+            action={<Button onClick={fetchProjects}>{t('common.retry')}</Button>}
+          />
+        ) : projects.length === 0 ? (
+          <EmptyState
+            title={t('projects.emptyTitle')}
+            description={t('projects.emptyDescription')}
+            action={<Button onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>}
+          />
+        ) : (
+          <List>
+            {listProjects.map((project) => {
+              const totalTasks = project.taskCounts?.total || 0;
+              const completedTasks = project.taskCounts?.completed || 0;
+              const progress = progressOf(project);
+              const milestones = project.milestones ?? [];
+              const milestonesDone = milestones.filter((milestone) => milestone.isCompleted).length;
 
-            return (
-              <li key={project.id} className="screen-row">
-                <div className="screen-row-main">
-                  <span className="screen-row-title"><DataText>{keepWordHyphens(project.name)}</DataText></span>
-                  <span className="screen-row-meta">
-                    <span>{enumLabel(t, project.status, PROJECT_STATUS_KEYS)}</span>
-                    <span className="receipt-numeric">
-                      {t('projects.tasksDone', { done: completedTasks, total: totalTasks })}
-                    </span>
-                    {milestones.length > 0 ? (
-                      <span className="receipt-numeric">
-                        {t('projects.milestonesDone', { done: milestonesDone, total: milestones.length })}
-                      </span>
-                    ) : null}
-                    {project.targetDate ? (
-                      <span className="receipt-numeric">{formatDate(project.targetDate, locale)}</span>
-                    ) : null}
-                  </span>
-
-                  <ProgressBar
-                    value={progress}
-                    label={`${formatNumber(progress, locale)}%`}
-                    variant={progress === 100 ? 'success' : 'primary'}
-                  />
-
-                  {milestones.length > 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-                      {milestones.map((m) => (
-                        <label
-                          key={m.id}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--space-2)',
-                            fontSize: 'var(--font-size-xs)',
-                            color: 'var(--color-text-secondary)',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={m.isCompleted}
-                            onChange={() => handleToggleMilestone(project.id, m)}
-                            aria-label={m.title}
-                          />
-                          <span style={{ textDecoration: m.isCompleted ? 'line-through' : 'none' }}>
-                            {m.title}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-
-                <div className="screen-row-actions">
-                  <button
-                    type="button"
-                    className="screen-row-action"
-                    onClick={() => openAddMilestoneModal(project)}
-                  >
-                    + {t('projects.addMilestone')}
-                  </button>
-                  <button type="button" className="screen-row-action" onClick={() => openEditProjectModal(project)}>
-                    {t('common.edit')}
-                  </button>
-                  <button
-                    type="button"
-                    className="screen-row-action"
-                    data-danger="true"
-                    onClick={() => {
-                      setActiveProject(project);
-                      setIsDeleteModalOpen(true);
-                    }}
-                  >
-                    {t('common.delete')}
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              return (
+                <Row
+                  key={project.id}
+                  title={keepWordHyphens(project.name)}
+                  meta={
+                    <>
+                      <span>{enumLabel(t, project.status, PROJECT_STATUS_KEYS)}</span>
+                      <span>{t('projects.tasksDone', { done: completedTasks, total: totalTasks })}</span>
+                      {milestones.length > 0 ? (
+                        <span>
+                          {t('projects.milestonesDone', { done: milestonesDone, total: milestones.length })}
+                        </span>
+                      ) : null}
+                      {project.targetDate ? <span>{formatDate(project.targetDate, locale)}</span> : null}
+                      <span>{formatNumber(progress, locale)}%</span>
+                      {milestones.length > 0 ? (
+                        <span className="ui-checklist">
+                          {milestones.map((milestone) => (
+                            <span key={milestone.id} className="ui-checklist-item">
+                              <Check
+                                checked={milestone.isCompleted}
+                                label={milestone.title}
+                                onChange={() => handleToggleMilestone(project.id, milestone)}
+                              />
+                              <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                                {milestone.title}
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      ) : null}
+                    </>
+                  }
+                  side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
+                  actions={
+                    <>
+                      <RowAction onClick={() => openAddMilestoneModal(project)}>
+                        + {t('projects.addMilestone')}
+                      </RowAction>
+                      <RowAction onClick={() => openEditProjectModal(project)}>{t('common.edit')}</RowAction>
+                      <RowAction
+                        danger
+                        onClick={() => {
+                          setActiveProject(project);
+                          setIsDeleteModalOpen(true);
+                        }}
+                      >
+                        {t('common.delete')}
+                      </RowAction>
+                    </>
+                  }
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
+      ) : null}
 
       {/* Project Create/Edit Modal */}
-      <Dialog
-        isOpen={isProjectModalOpen}
+      <Sheet
+        open={isProjectModalOpen}
         onClose={() => setIsProjectModalOpen(false)}
         title={activeProject ? t('projects.edit') : t('projects.create')}
       >
-        <form onSubmit={handleSaveProject} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="project-name-input"
-            label={t('projects.name')}
-            value={projectName}
-            onChange={(e) => setProjectName(e.target.value)}
-            required
-            autoFocus
-          />
+        <form onSubmit={handleSaveProject} className="ui-form">
+          <Field label={t('projects.name')} htmlFor="project-name-input">
+            <TextInput
+              id="project-name-input"
+              value={projectName}
+              onChange={(event) => setProjectName(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <div>
-            <label
-              htmlFor="project-desc-input"
-              style={{
-                display: 'block',
-                fontSize: 'var(--font-size-sm)',
-                fontWeight: 'var(--font-weight-medium)',
-                marginBottom: 'var(--space-1)',
-                color: 'var(--color-text-primary)',
-              }}
-            >
-              {t('projects.description')}
-            </label>
-            <textarea
+          <Field label={t('projects.description')} htmlFor="project-desc-input">
+            <TextArea
               id="project-desc-input"
               value={projectDesc}
-              onChange={(e) => setProjectDesc(e.target.value)}
+              onChange={(event) => setProjectDesc(event.target.value)}
               rows={3}
-              style={{
-                width: '100%',
-                padding: 'var(--space-2) var(--space-3)',
-                backgroundColor: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-subtle)',
-                borderRadius: 'var(--radius-md)',
-                color: 'var(--color-text-primary)',
-                fontSize: 'var(--font-size-sm)',
-                fontFamily: 'inherit',
-                outline: 'none',
-              }}
             />
+          </Field>
+
+          <div className="ui-form-grid">
+            <Field label={t('projects.status')} htmlFor="project-status-select">
+              <SelectInput
+                id="project-status-select"
+                value={projectStatus}
+                onChange={(event) => setProjectStatus(event.target.value as ProjectStatus)}
+                options={(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
+                  value,
+                  label: enumLabel(t, value, PROJECT_STATUS_KEYS),
+                }))}
+              />
+            </Field>
+
+            <Field label={t('projects.targetDate')} htmlFor="project-target-date">
+              <TextInput
+                id="project-target-date"
+                type="date"
+                value={projectTargetDate}
+                onChange={(event) => setProjectTargetDate(event.target.value)}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="project-status-select"
-              label={t('projects.status')}
-              value={projectStatus}
-              onChange={(e) => setProjectStatus(e.target.value as ProjectStatus)}
-              options={(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map(
-                (value) => ({ value, label: enumLabel(t, value, PROJECT_STATUS_KEYS) })
-              )}
+          <Field label={t('projects.linkedGoal')} htmlFor="project-goal-select">
+            <SelectInput
+              id="project-goal-select"
+              value={projectGoalId}
+              onChange={(event) => setProjectGoalId(event.target.value)}
+              options={[
+                { value: '', label: t('tasks.none') },
+                ...goals.map((goal) => ({ value: goal.id, label: goal.title })),
+              ]}
             />
+          </Field>
 
-            <Input
-              id="project-target-date"
-              type="date"
-              label={t('projects.targetDate')}
-              value={projectTargetDate}
-              onChange={(e) => setProjectTargetDate(e.target.value)}
-            />
-          </div>
-
-          <Select
-            id="project-goal-select"
-            label={t('projects.linkedGoal')}
-            value={projectGoalId}
-            onChange={(e) => setProjectGoalId(e.target.value)}
-            options={[
-              { value: '', label: t('tasks.none') },
-              ...goals.map((g) => ({ value: g.id, label: g.title })),
-            ]}
-          />
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Add Milestone Modal */}
-      <Dialog
-        isOpen={isMilestoneModalOpen}
+      <Sheet
+        open={isMilestoneModalOpen}
         onClose={() => setIsMilestoneModalOpen(false)}
         title={t('projects.addMilestone')}
       >
-        <form onSubmit={handleAddMilestone} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="milestone-title-input"
-            label={t('projects.milestoneTitle')}
-            value={milestoneTitle}
-            onChange={(e) => setMilestoneTitle(e.target.value)}
-            required
-            autoFocus
-          />
+        <form onSubmit={handleAddMilestone} className="ui-form">
+          <Field label={t('projects.milestoneTitle')} htmlFor="milestone-title-input">
+            <TextInput
+              id="milestone-title-input"
+              value={milestoneTitle}
+              onChange={(event) => setMilestoneTitle(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <Input
-            id="milestone-target-date"
-            type="date"
-            label={t('projects.targetDate')}
-            value={milestoneTargetDate}
-            onChange={(e) => setMilestoneTargetDate(e.target.value)}
-          />
+          <Field label={t('projects.targetDate')} htmlFor="milestone-target-date">
+            <TextInput
+              id="milestone-target-date"
+              type="date"
+              value={milestoneTargetDate}
+              onChange={(event) => setMilestoneTargetDate(event.target.value)}
+            />
+          </Field>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
       {/* Delete Project Confirmation Modal */}
-      <Dialog
-        isOpen={isDeleteModalOpen}
+      <Sheet
+        open={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         title={t('projects.deleteConfirmTitle')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-4)' }}>
-          {t('projects.deleteConfirmDesc')}
-        </p>
-        <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', marginBottom: 'var(--space-6)' }}>
-          {t('projects.deleteDisassociateNotice')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-empty-desc">{t('projects.deleteConfirmDesc')}</p>
+        <p className="ui-empty-desc">{t('projects.deleteDisassociateNotice')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteProject} isLoading={isSubmitting}>
+          <Button onClick={handleDeleteProject} disabled={isSubmitting}>
             {t('common.delete')}
           </Button>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

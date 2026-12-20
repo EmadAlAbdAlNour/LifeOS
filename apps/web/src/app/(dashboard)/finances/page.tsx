@@ -15,14 +15,28 @@ import type {
   TransactionType,
 } from '@lifeos/contracts';
 import { formatMoneyDisplay } from '@lifeos/contracts';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  CardHead,
+  CardTitle,
+  Chip,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FilterChip,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  ProgressBar,
+  Row,
+  RowAction,
+  SelectInput,
+  Sheet,
+  TextArea,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
 import { DataText } from '@/components/ui/data-text';
 
@@ -407,115 +421,83 @@ export default function FinancesPage() {
   });
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* The currency is a hard partition (FR-FIN-003/011), so it is a filter
-          above the page, not part of the title: it scopes everything below it. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('finances.title')}</h1>
-        <button type="button" className="screen-head-action" onClick={openCreateTxModal}>
-          + {t('finances.addTransaction')}
-        </button>
-      </div>
+    <Page>
+      <PageHead title={t('finances.title')}>
+        <Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>
+      </PageHead>
 
-      <div className="screen-filters">
-        {(['USD', 'EGP', 'SYP'] as const).map((curr) => {
-          const isActive = selectedCurrency === curr;
-          return (
-            <button
+      {/* The currency is a hard partition (FR-FIN-003/011), so it is a filter
+          above the page, not part of the title: it scopes everything below it.
+          The month sits beside it, because it scopes the same things. */}
+      <div className="ui-page-tools">
+        <div className="ui-filter-row">
+          {(['USD', 'EGP', 'SYP'] as const).map((curr) => (
+            <FilterChip
               key={curr}
-              type="button"
-              className="screen-head-action"
-              aria-pressed={isActive}
+              active={selectedCurrency === curr}
               onClick={() => setSelectedCurrency(curr)}
-              style={{
-                flex: '0 0 auto',
-                ...(isActive
-                  ? { borderColor: 'var(--color-receipt-accent)', color: 'var(--color-receipt-accent)' }
-                  : {}),
-              }}
             >
               {t(`currency.${curr.toLowerCase()}`)}
-            </button>
-          );
-        })}
-        <div style={{ flex: '0 0 auto' }}>
-          <select
-            id="finances-month-picker"
-            aria-label={t('finances.selectMonth') || 'Select Month'}
-            value={currentMonth}
-            onChange={(e) => setCurrentMonth(e.target.value)}
-            style={{
-              minHeight: '40px',
-              padding: '0 var(--space-3)',
-              border: '1px solid var(--color-border-subtle)',
-              borderRadius: 'var(--radius-xs)',
-              backgroundColor: 'transparent',
-              color: 'var(--color-text-primary)',
-              fontFamily: 'inherit',
-              fontSize: 'var(--font-size-sm)',
-            }}
-          >
-            {monthOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            </FilterChip>
+          ))}
         </div>
+        <Field label={t('finances.selectMonth') || 'Month'} htmlFor="finances-month-picker">
+          <SelectInput
+            id="finances-month-picker"
+            value={currentMonth}
+            onChange={(event) => setCurrentMonth(event.target.value)}
+            options={monthOptions}
+          />
+        </Field>
       </div>
 
       {/* The month's one number: what came in, what went out, what is left. */}
       {cashFlow ? (
-        <section className="home-hero" aria-label={t('finances.netCashFlow')}>
-          <span className="home-hero-label">
-            {t('finances.netCashFlow')} — {t(`currency.${selectedCurrency.toLowerCase()}`)}
-          </span>
-          <span className="home-hero-title receipt-numeric">
-            {formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}
-          </span>
-          <span className="home-hero-meta">
-            <span>
-              {t('finances.totalIncome')}{' '}
-              <bdi className="receipt-numeric">
-                {formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}
-              </bdi>
-            </span>
-            <span>
-              {t('finances.totalExpenses')}{' '}
-              <bdi className="receipt-numeric">
-                {formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}
-              </bdi>
-            </span>
-          </span>
-          <div className="home-hero-actions" data-stack="true">
-            <button type="button" className="home-hero-primary" onClick={openCreateTxModal}>
-              {t('finances.addTransaction')}
-            </button>
-          </div>
-        </section>
+        <FocusCard
+          label={`${t('finances.netCashFlow')} · ${t(`currency.${selectedCurrency.toLowerCase()}`)}`}
+          title={<bdi>{formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}</bdi>}
+          meta={
+            <>
+              <span>
+                {t('finances.totalIncome')}{' '}
+                <bdi>{formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}</bdi>
+              </span>
+              <span>
+                {t('finances.totalExpenses')}{' '}
+                <bdi>{formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}</bdi>
+              </span>
+            </>
+          }
+        />
       ) : (
-        <Skeleton height="80px" />
+        <Card>
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        </Card>
       )}
 
       {/* Budgets: a ceiling, what is spent against it, and the alert when the
           ceiling is near. Rows, because they are read against each other. */}
-      <div className="screen-section">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-          <h2 className="screen-section-title">{t('finances.budgets')}</h2>
-          <button type="button" className="screen-head-action" onClick={() => setIsBudgetModalOpen(true)}>
+      <Card>
+        <CardHead>
+          <CardTitle>{t('finances.budgets')}</CardTitle>
+          <Button variant="ghost" onClick={() => setIsBudgetModalOpen(true)}>
             + {t('finances.setBudget')}
-          </button>
-        </div>
+          </Button>
+        </CardHead>
         {budgets.length === 0 ? (
           <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
         ) : (
-          <ul className="screen-rows">
-            {budgets.map((b) => {
+          <List>
+            {budgets.map((budget) => {
               const spent = transactions
-                .filter((tx) => tx.categoryId === b.categoryId && tx.type === 'EXPENSE' && tx.date.startsWith(currentMonth))
+                .filter(
+                  (tx) =>
+                    tx.categoryId === budget.categoryId &&
+                    tx.type === 'EXPENSE' &&
+                    tx.date.startsWith(currentMonth)
+                )
                 .reduce((sum, tx) => sum + Number(tx.amount), 0);
-              const limit = Number(b.amount);
+              const limit = Number(budget.amount);
               // The percentage is computed from the same rounded spend the row
               // prints, so 24,000 of 100,000 can never read as 23%.
               const spentShown = Math.round(spent);
@@ -524,523 +506,406 @@ export default function FinancesPage() {
               const isWarning = percentage >= 80 && !isCritical;
 
               return (
-                <li key={b.id} className="screen-row">
-                  <div className="screen-row-main">
-                    <span className="screen-row-title">
-                      <DataText>{categoryMap.get(b.categoryId) || t('finances.category')}</DataText>
-                    </span>
-                    <span className="screen-row-meta">
+                <Row
+                  key={budget.id}
+                  title={<DataText>{categoryMap.get(budget.categoryId) || t('finances.category')}</DataText>}
+                  meta={
+                    <>
                       <span>
-                        <bdi className="receipt-numeric">
-                          {formatMoneyDisplay({ amount: String(spentShown), currency: selectedCurrency }, locale)}
-                        </bdi>{' '}
-                        /{' '}
-                        <bdi className="receipt-numeric">
-                          {formatMoneyDisplay({ amount: b.amount, currency: selectedCurrency }, locale)}
-                        </bdi>
+                        <bdi>{formatMoneyDisplay({ amount: String(spentShown), currency: selectedCurrency }, locale)}</bdi>
+                        {' / '}
+                        <bdi>{formatMoneyDisplay({ amount: budget.amount, currency: selectedCurrency }, locale)}</bdi>
                       </span>
-                      <bdi className="receipt-numeric">{formatNumber(percentage, locale)}%</bdi>
                       {isCritical ? (
-                        <span style={{ color: 'var(--color-status-danger)' }}>{t('finances.criticalAlert')}</span>
+                        <span className="ui-row-flag" data-tone="danger">
+                          {t('finances.criticalAlert')}
+                        </span>
                       ) : null}
                       {isWarning ? (
-                        <span style={{ color: 'var(--color-status-warning)' }}>{t('finances.warningAlert')}</span>
+                        <span className="ui-row-flag" data-tone="warning">
+                          {t('finances.warningAlert')}
+                        </span>
                       ) : null}
-                    </span>
-                    <ProgressBar
-                      value={percentage}
-                      variant={isCritical ? 'danger' : isWarning ? 'warning' : 'primary'}
-                    />
-                  </div>
-                </li>
+                    </>
+                  }
+                  side={<span className="ui-row-meta">{formatNumber(percentage, locale)}%</span>}
+                  bar={<ProgressBar value={percentage} tone={isCritical ? 'danger' : isWarning ? 'warning' : 'accent'} />}
+                />
               );
             })}
-          </ul>
+          </List>
         )}
-      </div>
+      </Card>
 
       {/* Savings: the same shape, counting up instead of down. */}
-      <div className="screen-section">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-          <h2 className="screen-section-title">{t('finances.savingsTargets')}</h2>
-          <button type="button" className="screen-head-action" onClick={() => setIsSavingsModalOpen(true)}>
+      <Card>
+        <CardHead>
+          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
             + {t('finances.addSavingsTarget')}
-          </button>
-        </div>
+          </Button>
+        </CardHead>
         {savingsTargets.length === 0 ? (
           <EmptyState title={t('finances.noSavings')} description={t('finances.noSavingsDesc')} />
         ) : (
-          <ul className="screen-rows">
+          <List>
             {savingsTargets.map((target) => {
               const current = Number(target.currentAmount || 0);
               const targetAmt = Number(target.targetAmount);
               const percentage = targetAmt > 0 ? Math.min(100, Math.round((current / targetAmt) * 100)) : 0;
 
               return (
-                <li key={target.id} className="screen-row">
-                  <div className="screen-row-main">
-                    <span className="screen-row-title"><DataText>{target.title}</DataText></span>
-                    <span className="screen-row-meta">
-                      <span>
-                        <bdi className="receipt-numeric">
-                          {formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)}
-                        </bdi>{' '}
-                        /{' '}
-                        <bdi className="receipt-numeric">
-                          {formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}
-                        </bdi>
-                      </span>
-                      <bdi className="receipt-numeric">{formatNumber(percentage, locale)}%</bdi>
+                <Row
+                  key={target.id}
+                  title={<DataText>{target.title}</DataText>}
+                  meta={
+                    <span>
+                      <bdi>{formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)}</bdi>
+                      {' / '}
+                      <bdi>{formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}</bdi>
                     </span>
-                    <ProgressBar value={percentage} variant={percentage === 100 ? 'success' : 'primary'} />
-                  </div>
-                </li>
+                  }
+                  side={<span className="ui-row-meta">{formatNumber(percentage, locale)}%</span>}
+                  bar={<ProgressBar value={percentage} tone={percentage === 100 ? 'success' : 'accent'} />}
+                />
               );
             })}
-          </ul>
+          </List>
         )}
-      </div>
+      </Card>
 
-      {/* Ledger: the month's lines, in the currency above. The table is the
-          right shape for money in columns, so it keeps its columns and loses
-          the card around them. */}
-      <div className="screen-section">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-          <h2 className="screen-section-title">{t('finances.transactions')}</h2>
-          <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-            <button type="button" className="screen-head-action" onClick={handleExportCsv}>
+      {/* Ledger: the month's lines in the currency above. One row per line, the
+          same row every other screen uses, so an amount and its actions never
+          fight for the same line on a phone. */}
+      <Card>
+        <CardHead>
+          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <div className="ui-card-actions">
+            <Button variant="ghost" onClick={handleExportCsv}>
               CSV {t('finances.export')}
-            </button>
-            <button
-              type="button"
-              className="screen-head-action"
-              onClick={() => { setIsImportModalOpen(true); setCsvContent(''); setImportSummary(null); }}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setIsImportModalOpen(true);
+                setCsvContent('');
+                setImportSummary(null);
+              }}
             >
               CSV {t('finances.import')}
-            </button>
+            </Button>
           </div>
-        </div>
-          {isLoading ? (
-            <Skeleton height="140px" />
-          ) : transactions.length === 0 ? (
-            <EmptyState
-              title={t('finances.noTransactions')}
-              description={t('finances.noTransactionsDesc')}
-              action={
-                <Button variant="primary" onClick={openCreateTxModal}>
-                  + {t('finances.addTransaction')}
-                </Button>
-              }
-            />
-          ) : (
-            <>
-              <div className="fin-table-wide" style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', minWidth: '560px', borderCollapse: 'collapse', textAlign: locale === 'ar' ? 'right' : 'left' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--color-border-subtle)', color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>
-                    <th style={{ padding: 'var(--space-3)' }}>{t('finances.date')}</th>
-                    <th style={{ padding: 'var(--space-3)' }}>{t('finances.category')}</th>
-                    <th style={{ padding: 'var(--space-3)' }}>{t('finances.description')}</th>
-                    <th style={{ padding: 'var(--space-3)' }}>{t('finances.type')}</th>
-                    <th style={{ padding: 'var(--space-3)', textAlign: locale === 'ar' ? 'left' : 'right' }}>{t('finances.amount')}</th>
-                    <th style={{ padding: 'var(--space-3)', textAlign: 'center' }}>{t('common.actions')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transactions.map((tx) => {
-                    const isExpense = tx.type === 'EXPENSE';
-                    return (
-                      <tr key={tx.id} style={{ borderBottom: '1px solid var(--color-border-subtle)', fontSize: 'var(--font-size-sm)' }}>
-                        <td style={{ padding: 'var(--space-3)', color: 'var(--color-text-secondary)' }}>{formatDate(tx.date, locale)}</td>
-                        <td style={{ padding: 'var(--space-3)', fontWeight: 'var(--font-weight-medium)' }}>
-                          <DataText>{categoryMap.get(tx.categoryId) || '—'}</DataText>
-                        </td>
-                        <td style={{ padding: 'var(--space-3)' }}>{tx.description || '—'}</td>
-                        <td style={{ padding: 'var(--space-3)' }}>
-                          <Badge variant={isExpense ? 'danger' : 'success'} size="sm">
-                            {isExpense ? t('finances.expense') : t('finances.income')}
-                          </Badge>
-                        </td>
-                        <td
-                          style={{
-                            padding: 'var(--space-3)',
-                            fontWeight: 'var(--font-weight-bold)',
-                            textAlign: locale === 'ar' ? 'left' : 'right',
-                            color: isExpense ? 'var(--color-status-danger)' : 'var(--color-status-success)',
-                          }}
-                        >
-                          <bdi>
-                            {isExpense ? '-' : '+'}
-                            {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
-                          </bdi>
-                        </td>
-                        <td style={{ padding: 'var(--space-3)', textAlign: 'center' }}>
-                          <div style={{ display: 'flex', justifyContent: 'center', gap: 'var(--space-1)' }}>
-                            <Button variant="ghost" size="sm" onClick={() => openEditTxModal(tx)}>
-                              {t('common.edit')}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setActiveTx(tx);
-                                setIsDeleteTxModalOpen(true);
-                              }}
-                              style={{ color: 'var(--color-status-danger)' }}
-                            >
-                              {t('common.delete')}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              </div>
+        </CardHead>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : transactions.length === 0 ? (
+          <EmptyState
+            title={t('finances.noTransactions')}
+            description={t('finances.noTransactionsDesc')}
+            action={<Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>}
+          />
+        ) : (
+          <List>
+            {transactions.map((tx) => {
+              const isExpense = tx.type === 'EXPENSE';
+              return (
+                <Row
+                  key={tx.id}
+                  title={<DataText>{categoryMap.get(tx.categoryId) || tx.description || '—'}</DataText>}
+                  meta={
+                    <>
+                      <span>{formatDate(tx.date, locale)}</span>
+                      <Chip tone={isExpense ? 'late' : 'done'}>
+                        {isExpense ? t('finances.expense') : t('finances.income')}
+                      </Chip>
+                      {tx.description && categoryMap.get(tx.categoryId) ? <span>{tx.description}</span> : null}
+                    </>
+                  }
+                  side={
+                    <span className="ui-amount" data-tone={isExpense ? 'expense' : 'income'}>
+                      <bdi>
+                        {isExpense ? '-' : '+'}
+                        {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                      </bdi>
+                    </span>
+                  }
+                  actions={
+                    <>
+                      <RowAction onClick={() => openEditTxModal(tx)}>{t('common.edit')}</RowAction>
+                      <RowAction
+                        danger
+                        onClick={() => {
+                          setActiveTx(tx);
+                          setIsDeleteTxModalOpen(true);
+                        }}
+                      >
+                        {t('common.delete')}
+                      </RowAction>
+                    </>
+                  }
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
 
-              {/* Below 600px the table cannot show an amount and its actions at
-                  once, so each transaction prints as a slip line instead. The
-                  amount is the point of the row, so it goes on the top line. */}
-              <div className="fin-stack">
-                {transactions.map((tx) => {
-                  const isExpense = tx.type === 'EXPENSE';
-                  return (
-                    <div key={tx.id} className="fin-stack-line">
-                      <div className="fin-stack-top">
-                        <span style={{ fontWeight: 'var(--font-weight-medium)' }}>
-                          {categoryMap.get(tx.categoryId) || tx.description || '—'}
-                        </span>
-                        <span
-                          style={{
-                            fontWeight: 'var(--font-weight-bold)',
-                            fontVariantNumeric: 'tabular-nums',
-                            color: isExpense ? 'var(--color-status-danger)' : 'var(--color-status-success)',
-                          }}
-                        >
-                          <bdi>
-                            {isExpense ? '-' : '+'}
-                            {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
-                          </bdi>
-                        </span>
-                      </div>
-                      <div className="fin-stack-meta">
-                        <span>{formatDate(tx.date, locale)}</span>
-                        <Badge variant={isExpense ? 'danger' : 'success'} size="sm">
-                          {isExpense ? t('finances.expense') : t('finances.income')}
-                        </Badge>
-                        {tx.description && categoryMap.get(tx.categoryId) ? <span>{tx.description}</span> : null}
-                      </div>
-                      <div className="fin-stack-actions">
-                        <Button variant="ghost" size="sm" onClick={() => openEditTxModal(tx)}>
-                          {t('common.edit')}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setActiveTx(tx);
-                            setIsDeleteTxModalOpen(true);
-                          }}
-                          style={{ color: 'var(--color-status-danger)' }}
-                        >
-                          {t('common.delete')}
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-      </div>
-
-      {/* Transaction Create / Edit Dialog */}
-      <Dialog
-        isOpen={isTxModalOpen}
+      {/* Transaction create / edit */}
+      <Sheet
+        open={isTxModalOpen}
         onClose={() => setIsTxModalOpen(false)}
         title={activeTx ? t('finances.editTransaction') : t('finances.addTransaction')}
       >
-        <form onSubmit={handleSaveTransaction} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Select
-              id="tx-type-select"
-              label={t('finances.type')}
-              value={txType}
-              onChange={(e) => setTxType(e.target.value as TransactionType)}
-              options={[
-                { value: 'EXPENSE', label: t('finances.expense') },
-                { value: 'INCOME', label: t('finances.income') },
-              ]}
-            />
+        <form onSubmit={handleSaveTransaction} className="ui-form">
+          <div className="ui-form-grid">
+            <Field label={t('finances.type')} htmlFor="tx-type-select">
+              <SelectInput
+                id="tx-type-select"
+                value={txType}
+                onChange={(event) => setTxType(event.target.value as TransactionType)}
+                options={[
+                  { value: 'EXPENSE', label: t('finances.expense') },
+                  { value: 'INCOME', label: t('finances.income') },
+                ]}
+              />
+            </Field>
 
-            <Input
-              id="tx-amount-input"
-              type="number"
-              step="0.01"
-              label={`${t('finances.amount')} (${selectedCurrency})`}
-              value={txAmount}
-              onChange={(e) => setTxAmount(e.target.value)}
-              required
-              autoFocus
-            />
+            <Field label={`${t('finances.amount')} (${selectedCurrency})`} htmlFor="tx-amount-input">
+              <TextInput
+                id="tx-amount-input"
+                type="number"
+                step="0.01"
+                value={txAmount}
+                onChange={(event) => setTxAmount(event.target.value)}
+                required
+                autoFocus
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-              <Select
+          <div className="ui-form-grid">
+            <Field label={t('finances.category')} htmlFor="tx-category-select">
+              <SelectInput
                 id="tx-category-select"
-                label={t('finances.category')}
                 value={effectiveTxCategoryId}
-                onChange={(e) => setTxCategoryId(e.target.value)}
+                onChange={(event) => setTxCategoryId(event.target.value)}
                 options={txCategoryOptions.map((c) => ({ value: c.id, label: c.name }))}
+              />
+            </Field>
+
+            <Field label={t('finances.date')} htmlFor="tx-date-input">
+              <TextInput
+                id="tx-date-input"
+                type="date"
+                value={txDate}
+                onChange={(event) => setTxDate(event.target.value)}
                 required
               />
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setNewCategoryName('');
-                  setIsCategoryModalOpen(true);
-                }}
-                style={{ alignSelf: 'flex-start' }}
-              >
-                + {t('finances.addCategory')}
-              </Button>
-            </div>
-
-            <Input
-              id="tx-date-input"
-              type="date"
-              label={t('finances.date')}
-              value={txDate}
-              onChange={(e) => setTxDate(e.target.value)}
-              required
-            />
+            </Field>
           </div>
 
-          <Input
-            id="tx-desc-input"
-            label={t('finances.description')}
-            value={txDescription}
-            onChange={(e) => setTxDescription(e.target.value)}
-          />
+          <RowAction
+            onClick={() => {
+              setNewCategoryName('');
+              setIsCategoryModalOpen(true);
+            }}
+          >
+            + {t('finances.addCategory')}
+          </RowAction>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsTxModalOpen(false)}>
+          <Field label={t('finances.description')} htmlFor="tx-desc-input">
+            <TextInput
+              id="tx-desc-input"
+              value={txDescription}
+              onChange={(event) => setTxDescription(event.target.value)}
+            />
+          </Field>
+
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Inline Category Creation Dialog (FR-FIN-004) */}
-      <Dialog
-        isOpen={isCategoryModalOpen}
+      {/* Inline category creation (FR-FIN-004) */}
+      <Sheet
+        open={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
         title={`${t('finances.addCategory')} (${t(txType === 'EXPENSE' ? 'finances.expense' : 'finances.income')})`}
       >
-        <form onSubmit={handleCreateCategory} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="new-category-name"
-            label={t('finances.categoryName')}
-            value={newCategoryName}
-            onChange={(e) => setNewCategoryName(e.target.value)}
-            required
-            autoFocus
-          />
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
+        <form onSubmit={handleCreateCategory} className="ui-form">
+          <Field label={t('finances.categoryName')} htmlFor="new-category-name">
+            <TextInput
+              id="new-category-name"
+              value={newCategoryName}
+              onChange={(event) => setNewCategoryName(event.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Set Budget Dialog */}
-      <Dialog
-        isOpen={isBudgetModalOpen}
+      {/* Set budget */}
+      <Sheet
+        open={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
         title={`${t('finances.setBudget')} (${selectedCurrency} — ${currentMonth})`}
       >
-        <form onSubmit={handleSetBudget} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Select
-            id="budget-category-select"
-            label={t('finances.category')}
-            value={budgetCategoryId}
-            onChange={(e) => setBudgetCategoryId(e.target.value)}
-            options={categories
-              .filter((c) => c.type === 'EXPENSE')
-              .map((c) => ({ value: c.id, label: c.name }))}
-            required
-            autoFocus
-          />
-
-          <Input
-            id="budget-amount-input"
-            type="number"
-            step="0.01"
-            label={`${t('finances.budgetAmount')} (${selectedCurrency})`}
-            value={budgetAmount}
-            onChange={(e) => setBudgetAmount(e.target.value)}
-            required
-          />
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
+        <form onSubmit={handleSetBudget} className="ui-form">
+          <Field label={t('finances.category')} htmlFor="budget-category-select">
+            <SelectInput
+              id="budget-category-select"
+              value={budgetCategoryId}
+              onChange={(event) => setBudgetCategoryId(event.target.value)}
+              options={categories
+                .filter((c) => c.type === 'EXPENSE')
+                .map((c) => ({ value: c.id, label: c.name }))}
+            />
+          </Field>
+          <Field label={`${t('finances.budgetAmount')} (${selectedCurrency})`} htmlFor="budget-amount-input">
+            <TextInput
+              id="budget-amount-input"
+              type="number"
+              step="0.01"
+              value={budgetAmount}
+              onChange={(event) => setBudgetAmount(event.target.value)}
+              required
+            />
+          </Field>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Add Savings Target Dialog */}
-      <Dialog
-        isOpen={isSavingsModalOpen}
+      {/* Add savings target */}
+      <Sheet
+        open={isSavingsModalOpen}
         onClose={() => setIsSavingsModalOpen(false)}
         title={`${t('finances.addSavingsTarget')} (${selectedCurrency})`}
       >
-        <form onSubmit={handleSaveSavings} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="savings-title-input"
-            label={t('finances.title')}
-            placeholder="e.g. Emergency Fund, Down Payment"
-            value={savingsTitle}
-            onChange={(e) => setSavingsTitle(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
-            <Input
-              id="savings-target-amt"
-              type="number"
-              step="0.01"
-              label={`${t('finances.targetAmount')} (${selectedCurrency})`}
-              value={savingsTargetAmount}
-              onChange={(e) => setSavingsTargetAmount(e.target.value)}
+        <form onSubmit={handleSaveSavings} className="ui-form">
+          <Field label={t('finances.title')} htmlFor="savings-title-input">
+            <TextInput
+              id="savings-title-input"
+              value={savingsTitle}
+              onChange={(event) => setSavingsTitle(event.target.value)}
+              placeholder="e.g. Emergency Fund, Down Payment"
               required
+              autoFocus
             />
-            <Input
-              id="savings-current-amt"
-              type="number"
-              step="0.01"
-              label={`${t('finances.currentAmount')} (${selectedCurrency})`}
-              value={savingsCurrentAmount}
-              onChange={(e) => setSavingsCurrentAmount(e.target.value)}
-            />
+          </Field>
+          <div className="ui-form-grid">
+            <Field label={`${t('finances.targetAmount')} (${selectedCurrency})`} htmlFor="savings-target-amt">
+              <TextInput
+                id="savings-target-amt"
+                type="number"
+                step="0.01"
+                value={savingsTargetAmount}
+                onChange={(event) => setSavingsTargetAmount(event.target.value)}
+                required
+              />
+            </Field>
+            <Field label={`${t('finances.currentAmount')} (${selectedCurrency})`} htmlFor="savings-current-amt">
+              <TextInput
+                id="savings-current-amt"
+                type="number"
+                step="0.01"
+                value={savingsCurrentAmount}
+                onChange={(event) => setSavingsCurrentAmount(event.target.value)}
+              />
+            </Field>
           </div>
-
-          <Input
-            id="savings-target-date"
-            type="date"
-            label={t('finances.targetDate')}
-            value={savingsTargetDate}
-            onChange={(e) => setSavingsTargetDate(e.target.value)}
-          />
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
+          <Field label={t('finances.targetDate')} htmlFor="savings-target-date">
+            <TextInput
+              id="savings-target-date"
+              type="date"
+              value={savingsTargetDate}
+              onChange={(event) => setSavingsTargetDate(event.target.value)}
+            />
+          </Field>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* CSV Import Dialog */}
-      <Dialog
-        isOpen={isImportModalOpen}
+      {/* CSV import */}
+      <Sheet
+        open={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         title={`CSV ${t('finances.import')} (${selectedCurrency})`}
       >
-        <form onSubmit={handleImportCsv} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>
-            Paste CSV data containing columns: <code>date,amount,currency,type,category,description</code>.
-            Currency must match <strong>{selectedCurrency}</strong>.
+        <form onSubmit={handleImportCsv} className="ui-form">
+          <p className="ui-disclaimer">
+            {t('finances.importHint')} <code>date,amount,currency,type,category,description</code>
           </p>
-
-          <textarea
-            id="csv-content-input"
-            rows={6}
-            placeholder="date,amount,currency,type,category,description&#10;2026-10-28,150.00,USD,EXPENSE,Groceries,Weekly grocery run"
-            value={csvContent}
-            onChange={(e) => setCsvContent(e.target.value)}
-            style={{
-              width: '100%',
-              padding: 'var(--space-2) var(--space-3)',
-              backgroundColor: 'var(--color-bg-surface)',
-              border: '1px solid var(--color-border-subtle)',
-              borderRadius: 'var(--radius-md)',
-              color: 'var(--color-text-primary)',
-              fontSize: 'var(--font-size-xs)',
-              fontFamily: 'monospace',
-              outline: 'none',
-            }}
-            required
-            autoFocus
-          />
-
-          {importSummary && (
-            <div
-              style={{
-                fontSize: 'var(--font-size-xs)',
-                padding: 'var(--space-2) var(--space-3)',
-                borderRadius: 'var(--radius-sm)',
-                backgroundColor: importSummary.startsWith('Error')
-                  ? 'rgba(255, 69, 58, 0.1)'
-                  : 'rgba(52, 199, 89, 0.1)',
-                color: importSummary.startsWith('Error')
-                  ? 'var(--color-status-danger)'
-                  : 'var(--color-status-success)',
-              }}
-            >
+          <Field label={t('finances.importCsv')} htmlFor="csv-content-input">
+            <TextArea
+              id="csv-content-input"
+              rows={6}
+              placeholder={'date,amount,currency,type,category,description\n2026-10-28,150.00,USD,EXPENSE,Groceries,Weekly grocery run'}
+              value={csvContent}
+              onChange={(event) => setCsvContent(event.target.value)}
+              required
+            />
+          </Field>
+          {importSummary ? (
+            <p className="ui-note" data-tone={importSummary.startsWith('Error') ? 'danger' : 'success'}>
               {importSummary}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsImportModalOpen(false)}>
+            </p>
+          ) : null}
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsImportModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {t('finances.import')}
             </Button>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Delete Transaction Confirmation Dialog */}
-      <Dialog
-        isOpen={isDeleteTxModalOpen}
+      {/* Delete a transaction */}
+      <Sheet
+        open={isDeleteTxModalOpen}
         onClose={() => setIsDeleteTxModalOpen(false)}
         title={t('finances.deleteTransaction')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {t('finances.deleteConfirmDesc')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-note">{t('finances.deleteConfirmDesc')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteTxModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteTransaction} isLoading={isSubmitting}>
+          <RowAction danger onClick={handleDeleteTransaction}>
             {t('common.delete')}
-          </Button>
+          </RowAction>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }
