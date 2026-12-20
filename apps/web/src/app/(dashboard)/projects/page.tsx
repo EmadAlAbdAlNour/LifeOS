@@ -397,23 +397,7 @@ export default function ProjectsPage() {
                     </>
                   }
                   side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
-                  actions={
-                    <>
-                      <RowAction onClick={() => openAddMilestoneModal(project)}>
-                        + {t('projects.addMilestone')}
-                      </RowAction>
-                      <RowAction onClick={() => openEditProjectModal(project)}>{t('common.edit')}</RowAction>
-                      <RowAction
-                        danger
-                        onClick={() => {
-                          setActiveProject(project);
-                          setIsDeleteModalOpen(true);
-                        }}
-                      >
-                        {t('common.delete')}
-                      </RowAction>
-                    </>
-                  }
+                  onOpen={() => openEditProjectModal(project)}
                 />
               );
             })}
@@ -483,13 +467,40 @@ export default function ProjectsPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeProject ? (
+              <span className="ui-sheet-actions-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setIsProjectModalOpen(false);
+                    openAddMilestoneModal(activeProject);
+                  }}
+                >
+                  + {t('projects.addMilestone')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsProjectModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
       </Sheet>

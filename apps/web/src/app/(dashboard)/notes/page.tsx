@@ -6,12 +6,26 @@ import { formatDate } from '@/lib/i18n/format-date';
 import { keepWordHyphens } from '@/lib/text';
 import { apiClient } from '@/lib/api';
 import type { NoteDto, ProjectDto, GoalDto, TaskDto, HabitWithScheduleDto } from '@lifeos/contracts';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Dialog } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+  Button,
+  Card,
+  Chip,
+  EmptyLine,
+  EmptyState,
+  Field,
+  FilterChip,
+  FocusCard,
+  List,
+  Page,
+  PageHead,
+  Row,
+  RowAction,
+  SearchField,
+  SelectInput,
+  Sheet,
+  TextArea,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
@@ -305,167 +319,111 @@ export default function NotesPage() {
       .slice(0, 180);
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      {/* The title and the two ways to act on the whole page, both quieter
-          than the note itself. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('notes.title')}</h1>
-        <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <button type="button" className="screen-head-action" onClick={handleBatchExport}>
-            {t('notes.exportBatch')}
-          </button>
-          <button type="button" className="screen-head-action" onClick={openCreateNoteModal}>
-            + {t('notes.create')}
-          </button>
-        </div>
-      </div>
+    <Page>
+      <PageHead title={t('notes.title')}>
+        <Button variant="ghost" onClick={handleBatchExport}>
+          {t('notes.exportBatch')}
+        </Button>
+        <Button onClick={openCreateNoteModal}>+ {t('notes.create')}</Button>
+      </PageHead>
 
-      {/* The archive toggle sits above the field at every width, so it is in
-          the same place at 390 and 1440 instead of moving to the far side. */}
-      <div
-        className="screen-filters"
-        data-stack="true"
-        style={{ flexDirection: 'column', alignItems: 'flex-start' }}
-      >
-        <div>
-          <Button
-            variant={showArchived ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => setShowArchived(!showArchived)}
-          >
-            {showArchived ? t('notes.hideArchived') : t('notes.showArchived')}
-          </Button>
-        </div>
-        <div>
-          <Input
+      <div className="ui-toolbar">
+        <div className="ui-toolbar-search">
+          <SearchField
             id="notes-search-input"
             placeholder={t('common.search')}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={setSearchQuery}
           />
         </div>
+        <FilterChip active={showArchived} onClick={() => setShowArchived(!showArchived)}>
+          {showArchived ? t('notes.hideArchived') : t('notes.showArchived')}
+        </FilterChip>
       </div>
 
-      {/* Tags Filter Pill Strip */}
-      {allTags.length > 0 && (
-        <div style={{ display: 'flex', gap: 'var(--space-2)', overflowX: 'auto', paddingBottom: 'var(--space-1)' }}>
-          <Button
-            variant={selectedTag === 'ALL' ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => setSelectedTag('ALL')}
-            style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
-          >
+      {allTags.length > 0 ? (
+        <div className="ui-chip-strip">
+          <FilterChip active={selectedTag === 'ALL'} onClick={() => setSelectedTag('ALL')}>
             {t('notes.allTags')}
-          </Button>
+          </FilterChip>
           {allTags.map((tag) => (
-            <Button
+            <FilterChip
               key={tag}
-              variant={selectedTag === tag ? 'primary' : 'ghost'}
-              size="sm"
+              active={selectedTag === tag}
               onClick={() => setSelectedTag(tag)}
-              style={{ flexShrink: 0, whiteSpace: 'nowrap' }}
             >
               <DataText>#{tag}</DataText>
-            </Button>
+            </FilterChip>
           ))}
         </div>
-      )}
-
-      {focusNote ? (
-        <section className="home-hero" aria-label={t('notes.focusLabel')}>
-          <span className="home-hero-label">{t('notes.focusLabel')}</span>
-          <span className="home-hero-title"><DataText>{keepWordHyphens(focusNote.title)}</DataText></span>
-          {excerptOf(focusNote) ? <p className="home-hero-body">{excerptOf(focusNote)}</p> : null}
-          <span className="home-hero-meta">
-            {focusNote.isPinned ? <span>{t('notes.isPinned')}</span> : null}
-            <span className="receipt-numeric">{formatDate(focusNote.updatedAt, locale)}</span>
-            {focusNote.tags && focusNote.tags.length > 0 ? (
-              <span>
-                {focusNote.tags.map((tag, index) => (
-                  <React.Fragment key={tag}>
-                    {index > 0 ? ' ' : null}
-                    <DataText>#{tag}</DataText>
-                  </React.Fragment>
-                ))}
-              </span>
-            ) : null}
-          </span>
-          <div className="home-hero-actions" data-stack="true">
-            <button
-              type="button"
-              className="home-hero-primary"
-              onClick={() => openEditNoteModal(focusNote)}
-            >
-              {t('notes.open')}
-            </button>
-            <button type="button" className="home-hero-link" onClick={() => handleSingleExport(focusNote)}>
-              {t('notes.exportOne')}
-            </button>
-            <button
-              type="button"
-              className="home-hero-link"
-              data-danger="true"
-              onClick={() => {
-                setActiveNote(focusNote);
-                setIsDeleteModalOpen(true);
-              }}
-            >
-              {t('common.delete')}
-            </button>
-            <button type="button" className="home-hero-link" onClick={() => handleTogglePin(focusNote)}>
-              {focusNote.isPinned ? t('notes.unpin') : t('notes.pin')}
-            </button>
-          </div>
-        </section>
       ) : null}
 
-      {/* Notes Grid */}
-      {isLoading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-6)' }}>
-          <Skeleton height="200px" />
-          <Skeleton height="200px" />
-        </div>
-      ) : error ? (
-        <EmptyState
-          title={t('common.error')}
-          description={error}
-          action={
-            <Button variant="primary" onClick={fetchNotes}>
-              {t('common.retry')}
-            </Button>
+      {focusNote ? (
+        <FocusCard
+          label={t('notes.focusLabel')}
+          title={<DataText>{keepWordHyphens(focusNote.title)}</DataText>}
+          meta={
+            <>
+              {focusNote.isPinned ? <Chip tone="soon">{t('notes.isPinned')}</Chip> : null}
+              <span>{formatDate(focusNote.updatedAt, locale)}</span>
+              {focusNote.tags && focusNote.tags.length > 0 ? (
+                <span>
+                  {focusNote.tags.map((tag, index) => (
+                    <React.Fragment key={tag}>
+                      {index > 0 ? ' ' : null}
+                      <DataText>#{tag}</DataText>
+                    </React.Fragment>
+                  ))}
+                </span>
+              ) : null}
+            </>
           }
-        />
-      ) : sortedNotes.length === 0 ? (
-        <EmptyState
-          title={t('notes.emptyTitle')}
-          description={t('notes.emptyDescription')}
-          action={
-            <Button variant="primary" onClick={openCreateNoteModal}>
-              + {t('notes.create')}
-            </Button>
+          actions={
+            <>
+              <Button onClick={() => openEditNoteModal(focusNote)}>{t('notes.open')}</Button>
+              <RowAction onClick={() => handleSingleExport(focusNote)}>
+                {t('notes.exportOne')}
+              </RowAction>
+              <RowAction onClick={() => handleTogglePin(focusNote)}>
+                {focusNote.isPinned ? t('notes.unpin') : t('notes.pin')}
+              </RowAction>
+            </>
           }
-        />
-      ) : listNotes.length === 0 ? (
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-          {t('notes.onlyOne')}
-        </p>
-      ) : (
-        <div className="screen-section">
-          <h2 className="screen-section-title">{t('notes.otherNotes', { count: listNotes.length })}</h2>
-          <ul className="screen-rows">
+        >
+          {excerptOf(focusNote) ? <p className="ui-focus-body">{excerptOf(focusNote)}</p> : null}
+        </FocusCard>
+      ) : null}
+
+      <Card>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : error ? (
+          <EmptyState
+            title={t('common.error')}
+            description={error}
+            action={<Button onClick={fetchNotes}>{t('common.retry')}</Button>}
+          />
+        ) : sortedNotes.length === 0 ? (
+          <EmptyState
+            title={t('notes.emptyTitle')}
+            description={t('notes.emptyDescription')}
+            action={<Button onClick={openCreateNoteModal}>+ {t('notes.create')}</Button>}
+          />
+        ) : listNotes.length === 0 ? (
+          <EmptyLine>{t('notes.onlyOne')}</EmptyLine>
+        ) : (
+          <List>
             {listNotes.map((note) => (
-              <li
+              <Row
                 key={note.id}
-                className="screen-row"
-                data-done={note.isArchived ? 'true' : undefined}
-                data-stack="true"
-              >
-                <div className="screen-row-main">
-                  <span className="screen-row-title"><DataText>{keepWordHyphens(note.title)}</DataText></span>
-                  <span className="screen-row-meta">
-                    {note.isPinned ? <span>{t('notes.isPinned')}</span> : null}
-                    <span className="receipt-numeric">{formatDate(note.updatedAt, locale)}</span>
+                title={<DataText>{keepWordHyphens(note.title)}</DataText>}
+                done={note.isArchived}
+                onOpen={() => openEditNoteModal(note)}
+                meta={
+                  <>
+                    {note.isPinned ? <Chip tone="soon">{t('notes.isPinned')}</Chip> : null}
+                    {note.isArchived ? <Chip tone="done">{t('notes.archive')}</Chip> : null}
+                    <span>{formatDate(note.updatedAt, locale)}</span>
                     {note.tags && note.tags.length > 0 ? (
                       <span>
                         {note.tags.map((tag, index) => (
@@ -481,197 +439,169 @@ export default function NotesPage() {
                         {t('notes.detachedNotice')} {note.detachedParentTitle}
                       </span>
                     ) : null}
-                  </span>
-                </div>
-
-                <div className="screen-row-actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                  <button type="button" className="screen-row-action" onClick={() => handleTogglePin(note)}>
-                    {note.isPinned ? t('notes.unpin') : t('notes.pin')}
-                  </button>
-                  <button type="button" className="screen-row-action" onClick={() => handleSingleExport(note)}>
-                    {t('notes.exportOne')}
-                  </button>
-                  <button type="button" className="screen-row-action" onClick={() => handleToggleArchive(note)}>
-                    {note.isArchived ? t('notes.unarchive') : t('notes.archive')}
-                  </button>
-                  <button type="button" className="screen-row-action" onClick={() => openEditNoteModal(note)}>
-                    {t('common.edit')}
-                  </button>
-                  <button
-                    type="button"
-                    className="screen-row-action"
-                    data-danger="true"
-                    onClick={() => {
-                      setActiveNote(note);
-                      setIsDeleteModalOpen(true);
-                    }}
-                  >
-                    {t('common.delete')}
-                  </button>
-                </div>
-              </li>
+                  </>
+                }
+              />
             ))}
-          </ul>
-        </div>
-      )}
+          </List>
+        )}
+      </Card>
 
-      {/* Note Editor Modal with Split/Tabbed Safe Markdown Preview */}
-      <Dialog
-        isOpen={isNoteModalOpen}
+      <Sheet
+        open={isNoteModalOpen}
         onClose={() => setIsNoteModalOpen(false)}
         title={activeNote ? t('notes.edit') : t('notes.create')}
-        maxWidth="720px"
       >
-        <form onSubmit={handleSaveNote} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <Input
-            id="note-title-input"
-            label={t('notes.name')}
-            value={editorTitle}
-            onChange={(e) => setEditorTitle(e.target.value)}
-            required
-            autoFocus
-          />
+        <form onSubmit={handleSaveNote} className="ui-form">
+          <Field label={t('notes.name')} htmlFor="note-title-input">
+            <TextInput
+              id="note-title-input"
+              value={editorTitle}
+              onChange={(e) => setEditorTitle(e.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          {/* Write / Preview Tab switcher */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
-              <Button
-                type="button"
-                variant={editorTab === 'write' ? 'primary' : 'ghost'}
-                size="sm"
-                onClick={() => setEditorTab('write')}
-              >
-                {t('notes.write')}
-              </Button>
-              <Button
-                type="button"
-                variant={editorTab === 'preview' ? 'primary' : 'ghost'}
-                size="sm"
-                onClick={() => setEditorTab('preview')}
-              >
-                {t('notes.preview')}
-              </Button>
-            </div>
+          <div className="ui-chip-strip">
+            <FilterChip active={editorTab === 'write'} onClick={() => setEditorTab('write')}>
+              {t('notes.write')}
+            </FilterChip>
+            <FilterChip active={editorTab === 'preview'} onClick={() => setEditorTab('preview')}>
+              {t('notes.preview')}
+            </FilterChip>
           </div>
 
           {editorTab === 'write' ? (
-            <textarea
+            <TextArea
               id="note-content-editor"
+              className="ui-textarea--code"
               rows={10}
               placeholder="Write in Markdown... (# Heading, **bold**, - list item)"
               value={editorContent}
               onChange={(e) => setEditorContent(e.target.value)}
-              style={{
-                width: '100%',
-                padding: 'var(--space-3)',
-                backgroundColor: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border-subtle)',
-                borderRadius: 'var(--radius-md)',
-                color: 'var(--color-text-primary)',
-                fontSize: 'var(--font-size-sm)',
-                fontFamily: 'monospace',
-                outline: 'none',
-                lineHeight: 1.5,
-              }}
             />
           ) : (
-            <div
-              style={{
-                minHeight: '220px',
-                maxHeight: '340px',
-                overflowY: 'auto',
-                padding: 'var(--space-3)',
-                backgroundColor: 'var(--color-bg-elevated)',
-                border: '1px solid var(--color-border-subtle)',
-                borderRadius: 'var(--radius-md)',
-              }}
-            >
+            <div className="ui-note-preview">
               <SafeMarkdown content={editorContent || '*No content to preview*'} />
             </div>
           )}
 
-          <Input
-            id="note-tags-input"
-            label={t('notes.tags')}
-            placeholder="comma-separated tags: focus, design, personal"
-            value={editorTags}
-            onChange={(e) => setEditorTags(e.target.value)}
-          />
+          <Field label={t('notes.tags')} htmlFor="note-tags-input">
+            <TextInput
+              id="note-tags-input"
+              placeholder="comma-separated tags: focus, design, personal"
+              value={editorTags}
+              onChange={(e) => setEditorTags(e.target.value)}
+            />
+          </Field>
 
-          {/* Relational Links */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
-            <Select
-              id="note-project-select"
-              label={t('notes.linkProject')}
-              value={editorProjectId}
-              onChange={(e) => setEditorProjectId(e.target.value)}
-              options={[{ value: '', label: t('tasks.none') }, ...projects.map((p) => ({ value: p.id, label: p.name }))]}
-            />
-            <Select
-              id="note-goal-select"
-              label={t('notes.linkGoal')}
-              value={editorGoalId}
-              onChange={(e) => setEditorGoalId(e.target.value)}
-              options={[{ value: '', label: t('tasks.none') }, ...goals.map((g) => ({ value: g.id, label: g.title }))]}
-            />
+          <div className="ui-form-grid">
+            <Field label={t('notes.linkProject')} htmlFor="note-project-select">
+              <SelectInput
+                id="note-project-select"
+                value={editorProjectId}
+                onChange={(e) => setEditorProjectId(e.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...projects.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+              />
+            </Field>
+            <Field label={t('notes.linkGoal')} htmlFor="note-goal-select">
+              <SelectInput
+                id="note-goal-select"
+                value={editorGoalId}
+                onChange={(e) => setEditorGoalId(e.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...goals.map((g) => ({ value: g.id, label: g.title })),
+                ]}
+              />
+            </Field>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-3)' }}>
-            <Select
-              id="note-task-select"
-              label={t('notes.linkTask')}
-              value={editorTaskId}
-              onChange={(e) => setEditorTaskId(e.target.value)}
-              options={[{ value: '', label: t('tasks.none') }, ...tasks.map((t) => ({ value: t.id, label: t.title }))]}
-            />
-            <Select
-              id="note-habit-select"
-              label={t('notes.linkHabit')}
-              value={editorHabitId}
-              onChange={(e) => setEditorHabitId(e.target.value)}
-              options={[{ value: '', label: t('tasks.none') }, ...habits.map((h) => ({ value: h.id, label: h.title }))]}
-            />
+          <div className="ui-form-grid">
+            <Field label={t('notes.linkTask')} htmlFor="note-task-select">
+              <SelectInput
+                id="note-task-select"
+                value={editorTaskId}
+                onChange={(e) => setEditorTaskId(e.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...tasks.map((task) => ({ value: task.id, label: task.title })),
+                ]}
+              />
+            </Field>
+            <Field label={t('notes.linkHabit')} htmlFor="note-habit-select">
+              <SelectInput
+                id="note-habit-select"
+                value={editorHabitId}
+                onChange={(e) => setEditorHabitId(e.target.value)}
+                options={[
+                  { value: '', label: t('tasks.none') },
+                  ...habits.map((habit) => ({ value: habit.id, label: habit.title })),
+                ]}
+              />
+            </Field>
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer' }}>
+          <label className="ui-inline-label">
             <input
               type="checkbox"
               checked={editorIsPinned}
               onChange={(e) => setEditorIsPinned(e.target.checked)}
             />
-            <span style={{ fontSize: 'var(--font-size-sm)' }}>{t('notes.pinToTop')}</span>
+            <span>{t('notes.pinToTop')}</span>
           </label>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsNoteModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" isLoading={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeNote ? (
+              <span className="ui-sheet-actions-start">
+                <Button variant="ghost" onClick={() => handleToggleArchive(activeNote)}>
+                  {activeNote.isArchived ? t('notes.unarchive') : t('notes.archive')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsNoteModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsNoteModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
-      </Dialog>
+      </Sheet>
 
-      {/* Delete Note Confirmation Dialog */}
-      <Dialog
-        isOpen={isDeleteModalOpen}
+      <Sheet
+        open={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         title={t('notes.deleteConfirmTitle')}
       >
-        <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {t('notes.deleteConfirmDesc')}
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
+        <p className="ui-empty-desc">{t('notes.deleteConfirmDesc')}</p>
+        <div className="ui-sheet-actions">
           <Button variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" onClick={handleDeleteNote} isLoading={isSubmitting}>
+          <Button onClick={handleDeleteNote} disabled={isSubmitting}>
             {t('common.delete')}
           </Button>
         </div>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

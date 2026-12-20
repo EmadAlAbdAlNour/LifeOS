@@ -84,6 +84,7 @@ export function Button({
   type = 'button',
   className = '',
   href,
+  style,
 }: {
   children: React.ReactNode;
   variant?: 'primary' | 'onImage' | 'ghost';
@@ -92,17 +93,18 @@ export function Button({
   type?: 'button' | 'submit';
   className?: string;
   href?: string;
+  style?: React.CSSProperties;
 }) {
   const cls = `ui-button ui-button--${variant} ${className}`.trim();
   if (href) {
     return (
-      <Link href={href} className={cls}>
+      <Link href={href} className={cls} style={style}>
         {children}
       </Link>
     );
   }
   return (
-    <button type={type} className={cls} onClick={onClick} disabled={disabled}>
+    <button type={type} className={cls} onClick={onClick} disabled={disabled} style={style}>
       {children}
     </button>
   );

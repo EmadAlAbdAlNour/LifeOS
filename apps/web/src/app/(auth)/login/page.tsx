@@ -6,9 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useToast } from '@/components/ui/toast';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, Card, Field, TextInput } from '@/components/design';
 
 function LoginFormContent() {
   const { t } = useTranslation();
@@ -73,94 +71,55 @@ function LoginFormContent() {
   };
 
   return (
-    <Card elevation="elevated" style={{ width: '100%' }}>
-      <CardHeader>
-        <CardTitle as="h1" style={{ textAlign: 'center' }}>{t('auth.login')}</CardTitle>
-        <CardDescription style={{ textAlign: 'center' }}>
-          {t('auth.loginSubtitle')}
-        </CardDescription>
-      </CardHeader>
+    <Card className="ui-auth-card">
+      <div className="ui-auth-head">
+        <h1 className="ui-auth-title">{t('auth.login')}</h1>
+        <p className="ui-auth-sub">{t('auth.loginSubtitle')}</p>
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          {generalError && (
-            <div
-              role="alert"
-              style={{
-                backgroundColor: 'rgba(255, 69, 58, 0.1)',
-                border: '1px solid var(--color-status-danger)',
-                color: 'var(--color-status-danger)',
-                padding: 'var(--space-3)',
-                borderRadius: 'var(--radius-md)',
-                fontSize: 'var(--font-size-sm)',
-              }}
-            >
-              {generalError}
-            </div>
-          )}
+      <form onSubmit={handleSubmit} noValidate className="ui-form">
+        {generalError ? (
+          <p className="ui-danger-note" role="alert">
+            {generalError}
+          </p>
+        ) : null}
 
-          <Input
+        <Field label={t('auth.email')} htmlFor="login-email">
+          <TextInput
             id="login-email"
             type="email"
-            label={t('auth.email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
             autoComplete="email"
             required
             autoFocus
+            aria-invalid={Boolean(fieldErrors.email)}
           />
+          {fieldErrors.email ? <span className="ui-field-error">{fieldErrors.email}</span> : null}
+        </Field>
 
-          <Input
+        <Field label={t('auth.password')} htmlFor="login-password">
+          <TextInput
             id="login-password"
             type="password"
-            label={t('auth.password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
             autoComplete="current-password"
             required
+            aria-invalid={Boolean(fieldErrors.password)}
           />
-        </CardContent>
+          {fieldErrors.password ? (
+            <span className="ui-field-error">{fieldErrors.password}</span>
+          ) : null}
+        </Field>
 
-        <CardFooter
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-4)',
-            marginTop: 'var(--space-2)',
-          }}
-        >
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            isLoading={isSubmitting}
-            style={{ width: '100%' }}
-          >
-            {t('auth.loginButton')}
-          </Button>
+        <Button type="submit" disabled={isSubmitting} className="ui-button--block">
+          {t('auth.loginButton')}
+        </Button>
 
-          <div
-            style={{
-              textAlign: 'center',
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-            }}
-          >
-            {t('auth.dontHaveAccount')}{' '}
-            <Link
-              href="/register"
-              style={{
-                color: 'var(--color-accent-primary)',
-                fontWeight: 'var(--font-weight-medium)',
-                textDecoration: 'none',
-              }}
-            >
-              {t('auth.register')}
-            </Link>
-          </div>
-        </CardFooter>
+        <p className="ui-auth-alt">
+          {t('auth.dontHaveAccount')} <Link href="/register">{t('auth.register')}</Link>
+        </p>
       </form>
     </Card>
   );

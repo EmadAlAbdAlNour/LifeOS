@@ -1166,3 +1166,355 @@
   color: var(--home-text-muted);
   pointer-events: none;
 }
+
+/* A card's own sentence: the one line of a note, an excerpt of a habit. */
+.ui-focus-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--home-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* A strip of chips that can wrap or scroll, above a list. */
+.ui-chip-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Writing a note: the body is code-shaped, the preview is a page. */
+.ui-textarea--code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  min-height: 200px;
+}
+
+.ui-note-preview {
+  min-height: 200px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: var(--home-inset);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--home-text-secondary);
+}
+
+.ui-sheet-actions-start {
+  display: flex;
+  gap: 10px;
+}
+
+/* A settings page is one column of cards, narrower than a list screen. */
+.ui-stack-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.ui-card-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--home-text-secondary);
+}
+
+/* A value the user cannot edit here, said plainly: label above, value below. */
+.ui-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.ui-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ui-kv-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--home-text-muted);
+}
+
+.ui-kv-value {
+  font-size: 13.5px;
+  color: var(--home-text-primary);
+}
+
+.ui-danger-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--home-danger) 10%, transparent);
+  color: var(--home-danger);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.ui-button--danger-solid {
+  background-color: var(--home-danger);
+  color: #fff;
+}
+
+.ui-button--danger-solid:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+/* A line of context under a page title. */
+.ui-page-sub {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--home-text-secondary);
+}
+
+.ui-card-hint {
+  flex: none;
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+/* Three numbers that belong together, under one heading. */
+.ui-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ui-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-stat-label {
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+.ui-figure--late {
+  color: var(--home-danger);
+}
+
+/* The week's shape: the rate in a ring, the seven days beside it. */
+.ui-review-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ui-review-rate {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ui-week {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.ui-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: 10px;
+}
+
+.ui-week-day[data-current] {
+  background-color: var(--home-inset);
+}
+
+.ui-week-name {
+  font-size: 11px;
+  color: var(--home-text-muted);
+  white-space: nowrap;
+}
+
+.ui-week-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--home-text-primary);
+}
+
+.ui-week-day[data-zero] .ui-week-count {
+  color: var(--home-text-muted);
+  font-weight: 500;
+}
+
+/* A project's progress: name, ratio, one bar. */
+.ui-meter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ui-meter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ui-meter-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ui-meter-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--home-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-meter-ratio {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+.ui-meter {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--home-ring-track);
+  overflow: hidden;
+}
+
+.ui-meter-fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--home-accent);
+}
+
+.ui-meter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ui-review-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ui-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background-color: var(--home-inset);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--home-text-secondary);
+}
+
+@media (max-width: 900px) {
+  .ui-review-top,
+  .ui-review-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-review-rate {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
+/* A sign-in card: one column, centred, nothing beside it. */
+.ui-auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 26px 24px;
+  gap: 18px;
+}
+
+.ui-auth-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.ui-auth-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+}
+
+.ui-auth-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--home-text-secondary);
+}
+
+.ui-auth-alt {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--home-text-secondary);
+}
+
+.ui-auth-alt a {
+  color: var(--home-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ui-button--block {
+  width: 100%;
+  justify-content: center;
+}
+
+.ui-field-error {
+  font-size: 12px;
+  color: var(--home-danger);
+}
+
+.ui-field-hint {
+  font-size: 12px;
+  color: var(--home-text-muted);
+}
+
+.ui-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ui-card-content--center {
+  align-items: center;
+}
+
+.ui-download-empty {
+  text-align: center;
+  padding: 32px;
+}

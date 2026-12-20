@@ -629,6 +629,106 @@ export default function FinancesPage() {
                       </bdi>
                     </span>
                   }
+                  onOpen={() => openEditTxModal(tx)}
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
+
+      {/* Savings: the same shape, counting up instead of down. */}
+      <Card>
+        <CardHead>
+          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
+            + {t('finances.addSavingsTarget')}
+          </Button>
+        </CardHead>
+        {savingsTargets.length === 0 ? (
+          <EmptyState title={t('finances.noSavings')} description={t('finances.noSavingsDesc')} />
+        ) : (
+          <List>
+            {savingsTargets.map((target) => {
+              const current = Number(target.currentAmount || 0);
+              const targetAmt = Number(target.targetAmount);
+              const percentage = targetAmt > 0 ? Math.min(100, Math.round((current / targetAmt) * 100)) : 0;
+
+              return (
+                <Row
+                  key={target.id}
+                  title={<DataText>{target.title}</DataText>}
+                  meta={
+                    <span>
+                      <bdi>{formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)}</bdi>
+                      {' / '}
+                      <bdi>{formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}</bdi>
+                    </span>
+                  }
+                  side={<span className="ui-row-meta">{formatNumber(percentage, locale)}%</span>}
+                  bar={<ProgressBar value={percentage} tone={percentage === 100 ? 'success' : 'accent'} />}
+                />
+              );
+            })}
+          </List>
+        )}
+      </Card>
+
+      {/* Ledger: the month's lines in the currency above. One row per line, the
+          same row every other screen uses, so an amount and its actions never
+          fight for the same line on a phone. */}
+      <Card>
+        <CardHead>
+          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <div className="ui-card-actions">
+            <Button variant="ghost" onClick={handleExportCsv}>
+              CSV {t('finances.export')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setIsImportModalOpen(true);
+                setCsvContent('');
+                setImportSummary(null);
+              }}
+            >
+              CSV {t('finances.import')}
+            </Button>
+          </div>
+        </CardHead>
+        {isLoading ? (
+          <EmptyLine>{t('common.loading')}</EmptyLine>
+        ) : transactions.length === 0 ? (
+          <EmptyState
+            title={t('finances.noTransactions')}
+            description={t('finances.noTransactionsDesc')}
+            action={<Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>}
+          />
+        ) : (
+          <List>
+            {transactions.map((tx) => {
+              const isExpense = tx.type === 'EXPENSE';
+              return (
+                <Row
+                  key={tx.id}
+                  title={<DataText>{categoryMap.get(tx.categoryId) || tx.description || '—'}</DataText>}
+                  meta={
+                    <>
+                      <span>{formatDate(tx.date, locale)}</span>
+                      <Chip tone={isExpense ? 'late' : 'done'}>
+                        {isExpense ? t('finances.expense') : t('finances.income')}
+                      </Chip>
+                      {tx.description && categoryMap.get(tx.categoryId) ? <span>{tx.description}</span> : null}
+                    </>
+                  }
+                  side={
+                    <span className="ui-amount" data-tone={isExpense ? 'expense' : 'income'}>
+                      <bdi>
+                        {isExpense ? '-' : '+'}
+                        {formatMoneyDisplay({ amount: tx.amount, currency: selectedCurrency }, locale)}
+                      </bdi>
+                    </span>
+                  }
                   actions={
                     <>
                       <RowAction onClick={() => openEditTxModal(tx)}>{t('common.edit')}</RowAction>
@@ -721,13 +821,29 @@ export default function FinancesPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeTx ? (
+              <Button
+                variant="ghost"
+                className="ui-button--danger"
+                onClick={() => {
+                  setIsTxModalOpen(false);
+                  setIsDeleteTxModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
       </Sheet>

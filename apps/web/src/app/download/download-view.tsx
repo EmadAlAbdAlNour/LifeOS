@@ -6,8 +6,7 @@ import { useTranslation, SupportedLocale } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/i18n/format-date';
 import { useTheme } from '@/lib/theme';
 import type { ReleaseMetadata } from '@/lib/release/types';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, Chip } from '@/components/design';
 import { Sun, Moon, ShieldCheck, Check, Smartphone, AlertTriangle } from 'lucide-react';
 
 interface DownloadViewProps {
@@ -189,12 +188,12 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
         {/* Hero Section */}
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-2)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <Badge variant="primary" size="md">
+            <Chip tone="done">
               {t('download.badge')}
-            </Badge>
-            <Badge variant="success" size="md">
+            </Chip>
+            <Chip tone="done">
               Android 8.0+
-            </Badge>
+            </Chip>
           </div>
 
           <h1
@@ -240,8 +239,8 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
 
         {/* Release Download Card or Empty State */}
         {latestRelease ? (
-          <Card elevation="elevated" style={{ border: '1px solid var(--color-border-subtle)' }}>
-            <CardHeader>
+          <Card>
+            <div className="ui-card-head">
               <div
                 style={{
                   display: 'flex',
@@ -252,12 +251,12 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                 }}
               >
                 <div>
-                  <CardTitle style={{ fontSize: 'var(--font-size-xl)' }}>
+                  <h2 className="ui-card-title">
                     Life OS v{latestRelease.version}
-                  </CardTitle>
-                  <CardDescription>
+                  </h2>
+                  <p className="ui-card-body">
                     {t('download.build')} #{latestRelease.buildNumber} • {t('download.releaseDate')}: {formatDateTime(latestRelease.uploadedAt, locale)}
-                  </CardDescription>
+                  </p>
                 </div>
 
                 <a
@@ -290,9 +289,9 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   </span>
                 </a>
               </div>
-            </CardHeader>
+            </div>
 
-            <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            <div className="ui-card-content">
               {/* Technical Specifications Grid */}
               <div
                 style={{
@@ -422,12 +421,12 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   </ul>
                 </div>
               )}
-            </CardContent>
+            </div>
           </Card>
         ) : (
           /* Empty State if no releases have been published yet */
-          <Card style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
-            <CardContent style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <Card className="ui-download-empty">
+            <div className="ui-card-content ui-card-content--center">
               <div
                 style={{
                   width: '56px',
@@ -441,10 +440,10 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               >
                 <Smartphone size={28} color="var(--color-accent-primary)" />
               </div>
-              <CardTitle>{t('download.noReleasesTitle')}</CardTitle>
-              <CardDescription style={{ maxWidth: '480px' }}>
+              <h2 className="ui-card-title">{t('download.noReleasesTitle')}</h2>
+              <p className="ui-card-body">
                 {t('download.noReleasesDesc')}
-              </CardDescription>
+              </p>
               <Link
                 href="/"
                 style={{
@@ -461,21 +460,21 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               >
                 {t('download.backHome')}
               </Link>
-            </CardContent>
+            </div>
           </Card>
         )}
 
         {/* Verification Instructions Section */}
         <Card>
-          <CardHeader>
-            <CardTitle style={{ fontSize: 'var(--font-size-lg)' }}>
+          <div className="ui-card-head">
+            <h2 className="ui-card-title">
               {t('download.howToVerify')}
-            </CardTitle>
-            <CardDescription>
+            </h2>
+            <p className="ui-card-body">
               {t('download.verifyTerminal')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            </p>
+          </div>
+          <div className="ui-card-content">
             {/* PowerShell Snippet */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -601,18 +600,18 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                 <span>{t('download.upgradeNotice')}</span>
               </div>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         {/* Previous Releases (if any older releases exist in manifest) */}
         {allReleases.length > 1 && (
           <Card>
-            <CardHeader>
-              <CardTitle style={{ fontSize: 'var(--font-size-base)' }}>
+            <div className="ui-card-head">
+              <h2 className="ui-card-title">
                 Previous Versions (Retention Policy: Latest 3)
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+              </h2>
+            </div>
+            <div className="ui-card-content">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 {allReleases.slice(1).map((rel) => (
                   <div
@@ -652,7 +651,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
                   </div>
                 ))}
               </div>
-            </CardContent>
+            </div>
           </Card>
         )}
       </main>

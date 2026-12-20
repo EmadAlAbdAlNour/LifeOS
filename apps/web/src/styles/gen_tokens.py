@@ -299,17 +299,10 @@ out.append(
 
 out.append("""
 /* Tabular numerals, so a column of figures lines up. */
-.receipt-numeric,
 .ui-figure {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
   letter-spacing: -0.01em;
-}
-
-.receipt-mono {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
 }
 """)
 

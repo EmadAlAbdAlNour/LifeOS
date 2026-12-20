@@ -1,7 +1,5 @@
 /* Life OS — Web Global Styles (Phase 3) */
 @import '../styles/tokens.css';
-@import '../styles/receipt.css';
-@import '../styles/screen.css';
 @import '../styles/design.css';
 @import '../styles/home.css';
 @import '../styles/shell.css';
@@ -59,11 +57,6 @@ button {
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
-}
-
-/* Apple-style instantaneous press feedback (scale 0.97) */
-.lifeos-btn:active:not(:disabled) {
-  transform: scale(0.97);
 }
 
 @keyframes lifeos-spin {

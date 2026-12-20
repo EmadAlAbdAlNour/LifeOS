@@ -9,6 +9,7 @@
 
 import React from 'react';
 import { useTranslation } from '@/lib/i18n';
+import { Button, Card, EmptyState } from '@/components/design';
 
 export default function DashboardError({
   error,
@@ -20,19 +21,15 @@ export default function DashboardError({
   const { t } = useTranslation();
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" role="alert">
-        <h1 className="receipt-count-line">{t('common.error')}</h1>
-        <p className="receipt-count-sub">{t('common.unexpectedError')}</p>
-        <button type="button" className="receipt-primary-link" onClick={reset} style={{ width: '100%', border: 0 }}>
-          {t('common.retry')}
-        </button>
-        {error?.digest ? (
-          <p className="receipt-count-sub" style={{ marginTop: 'var(--space-3)' }}>
-            {error.digest}
-          </p>
-        ) : null}
-      </div>
+    <div className="ui-page" role="alert">
+      <Card>
+        <EmptyState
+          title={t('common.error')}
+          description={t('common.unexpectedError')}
+          action={<Button onClick={reset}>{t('common.retry')}</Button>}
+        />
+        {error?.digest ? <p className="ui-page-sub">{error.digest}</p> : null}
+      </Card>
     </div>
   );
 }

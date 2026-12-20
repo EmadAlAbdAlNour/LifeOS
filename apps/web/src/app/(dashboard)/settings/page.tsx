@@ -8,10 +8,17 @@ import { useAuth } from '@/lib/auth/auth-context';
 import { apiClient } from '@/lib/api';
 import { formatCurrencyLabel, SUPPORTED_CURRENCIES, type SupportedCurrency, type ThemeMode, type Locale } from '@lifeos/contracts';
 type WeekStartsOn = 0 | 1 | 6;
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
-import { Dialog } from '@/components/ui/dialog';
+import {
+  Button,
+  Card,
+  CardHead,
+  Field,
+  Page,
+  PageHead,
+  SelectInput,
+  Sheet,
+  TextInput,
+} from '@/components/design';
 import { useToast } from '@/components/ui/toast';
 import { AlertTriangle } from 'lucide-react';
 
@@ -121,134 +128,113 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="receipt-page">
-      <div className="receipt-page-inner" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', maxWidth: '800px' }}>
-      {/* The title, and nothing competing with the preferences below. */}
-      <div className="screen-head">
-        <h1 className="screen-title">{t('settings.title')}</h1>
-      </div>
+    <Page>
+      <PageHead title={t('settings.title')} />
 
-      <section className="screen-section">
-        
-          <h2 className="screen-section-title">{t('settings.preferences')}</h2>
-        
-        <div>
-          <form onSubmit={handleSavePreferences} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-            <div className="settings-fields">
-              <div>
-                <label style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', marginBottom: 'var(--space-1)', color: 'var(--color-text-secondary)' }}>
-                  {t('auth.email')}
-                </label>
-                <div style={{ padding: 'var(--space-2) var(--space-3)', backgroundColor: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-tertiary)' }}>
-                  {user?.email || '—'}
-                </div>
+      <div className="ui-stack-narrow">
+        <Card>
+          <CardHead>
+            <h2 className="ui-card-title">{t('settings.preferences')}</h2>
+          </CardHead>
+
+          <form onSubmit={handleSavePreferences} className="ui-form">
+            <div className="ui-kv-grid">
+              <div className="ui-kv">
+                <span className="ui-kv-label">{t('auth.email')}</span>
+                <span className="ui-kv-value">{user?.email || '—'}</span>
               </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', marginBottom: 'var(--space-1)', color: 'var(--color-text-secondary)' }}>
-                  {t('auth.name')}
-                </label>
-                <div style={{ padding: 'var(--space-2) var(--space-3)', backgroundColor: 'var(--color-bg-elevated)', borderRadius: 'var(--radius-md)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-tertiary)' }}>
-                  {user?.name || '—'}
-                </div>
+              <div className="ui-kv">
+                <span className="ui-kv-label">{t('auth.name')}</span>
+                <span className="ui-kv-value">{user?.name || '—'}</span>
               </div>
             </div>
 
-            <div className="settings-fields">
-              <Select
-                id="pref-locale-select"
-                label={t('settings.language')}
-                value={prefLocale}
-                onChange={(e) => setPrefLocale(e.target.value as Locale)}
-                options={[
-                  { value: 'en', label: 'English (LTR)' },
-                  { value: 'ar', label: 'العربية (RTL)' },
-                ]}
-              />
+            <div className="ui-form-grid">
+              <Field label={t('settings.language')} htmlFor="pref-locale-select">
+                <SelectInput
+                  id="pref-locale-select"
+                  value={prefLocale}
+                  onChange={(e) => setPrefLocale(e.target.value as Locale)}
+                  options={[
+                    { value: 'en', label: 'English (LTR)' },
+                    { value: 'ar', label: 'العربية (RTL)' },
+                  ]}
+                />
+              </Field>
 
-              <Select
-                id="pref-theme-select"
-                label={t('settings.theme')}
-                value={prefTheme}
-                onChange={(e) => setPrefTheme(e.target.value as ThemeMode)}
-                options={[
-                  { value: 'LIGHT', label: t('theme.light') },
-                  { value: 'DARK', label: t('theme.dark') },
-                  { value: 'SYSTEM', label: t('theme.system') },
-                ]}
-              />
+              <Field label={t('settings.theme')} htmlFor="pref-theme-select">
+                <SelectInput
+                  id="pref-theme-select"
+                  value={prefTheme}
+                  onChange={(e) => setPrefTheme(e.target.value as ThemeMode)}
+                  options={[
+                    { value: 'LIGHT', label: t('theme.light') },
+                    { value: 'DARK', label: t('theme.dark') },
+                    { value: 'SYSTEM', label: t('theme.system') },
+                  ]}
+                />
+              </Field>
             </div>
 
-            <div className="settings-fields">
-              <Select
-                id="pref-currency-select"
-                label={t('settings.defaultCurrency')}
-                value={prefCurrency}
-                onChange={(e) => setPrefCurrency(e.target.value as SupportedCurrency)}
-                options={SUPPORTED_CURRENCIES.map((code) => ({
-                  value: code,
-                  label: formatCurrencyLabel(code, locale),
-                }))}
-              />
+            <div className="ui-form-grid">
+              <Field label={t('settings.defaultCurrency')} htmlFor="pref-currency-select">
+                <SelectInput
+                  id="pref-currency-select"
+                  value={prefCurrency}
+                  onChange={(e) => setPrefCurrency(e.target.value as SupportedCurrency)}
+                  options={SUPPORTED_CURRENCIES.map((code) => ({
+                    value: code,
+                    label: formatCurrencyLabel(code, locale),
+                  }))}
+                />
+              </Field>
 
-              <Select
-                id="pref-week-select"
-                label={t('settings.weekStartsOn')}
-                value={String(prefWeekStart)}
-                onChange={(e) => setPrefWeekStart(Number(e.target.value) as WeekStartsOn)}
-                options={[
-                  { value: '0', label: t('enums.weekday.sun') },
-                  { value: '1', label: t('enums.weekday.mon') },
-                  { value: '6', label: t('enums.weekday.sat') },
-                ]}
-              />
-
+              <Field label={t('settings.weekStartsOn')} htmlFor="pref-week-select">
+                <SelectInput
+                  id="pref-week-select"
+                  value={String(prefWeekStart)}
+                  onChange={(e) => setPrefWeekStart(Number(e.target.value) as WeekStartsOn)}
+                  options={[
+                    { value: '0', label: t('enums.weekday.sun') },
+                    { value: '1', label: t('enums.weekday.mon') },
+                    { value: '6', label: t('enums.weekday.sat') },
+                  ]}
+                />
+              </Field>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 'var(--space-2)' }}>
-              <Button type="submit" variant="primary" isLoading={isSavingPrefs}>
+            <div className="ui-sheet-actions">
+              <Button type="submit" disabled={isSavingPrefs}>
                 {t('common.save')}
               </Button>
             </div>
           </form>
-        </div>
-      </section>
+        </Card>
 
-      {/* Data Ownership & Export Card (FR-DATA-001, FR-DATA-002) */}
-      <section className="screen-section">
-        
-          <h2 className="screen-section-title">{t('settings.dataOwnership')}</h2>
-        
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-            {t('settings.dataOwnershipDesc')}
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-            <Button variant="secondary" onClick={handleExportData} isLoading={isExporting}>
+        <Card>
+          <CardHead>
+            <h2 className="ui-card-title">{t('settings.dataOwnership')}</h2>
+          </CardHead>
+          <p className="ui-card-body">{t('settings.dataOwnershipDesc')}</p>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={handleExportData} disabled={isExporting}>
               ⬇ {t('settings.exportData')}
             </Button>
           </div>
-        </div>
-      </section>
+        </Card>
 
-      {/* Danger Zone: Account Erasure (FR-DATA-003) */}
-      <section className="screen-section" style={{ borderColor: 'var(--color-status-danger)' }}>
-        
-          <h2 className="screen-section-title" style={{ color: 'var(--color-status-danger)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <AlertTriangle size={18} />
-            <span>{t('settings.dangerZone')}</span>
-          </h2>
-        
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-            {t('settings.dangerZoneDesc')}
-          </p>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+        <Card>
+          <CardHead>
+            <h2 className="ui-card-title">
+              <AlertTriangle size={17} aria-hidden="true" />
+              <span>{t('settings.dangerZone')}</span>
+            </h2>
+          </CardHead>
+          <p className="ui-card-body">{t('settings.dangerZoneDesc')}</p>
+          <div className="ui-sheet-actions">
             <Button
-              variant="secondary"
-              style={{ color: 'var(--color-status-danger)', borderColor: 'var(--color-status-danger)' }}
+              variant="ghost"
+              className="ui-button--danger"
               onClick={() => {
                 setWipeConfirmationInput('');
                 setIsWipeModalOpen(true);
@@ -257,59 +243,43 @@ export default function SettingsPage() {
               {t('settings.deleteAccount')}
             </Button>
           </div>
-        </div>
-      </section>
+        </Card>
+      </div>
 
-      {/* Account Erasure Confirmation Dialog */}
-      <Dialog
-        isOpen={isWipeModalOpen}
+      <Sheet
+        open={isWipeModalOpen}
         onClose={() => setIsWipeModalOpen(false)}
         title={t('settings.wipeConfirmTitle')}
       >
-        <form onSubmit={handleWipeAccount} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <div
-            style={{
-              padding: 'var(--space-3)',
-              backgroundColor: 'rgba(255, 69, 58, 0.1)',
-              border: '1px solid var(--color-status-danger)',
-              borderRadius: 'var(--radius-md)',
-              fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-status-danger)',
-              lineHeight: 1.5,
-            }}
-          >
-            {t('settings.wipeConfirmWarning')}
-          </div>
+        <form onSubmit={handleWipeAccount} className="ui-form">
+          <p className="ui-danger-note">{t('settings.wipeConfirmWarning')}</p>
+          <p className="ui-card-body">{t('settings.wipeConfirmInputPrompt')}</p>
 
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-            {t('settings.wipeConfirmInputPrompt')}
-          </p>
+          <Field label={t('settings.wipeConfirmInputPrompt')} htmlFor="wipe-confirmation-input">
+            <TextInput
+              id="wipe-confirmation-input"
+              placeholder="DELETE_ACCOUNT"
+              value={wipeConfirmationInput}
+              onChange={(e) => setWipeConfirmationInput(e.target.value)}
+              required
+              autoFocus
+            />
+          </Field>
 
-          <Input
-            id="wipe-confirmation-input"
-            placeholder="DELETE_ACCOUNT"
-            value={wipeConfirmationInput}
-            onChange={(e) => setWipeConfirmationInput(e.target.value)}
-            required
-            autoFocus
-          />
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
-            <Button type="button" variant="ghost" onClick={() => setIsWipeModalOpen(false)}>
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsWipeModalOpen(false)}>
               {t('common.cancel')}
             </Button>
             <Button
               type="submit"
-              variant="danger"
-              disabled={wipeConfirmationInput !== 'DELETE_ACCOUNT'}
-              isLoading={isWiping}
+              className="ui-button--danger-solid"
+              disabled={wipeConfirmationInput !== 'DELETE_ACCOUNT' || isWiping}
             >
               {t('settings.confirmWipeButton')}
             </Button>
           </div>
         </form>
-      </Dialog>
-      </div>
-    </div>
+      </Sheet>
+    </Page>
   );
 }

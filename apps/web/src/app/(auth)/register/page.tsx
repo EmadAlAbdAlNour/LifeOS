@@ -5,9 +5,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useToast } from '@/components/ui/toast';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, Card, Field, TextInput } from '@/components/design';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -76,140 +74,95 @@ export default function RegisterPage() {
 
   if (isRegistered) {
     return (
-      <Card elevation="elevated" style={{ width: '100%' }}>
-        <CardHeader>
-          <CardTitle as="h1" style={{ textAlign: 'center' }}>
-            {t('auth.registerSuccess')}
-          </CardTitle>
-          <CardDescription style={{ textAlign: 'center' }}>
-            {t('auth.registerSuccessDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            style={{ width: '100%' }}
-            onClick={() => window.location.assign('/')}
-          >
-            {t('auth.continueToDashboard')}
-          </Button>
-        </CardContent>
+      <Card className="ui-auth-card">
+        <div className="ui-auth-head">
+          <h1 className="ui-auth-title">{t('auth.registerSuccess')}</h1>
+          <p className="ui-auth-sub">{t('auth.registerSuccessDesc')}</p>
+        </div>
+        <Button onClick={() => window.location.assign('/')} className="ui-button--block">
+          {t('auth.continueToDashboard')}
+        </Button>
       </Card>
     );
   }
 
   return (
-    <Card elevation="elevated" style={{ width: '100%' }}>
-      <CardHeader>
-        <CardTitle as="h1" style={{ textAlign: 'center' }}>{t('auth.register')}</CardTitle>
-        <CardDescription style={{ textAlign: 'center' }}>
-          {t('auth.registerSubtitle')}
-        </CardDescription>
-      </CardHeader>
+    <Card className="ui-auth-card">
+      <div className="ui-auth-head">
+        <h1 className="ui-auth-title">{t('auth.register')}</h1>
+        <p className="ui-auth-sub">{t('auth.registerSubtitle')}</p>
+      </div>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <CardContent style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          {generalError && (
-            <div
-              role="alert"
-              style={{
-                backgroundColor: 'rgba(255, 69, 58, 0.1)',
-                border: '1px solid var(--color-status-danger)',
-                color: 'var(--color-status-danger)',
-                padding: 'var(--space-3)',
-                borderRadius: 'var(--radius-md)',
-                fontSize: 'var(--font-size-sm)',
-              }}
-            >
-              {generalError}
-            </div>
-          )}
+      <form onSubmit={handleSubmit} noValidate className="ui-form">
+        {generalError ? (
+          <p className="ui-danger-note" role="alert">
+            {generalError}
+          </p>
+        ) : null}
 
-          <Input
+        <Field label={t('auth.name')} htmlFor="register-name">
+          <TextInput
             id="register-name"
             type="text"
-            label={t('auth.name')}
             value={name}
             onChange={(e) => setName(e.target.value)}
             autoComplete="name"
             autoFocus
           />
+        </Field>
 
-          <Input
+        <Field label={t('auth.email')} htmlFor="register-email">
+          <TextInput
             id="register-email"
             type="email"
-            label={t('auth.email')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
             autoComplete="email"
             required
+            aria-invalid={Boolean(fieldErrors.email)}
           />
+          {fieldErrors.email ? <span className="ui-field-error">{fieldErrors.email}</span> : null}
+        </Field>
 
-          <Input
+        <Field label={t('auth.password')} htmlFor="register-password">
+          <TextInput
             id="register-password"
             type="password"
-            label={t('auth.password')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            hint={t('auth.passwordHint')}
             autoComplete="new-password"
             required
+            aria-invalid={Boolean(fieldErrors.password)}
           />
+          {fieldErrors.password ? (
+            <span className="ui-field-error">{fieldErrors.password}</span>
+          ) : (
+            <span className="ui-field-hint">{t('auth.passwordHint')}</span>
+          )}
+        </Field>
 
-          <Input
+        <Field label={t('auth.confirmPassword')} htmlFor="register-confirm-password">
+          <TextInput
             id="register-confirm-password"
             type="password"
-            label={t('auth.confirmPassword')}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            error={fieldErrors.confirmPassword}
             autoComplete="new-password"
             required
+            aria-invalid={Boolean(fieldErrors.confirmPassword)}
           />
-        </CardContent>
+          {fieldErrors.confirmPassword ? (
+            <span className="ui-field-error">{fieldErrors.confirmPassword}</span>
+          ) : null}
+        </Field>
 
-        <CardFooter
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'var(--space-4)',
-            marginTop: 'var(--space-2)',
-          }}
-        >
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            isLoading={isSubmitting}
-            style={{ width: '100%' }}
-          >
-            {t('auth.registerButton')}
-          </Button>
+        <Button type="submit" disabled={isSubmitting} className="ui-button--block">
+          {t('auth.registerButton')}
+        </Button>
 
-          <div
-            style={{
-              textAlign: 'center',
-              fontSize: 'var(--font-size-sm)',
-              color: 'var(--color-text-secondary)',
-            }}
-          >
-            {t('auth.alreadyHaveAccount')}{' '}
-            <Link
-              href="/login"
-              style={{
-                color: 'var(--color-accent-primary)',
-                fontWeight: 'var(--font-weight-medium)',
-                textDecoration: 'none',
-              }}
-            >
-              {t('auth.login')}
-            </Link>
-          </div>
-        </CardFooter>
+        <p className="ui-auth-alt">
+          {t('auth.alreadyHaveAccount')} <Link href="/login">{t('auth.login')}</Link>
+        </p>
       </form>
     </Card>
   );

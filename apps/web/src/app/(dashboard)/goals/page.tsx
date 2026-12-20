@@ -392,23 +392,7 @@ export default function GoalsPage() {
                     </>
                   }
                   side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
-                  actions={
-                    <>
-                      <RowAction onClick={() => openAddMilestoneModal(goal)}>
-                        + {t('goals.addMilestone')}
-                      </RowAction>
-                      <RowAction onClick={() => openEditGoalModal(goal)}>{t('common.edit')}</RowAction>
-                      <RowAction
-                        danger
-                        onClick={() => {
-                          setActiveGoal(goal);
-                          setIsDeleteModalOpen(true);
-                        }}
-                      >
-                        {t('common.delete')}
-                      </RowAction>
-                    </>
-                  }
+                  onOpen={() => openEditGoalModal(goal)}
                 />
               );
             })}
@@ -530,13 +514,40 @@ export default function GoalsPage() {
             </div>
           ) : null}
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsGoalModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeGoal ? (
+              <span className="ui-sheet-actions-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setIsGoalModalOpen(false);
+                    openAddMilestoneModal(activeGoal);
+                  }}
+                >
+                  + {t('goals.addMilestone')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsGoalModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsGoalModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
       </Sheet>

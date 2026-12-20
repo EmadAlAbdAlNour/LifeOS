@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/design';
 import { Sun, Moon, Monitor, Globe } from 'lucide-react';
 
 export default function AuthLayout({
@@ -86,7 +86,6 @@ export default function AuthLayout({
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
           <Button
             variant="ghost"
-            size="sm"
             onClick={toggleLanguage}
             aria-label={`${t('language.title')}: ${locale === 'en' ? 'العربية' : 'English'}`}
             style={{
@@ -102,7 +101,6 @@ export default function AuthLayout({
 
           <Button
             variant="ghost"
-            size="sm"
             onClick={cycleTheme}
             aria-label={`${t('theme.title')}: ${themeLabel}`}
             style={{

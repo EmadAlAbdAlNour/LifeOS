@@ -14,6 +14,7 @@ import type {
 } from '@lifeos/contracts';
 import {
   Button,
+  Check,
   Card,
   CardHead,
   CardTitle,
@@ -416,30 +417,16 @@ export default function HabitsPage() {
                         ) : null}
                       </>
                     }
-                    actions={
-                      <>
-                        <RowAction
-                          onClick={() =>
-                            positive ? handlePositiveCheckIn(habit) : handleResistedTrigger(habit)
-                          }
-                        >
-                          {positive ? t('habits.checkIn') : t('habits.resisted')}
-                        </RowAction>
-                        {!positive ? (
-                          <RowAction onClick={() => openSlipModal(habit)}>{t('habits.logSlip')}</RowAction>
-                        ) : null}
-                        <RowAction onClick={() => openEditHabitModal(habit)}>{t('common.edit')}</RowAction>
-                        <RowAction
-                          danger
-                          onClick={() => {
-                            setActiveHabit(habit);
-                            setIsDeleteModalOpen(true);
-                          }}
-                        >
-                          {t('common.delete')}
-                        </RowAction>
-                      </>
+                    check={
+                      <Check
+                        checked={doneToday(habit)}
+                        label={positive ? t('habits.checkIn') : t('habits.resisted')}
+                        onChange={() =>
+                          positive ? handlePositiveCheckIn(habit) : handleResistedTrigger(habit)
+                        }
+                      />
                     }
+                    onOpen={() => openEditHabitModal(habit)}
                   />
                 );
               })}
@@ -607,13 +594,42 @@ export default function HabitsPage() {
             </>
           )}
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeHabit ? (
+              <span className="ui-sheet-actions-start">
+                {!isPositiveHabit(activeHabit) ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setIsHabitModalOpen(false);
+                      openSlipModal(activeHabit);
+                    }}
+                  >
+                    {t('habits.logSlip')}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsHabitModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
           </div>
         </form>
       </Sheet>
