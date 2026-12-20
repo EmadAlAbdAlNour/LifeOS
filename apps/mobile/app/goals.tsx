@@ -1,55 +1,55 @@
-// Life OS Mobile — Strategic Goals View
+// Life OS Mobile — Goals
 // Standards: FR-GOAL-001..007, apple-design, animate-expo
 
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  RefreshControl,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
 import {
   calculateNumericGoalProgress,
   type GoalDto,
   type GoalMetricType,
   type GoalStatus,
 } from '@lifeos/contracts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { Card } from '../src/components/ui/Card';
-import { FocusCard } from '../src/components/ui/FocusCard';
 import { formatDate, formatNumber } from '../src/lib/receipt-format';
-import { Badge } from '../src/components/ui/Badge';
-import { Button } from '../src/components/ui/Button';
-import { Input } from '../src/components/ui/Input';
-import { SegmentedControl } from '../src/components/ui/SegmentedControl';
-import { ProgressBar } from '../src/components/ui/ProgressBar';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { LoadError } from '../src/components/ui/LoadError';
-import { Modal } from '../src/components/ui/Modal';
-import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
-import { Icon } from '../src/components/ui/Icon';
-import { ScreenHeader } from '../src/components/ui/ScreenHeader';
+import {
+  Screen,
+  PageHead,
+  Card,
+  CardHead,
+  Row,
+  Button,
+  Pill,
+  FilterRow,
+  Progress,
+  Sheet,
+  Field,
+  TextField,
+  EmptyState,
+  Loading,
+  Figure,
+} from '../src/components/design';
 import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../src/lib/edit-forms';
 
+type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
+
 export default function GoalsScreen() {
-  const { colors, spacing, radii } = useTheme();
-  const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
+  const { home } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [goals, setGoals] = useState<GoalDto[]>([]);
-  const [metricFilter, setMetricFilter] = useState<'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY'>('ALL');
+  const [metricFilter, setMetricFilter] = useState<MetricFilter>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // A load that failed is not a list with nothing in it.
   const [loadFailed, setLoadFailed] = useState(false);
 
-  // New Goal modal state
-  const [createModalVisible, setCreateModalVisible] = useState(false);
+  // Create
+  const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newDescription, setNewDescription] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [newMetricType, setNewMetricType] = useState<GoalMetricType>('NUMERIC');
   const [newInitialValue, setNewInitialValue] = useState('0');
@@ -58,17 +58,12 @@ export default function GoalsScreen() {
   const [newTargetDate, setNewTargetDate] = useState('');
   const [formError, setFormError] = useState('');
 
-  // Edit & delete behind the card's menu
-  const [sheetGoal, setSheetGoal] = useState<GoalDto | null>(null);
+  // The record's one editor: progress, the fields, the status, and the only
+  // place a goal is deleted.
   const [editingGoal, setEditingGoal] = useState<GoalDto | null>(null);
   const [editDraft, setEditDraft] = useState<GoalDraft | null>(null);
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
-
-  // Update progress modal state
-  const [updateModalVisible, setUpdateModalVisible] = useState(false);
-  const [selectedGoalForUpdate, setSelectedGoalForUpdate] = useState<GoalDto | null>(null);
-  const [updatedValue, setUpdatedValue] = useState('');
 
   const loadGoals = useCallback(async () => {
     try {
@@ -76,7 +71,6 @@ export default function GoalsScreen() {
       setGoals(res);
       setLoadFailed(false);
     } catch {
-      // Offline fallback. If the cache had nothing, the list is unknown.
       setLoadFailed(true);
     } finally {
       setIsLoading(false);
@@ -99,11 +93,9 @@ export default function GoalsScreen() {
       return;
     }
     setFormError('');
-
     try {
       await apiClient.goals.create({
         title: newTitle.trim(),
-        description: newDescription.trim() || undefined,
         category: newCategory.trim() || undefined,
         metricType: newMetricType,
         initialValue: newMetricType === 'NUMERIC' ? parseFloat(newInitialValue) || 0 : undefined,
@@ -113,50 +105,29 @@ export default function GoalsScreen() {
         targetDate: newTargetDate.trim() || undefined,
       });
       setNewTitle('');
-      setNewDescription('');
       setNewCategory('');
       setNewUnit('');
       setNewTargetDate('');
-      setCreateModalVisible(false);
+      setCreateOpen(false);
       loadGoals();
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Error creating goal');
+      setFormError(err instanceof Error ? err.message : t('common.error'));
     }
   };
 
-  const handleUpdateProgress = async () => {
-    if (!selectedGoalForUpdate) return;
-    const val = parseFloat(updatedValue);
-    if (isNaN(val)) return;
-
-    try {
-      await apiClient.goals.update(selectedGoalForUpdate.id, {
-        currentValue: val,
-      });
-      setUpdateModalVisible(false);
-      setSelectedGoalForUpdate(null);
-      setUpdatedValue('');
-      loadGoals();
-    } catch {
-      // Handled
-    }
-  };
-
-  const openGoalMenu = (goal: GoalDto) => setSheetGoal(goal);
-
-  const openGoalEdit = (goal: GoalDto) => {
+  const openGoal = (goal: GoalDto) => {
     setEditingGoal(goal);
     setEditDraft(goalDraftFrom(goal));
     setEditError('');
   };
 
-  const closeGoalEdit = () => {
+  const closeGoal = () => {
     setEditingGoal(null);
     setEditDraft(null);
     setEditError('');
   };
 
-  const handleSaveGoalEdit = async () => {
+  const handleSaveEdit = async () => {
     if (!editingGoal || !editDraft) return;
     if (!editDraft.title.trim()) {
       setEditError(t('common.required'));
@@ -166,7 +137,7 @@ export default function GoalsScreen() {
     setIsSavingEdit(true);
     try {
       await apiClient.goals.update(editingGoal.id, goalUpdateFrom(editDraft));
-      closeGoalEdit();
+      closeGoal();
       loadGoals();
     } catch (err: unknown) {
       setEditError(err instanceof Error ? err.message : t('common.error'));
@@ -179,6 +150,7 @@ export default function GoalsScreen() {
     try {
       await apiClient.goals.delete(goal.id);
       setGoals((prev) => prev.filter((item) => item.id !== goal.id));
+      closeGoal();
       loadGoals();
     } catch {
       Alert.alert(t('common.error'), t('common.retry'));
@@ -192,40 +164,42 @@ export default function GoalsScreen() {
     ]);
   };
 
-  const handleSheetAction = (key: string) => {
-    const goal = sheetGoal;
-    setSheetGoal(null);
-    if (!goal) return;
-    if (key === 'edit') openGoalEdit(goal);
-    if (key === 'delete') confirmDeleteGoal(goal);
-  };
-
-  const goalActions: SheetAction[] = [
-    { key: 'edit', label: t('goals.editGoal'), icon: 'edit' },
-    { key: 'delete', label: t('goals.deleteGoal'), icon: 'trash', destructive: true },
-  ];
-
-  const filteredGoals = goals.filter((g) => {
-    if (metricFilter === 'ALL') return g.status !== 'ARCHIVED';
-    return g.metricType === metricFilter;
-  });
-
-  const progressOfGoal = (goal: (typeof goals)[number]): number =>
+  const progressOfGoal = (goal: GoalDto): number =>
     goal.metricType === 'NUMERIC'
       ? calculateNumericGoalProgress(goal.currentValue ?? 0, goal.initialValue ?? 0, goal.targetValue ?? 100)
       : goal.progressPercentage;
 
   // Numbers go through the shared formatter so a five-figure target keeps its
-  // thousands separators: "62,000 / 100,000", not "62000 / 100000".
-  const fractionOfGoal = (goal: (typeof goals)[number]): string | null =>
+  // thousands separators: "62,000 / 100,000", not "62000 / 100000". No bidi
+  // isolate here: "6 / 24 كتاب" already reads current-then-target in Arabic,
+  // and isolating it made the fraction jump to the other side of the date.
+  const fractionOfGoal = (goal: GoalDto): string | null =>
     goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
       ? `${formatNumber(goal.currentValue ?? 0, locale)} / ${formatNumber(goal.targetValue, locale)} ${goal.unit || ''}`.trim()
       : null;
 
-  const metaForGoal = (goal: (typeof goals)[number]): string =>
-    [fractionOfGoal(goal), goal.targetDate ? formatDate(goal.targetDate, locale) : null]
+  // The fraction already carries the unit, so the bare percentage is only
+  // there for the goals that have no numbers of their own.
+  const metaForGoal = (goal: GoalDto): string => {
+    const fraction = fractionOfGoal(goal);
+    return [
+      fraction ?? `${Math.round(progressOfGoal(goal))}%`,
+      goal.targetDate ? formatDate(goal.targetDate, locale) : null,
+    ]
       .filter(Boolean)
       .join(' · ');
+  };
+
+  const metricLabel = (goal: GoalDto): string =>
+    goal.metricType === 'NUMERIC'
+      ? t('goals.badgeNumeric')
+      : goal.metricType === 'TASK_AGGREGATE'
+        ? t('goals.badgeTasks')
+        : t('goals.badgeHabits');
+
+  const filteredGoals = goals.filter((g) =>
+    metricFilter === 'ALL' ? g.status !== 'ARCHIVED' : g.metricType === metricFilter
+  );
 
   // One focus per screen: the active goal closest to being reached.
   const reachable = goals
@@ -233,434 +207,316 @@ export default function GoalsScreen() {
     .slice()
     .sort((a, b) => progressOfGoal(b) - progressOfGoal(a));
   const focusGoal = reachable[0] ?? goals.filter((goal) => goal.status === 'ACTIVE')[0] ?? null;
+  const listGoals = filteredGoals.filter((goal) => goal.id !== focusGoal?.id);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
-      <ScreenHeader
-        title={t('goals.title')}
-        action={
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => setCreateModalVisible(true)}
-            accessibilityLabel={t('goals.newGoal')}
-          >
-            {t('common.add')}
-          </Button>
-        }
-      />
-
+    <Screen>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.action.primary}
-          />
-        }
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
       >
-        {/* Metric Filter */}
-        <SegmentedControl
-          options={[
-            { value: 'ALL', label: t('common.all') },
-            { value: 'NUMERIC', label: t('goals.numeric') },
-            { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
-            { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
-          ]}
-          value={metricFilter}
-          onChange={(val) => setMetricFilter(val as typeof metricFilter)}
-          style={{ marginBottom: spacing[4] }}
+        <PageHead
+          title={t('goals.title')}
+          action={<Button label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />}
         />
 
-        {/* Goals List */}
-        {focusGoal ? (
-          <FocusCard
-            label={t('goals.focusLabel')}
-            title={focusGoal.title}
-            meta={metaForGoal(focusGoal)}
-            actionLabel={t('goals.updateProgress')}
-            onAction={() => {
-              setSelectedGoalForUpdate(focusGoal);
-              setUpdateModalVisible(true);
-            }}
-            onMenu={() => openGoalMenu(focusGoal)}
-          />
-        ) : null}
+        <FilterRow>
+          {(['ALL', 'NUMERIC', 'TASK_AGGREGATE', 'HABIT_CONSISTENCY'] as const).map((value) => (
+            <Pill
+              key={value}
+              label={
+                value === 'ALL'
+                  ? t('common.all')
+                  : value === 'NUMERIC'
+                    ? t('goals.numeric')
+                    : value === 'TASK_AGGREGATE'
+                      ? t('goals.taskAggregate')
+                      : t('goals.habitConsistency')
+              }
+              active={metricFilter === value}
+              onPress={() => setMetricFilter(value)}
+            />
+          ))}
+        </FilterRow>
 
-        {loadFailed && goals.length === 0 ? (
-          <LoadError
-            onRetry={() => {
-              setIsLoading(true);
-              void loadGoals();
-            }}
-          />
+        {isLoading ? (
+          <Loading />
+        ) : loadFailed && goals.length === 0 ? (
+          <Card>
+            <EmptyState title={t('common.loadFailed')} description={t('common.loadFailedBody')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('common.retry')} variant="secondary" onPress={() => void loadGoals()} />
+            </View>
+          </Card>
         ) : goals.length === 0 ? (
-          <EmptyState
-            iconName="target"
-            title={t('goals.emptyTitle')}
-            description={t('goals.emptyDescription')}
-            actionLabel={t('goals.newGoal')}
-            onAction={() => setCreateModalVisible(true)}
-          />
-        ) : filteredGoals.length === 0 ? (
-          <EmptyState
-            iconName="filter"
-            title={t('goals.emptyTitle')}
-            description={t('goals.filterByMetricType')}
-            actionLabel={t('common.all')}
-            onAction={() => setMetricFilter('ALL')}
-          />
+          <Card>
+            <EmptyState title={t('goals.emptyTitle')} description={t('goals.emptyDescription')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />
+            </View>
+          </Card>
         ) : (
-          filteredGoals
-            .filter((goal) => goal.id !== focusGoal?.id)
-            .map((goal) => {
-            const current = goal.currentValue ?? 0;
-            const initial = goal.initialValue ?? 0;
-            const target = goal.targetValue ?? 100;
-            const progressPct =
-              goal.metricType === 'NUMERIC'
-                ? calculateNumericGoalProgress(current, initial, target)
-                : current;
-
-            return (
-              <Card key={goal.id} style={styles.goalCard}>
-                <View style={[styles.goalHeader, { flexDirection: rowDirection }]}>
-                  <View style={{ flex: 1, marginEnd: spacing[2] }}>
-                    <Text
-                      style={[
-                        styles.goalTitle,
-                        { color: colors.text.primary, textAlign, fontWeight: '700' },
-                      ]}
-                    >
-                      {goal.title.replace(/-/g, '\u2011')}
-                    </Text>
-                    {goal.category ? (
-                      <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 4 }]}>
-                        <Icon name="pin" size={11} color={colors.text.secondary} />
-                        <Text
-                          style={[
-                            styles.categoryText,
-                            { color: colors.text.secondary, marginStart: 4 },
-                          ]}
-                        >
-                          {goal.category}
-                        </Text>
-                      </View>
-                    ) : null}
+          <>
+            {focusGoal ? (
+              <Card label={t('goals.focusLabel')}>
+                <CardHead title={t('goals.focusLabel')} />
+                <Row
+                  first
+                  title={focusGoal.title}
+                  meta={metaForGoal(focusGoal)}
+                  progress={progressOfGoal(focusGoal)}
+                  chip={<Pill label={metricLabel(focusGoal)} />}
+                  onOpen={() => openGoal(focusGoal)}
+                />
+                <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Button label={t('goals.updateProgress')} onPress={() => openGoal(focusGoal)} />
                   </View>
-                  <Badge
-                    label={
-                      goal.metricType === 'NUMERIC'
-                        ? t('goals.badgeNumeric')
-                        : goal.metricType === 'TASK_AGGREGATE'
-                        ? t('goals.badgeTasks')
-                        : t('goals.badgeHabits')
-                    }
-                    variant="info"
-                  />
-                  <RowMenuButton
-                    label={t('common.actions')}
-                    onPress={() => openGoalMenu(goal)}
-                  />
                 </View>
-
-                {/* Progress calculation (FR-GOAL-003) */}
-                <View style={styles.progressSection}>
-                  <View style={[styles.progressHeader, { flexDirection: rowDirection }]}>
-                    <Text style={[styles.progressLabel, { color: colors.text.secondary }]}>
-                      {goal.metricType === 'NUMERIC' ? fractionOfGoal(goal) : `${progressPct}%`}
-                    </Text>
-                    <Text style={[styles.progressValue, { color: colors.action.primary }]}>
-                      {progressPct}%
-                    </Text>
-                  </View>
-                  <ProgressBar progress={progressPct} style={{ marginTop: spacing[1] }} />
-                </View>
-
-                {/* Milestones list (FR-GOAL-006) */}
-                {goal.milestones && goal.milestones.length > 0 ? (
-                  <View style={styles.milestonesSection}>
-                    <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginBottom: 6 }]}>
-                      <Icon name="target" size={13} color={colors.text.secondary} />
-                      <Text style={[styles.milestonesTitle, { color: colors.text.secondary, marginStart: 4 }]}>
-                        {t('projects.milestones')} ({goal.milestones.length})
-                      </Text>
-                    </View>
-                    {goal.milestones.map((m) => (
-                      <View key={m.id} style={[styles.milestoneItem, { flexDirection: rowDirection, alignItems: 'center' }]}>
-                        <View style={{ marginEnd: 6 }}>
-                          {m.isCompleted ? (
-                            <Icon name="check" size={12} color={colors.feedback.success} strokeWidth={3} />
-                          ) : (
-                            <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: colors.border.strong }} />
-                          )}
-                        </View>
-                        <Text
-                          style={[
-                            styles.milestoneText,
-                            {
-                              color: m.isCompleted ? colors.text.tertiary : colors.text.primary,
-                              textAlign,
-                              flex: 1,
-                            },
-                          ]}
-                        >
-                          {m.title}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
-
-                {/* Quick Progress Update button for numeric goals */}
-                {goal.metricType === 'NUMERIC' ? (
-                  <View style={[styles.cardFooter, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onPress={() => {
-                        setSelectedGoalForUpdate(goal);
-                        setUpdatedValue(String(current));
-                        setUpdateModalVisible(true);
-                      }}
-                    >
-                      {t('goals.updateProgress')}
-                    </Button>
-                  </View>
-                ) : null}
               </Card>
-            );
-          })
+            ) : null}
+
+            {filteredGoals.length === 0 ? (
+              <Card>
+                <EmptyState title={t('goals.emptyTitle')} description={t('goals.filterByMetricType')} />
+                <View style={{ marginTop: 12 }}>
+                  <Button label={t('common.all')} variant="secondary" onPress={() => setMetricFilter('ALL')} />
+                </View>
+              </Card>
+            ) : listGoals.length === 0 ? null : (
+              <Card>
+                {(
+                  listGoals.map((goal, index) => (
+                    <Row
+                      key={goal.id}
+                      first={index === 0}
+                      title={goal.title}
+                      meta={metaForGoal(goal)}
+                      progress={progressOfGoal(goal)}
+                      chip={<Pill label={metricLabel(goal)} />}
+                      onOpen={() => openGoal(goal)}
+                    />
+                  ))
+                )}
+              </Card>
+            )}
+          </>
         )}
       </ScrollView>
 
-      {/* Create Goal Modal */}
-      <Modal
-        visible={createModalVisible}
-        onClose={() => setCreateModalVisible(false)}
+      {/* create */}
+      <Sheet
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
         title={t('goals.newGoal')}
-      >
-        <Input
-          label={t('goals.goalTitle')}
-          value={newTitle}
-          onChangeText={setNewTitle}
-          placeholder={t('goals.placeholderTitle')}
-          error={formError}
-          containerStyle={{ marginBottom: spacing[3] }}
-        />
-        <Input
-          label={t('goals.category')}
-          value={newCategory}
-          onChangeText={setNewCategory}
-          placeholder={t('goals.placeholderCategory')}
-          containerStyle={{ marginBottom: spacing[3] }}
-        />
-        <SegmentedControl
-          options={[
-            { value: 'NUMERIC', label: t('goals.metricNumeric') },
-            { value: 'TASK_AGGREGATE', label: t('projects.tasks') },
-            { value: 'HABIT_CONSISTENCY', label: t('habits.title') },
-          ]}
-          value={newMetricType}
-          onChange={(val) => setNewMetricType(val as GoalMetricType)}
-          style={{ marginBottom: spacing[3] }}
-        />
-        {newMetricType === 'NUMERIC' ? (
-          <View style={{ flexDirection: 'row', gap: 8, marginBottom: spacing[3] }}>
-            <Input
-              label={t('goals.targetValue')}
-              value={newTargetValue}
-              onChangeText={setNewTargetValue}
-              keyboardType="numeric"
-              containerStyle={{ flex: 1 }}
-            />
-            <Input
-              label={t('goals.unit')}
-              value={newUnit}
-              onChangeText={setNewUnit}
-              placeholder={t('goals.placeholderUnit')}
-              containerStyle={{ flex: 1 }}
-            />
-          </View>
-        ) : null}
-        <Input
-          label={t('goals.targetDate')}
-          value={newTargetDate}
-          onChangeText={setNewTargetDate}
-          placeholder={t('common.datePlaceholder')}
-          containerStyle={{ marginBottom: spacing[4] }}
-        />
-        <Button variant="primary" size="lg" onPress={handleCreateGoal}>
-          {t('common.save')}
-        </Button>
-      </Modal>
-
-      {/* Update Progress Modal */}
-      <Modal
-        visible={updateModalVisible}
-        onClose={() => setUpdateModalVisible(false)}
-        title={t('goals.updateProgress')}
-      >
-        <Input
-          label={t('goals.currentValue')}
-          value={updatedValue}
-          onChangeText={setUpdatedValue}
-          keyboardType="numeric"
-          containerStyle={{ marginBottom: spacing[4] }}
-        />
-        <Button variant="primary" size="lg" onPress={handleUpdateProgress}>
-          {t('common.save')}
-        </Button>
-      </Modal>
-
-      <ActionSheet
-        visible={sheetGoal !== null}
-        title={sheetGoal?.title}
-        actions={goalActions}
-        onSelect={handleSheetAction}
-        onClose={() => setSheetGoal(null)}
-      />
-
-      {/* Edit Goal Modal — the fields the web editor has, including status */}
-      <Modal visible={editingGoal !== null} onClose={closeGoalEdit} title={t('goals.editGoal')}>
-        {editDraft ? (
+        footer={
           <>
-            <Input
-              label={t('goals.goalTitle')}
-              value={editDraft.title}
-              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
-              error={editError}
-              containerStyle={{ marginBottom: spacing[3] }}
-            />
-            <Input
-              label={t('goals.category')}
-              value={editDraft.category}
-              onChangeText={(value) => setEditDraft({ ...editDraft, category: value })}
-              placeholder={t('goals.placeholderCategory')}
-              containerStyle={{ marginBottom: spacing[3] }}
-            />
-            {editingGoal?.metricType === 'NUMERIC' ? (
-              <>
-                <View style={{ flexDirection: 'row', gap: 8, marginBottom: spacing[3] }}>
-                  <Input
-                    label={t('goals.currentValue')}
-                    value={editDraft.currentValue}
-                    onChangeText={(value) => setEditDraft({ ...editDraft, currentValue: value })}
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateOpen(false)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.create')} onPress={() => void handleCreateGoal()} />
+            </View>
+          </>
+        }
+      >
+        <Field label={t('goals.goalTitle')}>
+          <TextField value={newTitle} onChangeText={setNewTitle} placeholder={t('goals.placeholderTitle')} autoFocus />
+        </Field>
+        <Field label={t('goals.category')}>
+          <TextField
+            value={newCategory}
+            onChangeText={setNewCategory}
+            placeholder={t('goals.placeholderCategory')}
+          />
+        </Field>
+        <Field label={t('goals.metricType')}>
+          <View style={{ flexDirection: rowDirection, gap: 8 }}>
+            {(['NUMERIC', 'TASK_AGGREGATE', 'HABIT_CONSISTENCY'] as const).map((value) => (
+              <Pill
+                key={value}
+                label={
+                  value === 'NUMERIC'
+                    ? t('goals.badgeNumeric')
+                    : value === 'TASK_AGGREGATE'
+                      ? t('goals.badgeTasks')
+                      : t('goals.badgeHabits')
+                }
+                active={newMetricType === value}
+                onPress={() => setNewMetricType(value)}
+              />
+            ))}
+          </View>
+        </Field>
+        {newMetricType === 'NUMERIC' ? (
+          <>
+            <View style={{ flexDirection: rowDirection, gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Field label={t('goals.initialValue')}>
+                  <TextField
+                    value={newInitialValue}
+                    onChangeText={setNewInitialValue}
                     keyboardType="numeric"
-                    containerStyle={{ flex: 1 }}
                   />
-                  <Input
-                    label={t('goals.targetValue')}
-                    value={editDraft.targetValue}
-                    onChangeText={(value) => setEditDraft({ ...editDraft, targetValue: value })}
+                </Field>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field label={t('goals.targetValue')}>
+                  <TextField
+                    value={newTargetValue}
+                    onChangeText={setNewTargetValue}
                     keyboardType="numeric"
-                    containerStyle={{ flex: 1 }}
                   />
-                </View>
-                <Input
-                  label={t('goals.unit')}
-                  value={editDraft.unit}
-                  onChangeText={(value) => setEditDraft({ ...editDraft, unit: value })}
-                  placeholder={t('goals.placeholderUnit')}
-                  containerStyle={{ marginBottom: spacing[3] }}
-                />
-              </>
-            ) : null}
-            <Input
-              label={t('goals.targetDate')}
-              value={editDraft.targetDate}
-              onChangeText={(value) => setEditDraft({ ...editDraft, targetDate: value })}
-              placeholder={t('common.datePlaceholder')}
-              containerStyle={{ marginBottom: spacing[3] }}
-            />
-            <SegmentedControl
-              options={[
-                { value: 'ACTIVE', label: t('status.active') },
-                { value: 'COMPLETED', label: t('status.completed') },
-                { value: 'ARCHIVED', label: t('status.archived') },
-              ]}
-              value={editDraft.status}
-              onChange={(val) => setEditDraft({ ...editDraft, status: val as GoalStatus })}
-              style={{ marginBottom: spacing[4] }}
-            />
-            <Button variant="primary" size="lg" onPress={handleSaveGoalEdit} loading={isSavingEdit}>
-              {t('common.save')}
-            </Button>
+                </Field>
+              </View>
+            </View>
+            <Field label={t('goals.unit')}>
+              <TextField
+                value={newUnit}
+                onChangeText={setNewUnit}
+                placeholder={t('goals.placeholderUnit')}
+              />
+            </Field>
           </>
         ) : null}
-      </Modal>
-    </View>
+        <Field label={t('goals.targetDate')}>
+          <TextField
+            value={newTargetDate}
+            onChangeText={setNewTargetDate}
+            placeholder={t('common.datePlaceholder')}
+          />
+        </Field>
+        {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
+      </Sheet>
+
+      {/* the record's editor */}
+      <Sheet
+        open={!!editingGoal}
+        onClose={closeGoal}
+        title={editingGoal?.title ?? t('goals.editGoal')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('goals.deleteGoal')}
+                variant="danger"
+                onPress={() => editingGoal && confirmDeleteGoal(editingGoal)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
+            </View>
+          </>
+        }
+      >
+        {editingGoal ? (
+          <>
+            <View style={{ flexDirection: rowDirection, gap: 24 }}>
+              <Figure label={t('common.status')} value={`${Math.round(progressOfGoal(editingGoal))}%`} />
+              {fractionOfGoal(editingGoal) ? (
+                <Figure label={t('goals.targetValue')} value={fractionOfGoal(editingGoal) as string} />
+              ) : null}
+            </View>
+            <Progress value={progressOfGoal(editingGoal)} />
+
+            {editingGoal.milestones && editingGoal.milestones.length > 0 ? (
+              <View style={{ gap: 4 }}>
+                <Text style={{ color: home.textSecondary, fontSize: 12, fontWeight: '600', textAlign }}>
+                  {t('goals.milestones')}
+                </Text>
+                {editingGoal.milestones.map((milestone) => (
+                  <Text
+                    key={milestone.id}
+                    style={{
+                      color: milestone.isCompleted ? home.textMuted : home.textPrimary,
+                      fontSize: 12.5,
+                      textAlign,
+                    }}
+                  >
+                    {milestone.isCompleted ? '✓ ' : '• '}
+                    {milestone.title}
+                  </Text>
+                ))}
+              </View>
+            ) : null}
+
+            {editDraft ? (
+              <>
+                <Field label={t('goals.goalTitle')}>
+                  <TextField
+                    value={editDraft.title}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, title: next })}
+                  />
+                </Field>
+                <Field label={t('goals.category')}>
+                  <TextField
+                    value={editDraft.category}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, category: next })}
+                    placeholder={t('goals.placeholderCategory')}
+                  />
+                </Field>
+                {editingGoal.metricType === 'NUMERIC' ? (
+                  <>
+                    <View style={{ flexDirection: rowDirection, gap: 8 }}>
+                      <View style={{ flex: 1 }}>
+                        <Field label={t('goals.currentValue')}>
+                          <TextField
+                            value={editDraft.currentValue}
+                            onChangeText={(next) => setEditDraft({ ...editDraft, currentValue: next })}
+                            keyboardType="numeric"
+                          />
+                        </Field>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Field label={t('goals.targetValue')}>
+                          <TextField
+                            value={editDraft.targetValue}
+                            onChangeText={(next) => setEditDraft({ ...editDraft, targetValue: next })}
+                            keyboardType="numeric"
+                          />
+                        </Field>
+                      </View>
+                    </View>
+                    <Field label={t('goals.unit')}>
+                      <TextField
+                        value={editDraft.unit}
+                        onChangeText={(next) => setEditDraft({ ...editDraft, unit: next })}
+                        placeholder={t('goals.placeholderUnit')}
+                      />
+                    </Field>
+                  </>
+                ) : null}
+                <Field label={t('goals.targetDate')}>
+                  <TextField
+                    value={editDraft.targetDate}
+                    onChangeText={(next) => setEditDraft({ ...editDraft, targetDate: next })}
+                    placeholder={t('common.datePlaceholder')}
+                  />
+                </Field>
+                <Field label={t('common.status')}>
+                  <View style={{ flexDirection: rowDirection, gap: 8 }}>
+                    {(['ACTIVE', 'COMPLETED', 'ARCHIVED'] as const).map((value) => (
+                      <Pill
+                        key={value}
+                        label={
+                          value === 'ACTIVE'
+                            ? t('status.active')
+                            : value === 'COMPLETED'
+                              ? t('status.completed')
+                              : t('status.archived')
+                        }
+                        active={editDraft.status === value}
+                        onPress={() => setEditDraft({ ...editDraft, status: value as GoalStatus })}
+                      />
+                    ))}
+                  </View>
+                </Field>
+                {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </Sheet>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  topBar: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  screenTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  content: {
-    flexGrow: 1,
-  },
-  goalCard: {
-    marginBottom: 16,
-  },
-  goalHeader: {
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  goalTitle: {
-    fontSize: 16,
-  },
-  categoryText: {
-    fontSize: 13,
-  },
-  progressSection: {
-    marginTop: 12,
-  },
-  progressHeader: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  progressLabel: {
-    fontSize: 12,
-  },
-  progressValue: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  milestonesSection: {
-    marginTop: 12,
-    paddingTop: 8,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E2E8F0',
-  },
-  milestonesTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 4,
-  },
-  milestoneItem: {
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  milestoneText: {
-    fontSize: 13,
-  },
-  cardFooter: {
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-});

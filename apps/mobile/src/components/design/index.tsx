@@ -96,6 +96,24 @@ export function CardHead({ title, icon }: { title: string; icon?: React.ReactNod
   );
 }
 
+/* --------------------------------------------------------------- progress */
+
+/** How far along something is: one track, one fill, starting at the reading edge. */
+export function Progress({ value }: { value: number }) {
+  const { home } = useTheme();
+  const { rowDirection } = useTranslation();
+  const pct = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}
+      style={{ height: 4, borderRadius: 2, backgroundColor: home.inset, flexDirection: rowDirection, overflow: 'hidden' }}
+    >
+      <View style={{ width: `${pct}%`, height: 4, borderRadius: 2, backgroundColor: home.accent }} />
+    </View>
+  );
+}
+
 /* -------------------------------------------------------------------- row */
 
 /**
@@ -107,6 +125,7 @@ export function Row({
   meta,
   check,
   chip,
+  progress,
   onOpen,
   trailing,
   first,
@@ -115,6 +134,8 @@ export function Row({
   meta?: string;
   check?: React.ReactNode;
   chip?: React.ReactNode;
+  /** How far along the record is, when the record has a finish line. */
+  progress?: number;
   onOpen?: () => void;
   trailing?: React.ReactNode;
   first?: boolean;
@@ -138,6 +159,11 @@ export function Row({
           {meta}
         </Text>
       ) : null}
+      {progress === undefined ? null : (
+        <View style={{ marginTop: 7 }}>
+          <Progress value={progress} />
+        </View>
+      )}
     </View>
   );
 
