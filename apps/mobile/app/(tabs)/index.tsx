@@ -19,9 +19,21 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
-import Svg, { Circle, Polyline } from 'react-native-svg';
+import Svg, { Circle, Polyline, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Bell, Check, Search } from 'lucide-react-native';
+import {
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  Flame,
+  Folder,
+  Plus,
+  Search,
+  StickyNote,
+  Trophy,
+  Wallet,
+} from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -38,6 +50,8 @@ function Ring({
   label,
   sublabel,
   labelColor,
+  gradient,
+  children,
 }: {
   value: number;
   size: number;
@@ -47,7 +61,12 @@ function Ring({
   label?: string;
   sublabel?: string;
   labelColor?: string;
+  /** The day's receipt is the one ring drawn as a gradient stroke. */
+  gradient?: readonly [string, string];
+  /** A glyph in the middle, instead of a printed figure. */
+  children?: React.ReactNode;
 }) {
+  const gradientId = `ringGrad${size}${stroke}`;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(100, Math.max(0, value));
@@ -56,13 +75,21 @@ function Ring({
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size}>
+        {gradient ? (
+          <Defs>
+            <SvgLinearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0">
+              <Stop offset="0" stopColor={gradient[0]} />
+              <Stop offset="1" stopColor={gradient[1]} />
+            </SvgLinearGradient>
+          </Defs>
+        ) : null}
         <Circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={track} strokeWidth={stroke} />
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={color}
+          stroke={gradient ? `url(#${gradientId})` : color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={[dash, Math.max(circumference - dash, 0)]}
@@ -70,7 +97,11 @@ function Ring({
           origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
-      {label ? (
+      {children ? (
+        <View style={StyleSheet.absoluteFill}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+        </View>
+      ) : label ? (
         <View style={StyleSheet.absoluteFill}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ fontSize: 18, fontWeight: '700', color: labelColor }}>{label}</Text>
@@ -120,14 +151,47 @@ export default function HomeScreen() {
 
   const card = {
     backgroundColor: home.card,
-    borderRadius: radii.lg,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: home.cardEdge,
     padding: 16,
     shadowColor: '#0b1530',
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.07,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
     elevation: 2,
   } as const;
+
+  /** The tinted square every card head carries, and its glyph. */
+  const Tile = ({
+    tone,
+    children,
+    size = 28,
+  }: {
+    tone: { bg: string; fg: string };
+    children: React.ReactNode;
+    size?: number;
+  }) => (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 9,
+        backgroundColor: tone.bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {children}
+    </View>
+  );
+
+  const Head = ({ tone, icon, title }: { tone: { bg: string; fg: string }; icon: React.ReactNode; title: string }) => (
+    <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8 }}>
+      <Tile tone={tone}>{icon}</Tile>
+      <Text style={{ fontSize: 14.5, fontWeight: '700', color: home.textPrimary, flexShrink: 1 }}>{title}</Text>
+    </View>
+  );
 
   if (isLoading || !data) {
     return (
@@ -137,7 +201,7 @@ export default function HomeScreen() {
     );
   }
 
-  const { receipt, overview, finance, projects, upcoming, week } = data;
+  const { receipt, overview, finance, projects, upcoming, week, notes, streak } = data;
   const total = receipt.totalCount;
   const closed = receipt.closedCount;
   const percent = total > 0 ? Math.round((closed / total) * 100) : 0;
@@ -147,6 +211,10 @@ export default function HomeScreen() {
     minutes: remaining % 60,
   });
   const dash = '—';
+  const balanceShare =
+    finance.income !== null && finance.income > 0 && finance.net !== null
+      ? Math.max(0, Math.min(100, (finance.net / finance.income) * 100))
+      : 0;
   const dateLabel = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -184,10 +252,6 @@ export default function HomeScreen() {
           <Text numberOfLines={1} style={{ flex: 1, fontSize: 11.5, color: home.textMeta }}>
             {t('homeDash.search')}
           </Text>
-        </View>
-        <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: home.card, alignItems: 'center', justifyContent: 'center' }}>
-          <Bell size={16} color={home.textSecondary} />
-          <View style={{ position: 'absolute', top: 8, right: 9, width: 6, height: 6, borderRadius: 3, backgroundColor: home.danger }} />
         </View>
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: home.card, borderWidth: 1, borderColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: home.accent }}>
@@ -267,39 +331,63 @@ export default function HomeScreen() {
 
       {/* receipt */}
       <View style={card}>
-        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('receipt.title')}</Text>
-        <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 12 }}>
-          <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
-          <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.itemsCount', { count: total })}</Text>
-          <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.remaining', { time: remainingLabel })}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 12, gap: 12 }}>
+        <Head
+          tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }}
+          icon={<CalendarDays size={15} color={home.tileBlueFg} />}
+          title={t('receipt.title')}
+        />
+        <Text style={{ marginTop: 5, fontSize: 11, color: home.textMeta, textAlign: textAlign }}>{dateLabel}</Text>
+
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 16, marginTop: 8 }}>
           <Ring
             value={percent}
-            size={96}
-            stroke={9}
+            size={104}
+            stroke={10}
             color={home.ringReceipt}
+            gradient={[home.ringReceiptFrom, home.ringReceiptTo]}
             track={home.ringTrack}
             label={`${percent}%`}
             labelColor={home.textPrimary}
-            sublabel={`${closed} / ${total}`}
           />
-          {data.overdueCount > 0 ? (
-            <View style={{ flex: 1, maxWidth: 220, backgroundColor: home.dangerBg, borderRadius: 12, padding: 12 }}>
-              <Text style={{ color: home.danger, fontSize: 12.5, fontWeight: '600', textAlign: 'center' }}>
-                {t('homeDash.lateNow', { count: data.overdueCount })}
-              </Text>
-            </View>
-          ) : null}
+          <View style={{ gap: 3 }}>
+            <Text style={{ fontSize: 21, fontWeight: '700', color: home.textPrimary }}>
+              {t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
+            </Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
+          </View>
+        </View>
+
+        <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 14 }}>
+          <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
+        </View>
+
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, marginTop: 12 }}>
+          <Tile tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }} size={26}>
+            <Trophy size={14} color={home.tileAmberFg} />
+          </Tile>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 12.5, fontWeight: '700', color: home.textPrimary, textAlign: textAlign }}>
+              {data.overdueCount > 0
+                ? t('homeDash.lateNow', { count: data.overdueCount })
+                : closed === 0
+                  ? t('homeDash.nothingYet')
+                  : t('homeDash.greatProgress')}
+            </Text>
+            <Text style={{ fontSize: 11.5, color: home.textMuted, textAlign: textAlign }}>
+              {data.overdueCount > 0 ? t('homeDash.seeTasks') : t('homeDash.remaining', { time: remainingLabel })}
+            </Text>
+          </View>
         </View>
       </View>
 
       {/* tasks */}
       <View style={card}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.tasks')}</Text>
+        <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}>
+          <Head
+            tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }}
+            icon={<CheckCircle2 size={15} color={home.tileBlueFg} />}
+            title={t('homeDash.tasks')}
+          />
           <Text style={{ color: home.textMuted, fontSize: 11 }}>
             {t('homeDash.openCount', { count: data.openTasks.length })}
           </Text>
@@ -358,33 +446,62 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      {/* overview */}
+      {/* the four rings */}
       <View style={card}>
-        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.overview')}</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+        <Head
+          tone={{ bg: home.tileGreenBg, fg: home.tileGreenFg }}
+          icon={<Flame size={15} color={home.tileGreenFg} />}
+          title={t('homeDash.habits')}
+        />
+
+        <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', marginTop: 14 }}>
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-            <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 22, fontWeight: '700', color: home.textPrimary }}>
-                {overview.activeProjects ?? dash}
-              </Text>
-            </View>
-            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.activeProjects')}</Text>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
-              {overview.activeProjects === null ? dash : overview.activeProjects}
+            <Ring value={percent} size={68} stroke={8} color={home.ringBlue} track={home.ringTrack}>
+              <Check size={18} color={home.ringBlue} />
+            </Ring>
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringTasks')}</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>{percent}%</Text>
+          </View>
+
+          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <Ring
+              value={overview.habitsAdherence ?? 0}
+              size={68}
+              stroke={8}
+              color={home.ringGreen}
+              track={home.ringTrack}
+            >
+              <Flame size={18} color={home.ringGreen} />
+            </Ring>
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringHabits')}</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
+              {overview.habitsAdherence === null ? dash : `${overview.habitsAdherence}%`}
             </Text>
           </View>
+
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-            <Ring value={overview.goalsProgress ?? 0} size={72} stroke={7} color={home.ringGoals} track={home.ringTrack} />
-            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.goals')}</Text>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
+            <Ring
+              value={overview.goalsProgress ?? 0}
+              size={68}
+              stroke={8}
+              color={home.ringGoals}
+              track={home.ringTrack}
+            >
+              <Text style={{ fontSize: 15, color: home.ringGoals }}>◎</Text>
+            </Ring>
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringGoals')}</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
               {overview.goalsProgress === null ? dash : `${overview.goalsProgress}%`}
             </Text>
           </View>
+
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-            <Ring value={overview.habitsAdherence ?? 0} size={72} stroke={7} color={home.ringHabits} track={home.ringTrack} />
-            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.habits')}</Text>
+            <Ring value={balanceShare} size={68} stroke={8} color={home.ringMint} track={home.ringTrack}>
+              <Wallet size={17} color={home.ringMint} />
+            </Ring>
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringBalance')}</Text>
             <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
-              {overview.habitsAdherence === null ? dash : `${overview.habitsAdherence}%`}
+              {overview.balance === null ? dash : overview.balance.toLocaleString('en-US')}
             </Text>
           </View>
         </View>
@@ -490,6 +607,128 @@ export default function HomeScreen() {
         <Text style={{ marginTop: 10, fontSize: 10.5, color: home.textMeta }}>
           {t('homeDash.thisWeek')} · {week.doneThisWeek}
         </Text>
+      </View>
+
+      {/* streak */}
+      <LinearGradient
+        colors={[home.gradientFrom, home.gradientTo]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ borderRadius: 20, padding: 16, gap: 6 }}
+      >
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 7 }}>
+          <Flame size={17} color="#ffffff" />
+          <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#ffffff' }}>
+            {t('homeDash.streakTitle', { count: streak.days })}
+          </Text>
+        </View>
+        <Text style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.85)' }}>{t('homeDash.streakHint')}</Text>
+        {streak.series.length > 1 ? (
+          <Svg width="100%" height={52} viewBox="0 0 300 52" style={{ marginVertical: 4 }}>
+            <Polyline
+              points={streak.series
+                .map((value, index) => {
+                  const min = Math.min(...streak.series);
+                  const max = Math.max(...streak.series);
+                  const span = max - min || 1;
+                  const x = (index / (streak.series.length - 1)) * 296 + 2;
+                  const y = 48 - ((value - min) / span) * 40;
+                  return `${x.toFixed(1)},${y.toFixed(1)}`;
+                })
+                .join(' ')}
+              fill="none"
+              stroke="rgba(255,255,255,0.92)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        ) : null}
+        <View
+          style={{
+            marginTop: 4,
+            alignSelf: 'flex-start',
+            flexDirection: rowDirection,
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: '#ffffff',
+            borderRadius: 999,
+            paddingVertical: 9,
+            paddingHorizontal: 14,
+          }}
+        >
+          <Check size={14} color={home.gradientTo} />
+          <Text style={{ fontSize: 12.5, fontWeight: '700', color: home.gradientTo }}>
+            {t('homeDash.streakCheckIn')}
+          </Text>
+        </View>
+      </LinearGradient>
+
+      {/* notes */}
+      <View style={card}>
+        <Head
+          tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
+          icon={<StickyNote size={15} color={home.tileAmberFg} />}
+          title={t('homeDash.recentNotes')}
+        />
+        {notes.length === 0 ? (
+          <Text style={{ color: home.textMuted, fontSize: 12, paddingVertical: 12 }}>{t('homeDash.noNotes')}</Text>
+        ) : null}
+        {notes.map((note, index) => (
+          <View
+            key={note.id}
+            style={{
+              flexDirection: rowDirection,
+              alignItems: 'center',
+              gap: 10,
+              paddingVertical: 9,
+            }}
+          >
+            <Tile
+              tone={
+                index === 1
+                  ? { bg: home.tilePurpleBg, fg: home.tilePurpleFg }
+                  : index === 2
+                    ? { bg: home.tileTealBg, fg: home.tileTealFg }
+                    : { bg: home.tileAmberBg, fg: home.tileAmberFg }
+              }
+              size={26}
+            >
+              <StickyNote size={13} color={index === 1 ? home.tilePurpleFg : index === 2 ? home.tileTealFg : home.tileAmberFg} />
+            </Tile>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '600', color: home.textPrimary }}>
+                {note.title}
+              </Text>
+              <Text numberOfLines={1} style={{ fontSize: 11, color: home.textMeta }}>
+                {note.snippet}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      {/* quick actions */}
+      <View style={card}>
+        <Head
+          tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }}
+          icon={<Plus size={15} color={home.tileBlueFg} />}
+          title={t('homeDash.quickActions')}
+        />
+        {[
+          { label: t('homeDash.newTask'), bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
+          { label: t('homeDash.newGoal'), bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
+          { label: t('homeDash.newProject'), bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
+          { label: t('homeDash.newNote'), bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+        ].map((action) => (
+          <View key={action.label} style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+            <Tile tone={{ bg: action.bg, fg: action.fg }} size={26}>
+              {action.icon}
+            </Tile>
+            <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: home.textPrimary }}>{action.label}</Text>
+            <ChevronLeft size={15} color={home.textMeta} style={{ transform: [{ rotate: isRTL ? '0deg' : '180deg' }] }} />
+          </View>
+        ))}
       </View>
     </ScrollView>
   );

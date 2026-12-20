@@ -88,6 +88,8 @@ export interface HomeColors {
   readonly tileGreenFg: string;
   readonly tilePurpleBg: string;
   readonly tilePurpleFg: string;
+  readonly tileTealBg: string;
+  readonly tileTealFg: string;
 }
 
 export const homeLight: HomeColors = {
@@ -152,6 +154,8 @@ export const homeLight: HomeColors = {
   tileGreenFg: '#1FA97A',
   tilePurpleBg: '#F1ECFE',
   tilePurpleFg: '#7C4DF0',
+  tileTealBg: '#E4F6F8',
+  tileTealFg: '#1B8FA3',
 };
 
 export const homeDark: HomeColors = {
@@ -216,4 +220,6 @@ export const homeDark: HomeColors = {
   tileGreenFg: '#3DDC97',
   tilePurpleBg: '#241A45',
   tilePurpleFg: '#B49BFF',
+  tileTealBg: '#0F2F36',
+  tileTealFg: '#35B9D0',
 };

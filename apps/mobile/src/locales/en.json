@@ -41,7 +41,10 @@
     "add": "Add",
     "datePlaceholder": "YYYY-MM-DD",
     "deleteWarning": "This cannot be undone.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "navigation": "Main Navigation",
+    "skipToContent": "Skip to main content",
+    "unexpectedError": "Something went wrong loading this screen. Your data is untouched."
   },
   "nav": {
     "home": "Home",
@@ -104,7 +107,16 @@
     "nextUp": "Next up",
     "markDone": "Mark done",
     "chipLate": "Late",
-    "quickTaskPlaceholder": "What needs doing?"
+    "quickTaskPlaceholder": "What needs doing?",
+    "noPendingHabits": "All scheduled habit check-ins for today are complete.",
+    "markHabit": "Log it",
+    "allTasks": "All tasks",
+    "nothingOpen": "Nothing left on the receipt",
+    "emptyTitle": "The receipt is empty",
+    "emptyBody": "Start with one task for today and the first habit you want to hold. Both show up here on the receipt.",
+    "addFirstTask": "Add the first task",
+    "addFirstHabit": "Add a habit",
+    "chipSoon": "Due soon"
   },
   "tasks": {
     "title": "Tasks",
@@ -159,7 +171,25 @@
     "fieldDescription": "Details",
     "fieldDueDate": "Due date",
     "titlePlaceholder": "e.g. Send the stock report",
-    "descriptionPlaceholder": "Write the details here"
+    "descriptionPlaceholder": "Write the details here",
+    "filterByPriority": "Filter by priority",
+    "updateSuccess": "Task updated successfully",
+    "createSuccess": "Task created successfully",
+    "completeSuccess": "Task completed",
+    "completeRecurringAdvanced": "Completed and advanced to next recurrence",
+    "deleteSuccess": "Task deleted successfully",
+    "deleteConfirmTitle": "Delete Task",
+    "deleteConfirmDesc": "Are you sure you want to delete this task? This action cannot be undone.",
+    "dueDate": "Due Date",
+    "priority": "Priority",
+    "project": "Project",
+    "goal": "Goal",
+    "markComplete": "Mark as complete",
+    "none": "None",
+    "dueTime": "Due time",
+    "focusOnly": "One task on screen, and it is the focus above.",
+    "toDo": "To do",
+    "blocked": "Blocked"
   },
   "projects": {
     "title": "Projects",
@@ -205,7 +235,27 @@
       "few": "{count} more projects",
       "many": "{count} more projects",
       "other": "{count} more projects"
-    }
+    },
+    "createSuccess": "Project created successfully",
+    "updateSuccess": "Project updated successfully",
+    "deleteSuccess": "Project deleted successfully",
+    "milestoneAdded": "Milestone added successfully",
+    "edit": "Edit Project",
+    "name": "Project Name",
+    "linkedGoal": "Linked Goal",
+    "deleteConfirmTitle": "Delete Project",
+    "deleteConfirmDesc": "Are you sure you want to delete this project? Associated tasks will be preserved.",
+    "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment.",
+    "milestonesDone": {
+      "zero": "{done} of {total}",
+      "one": "{done} of {total} milestone",
+      "two": "{done} of {total} milestones",
+      "few": "{done} of {total} milestones",
+      "many": "{done} of {total} milestones",
+      "other": "{done} of {total} milestones"
+    },
+    "targetDatePast": "The target date cannot be in the past",
+    "focusOnly": "One project on screen, and it is the focus above."
   },
   "goals": {
     "title": "Goals",
@@ -254,7 +304,25 @@
       "few": "{count} more goals",
       "many": "{count} more goals",
       "other": "{count} more goals"
-    }
+    },
+    "create": "Create Goal",
+    "createSuccess": "Goal created successfully",
+    "updateSuccess": "Goal updated successfully",
+    "deleteSuccess": "Goal deleted successfully",
+    "milestoneAdded": "Milestone added successfully",
+    "filterByStatus": "Filter by status",
+    "allStatuses": "All Statuses",
+    "allMetricTypes": "All Metric Types",
+    "edit": "Edit Goal",
+    "name": "Goal Name",
+    "description": "Description",
+    "status": "Status",
+    "milestoneTitle": "Milestone Title",
+    "deleteConfirmTitle": "Delete Goal",
+    "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone.",
+    "currentExceedsTarget": "The current value cannot be greater than the target",
+    "unitHint": "e.g. kg, hours, books",
+    "focusOnly": "One goal on screen, and it is the focus above."
   },
   "habits": {
     "span7": "7d",
@@ -326,7 +394,27 @@
     "placeholderRelapse": "e.g. low energy, regret",
     "medicalNote": "A personal tool, not medical advice",
     "actionDone": "Done today",
-    "actionResisted": "Stayed off it today"
+    "actionResisted": "Stayed off it today",
+    "checkInSuccess": "Check-in logged successfully",
+    "resistedSuccess": "Trigger resisted successfully",
+    "slipLogged": "Slip recorded constructively — remember progress is a rolling journey",
+    "updateSuccess": "Habit updated successfully",
+    "createSuccess": "Habit created successfully",
+    "deleteSuccess": "Habit deleted successfully",
+    "edit": "Edit Habit",
+    "name": "Habit Name",
+    "frequency": "Frequency",
+    "preferredTime": "Preferred Time of Day",
+    "deleteConfirmTitle": "Delete Habit",
+    "deleteConfirmDesc": "Are you sure you want to delete this habit? All recorded check-in history will be preserved in logs.",
+    "recordsLocked": "Habit records cannot be unchecked",
+    "slipIntro": "A slip is a learning event, not a reset. Life OS never sends your streak back to Day 0. Record what happened to build resilience.",
+    "slipTriggerHint": "e.g. late deadline, fatigue, an environmental cue",
+    "slipEmotionHint": "e.g. stressed, bored, anxious, overwhelmed",
+    "slipRecoveryHint": "e.g. five minutes of breathing, a short walk, a glass of water",
+    "desiredOutcomeHint": "e.g. more focus, better sleep, a clearer head",
+    "cuesHint": "e.g. the afternoon slump, notifications, boredom",
+    "consequencesHint": "e.g. brain fog, lost productive time"
   },
   "finances": {
     "title": "Finances",
@@ -396,7 +484,25 @@
       "few": "{count} transactions",
       "many": "{count} transactions",
       "other": "{count} transactions"
-    }
+    },
+    "updateSuccess": "Financial record updated successfully",
+    "createSuccess": "Transaction created successfully",
+    "deleteSuccess": "Transaction deleted successfully",
+    "budgetSetSuccess": "Budget allocated successfully",
+    "savingsCreated": "Savings target created successfully",
+    "exportSuccess": "Financial data exported successfully",
+    "importSuccess": "Transactions imported successfully",
+    "importFailed": "Failed to import transactions. Please verify file format.",
+    "selectMonth": "Select Month",
+    "noSavings": "No active savings targets in this currency",
+    "transactions": "Transactions",
+    "type": "Transaction Type",
+    "deleteConfirmDesc": "Are you sure you want to delete this financial record? This action cannot be undone.",
+    "categoryCreated": "Category created successfully",
+    "noCategories": "No finance category found. Create one in Finances first.",
+    "amountTooLarge": "That amount is too large",
+    "amountPositive": "Enter an amount greater than zero",
+    "importHint": "Paste CSV data with the columns:"
   },
   "notes": {
     "focusLabel": "Most recent note",
@@ -462,7 +568,23 @@
     "notSaved": "Not saved",
     "startWriting": "Start writing…",
     "edited": "Edited {date}",
-    "emptyTitle": "No notes yet"
+    "emptyTitle": "No notes yet",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "exportOne": "Export .md",
+    "createSuccess": "Note created successfully",
+    "updateSuccess": "Note updated successfully",
+    "batchExportSuccess": "Notes exported successfully",
+    "hideArchived": "Hide Archived Notes",
+    "showArchived": "Show Archived Notes",
+    "allTags": "All Tags",
+    "name": "Note Title",
+    "write": "Write",
+    "content": "Content",
+    "tags": "Tags",
+    "pinToTop": "Pin to top",
+    "deleteConfirmTitle": "Delete Note",
+    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone."
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
@@ -506,7 +628,9 @@
     "appLocked": "Life OS is locked",
     "appLockedDesc": "Unlock to get back to your day.",
     "unlock": "Unlock",
-    "notificationsDenied": "Android has not allowed notifications, so reminders stay off. Allow notifications for Life OS in system settings, then try again."
+    "notificationsDenied": "Android has not allowed notifications, so reminders stay off. Allow notifications for Life OS in system settings, then try again.",
+    "saveSuccess": "Preferences saved successfully",
+    "accountWiped": "Your account data has been completely wiped from the database"
   },
   "auth": {
     "login": "Sign In",
@@ -543,7 +667,14 @@
       "nameRequired": "Name is required",
       "passwordLength": "Password must be at least 8 characters",
       "passwordMismatch": "Passwords do not match"
-    }
+    },
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required",
+    "passwordLengthError": "Password must be at least 8 characters",
+    "passwordHint": "Use at least 8 characters with a mix of letters, numbers, and symbols",
+    "logout": "Log Out",
+    "registerSuccessDesc": "Your account is ready. Everything you add stays private to you.",
+    "continueToDashboard": "Continue to dashboard"
   },
   "status": {
     "active": "Active",
@@ -617,7 +748,41 @@
     "viewReview": "See the weekly review",
     "undoStamp": "Open the day again",
     "minutesShort": "m",
-    "quickAdd": "Add an item"
+    "quickAdd": "Add an item",
+    "restAbove": "What is left is above",
+    "confirmTitle": "Confirm closing the day",
+    "confirmBody": {
+      "zero": "{count} items on the receipt are still open. Close the day anyway?",
+      "one": "{count} item on the receipt is still open. Close the day anyway?",
+      "two": "{count} items on the receipt are still open. Close the day anyway?",
+      "few": "{count} items on the receipt are still open. Close the day anyway?",
+      "many": "{count} items on the receipt are still open. Close the day anyway?",
+      "other": "{count} items on the receipt are still open. Close the day anyway?"
+    },
+    "confirmAction": "Close the day",
+    "confirmCancel": "Still working",
+    "countdownValue": "{hours}h {minutes}m",
+    "countdownMinutes": "{minutes}m",
+    "hoursShort": "h",
+    "doneToday": "Finished today at {time}",
+    "estimatedMinutes": "Duration (minutes)",
+    "weekLabel": "The week ahead",
+    "weekDayOpen": {
+      "zero": "nothing open",
+      "one": "1 item open",
+      "two": "{count} items open",
+      "few": "{count} items open",
+      "many": "{count} items open",
+      "other": "{count} items open"
+    },
+    "weekDone": {
+      "zero": "Nothing finished this week yet",
+      "one": "1 item finished this week",
+      "two": "{count} items finished this week",
+      "few": "{count} items finished this week",
+      "many": "{count} items finished this week",
+      "other": "{count} items finished this week"
+    }
   },
   "review": {
     "title": "Weekly review",
@@ -678,7 +843,24 @@
     "noNextWeek": "No items lined up for next week yet.",
     "weekRate": "{rate}% of the plan done this week",
     "error": "Could not load the review.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "actualHint": "Counted from your data, not from the plan",
+    "archiveSuccess": "Project archived",
+    "dropSuccess": "Project dropped",
+    "noStalled": "Every project moved this week.",
+    "empty": "No data for this week yet.",
+    "noProjects": "No active projects.",
+    "lostTime": "Time that slipped",
+    "lostTimeReschedules": "{minutes} min on pushed items",
+    "lostTimeUnplanned": {
+      "zero": "No items opened without finishing",
+      "one": "{count} item opened, none finished",
+      "two": "{count} items opened, none finished",
+      "few": "{count} items opened, none finished",
+      "many": "{count} items opened, none finished",
+      "other": "{count} items opened, none finished"
+    },
+    "navLabel": "Review"
   },
   "enums": {
     "weekday": {
@@ -692,6 +874,48 @@
     },
     "projectStatus": {
       "DROPPED": "Dropped"
+    },
+    "taskPriority": {
+      "P1_URGENT": "Urgent",
+      "P2_HIGH": "High",
+      "P3_MEDIUM": "Medium",
+      "P4_LOW": "Low"
+    },
+    "taskStatus": {
+      "TODO": "To do",
+      "IN_PROGRESS": "In progress",
+      "BLOCKED": "Blocked",
+      "DONE": "Done",
+      "CANCELLED": "Cancelled"
+    },
+    "recurrence": {
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly",
+      "YEARLY": "Yearly"
+    },
+    "goalStatus": {
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed",
+      "ARCHIVED": "Archived"
+    },
+    "goalVelocity": {
+      "ON_TRACK": "On track",
+      "AT_RISK": "At risk",
+      "BEHIND": "Behind",
+      "EXPIRED": "Expired"
+    },
+    "habitFrequency": {
+      "DAILY": "Daily",
+      "SPECIFIC_DAYS": "Specific days",
+      "TARGET_COUNT_PER_WEEK": "Weekly target"
+    },
+    "timeOfDay": {
+      "ANY_TIME": "Any time",
+      "MORNING": "Morning",
+      "AFTERNOON": "Afternoon",
+      "EVENING": "Evening",
+      "NIGHT": "Night"
     }
   },
   "more": {
@@ -777,6 +1001,83 @@
     "more": "More",
     "behindLastWeek": "Behind last week",
     "durationShort": "{hours}h {minutes}m",
-    "noOpenTasks": "Nothing open today."
+    "noOpenTasks": "Nothing open today.",
+    "recentNotes": "Notes",
+    "noNotes": "No notes yet.",
+    "streakTitle": {
+      "zero": "No streak yet",
+      "one": "1-Day Streak",
+      "two": "2-Day Streak",
+      "few": "{count}-Day Streak",
+      "many": "{count}-Day Streak",
+      "other": "{count}-Day Streak"
+    },
+    "streakCheckIn": "Check In Today",
+    "streakHint": "Keep going!",
+    "quickActions": "Quick actions",
+    "newTask": "New Task",
+    "newGoal": "New Goal",
+    "newProject": "New Project",
+    "newNote": "New Note",
+    "motivateTitle": "You're doing great!",
+    "motivateSub": "Keep going towards your goals.",
+    "noResults": "Nothing matches yet.",
+    "darkMode": "Dark Mode",
+    "smallStepsTitle": "Small steps. Big changes.",
+    "smallStepsSub": "One card at a time.",
+    "balance": "Balance",
+    "completed": "completed",
+    "greatProgress": "Great progress!",
+    "aheadOfSchedule": "You're ahead of schedule.",
+    "keepGoing": "Keep going!",
+    "buildingHabits": "You're building great habits.",
+    "ringTasks": "Tasks",
+    "ringHabits": "Habits",
+    "ringGoals": "Goals",
+    "ringBalance": "Balance",
+    "languageToggle": "العربية",
+    "ofTotal": "{closed} of {total}",
+    "nothingYet": "Nothing closed yet",
+    "startOne": "Start with one line.",
+    "timeLeftHM": "{hours}h {minutes}m left today",
+    "timeLeftM": "{minutes}m left today",
+    "noHabits": "No habits tracked yet.",
+    "noMoney": "No money moved this month."
+  },
+  "download": {
+    "pageTitle": "Download Life OS for Android",
+    "pageSubtitle": "The private, deterministic personal management operating system for your mobile device.",
+    "badge": "Native Android APK",
+    "downloadApk": "Download APK",
+    "version": "Version",
+    "build": "Build",
+    "releaseDate": "Released",
+    "fileSize": "File Size",
+    "minAndroid": "Requires Android 8.0+ (API 26+)",
+    "targetAndroid": "Target SDK: Android 15 (API 35)",
+    "architectures": "Architectures: ARM64-v8a & x86_64",
+    "sha256": "SHA-256 Checksum",
+    "copyChecksum": "Copy Checksum",
+    "checksumCopied": "Copied to clipboard!",
+    "releaseNotes": "Release Notes",
+    "howToVerify": "How to Verify the Download",
+    "verifyTerminal": "Verify the SHA-256 checksum in your terminal before installing:",
+    "verifyWindows": "PowerShell (Windows):",
+    "verifyLinux": "Linux / macOS:",
+    "installationTitle": "Manual APK Installation",
+    "installationStep1": "Download the APK file directly to your Android device.",
+    "installationStep2": "Open the downloaded file in your browser or Files app.",
+    "installationStep3": "If prompted, allow 'Install unknown apps' for your browser or file manager.",
+    "installationStep4": "Follow the on-screen prompts to complete the installation.",
+    "noReleasesTitle": "No Public Releases Available",
+    "noReleasesDesc": "A new release has not been published to the distribution channel yet. Please check back shortly or run the build workflow.",
+    "backHome": "Back to Home",
+    "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private.",
+    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update.",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "progress": {
+    "complete": "{count}% complete"
   }
 }
