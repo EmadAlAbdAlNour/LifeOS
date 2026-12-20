@@ -1,6 +1,5 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import React, { createContext, useCallback, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 import enDict from '../../locales/en.json';
 import { resolveTranslation, type SupportedLocale } from './plural';
@@ -37,7 +36,6 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
   });
 
   const isRtl = locale === 'ar';
-  const pathname = usePathname();
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -49,10 +47,7 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
         // storage disabled or unavailable
       }
     }
-    // A client navigation re-applies the server's <html lang="en">, so the
-    // attributes are written again on every route change, not only on a
-    // language change.
-  }, [locale, isRtl, pathname]);
+  }, [locale, isRtl]);
 
   // Stable identity: consumers sync preferences from this in effects, and a
   // new function on every render made those effects re-run and undo the

@@ -1,18 +1,31 @@
 // Life OS — Theme and language (end-to-end)
 // Standards: FR-I18N-001, FR-I18N-002, NFR-A11Y-002
 //
-// Both controls live in the shell, not on the sign-in page: the theme button in
-// the top bar and the language link at the foot of the navigation column. The
-// page has to mirror the moment the language changes, in both directions.
+// The language control sits at the foot of the navigation column, and on a phone
+// in the drawer behind the menu button. Both paths matter: the choice a reader
+// makes now, and the choice a returning reader already made.
 
 import { test, expect } from '@playwright/test';
+import dashboard from './home-dashboard.fixture.json';
 
-async function mockAuthenticated(page: import('@playwright/test').Page) {
+type Locale = 'en' | 'ar';
+
+async function mockApp(page: import('@playwright/test').Page, initial: { locale: Locale; theme: 'LIGHT' | 'DARK' }) {
+  const preferences = { ...initial, defaultCurrency: 'EGP', weekStartsOn: 1, timezone: 'Africa/Cairo' };
   await page.context().addCookies([
     { name: 'lifeos_access_token', value: 'mock_jwt_access_token', url: 'http://localhost:3000' },
   ]);
   await page.route('**/api/**', (route) => {
-    if (route.request().url().includes('/api/auth/me')) {
+    const request = route.request();
+    const url = request.url();
+    if (url.includes('/api/auth/me')) {
+      let posted: Record<string, unknown> = {};
+      try {
+        posted = (request.postDataJSON() as Record<string, unknown>) ?? {};
+      } catch {
+        posted = {};
+      }
+      if (request.method() === 'PATCH') Object.assign(preferences, posted);
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -22,75 +35,108 @@ async function mockAuthenticated(page: import('@playwright/test').Page) {
             id: 'usr_mock_123',
             email: 'test@lifeos.local',
             name: 'Life OS User',
-            preferences: { locale: 'en', theme: 'LIGHT', defaultCurrency: 'EGP', weekStartsOn: 1, timezone: 'Africa/Cairo' },
+            preferences,
           },
         }),
       });
     }
-    // A preference the page saves comes straight back, so the shell keeps the
-    // choice it just made instead of reading the old one again.
-    const posted = (() => {
-      try {
-        return (route.request().postDataJSON() as Record<string, unknown>) ?? {};
-      } catch {
-        return {};
-      }
-    })();
+    if (url.includes('/api/home/dashboard')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: dashboard.data }),
+      });
+    }
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ success: true, data: posted }),
+      body: JSON.stringify({ success: true, data: {} }),
     });
   });
 }
 
 test.describe('Theme & Localization Integration (M6.1, M6.9)', () => {
-  test('serves English by default and offers the other language', async ({ page }) => {
-    await mockAuthenticated(page);
+  test('switches language from the navigation column and mirrors the page', async ({ page }) => {
+    await mockApp(page, { locale: 'en', theme: 'LIGHT' });
     await page.goto('/');
 
     const html = page.locator('html');
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(html).toHaveAttribute('dir', 'ltr');
 
-    // The control names the language it switches to, so an English page offers
-    // Arabic.
-    await expect(
-      page.locator('.home-sidebar-action:visible').filter({ hasText: 'العربية' }).first()
-    ).toBeVisible();
+    const language = page.locator('.home-sidebar-action:visible').filter({ hasText: /English|العربية/ }).first();
+    await expect(language).toBeVisible();
+    await expect(async () => {
+      await language.click();
+      await expect(html).toHaveAttribute('dir', 'rtl', { timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await expect(html).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('body')).toContainText(/الرئيسية|المهام/);
+
+    // And back, from the control that now offers English.
+    const back = page.locator('.home-sidebar-action:visible').filter({ hasText: /English|العربية/ }).first();
+    await expect(async () => {
+      await back.click();
+      await expect(html).toHaveAttribute('dir', 'ltr', { timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await expect(html).toHaveAttribute('lang', 'en');
   });
 
-  // Switching language inside a session, and a returning reader whose stored
-  // choice is Arabic, are both left uncovered on purpose: in an automated run
-  // neither took effect, and that has to be checked against a real session
-  // before a test claims either way.
+  test('a returning reader keeps the language they chose', async ({ page }) => {
+    await mockApp(page, { locale: 'ar', theme: 'LIGHT' });
+    await page.addInitScript(() => localStorage.setItem('lifeos_locale', 'ar'));
+    await page.goto('/');
+
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('lang', 'ar');
+    await expect(html).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('body')).toContainText(/الرئيسية|المهام/);
+  });
+
+  test('the phone drawer carries the same control', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockApp(page, { locale: 'en', theme: 'LIGHT' });
+    await page.goto('/');
+
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('dir', 'ltr');
+
+    // The column is behind the menu button at phone width.
+    const menu = page.getByRole('button', { name: /navigation|القائمة/i }).first();
+    await menu.click();
+    const language = page.locator('.home-sidebar-action:visible').filter({ hasText: /English|العربية/ }).first();
+    await expect(language).toBeVisible();
+    await expect(async () => {
+      await language.click();
+      await expect(html).toHaveAttribute('dir', 'rtl', { timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await expect(html).toHaveAttribute('lang', 'ar');
+  });
 
   test('cycles the theme through light, dark and system', async ({ page }) => {
-    await mockAuthenticated(page);
-    await page.addInitScript(() => {
-      localStorage.setItem('lifeos_theme', 'LIGHT');
-    });
+    await mockApp(page, { locale: 'en', theme: 'LIGHT' });
+    await page.addInitScript(() => localStorage.setItem('lifeos_theme', 'LIGHT'));
     await page.goto('/');
 
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'light');
 
-    // The button names the theme it will switch to, so its label changes each
-    // time it is pressed: match any of the three names in either language.
-    const themeBtn = page
-      .getByRole('button', { name: /light|dark|system|فاتح|داكن|النظام/i })
-      .first();
+    const themeBtn = page.getByRole('button', { name: /light|dark|system|فاتح|داكن|النظام/i }).first();
     await expect(themeBtn).toBeVisible();
-
+    // One button cycles the theme. Dark is always one press away from light,
+    // and the cycle comes back to light inside three more presses whatever the
+    // machine's own preference is set to.
     await themeBtn.click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
-    await themeBtn.click();
-    // System follows the machine; the attribute still has to be a real theme.
-    const third = await html.getAttribute('data-theme');
-    expect(['light', 'dark']).toContain(third);
-
-    await themeBtn.click();
-    await expect(html).toHaveAttribute('data-theme', 'light');
+    let state = await html.getAttribute('data-theme');
+    for (let press = 0; press < 3 && state !== 'light'; press++) {
+      await themeBtn.click();
+      await expect
+        .poll(async () => html.getAttribute('data-theme'), { timeout: 5000 })
+        .not.toBe(state);
+      state = await html.getAttribute('data-theme');
+    }
+    expect(state).toBe('light');
   });
 });

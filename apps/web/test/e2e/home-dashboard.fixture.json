@@ -1,0 +1,409 @@
+{
+  "success": true,
+  "data": {
+    "greetingName": "عماد",
+    "date": "2026-12-20",
+    "timezone": "UTC",
+    "nowIso": "2026-12-20T09:26:02.124Z",
+    "receipt": {
+      "date": "2026-12-20",
+      "timezone": "UTC",
+      "lines": [
+        {
+          "id": "55555555-5555-4555-8555-555555555504",
+          "kind": "TASK",
+          "title": "مراجعة تصميم الرئيسية",
+          "durationMinutes": 60,
+          "isDone": true,
+          "dueTime": "10:00",
+          "projectName": "LifeOS — التطبيق",
+          "isLate": false,
+          "goal": {
+            "id": "33333333-3333-4333-8333-333333333301",
+            "title": "إطلاق LifeOS",
+            "progressPercentage": 62,
+            "currentValue": 62,
+            "targetValue": 100
+          }
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555505",
+          "kind": "TASK",
+          "title": "تحديث مخزون Rapoo",
+          "durationMinutes": 45,
+          "isDone": true,
+          "dueTime": "11:30",
+          "projectName": "متجر Rapoo",
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555503",
+          "kind": "TASK",
+          "title": "تحويل دفعة Vercel",
+          "durationMinutes": 20,
+          "isDone": false,
+          "dueTime": "13:00",
+          "projectName": "LifeOS — التطبيق",
+          "isLate": false,
+          "goal": {
+            "id": "33333333-3333-4333-8333-333333333301",
+            "title": "إطلاق LifeOS",
+            "progressPercentage": 62,
+            "currentValue": 62,
+            "targetValue": 100
+          }
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555501",
+          "kind": "TASK",
+          "title": "مراجعة عقد المورد",
+          "durationMinutes": 90,
+          "isDone": false,
+          "dueTime": "15:30",
+          "projectName": "موقع H-Tech",
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555502",
+          "kind": "TASK",
+          "title": "رد على إيميلات الصيدلية",
+          "durationMinutes": 60,
+          "isDone": false,
+          "dueTime": "17:00",
+          "projectName": null,
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555506",
+          "kind": "TASK",
+          "title": "كتابة وصف منتج جديد",
+          "durationMinutes": 60,
+          "isDone": false,
+          "dueTime": "19:00",
+          "projectName": "متجر Rapoo",
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555507",
+          "kind": "TASK",
+          "title": "ترتيب ملفات المشروع",
+          "durationMinutes": 45,
+          "isDone": false,
+          "dueTime": "20:00",
+          "projectName": "موقع H-Tech",
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555508",
+          "kind": "TASK",
+          "title": "خطة الأسبوع القادم",
+          "durationMinutes": 90,
+          "isDone": false,
+          "dueTime": "21:00",
+          "projectName": null,
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666602",
+          "kind": "HABIT",
+          "title": "تمارين الصباح",
+          "durationMinutes": 10,
+          "isDone": true,
+          "dueTime": null,
+          "projectName": null,
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666601",
+          "kind": "HABIT",
+          "title": "قراءة 20 صفحة",
+          "durationMinutes": 10,
+          "isDone": true,
+          "dueTime": null,
+          "projectName": null,
+          "isLate": false,
+          "goal": null
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666603",
+          "kind": "HABIT",
+          "title": "مراجعة المصاريف",
+          "durationMinutes": 10,
+          "isDone": true,
+          "dueTime": null,
+          "projectName": null,
+          "isLate": false,
+          "goal": null
+        }
+      ],
+      "closedCount": 5,
+      "totalCount": 11,
+      "dayEndsAt": "2026-12-21T00:00:00.000Z",
+      "isClosed": false,
+      "closedAt": null,
+      "tally": {
+        "itemsDone": 5,
+        "itemsTotal": 11,
+        "freeMinutes": 460,
+        "projectsMoved": 2
+      },
+      "nextDay": {
+        "date": "2026-12-21",
+        "readyCount": 1,
+        "firstDueTime": "11:00"
+      },
+      "week": {
+        "days": [
+          {
+            "date": "2026-12-20",
+            "dayOfWeek": 0,
+            "openCount": 6,
+            "isToday": true
+          },
+          {
+            "date": "2026-12-21",
+            "dayOfWeek": 1,
+            "openCount": 1,
+            "isToday": false
+          },
+          {
+            "date": "2026-12-22",
+            "dayOfWeek": 2,
+            "openCount": 3,
+            "isToday": false
+          },
+          {
+            "date": "2026-12-23",
+            "dayOfWeek": 3,
+            "openCount": 1,
+            "isToday": false
+          },
+          {
+            "date": "2026-12-24",
+            "dayOfWeek": 4,
+            "openCount": 2,
+            "isToday": false
+          },
+          {
+            "date": "2026-12-25",
+            "dayOfWeek": 5,
+            "openCount": 1,
+            "isToday": false
+          },
+          {
+            "date": "2026-12-26",
+            "dayOfWeek": 6,
+            "openCount": 1,
+            "isToday": false
+          }
+        ],
+        "weekStart": "2026-12-14",
+        "weekEnd": "2026-12-20",
+        "doneThisWeek": 16
+      }
+    },
+    "openTasks": [
+      {
+        "id": "55555555-5555-4555-8555-555555555562",
+        "title": "تسليم تقرير المخزون",
+        "projectName": "متجر Rapoo",
+        "dueTime": "18:00",
+        "isOverdue": true,
+        "isDueToday": false
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555503",
+        "title": "تحويل دفعة Vercel",
+        "projectName": "LifeOS — التطبيق",
+        "dueTime": "13:00",
+        "isOverdue": false,
+        "isDueToday": true
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555501",
+        "title": "مراجعة عقد المورد",
+        "projectName": "موقع H-Tech",
+        "dueTime": "15:30",
+        "isOverdue": false,
+        "isDueToday": true
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555502",
+        "title": "رد على إيميلات الصيدلية",
+        "projectName": null,
+        "dueTime": "17:00",
+        "isOverdue": false,
+        "isDueToday": true
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555506",
+        "title": "كتابة وصف منتج جديد",
+        "projectName": "متجر Rapoo",
+        "dueTime": "19:00",
+        "isOverdue": false,
+        "isDueToday": true
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555507",
+        "title": "ترتيب ملفات المشروع",
+        "projectName": "موقع H-Tech",
+        "dueTime": "20:00",
+        "isOverdue": false,
+        "isDueToday": true
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555508",
+        "title": "خطة الأسبوع القادم",
+        "projectName": null,
+        "dueTime": "21:00",
+        "isOverdue": false,
+        "isDueToday": true
+      }
+    ],
+    "overdueCount": 1,
+    "overview": {
+      "activeProjects": 3,
+      "goalsProgress": 62,
+      "habitsAdherence": 76,
+      "habitsCheckIns": 16,
+      "habitsSeries": [
+        3,
+        2,
+        2,
+        3,
+        0,
+        3,
+        3
+      ],
+      "balance": 4820,
+      "balanceCurrency": "USD"
+    },
+    "finance": {
+      "currency": "USD",
+      "income": 6500,
+      "expense": 1680,
+      "net": 4820,
+      "series": [
+        420,
+        420,
+        680,
+        680,
+        860,
+        860,
+        950,
+        950,
+        1250,
+        1250,
+        1250,
+        1480,
+        1480,
+        1480,
+        1480,
+        1680,
+        1680,
+        1680,
+        1680,
+        1680
+      ],
+      "budgetCeiling": 2200,
+      "withinBudget": true,
+      "changePercentage": null
+    },
+    "projects": [
+      {
+        "id": "22222222-2222-4222-8222-222222222201",
+        "name": "LifeOS — التطبيق",
+        "progressPercentage": 63
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222202",
+        "name": "موقع H-Tech",
+        "progressPercentage": 36
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222203",
+        "name": "متجر Rapoo",
+        "progressPercentage": 18
+      }
+    ],
+    "upcoming": [
+      {
+        "id": "55555555-5555-4555-8555-555555555557",
+        "title": "مراجعة محتوى المتجر",
+        "kind": "TASK",
+        "dueDate": "2026-12-21",
+        "dueTime": "11:00"
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555558",
+        "title": "اجتماع H-Tech",
+        "kind": "TASK",
+        "dueDate": "2026-12-22",
+        "dueTime": "09:00"
+      },
+      {
+        "id": "55555555-5555-4555-8555-555555555563",
+        "title": "مراجعة أسبوعية",
+        "kind": "TASK",
+        "dueDate": "2026-12-22",
+        "dueTime": "10:00"
+      }
+    ],
+    "week": {
+      "days": [
+        {
+          "date": "2026-12-20",
+          "dayOfWeek": 0,
+          "openCount": 6,
+          "isToday": true
+        },
+        {
+          "date": "2026-12-21",
+          "dayOfWeek": 1,
+          "openCount": 1,
+          "isToday": false
+        },
+        {
+          "date": "2026-12-22",
+          "dayOfWeek": 2,
+          "openCount": 3,
+          "isToday": false
+        },
+        {
+          "date": "2026-12-23",
+          "dayOfWeek": 3,
+          "openCount": 1,
+          "isToday": false
+        },
+        {
+          "date": "2026-12-24",
+          "dayOfWeek": 4,
+          "openCount": 2,
+          "isToday": false
+        },
+        {
+          "date": "2026-12-25",
+          "dayOfWeek": 5,
+          "openCount": 1,
+          "isToday": false
+        },
+        {
+          "date": "2026-12-26",
+          "dayOfWeek": 6,
+          "openCount": 1,
+          "isToday": false
+        }
+      ],
+      "doneThisWeek": 16,
+      "doneLastWeek": 14,
+      "deltaPercentage": 14
+    }
+  }
+}
