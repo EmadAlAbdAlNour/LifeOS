@@ -304,7 +304,21 @@ export default function HomeScreen() {
           />
         ) : null}
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
-          <Text style={{ color: '#ffffff', fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
+          <Text
+            style={{
+              color: '#ffffff',
+              fontSize: 20,
+              fontWeight: '700',
+              textAlign: 'right',
+              // The English sentence is set in a Latin face so its comma is a
+              // Latin comma; the Arabic name inside it falls back to an Arabic
+              // face rather than being transliterated.
+              fontFamily:
+                locale === 'en'
+                  ? Platform.select({ web: "'Liberation Sans', Arial, Helvetica, sans-serif", default: undefined })
+                  : undefined,
+            }}
+          >
             {t(greetingKey, { name: data.greetingName ?? '' }).trim()}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
@@ -378,7 +392,14 @@ export default function HomeScreen() {
                   ? t('homeDash.nothingYet')
                   : t('homeDash.greatProgress')}
             </Text>
-            <Text style={{ fontSize: 11.5, color: home.textMuted, textAlign: textAlign }}>
+            <Text
+              style={{
+                fontSize: data.overdueCount > 0 ? 12.5 : 11.5,
+                fontWeight: data.overdueCount > 0 ? '700' : '400',
+                color: data.overdueCount > 0 ? home.accent : home.textMuted,
+                textAlign: textAlign,
+              }}
+            >
               {data.overdueCount > 0 ? t('homeDash.seeTasks') : t('homeDash.remaining', { time: remainingLabel })}
             </Text>
           </View>

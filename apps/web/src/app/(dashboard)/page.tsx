@@ -146,7 +146,13 @@ export default function HomePage() {
   // sentence (or the reverse) keeps its own direction instead of dragging the
   // line with it.
   const isolatedName = `\u2068${dashboard.greetingName ?? ''}\u2069`;
-  const greeting = t(greetingKey, { name: isolatedName }).trim();
+  // The greeting is drawn as two runs: the sentence around the name, comma
+  // included, keeps the UI's own font, and the name keeps the script and font
+  // it was written in. A name is never transliterated to fit a sentence.
+  const nameSlot = '\u0000';
+  const greetParts = t(greetingKey, { name: nameSlot }).split(nameSlot);
+  const greetBefore = greetParts[0];
+  const greetAfter = greetParts.length > 1 ? greetParts[1] : '';
 
   const dateLabel = new Intl.DateTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
     weekday: 'long',
@@ -190,8 +196,10 @@ export default function HomePage() {
         <HeroMedia desktop="/home/hero-desktop.png" mobile="/home/hero-mobile.png" />
 
         <div className="hero-body">
-          <h1 className="hero-greeting">
-            {greeting}
+          <h1 className={`hero-greeting${locale === 'ar' ? '' : ' hero-greeting--latin'}`}>
+            {greetBefore}
+            {greetParts.length > 1 ? <span className="hero-name">{isolatedName}</span> : null}
+            {greetAfter}
             <Hand className="hero-wave" size={26} strokeWidth={1.8} aria-hidden="true" />
           </h1>
           <p className="hero-sub">{t('homeDash.sub')}</p>

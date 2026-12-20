@@ -88,6 +88,16 @@
   text-shadow: 0 2px 18px rgba(4, 10, 24, 0.35);
 }
 
+/* The English sentence, comma included, is set in a Latin face; the name
+   inside it keeps the script it was written in. */
+.hero-greeting--latin {
+  font-family: 'Liberation Sans', Arial, 'Helvetica Neue', Helvetica, sans-serif;
+}
+
+.hero-name {
+  font-family: var(--font-arabic);
+}
+
 .hero-wave {
   flex: none;
   color: #FFC85A;
@@ -227,6 +237,13 @@
 .home-receipt-foot-sub {
   font-size: 12px;
   color: var(--home-text-muted);
+}
+
+/* The line under the late count is a link and reads as one: large enough that
+   the Arabic letters keep their dots at card size. */
+.home-receipt-foot-sub .ui-card-link {
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
 .home-receipt-spark {
