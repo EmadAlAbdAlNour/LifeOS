@@ -848,20 +848,32 @@
     "quote": "Discipline today, freedom tomorrow.",
     "openReceipt": "Open the day's receipt",
     "itemsCount": {
+      "zero": "No items",
       "one": "{count} item",
+      "two": "{count} items",
+      "few": "{count} items",
+      "many": "{count} items",
       "other": "{count} items"
     },
     "remaining": "{time} left",
     "ofCount": "{closed} of {total}",
     "lateNow": {
+      "zero": "Nothing late right now",
       "one": "{count} still to do now",
+      "two": "{count} still to do now",
+      "few": "{count} still to do now",
+      "many": "{count} still to do now",
       "other": "{count} still to do now"
     },
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
     "tasks": "Today's tasks",
     "openCount": {
+      "zero": "None open",
       "one": "{count} open",
+      "two": "{count} open",
+      "few": "{count} open",
+      "many": "{count} open",
       "other": "{count} open"
     },
     "viewAll": "See all",
@@ -873,7 +885,11 @@
     "goals": "Goals",
     "habits": "Habits",
     "habitFoot": {
+      "zero": "No habit check-ins yet this week",
       "one": "{count} habit check-in this week — keep the rhythm",
+      "two": "{count} habit check-ins this week — keep the rhythm",
+      "few": "{count} habit check-ins this week — keep the rhythm",
+      "many": "{count} habit check-ins this week — keep the rhythm",
       "other": "{count} habit check-ins this week — keep the rhythm"
     },
     "finance": "Money",
