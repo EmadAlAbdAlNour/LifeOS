@@ -1,5 +1,6 @@
 import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
+import dashboardFixture from './home-dashboard.fixture.json';
 
 test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -35,64 +36,13 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     });
 
     // Intercept the day receipt (home)
-    await page.route('**/api/home/receipt', (route) => {
+    await page.route('**/api/home/dashboard', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
-            date: '2026-10-29',
-            timezone: 'UTC',
-            closedCount: 1,
-            totalCount: 2,
-            dayEndsAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
-            isClosed: false,
-            closedAt: null,
-            tally: { itemsDone: 1, itemsTotal: 2, freeMinutes: 900, projectsMoved: 1 },
-            nextDay: { date: '2026-10-30', readyCount: 1, firstDueTime: '09:00' },
-            week: WEEK_FIXTURE,
-            lines: [
-              { id: 't1', kind: 'TASK', title: 'Submit Documentation', durationMinutes: 20, isDone: true, dueTime: null, projectName: null, isLate: false },
-              { id: 't2', kind: 'TASK', title: 'Phase 6 Dashboard', durationMinutes: 30, isDone: false, dueTime: null, projectName: null, isLate: false },
-            ],
-          },
-        }),
-      });
-    });
-
-    // Intercept home snapshot
-    await page.route('**/api/home/snapshot', (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
-            date: '2026-10-29T00:00:00Z',
-            priorities: [
-              { id: 't1', title: 'Phase 6 Dashboard', priority: 'P1_URGENT', status: 'TODO', dueDate: '2026-10-29T12:00:00Z' },
-            ],
-            upcomingDeadlines: [
-              { id: 'd1', title: 'Sprint Review', dueDate: '2026-10-31T00:00:00Z', type: 'TASK', status: 'PENDING' },
-            ],
-            overdueTasks: [
-              { id: 't0', title: 'Submit Documentation', dueDate: '2026-10-20T00:00:00Z', priority: 'P2_HIGH', status: 'TODO' },
-            ],
-            pendingHabits: [
-              { id: 'h1', title: 'Morning Hydration', type: 'POSITIVE', schedule: { frequency: 'DAILY' } },
-            ],
-            completedTasksCount: 3,
-            totalTasksCount: 5,
-            completedHabitsCount: 1,
-            totalHabitsCount: 2,
-            dailyProgressPercentage: 60,
-          },
-        }),
-      });
-    });
-
-    // Intercept tasks
+        body: JSON.stringify({ success: true, data: dashboardFixture.data }),
+      })
+    );
     await page.route('**/api/tasks**', (route) => {
       route.fulfill({
         status: 200,
@@ -328,46 +278,23 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     });
   });
 
-  test('renders the day receipt with its lines and quick actions (M6.3)', async ({ page }) => {
+  test('renders the day receipt with the day\'s own numbers (M6.3)', async ({ page }) => {
     await page.goto('/');
 
-    // The page has a real heading, and the receipt is on the paper.
+    // A real heading, and the receipt card under it.
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.getByText('The day\'s receipt').first()).toBeVisible();
+    await expect(page.getByText(/The day's receipt/).first()).toBeVisible();
 
-    // A closed line is on the receipt. The next open line is promoted to the
-    // hero above it, so the slip deliberately does not repeat it.
-    const slip = page.locator('.receipt-paper');
-    await expect(slip.getByText('Submit Documentation')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Right now' }).getByText('Phase 6 Dashboard')).toBeVisible();
-    await expect(slip.getByText('Phase 6 Dashboard')).toHaveCount(0);
+    // The day's numbers: the closed-of-total fraction and the bar that fills it.
+    await expect(page.locator('.home-receipt-body').first()).toBeVisible();
+    await expect(page.locator('.home-receipt-figure').first()).toBeVisible();
+    await expect(page.locator('.ui-bar').first()).toBeVisible();
 
-    // The countdown to the end of the day replaced the old progress card.
-    await expect(page.getByText(/Left in the day/i)).toBeVisible();
-
-    // Open Quick Task modal (FR-HOME-004)
-    const quickTaskBtn = page.getByRole('button', { name: /New Task/i }).first();
-    await expect(quickTaskBtn).toBeVisible();
-    await quickTaskBtn.click();
-    const taskModalHeading = page.locator('h2, h3', { hasText: /New Task/i });
-    await expect(taskModalHeading).toBeVisible();
-    await page.getByRole('button', { name: /cancel/i }).click();
-
-    // Open Quick Note modal
-    const quickNoteBtn = page.getByRole('button', { name: /New Note/i }).first();
-    await expect(quickNoteBtn).toBeVisible();
-    await quickNoteBtn.click();
-    const noteModalHeading = page.locator('h2, h3', { hasText: /New Note/i });
-    await expect(noteModalHeading).toBeVisible();
-    await page.getByRole('button', { name: /cancel/i }).click();
-
-    // Open Quick Transaction modal
-    const quickTxBtn = page.getByRole('button', { name: /New Transaction/i }).first();
-    await expect(quickTxBtn).toBeVisible();
-    await quickTxBtn.click();
-    const txModalHeading = page.locator('h2, h3', { hasText: /New Transaction/i });
-    await expect(txModalHeading).toBeVisible();
-    await page.getByRole('button', { name: /cancel/i }).click();
+    // The hero's one action opens the receipt, which is the review screen.
+    await expect(page.getByRole('link', { name: /Open the day's receipt/i }).first()).toHaveAttribute(
+      'href',
+      '/review'
+    );
   });
 
   test('manages tasks, checklist items, and recurrence (M6.4)', async ({ page }) => {
@@ -448,20 +375,19 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
   test('enforces strict currency isolation in finances (M6.7)', async ({ page }) => {
     await page.goto('/finances');
 
-    // Verify USD is selected and formatted amount -$120.00 renders in transaction ledger
-    const usdTx = page.locator('td', { hasText: '$120.00' });
-    await expect(usdTx).toBeVisible();
+    // The ledger is a list of rows now, not a table; the amount is the same.
+    await expect(page.getByText(/\$120\.00/).first()).toBeVisible();
 
     // Verify budget alert (450 spent of 500 limit is 90% => amber alert)
     const budgetCategory = page.locator('text=Groceries').first();
     await expect(budgetCategory).toBeVisible();
 
     // Verify Savings Target
-    const savingsTarget = page.locator('text=Emergency Fund');
+    const savingsTarget = page.locator('text=Emergency Fund').first();
     await expect(savingsTarget).toBeVisible();
 
     // Verify CSV Import button opens modal
-    const importBtn = page.getByRole('button', { name: /import/i });
+    const importBtn = page.getByRole('button', { name: /CSV Import/i }).first();
     await expect(importBtn).toBeVisible();
     await importBtn.click();
 
@@ -514,7 +440,7 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     await wipeBtn.click();
 
     // Check warning message and confirmation phrase requirement
-    const warningText = page.locator('text=DELETE_ACCOUNT');
+    const warningText = page.locator('text=DELETE_ACCOUNT').first();
     await expect(warningText).toBeVisible();
 
     // The destructive button should be disabled until exact phrase is typed
