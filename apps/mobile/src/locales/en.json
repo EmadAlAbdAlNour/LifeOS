@@ -195,7 +195,8 @@
     },
     "placeholderName": "e.g. Website Overhaul",
     "placeholderDescription": "Project goals and scope",
-    "placeholderMilestone": "e.g. Core Architecture Approved"
+    "placeholderMilestone": "e.g. Core Architecture Approved",
+    "noMilestones": "No milestones yet"
   },
   "goals": {
     "title": "Goals",

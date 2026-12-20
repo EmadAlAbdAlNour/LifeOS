@@ -195,7 +195,8 @@
     },
     "placeholderName": "مثال: تجديد الموقع",
     "placeholderDescription": "أهداف المشروع ونطاقه",
-    "placeholderMilestone": "مثال: اعتماد الهيكل الأساسي"
+    "placeholderMilestone": "مثال: اعتماد الهيكل الأساسي",
+    "noMilestones": "لا مراحل بعد"
   },
   "goals": {
     "title": "الأهداف",
