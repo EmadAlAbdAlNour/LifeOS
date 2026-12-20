@@ -866,9 +866,11 @@
   overflow: visible;
 }
 
-/* Time runs the same way the language does. */
+/* Time runs left to right in both languages. Only the furniture around a plot
+   follows the direction; a mirrored trend is a different reading of the same
+   numbers, and reading a fall as a rise is worse than an asymmetric chart. */
 [dir='rtl'] .ui-sparkline {
-  transform: scaleX(-1);
+  direction: ltr;
 }
 
 /* The area chart: a line with its fill beneath it. */
@@ -879,7 +881,7 @@
 }
 
 [dir='rtl'] .ui-area {
-  transform: scaleX(-1);
+  direction: ltr;
 }
 
 .ui-legend {

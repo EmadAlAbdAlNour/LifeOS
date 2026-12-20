@@ -298,21 +298,32 @@ export default function HomeScreen() {
               style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
             />
             <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
-              <Text
-                numberOfLines={1}
-                style={{ color: task.isOverdue ? home.danger : home.textPrimary, fontSize: 13, fontWeight: '600' }}
+              {/* The badge sits on the title's own line, so it lands in the same
+                  place in both directions instead of drifting to the meta line. */}
+              <View
+                style={{ flexDirection: rowDirection, alignItems: 'center', gap: 6, maxWidth: '100%' }}
               >
-                {task.title}
-              </Text>
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    color: task.isOverdue ? home.danger : home.textPrimary,
+                    fontSize: 13,
+                    fontWeight: '600',
+                    flexShrink: 1,
+                  }}
+                >
+                  {task.title}
+                </Text>
+                {task.isOverdue ? (
+                  <View style={{ backgroundColor: home.dangerBg, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 }}>
+                    <Text style={{ color: home.danger, fontSize: 10.5, fontWeight: '600' }}>{t('homeDash.overdue')}</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text style={{ color: home.textMeta, fontSize: 11 }}>
                 {[task.projectName, task.dueTime].filter(Boolean).join(' · ')}
               </Text>
             </View>
-            {task.isOverdue ? (
-              <View style={{ backgroundColor: home.dangerBg, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 }}>
-                <Text style={{ color: home.danger, fontSize: 10.5, fontWeight: '600' }}>{t('homeDash.overdue')}</Text>
-              </View>
-            ) : null}
           </View>
         ))}
       </View>
