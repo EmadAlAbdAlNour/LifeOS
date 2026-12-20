@@ -27,8 +27,10 @@ const RECEIPT = {
 };
 
 const LABELS = {
-  ar: ['الرئيسية', 'الكشف', 'المهام', 'المشاريع', 'الأهداف', 'العادات', 'المالية', 'الملاحظات', 'الإعدادات'],
-  en: ['Home', 'Review', 'Tasks', 'Projects', 'Goals', 'Habits', 'Finances', 'Notes', 'Settings'],
+  // The column's order, which is the product's: the work of the day first,
+  // then the things it feeds, then the review.
+  ar: ['الرئيسية', 'المهام', 'الأهداف', 'العادات', 'المشاريع', 'المالية', 'الملاحظات', 'الكشف', 'الإعدادات'],
+  en: ['Home', 'Tasks', 'Goals', 'Habits', 'Projects', 'Finances', 'Notes', 'Review', 'Settings'],
 } as const;
 
 async function mock(page: import('@playwright/test').Page, locale: 'ar' | 'en') {
@@ -89,7 +91,7 @@ for (const locale of ['ar', 'en'] as const) {
       const main = page.locator('main');
       const closedWidth = (await main.boundingBox())!.width;
 
-      await page.getByRole('button', { name: /Toggle Navigation|تبديل|القائمة/i }).click();
+      await page.getByRole('button', { name: /Main Navigation|التنقل الرئيسي/i }).click();
       await page.waitForTimeout(350);
 
       const sidebar = page.locator('.app-sidebar');
@@ -123,7 +125,7 @@ test('the drawer floats above the page and can be dismissed', async ({ page }) =
   await mock(page, 'ar');
   await page.goto('/');
 
-  await page.getByRole('button', { name: /Toggle Navigation|تبديل|القائمة/i }).click();
+  await page.getByRole('button', { name: /Main Navigation|التنقل الرئيسي/i }).click();
   const sidebar = page.locator('.app-sidebar');
   const zIndex = await sidebar.evaluate((node) => Number(getComputedStyle(node).zIndex));
   expect(zIndex).toBeGreaterThan(0);

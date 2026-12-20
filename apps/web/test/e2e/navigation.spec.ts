@@ -142,13 +142,19 @@ test.describe('Protected routes', () => {
 });
 
 test.describe('In-page links', () => {
-  test('the receipt links to the review and to tasks', async ({ page }) => {
+  test('the receipt hands the day to the review, and the column reaches tasks', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticated(page);
     await page.goto('/');
 
-    await expect(page.locator('a[href="/tasks"]')).toBeVisible();
-    await page.locator('a[href="/tasks"]').click();
+    // The hero's one call to action opens the day's receipt, which is /review.
+    const openReceipt = page.locator('a[href="/review"]').first();
+    await expect(openReceipt).toBeVisible();
+    await openReceipt.click();
+    await page.waitForURL('**/review');
+
+    // And the column's own tasks destination still goes where it says.
+    await page.getByRole('navigation').first().getByRole('link', { name: /Tasks|المهام/ }).first().click();
     await page.waitForURL('**/tasks');
   });
 });
