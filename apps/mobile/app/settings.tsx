@@ -168,7 +168,9 @@ export default function SettingsScreen() {
         value={value}
         onValueChange={onChange}
         accessibilityLabel={label}
-        trackColor={{ false: home.inset, true: home.accent }}
+        // An off switch has to read as a control, not as an empty slot: the
+        // track is the border tone, which clears the card in both themes.
+        trackColor={{ false: home.textMuted, true: home.accent }}
         thumbColor={home.card}
       />
     </View>
