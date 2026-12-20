@@ -1,5 +1,5 @@
-// Life OS Mobile — Notes list
-// Standards: FR-NOTE-001..006, Full-Text Search, multi-tag filtering
+// Life OS Mobile — Notes
+// Standards: FR-NOTE-001..006, full-text search, multi-tag filtering
 //
 // A notes screen is a list of notes. Every note is one row of the same weight,
 // newest first, and tapping a row opens that note on its own page. There is no
@@ -7,35 +7,31 @@
 // which is where it belongs.
 
 import React, { useCallback, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { NoteDto } from '@lifeos/contracts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { Button } from '../src/components/ui/Button';
-import { Input } from '../src/components/ui/Input';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { LoadError } from '../src/components/ui/LoadError';
-import { SegmentedControl } from '../src/components/ui/SegmentedControl';
-import { useRtlScrollStart } from '../src/components/ui/useRtlScrollStart';
 import { formatDate } from '../src/lib/receipt-format';
-import { ScreenHeader } from '../src/components/ui/ScreenHeader';
+import {
+  Screen,
+  PageHead,
+  Card,
+  Row,
+  Button,
+  Pill,
+  FilterRow,
+  SearchField,
+  EmptyState,
+} from '../src/components/design';
 
 export default function NotesScreen() {
-  const { colors, spacing, radii } = useTheme();
-  const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
+  const { home } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t, locale } = useTranslation();
   const router = useRouter();
-  // A horizontal row of chips opens at the reading start, which is the right
-  // end in Arabic. Same fix the review strip uses.
-  const { ref: tagRowRef, onContentSizeChange: onTagRowContentSizeChange } = useRtlScrollStart(isRTL);
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -55,7 +51,6 @@ export default function NotesScreen() {
       setNotes(res);
       setLoadFailed(false);
     } catch {
-      // Offline fallback. If the cache had nothing, the list is unknown.
       setLoadFailed(true);
     } finally {
       setIsRefreshing(false);
@@ -80,10 +75,8 @@ export default function NotesScreen() {
     router.push(`/note/${id}`);
   };
 
-  // Collect all unique tags
-  const allTags = Array.from(new Set(notes.flatMap((n) => n.tags || [])));
+  const allTags = Array.from(new Set(notes.flatMap((note) => note.tags || [])));
 
-  // Filter notes (Search & Tag)
   const filteredNotes = notes.filter((note) => {
     if (selectedTag && !note.tags?.includes(selectedTag)) return false;
     if (searchQuery.trim()) {
@@ -101,244 +94,106 @@ export default function NotesScreen() {
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
-      <ScreenHeader />
+    <Screen>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.action.primary}
-          />
-        }
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
       >
-        {/* Header */}
-        <View style={[styles.header, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
-              {t('notes.title')}
-            </Text>
-            <Text
-              style={[styles.subtitle, { color: colors.text.secondary, textAlign, marginTop: 2 }]}
-            >
-              {t('notes.total', { count: notes.length })}
-            </Text>
-          </View>
-          <Button
-            variant="primary"
-            size="sm"
-            onPress={() => openNote('new')}
-            accessibilityLabel={t('notes.newNote')}
-          >
-            {t('notes.newNote')}
-          </Button>
-        </View>
+        <PageHead
+          title={t('notes.title')}
+          subtitle={t('notes.total', { count: notes.length })}
+          action={<Button label={t('notes.newNote')} onPress={() => openNote('new')} />}
+        />
 
-        {/* Full-Text Search Input (FR-NOTE-003) */}
-        <Input
-          placeholder={t('notes.searchPlaceholder')}
+        <SearchField
           value={searchQuery}
-          onChangeText={setSearchQuery}
-          clearButtonMode="while-editing"
-          containerStyle={{ marginBottom: spacing[2] }}
+          onChange={setSearchQuery}
+          placeholder={t('notes.searchPlaceholder')}
         />
 
-        {/* All notes / archived notes: the way back to anything archived here. */}
-        <SegmentedControl
-          options={[
-            { value: 'all', label: t('notes.allNotes') },
-            { value: 'archived', label: t('notes.archived') },
-          ]}
-          value={showArchived ? 'archived' : 'all'}
-          onChange={(value) => setShowArchived(value === 'archived')}
-          style={{ marginBottom: spacing[2] }}
-        />
+        <FilterRow>
+          <Pill
+            label={t('notes.allNotes')}
+            active={!showArchived}
+            onPress={() => setShowArchived(false)}
+          />
+          <Pill
+            label={t('notes.archived')}
+            active={showArchived}
+            onPress={() => setShowArchived(true)}
+          />
+        </FilterRow>
 
-        {/* Tag Filters (FR-NOTE-004) */}
         {allTags.length > 0 ? (
-          <ScrollView
-            ref={tagRowRef}
-            onContentSizeChange={onTagRowContentSizeChange}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            /* Without this the row takes the free height of the column it sits
-               in, leaving a band of empty space between the chips and the notes
-               below them. It is a row of chips: it should be as tall as them. */
-            style={{ flexGrow: 0, flexShrink: 0 }}
-            contentContainerStyle={[styles.tagFilterRow, { marginBottom: spacing[3] }]}
-          >
-            <View style={{ flexDirection: rowDirection, alignItems: 'center' }}>
-            <Pressable
-              onPress={() => setSelectedTag(null)}
-              style={[
-                styles.tagChip,
-                {
-                  backgroundColor:
-                    selectedTag === null ? colors.action.primary : colors.bg.surfaceRaised,
-                  borderRadius: radii.full,
-                  paddingVertical: spacing[1],
-                  paddingHorizontal: spacing[3],
-                  marginEnd: spacing[2],
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.tagText,
-                  {
-                    color: selectedTag === null ? colors.text.inverse : colors.text.secondary,
-                  },
-                ]}
-              >
-                {t('common.all')}
-              </Text>
-            </Pressable>
-
+          <FilterRow>
+            <Pill label={t('common.all')} active={selectedTag === null} onPress={() => setSelectedTag(null)} />
             {allTags.map((tag) => (
-              <Pressable
+              <Pill
                 key={tag}
+                label={`#${tag}`}
+                active={selectedTag === tag}
                 onPress={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                style={[
-                  styles.tagChip,
-                  {
-                    backgroundColor:
-                      selectedTag === tag ? colors.action.primary : colors.bg.surfaceRaised,
-                    borderRadius: radii.full,
-                    paddingVertical: spacing[1],
-                    paddingHorizontal: spacing[3],
-                    marginEnd: spacing[2],
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tagText,
-                    {
-                      color: selectedTag === tag ? colors.text.inverse : colors.text.secondary,
-                    },
-                  ]}
-                >
-                  #{tag}
-                </Text>
-              </Pressable>
+              />
             ))}
-            </View>
-          </ScrollView>
+          </FilterRow>
         ) : null}
 
         {!hasLoaded ? null : loadFailed && notes.length === 0 ? (
-          <LoadError
-            onRetry={() => {
-              setHasLoaded(false);
-              void loadNotes();
-            }}
-          />
+          <Card>
+            <EmptyState title={t('common.loadFailed')} description={t('common.loadFailedBody')} />
+            <View style={{ marginTop: 12 }}>
+              <Button
+                label={t('common.retry')}
+                variant="secondary"
+                onPress={() => {
+                  setHasLoaded(false);
+                  void loadNotes();
+                }}
+              />
+            </View>
+          </Card>
         ) : notes.length === 0 ? (
-          <EmptyState
-            iconName="notes"
-            title={t('notes.noNotes')}
-            description={t('notes.emptyDescription')}
-            actionLabel={t('notes.newNote')}
-            onAction={() => openNote('new')}
-          />
+          <Card>
+            <EmptyState title={t('notes.emptyTitle')} description={t('notes.emptyDescription')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('notes.newNote')} onPress={() => openNote('new')} />
+            </View>
+          </Card>
         ) : sortedNotes.length === 0 ? (
-          <EmptyState
-            iconName="search"
-            title={t('notes.noNotes')}
-            description={t('notes.searchPlaceholder')}
-            actionLabel={t('common.all')}
-            onAction={() => {
-              setSearchQuery('');
-              setSelectedTag(null);
-            }}
-          />
+          <Card>
+            <EmptyState title={t('notes.noNotes')} description={t('notes.searchPlaceholder')} />
+            <View style={{ marginTop: 12 }}>
+              <Button
+                label={t('common.all')}
+                variant="secondary"
+                onPress={() => {
+                  setSearchQuery('');
+                  setSelectedTag(null);
+                }}
+              />
+            </View>
+          </Card>
         ) : (
-          <View>
-            {sortedNotes.map((note) => (
-              <Pressable
+          <Card>
+            {sortedNotes.map((note, index) => (
+              <Row
                 key={note.id}
-                onPress={() => openNote(note.id)}
-                accessibilityRole="button"
-                accessibilityLabel={note.title}
-                style={({ pressed }) => [
-                  styles.row,
-                  {
-                    borderBottomColor: colors.border.subtle,
-                    backgroundColor: pressed ? colors.bg.surfaceRaised : 'transparent',
-                    paddingVertical: spacing[3],
-                  },
-                ]}
-              >
-                <Text
-                  style={[styles.noteTitle, { color: colors.text.primary, textAlign }]}
-                  numberOfLines={2}
-                >
-                  {note.title}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.rowMeta, { color: colors.text.tertiary, textAlign, marginTop: 4 }]}
-                >
-                  {[
-                    formatDate(note.createdAt, locale),
-                    note.tags && note.tags.length > 0
-                      ? note.tags.map((tag) => `#${tag}`).join('  ')
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join('  ·  ')}
-                </Text>
-              </Pressable>
+                first={index === 0}
+                title={note.title}
+                meta={[
+                  formatDate(note.updatedAt, locale),
+                  note.tags && note.tags.length > 0
+                    ? note.tags.map((tag) => `#${tag}`).join('  ')
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join('  ·  ')}
+                onOpen={() => openNote(note.id)}
+              />
             ))}
-          </View>
+          </Card>
         )}
       </ScrollView>
-    </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-  },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 14,
-  },
-  tagFilterRow: {
-    alignItems: 'center',
-  },
-  tagChip: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    // A chip is a small pill by design; the target around it is not small.
-    minHeight: 32,
-  },
-  tagText: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  row: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  noteTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    lineHeight: 22,
-  },
-  rowMeta: {
-    fontSize: 12,
-  },
-});

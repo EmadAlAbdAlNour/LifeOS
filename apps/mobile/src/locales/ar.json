@@ -451,7 +451,8 @@
     "saved": "تم الحفظ",
     "notSaved": "لم يُحفظ",
     "startWriting": "اكتب هنا…",
-    "edited": "عُدّلت {date}"
+    "edited": "عُدّلت {date}",
+    "emptyTitle": "لا ملاحظات بعد"
   },
   "settings": {
     "exportSuccess": "تم إنشاء حزمة تصدير البيانات بنجاح",

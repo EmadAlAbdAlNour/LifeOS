@@ -451,7 +451,8 @@
     "saved": "Saved",
     "notSaved": "Not saved",
     "startWriting": "Start writing…",
-    "edited": "Edited {date}"
+    "edited": "Edited {date}",
+    "emptyTitle": "No notes yet"
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
