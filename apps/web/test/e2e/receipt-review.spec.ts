@@ -14,7 +14,6 @@ const DATA = dashboard.data;
 const LINES = DATA.receipt.lines;
 const CLOSED = LINES.filter((line) => line.isDone).length;
 const TOTAL = LINES.length;
-const OVERDUE = DATA.overdueCount;
 
 async function mockApp(
   page: import('@playwright/test').Page,
@@ -68,7 +67,6 @@ test.describe('The day\'s receipt on the home screen', () => {
     await page.goto('/');
 
     // The card is the receipt, titled and dated.
-    const receipt = page.getByRole('region', { name: 'دفتر اليوم' }).or(page.locator('.home-receipt-date')).first();
     await expect(page.getByText('دفتر اليوم').first()).toBeVisible();
     await expect(page.locator('.home-receipt-date')).toBeVisible();
 
