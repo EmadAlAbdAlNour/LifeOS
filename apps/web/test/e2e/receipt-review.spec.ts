@@ -106,7 +106,9 @@ test.describe('The day\'s receipt on the home screen', () => {
     await page.goto('/');
 
     await expect(page.locator('.home-hero').or(page.locator('.hero')).first()).toBeVisible();
-    await expect(page.getByText(/صباح الخير يا|مسا الخير يا/).first()).toBeVisible();
+    // The greeting follows the clock: morning, afternoon or evening, and the
+    // evening form is spelled with a hamza, which the old pattern missed.
+    await expect(page.getByText(/صباح الخير|مساء الخير/).first()).toBeVisible();
     await expect(page.getByText('الانضباط اليوم، حرية بكرة.').first()).toBeVisible();
 
     const openReceipt = page.getByRole('link', { name: /افتح دفتر اليوم/ }).first();
