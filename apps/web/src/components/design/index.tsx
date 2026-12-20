@@ -380,19 +380,54 @@ export function Sheet({
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+
+  // A dialog takes the keyboard with it: the first field on open, Tab kept
+  // inside, Escape to close, and the reader's place given back on close.
   React.useEffect(() => {
     if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const controls = () =>
+      Array.from(
+        sheetRef.current?.querySelectorAll<HTMLElement>(
+          'input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      );
+    const field = controls().find((el) => el.matches('input, select, textarea'));
+    (field ?? controls()[0])?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = controls();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      // Give the place back after the sheet is gone from the page.
+      const target = previous;
+      requestAnimationFrame(() => target?.focus?.());
+    };
   }, [open, onClose]);
 
   if (!open) return null;
   return (
     <div className="ui-sheet-backdrop" onClick={onClose} role="presentation">
       <div
+        ref={sheetRef}
         className="ui-sheet"
         role="dialog"
         aria-modal="true"

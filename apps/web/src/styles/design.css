@@ -54,7 +54,7 @@
   flex: none;
   font-size: 13px;
   font-weight: 600;
-  color: var(--home-accent);
+  color: var(--home-link-accent);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1519,7 +1519,7 @@
 }
 
 .ui-auth-alt a {
-  color: var(--home-accent);
+  color: var(--home-link-accent);
   font-weight: 600;
   text-decoration: none;
 }

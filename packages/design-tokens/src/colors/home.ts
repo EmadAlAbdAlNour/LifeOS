@@ -94,8 +94,8 @@ export const homeLight: HomeColors = {
 
   textPrimary: '#0E1A33',
   textSecondary: '#5A6784',
-  textMuted: '#8A97B1',
-  textMeta: '#8A97B1',
+  textMuted: '#5F6C88',
+  textMeta: '#5F6C88',
 
   accent: '#2563EB',
   accentText: '#FFFFFF',
@@ -151,10 +151,10 @@ export const homeDark: HomeColors = {
 
   textPrimary: '#F2F6FE',
   textSecondary: '#A9B7D0',
-  textMuted: '#7B8AA6',
-  textMeta: '#7B8AA6',
+  textMuted: '#93A2BE',
+  textMeta: '#93A2BE',
 
-  accent: '#3B82F6',
+  accent: '#2B6BE0',
   accentText: '#FFFFFF',
   accentSoft: '#17264A',
   accentSoftText: '#8FB4FF',

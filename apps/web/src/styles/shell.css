@@ -251,7 +251,7 @@
   }
 
   .home-bottom-nav a[aria-current='page'] {
-    color: var(--home-accent);
+    color: var(--home-link-accent);
   }
 }
 

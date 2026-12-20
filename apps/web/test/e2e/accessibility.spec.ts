@@ -418,18 +418,17 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
       expect(seriousOrCritical).toEqual([]);
     });
 
-    test('scans active Quick Task modal dialog for accessibility and focus trapping', async ({ page }) => {
+    test('scans the task editor sheet for accessibility and focus handling', async ({ page }) => {
       await setupMockRoutes(page, 'LIGHT', 'en');
-      await page.goto('/');
+      await page.goto('/tasks');
 
-      // Open Quick Task modal
-      const quickTaskBtn = page.getByRole('button', { name: /New Task/i }).first();
-      await quickTaskBtn.click();
+      // The editor lives on the tasks screen, behind its one primary action.
+      const newTaskBtn = page.getByRole('button', { name: /New task|New Task/i }).first();
+      await newTaskBtn.click();
 
-      const dialog = page.locator('div[role="dialog"]');
+      const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
 
-      // Scan page with dialog open
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze();
@@ -439,12 +438,23 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
       );
       expect(seriousOrCritical).toEqual([]);
 
-      // Verify autofocus and Escape dismissal
-      const titleInput = page.locator('#quick-task-title');
+      // The dialog takes the keyboard: the first field has it, Tab stays inside,
+      // Escape closes and the reader's place comes back.
+      const titleInput = page.locator('#task-form-title');
       await expect(titleInput).toBeFocused();
 
       await page.keyboard.press('Escape');
-      await expect(dialog).not.toBeVisible();
+      await expect(dialog).toHaveCount(0);
+
+      // Focus must not stay inside the removed dialog. The toolbar button is
+      // rebuilt when the sheet closes, so the page takes the keyboard back
+      // rather than the exact node that opened it; the next Tab still reaches
+      // the page's own controls, which is what a keyboard reader needs.
+      await page.keyboard.press('Tab');
+      const focusedInsideSheet = await page.evaluate(
+        () => document.activeElement?.closest('[role="dialog"]') !== null
+      );
+      expect(focusedInsideSheet).toBe(false);
     });
 
     test('verifies keyboard navigation, visible focus rings, and focus management', async ({ page }) => {

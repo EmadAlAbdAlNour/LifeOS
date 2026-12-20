@@ -96,7 +96,7 @@ ROLES = {
     "--color-text-primary": ("#0E1A33", "#F2F6FE"),
     "--color-text-secondary": ("#5A6784", "#A9B7D0"),
     "--color-text-tertiary": ("#7B88A3", "#8B9AB6"),
-    "--color-text-muted": ("#8A97B1", "#7B8AA6"),
+    "--color-text-muted": ("#5F6C88", "#93A2BE"),
     "--color-text-inverse": ("#FFFFFF", "#0A1020"),
     # Lines
     "--color-border-subtle": ("#E9EDF6", "#1E2A42"),
@@ -104,8 +104,8 @@ ROLES = {
     "--color-border-strong": ("#C3CDE0", "#3B4A68"),
     "--color-border-focus": ("#2563EB", "#60A5FA"),
     # Actions — one blue, everywhere
-    "--color-action-primary-bg": ("#2563EB", "#3B82F6"),
-    "--color-action-primary-hover": ("#1D4ED8", "#2F6FE4"),
+    "--color-action-primary-bg": ("#2563EB", "#2B6BE0"),
+    "--color-action-primary-hover": ("#1D4ED8", "#2563EB"),
     "--color-action-primary-active": ("#1B44BE", "#2563EB"),
     "--color-action-primary-text": ("#FFFFFF", "#FFFFFF"),
     "--color-action-secondary-bg": ("#FFFFFF", "#18233A"),
@@ -113,7 +113,7 @@ ROLES = {
     "--color-action-secondary-active": ("#E9EDF6", "#25324E"),
     "--color-action-secondary-text": ("#0E1A33", "#F2F6FE"),
     "--color-action-secondary-border": ("#E1E7F2", "#2A3752"),
-    "--color-accent-primary": ("#2563EB", "#3B82F6"),
+    "--color-accent-primary": ("#2563EB", "#2B6BE0"),
     "--color-action-primary": ("#2563EB", "#3B82F6"),
     "--color-bg-elevated": ("#FFFFFF", "#18233A"),
     # Status
@@ -158,7 +158,7 @@ RECEIPT = {
     "--color-receipt-ink-muted": ("#5A6784", "#A9B7D0"),
     "--color-receipt-rule": ("#C3CDE0", "#3B4A68"),
     "--color-receipt-rule-dashed": ("#E9EDF6", "#1E2A42"),
-    "--color-receipt-accent": ("#2563EB", "#3B82F6"),
+    "--color-receipt-accent": ("#2563EB", "#2B6BE0"),
     "--color-receipt-accent-text": ("#FFFFFF", "#FFFFFF"),
     "--color-receipt-stamp": ("#C2353A", "#FF8085"),
     "--color-receipt-stamp-ink": ("#FFFFFF", "#121B2E"),
@@ -188,17 +188,20 @@ HOME = {
     "--home-divider": ("#EEF1F8", "#1E2A42"),
     # Navigation
     "--home-nav-active-bg": ("#2563EB", "#2563EB"),
-    "--home-nav-active-bg-end": ("#3B7BFB", "#3B82F6"),
+    "--home-nav-active-bg-end": ("#3B7BFB", "#2B6BE0"),
     "--home-nav-active-text": ("#FFFFFF", "#FFFFFF"),
     "--home-nav-inactive-text": ("#46536E", "#A9B7D0"),
     "--home-nav-inactive-icon": ("#5A6784", "#8B9AB6"),
     # Type
     "--home-text-primary": ("#0E1A33", "#F2F6FE"),
     "--home-text-secondary": ("#5A6784", "#A9B7D0"),
-    "--home-text-muted": ("#8A97B1", "#7B8AA6"),
-    "--home-text-meta": ("#8A97B1", "#7B8AA6"),
+    "--home-text-muted": ("#5F6C88", "#93A2BE"),
+    "--home-text-meta": ("#5F6C88", "#93A2BE"),
     # One accent
-    "--home-accent": ("#2563EB", "#3B82F6"),
+    "--home-accent": ("#2563EB", "#2B6BE0"),
+    # The accent as words rather than as a fill: on a dark surface the fill's
+    # blue is too dark to read, so links and the active label take this one.
+    "--home-link-accent": ("#2563EB", "#8FB4F8"),
     "--home-accent-text": ("#FFFFFF", "#FFFFFF"),
     "--home-accent-soft": ("#E8EEFE", "#17264A"),
     "--home-accent-soft-text": ("#1D4ED8", "#8FB4FF"),
