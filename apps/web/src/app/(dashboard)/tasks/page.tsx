@@ -414,12 +414,8 @@ export default function TasksPage() {
               <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
             </>
           }
-          actions={
-            <>
-              <Button onClick={() => handleCompleteTask(focusTask)}>{t('home.markDone')}</Button>
-              <RowAction onClick={() => openEditModal(focusTask)}>{t('common.edit')}</RowAction>
-            </>
-          }
+          onOpen={() => openEditModal(focusTask)}
+          actions={<Button onClick={() => handleCompleteTask(focusTask)}>{t('home.markDone')}</Button>}
         />
       ) : null}
 

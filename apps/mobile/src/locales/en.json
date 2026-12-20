@@ -665,7 +665,7 @@
     "itemsCount": "{count} items",
     "remaining": "{time} left",
     "ofCount": "{closed} of {total}",
-    "lateNow": "{count} still need doing now",
+    "lateNow": "{count} still to do now",
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
     "tasks": "Today's tasks",
@@ -703,6 +703,7 @@
       "Sat"
     ],
     "more": "More",
-    "behindLastWeek": "Behind last week"
+    "behindLastWeek": "Behind last week",
+    "durationShort": "{hours}h {minutes}m"
   }
 }

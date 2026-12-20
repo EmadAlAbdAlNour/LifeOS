@@ -460,23 +460,36 @@ export function FocusCard({
   title,
   meta,
   actions,
+  onOpen,
   children,
 }: {
   label: string;
   title: React.ReactNode;
   meta?: React.ReactNode;
   actions?: React.ReactNode;
+  onOpen?: () => void;
   children?: React.ReactNode;
 }) {
+  const main = (
+    <>
+      <span className="ui-focus-label">{label}</span>
+      <span className="ui-focus-title">{title}</span>
+      {meta ? <span className="ui-row-meta">{meta}</span> : null}
+      {children}
+    </>
+  );
+
   return (
     <Card label={label}>
       <div className="ui-focus">
-        <div className="ui-focus-main">
-          <span className="ui-focus-label">{label}</span>
-          <span className="ui-focus-title">{title}</span>
-          {meta ? <span className="ui-row-meta">{meta}</span> : null}
-          {children}
-        </div>
+        {onOpen ? (
+          <button type="button" className="ui-focus-main ui-focus-open" onClick={onOpen}>
+            {main}
+            <ChevronRight className="ui-arrow ui-row-chevron" size={16} aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="ui-focus-main">{main}</div>
+        )}
         {actions ? <div className="ui-focus-actions">{actions}</div> : null}
       </div>
     </Card>

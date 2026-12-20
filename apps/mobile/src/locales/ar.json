@@ -703,6 +703,7 @@
       "سبت"
     ],
     "more": "المزيد",
-    "behindLastWeek": "أقل من الأسبوع الماضي"
+    "behindLastWeek": "أقل من الأسبوع الماضي",
+    "durationShort": "{hours}س {minutes}د"
   }
 }

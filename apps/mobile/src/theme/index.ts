@@ -5,6 +5,9 @@
 import React, { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import {
+  homeLight,
+  homeDark,
+  type HomeColors,
   lightTheme,
   darkTheme,
   Theme,
@@ -68,6 +71,8 @@ interface ThemeContextType {
   typography: Theme['typography'];
   shadows: Theme['shadowsNative'];
   layout: Theme['layout'];
+  /** The home screen's own surface set, shared with the web app. */
+  home: HomeColors;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -131,6 +136,7 @@ export function ThemeProvider({ children, initialMode = 'SYSTEM' }: { children: 
       typography: theme.typography,
       shadows: theme.shadowsNative,
       layout: theme.layout,
+      home: theme.mode === 'DARK' ? homeDark : homeLight,
     }),
     [theme, mode, isDark, colors]
   );

@@ -1,76 +1,110 @@
-// Life OS Mobile — Home: the day as a receipt (design direction A)
-// Standards: FR-HOME-001..006, NFR-A11Y-002, animate-expo
+// Life OS Mobile — Home
+// Standards: FR-HOME-001..006, NFR-A11Y-002, AGENTS.md §3.2
 //
-// Built for one hand on a phone during a long day: a 48px line with a 44px hit
-// target to tick, the countdown in large tabular type where the eye lands, and
-// the stamp pinned at the bottom of the screen inside thumb reach.
+// The same screen as the web home, on the same tokens: a hero that names the
+// day, then the receipt, today's tasks, the shape of the week, money, projects
+// and what is coming. Everything printed comes from GET /api/home/dashboard,
+// and a figure the model cannot supply prints «—».
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
   ScrollView,
-  Pressable,
-  RefreshControl,
   StyleSheet,
   ActivityIndicator,
-  TextInput,
+  RefreshControl,
+  Pressable,
+  Image,
+  Platform,
+  useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import type { DayReceiptDto, ReceiptLineDto } from '@lifeos/contracts';
+import Svg, { Circle, Polyline } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Bell, Check, Search } from 'lucide-react-native';
+import type { HomeDashboardDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { readCached, wasServedFromCache } from '../../src/services/offline';
-import { Icon } from '../../src/components/ui/Icon';
-import { LoadError } from '../../src/components/ui/LoadError';
-import { Modal } from '../../src/components/ui/Modal';
-import { Button } from '../../src/components/ui/Button';
-import {
-  formatDate,
-  formatCountdown,
-  formatLineDuration,
-  formatStampHint,
-  localTodayString,
-  millisecondsUntil,
-} from '../../src/lib/receipt-format';
+import { readCached } from '../../src/services/offline';
+import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
 
-const ROW_HEIGHT = 48;
-const HIT_TARGET = 44;
+function Ring({
+  value,
+  size,
+  stroke,
+  color,
+  track,
+  label,
+  sublabel,
+}: {
+  value: number;
+  size: number;
+  stroke: number;
+  color: string;
+  track: string;
+  label?: string;
+  sublabel?: string;
+}) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.min(100, Math.max(0, value));
+  const dash = (clamped / 100) * circumference;
 
-export default function HomeReceiptScreen() {
-  const router = useRouter();
-  const { colors, spacing, radii, typography } = useTheme();
-  const { t, rowDirection, textAlign, locale } = useTranslation();
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size}>
+        <Circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={track} strokeWidth={stroke} />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${circumference - dash}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      {label ? (
+        <View style={StyleSheet.absoluteFill}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 18, fontWeight: '700' }}>{label}</Text>
+            {sublabel ? <Text style={{ fontSize: 10 }}>{sublabel}</Text> : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
 
-  const [receipt, setReceipt] = useState<DayReceiptDto | null>(null);
+export default function HomeScreen() {
+  const { colors, home, radii } = useTheme();
+  const { t, locale } = useTranslation();
+  // One hero slot, two frames: the wide frame on a tablet or desktop window,
+  // the narrow one on a phone. The gradient underneath shows until a frame is
+  // set, and stays if it never is.
+  const { width: windowWidth } = useWindowDimensions();
+  const heroImage = windowWidth > HERO_PHONE_MAX_WIDTH ? HERO_IMAGES.desktop : HERO_IMAGES.mobile;
+  // The web build hands a bundled frame back as { uri }; native hands back a
+  // number the Image component resolves itself.
+  const heroUri =
+    heroImage && typeof heroImage === 'object' && 'uri' in heroImage
+      ? ((heroImage as { uri?: string }).uri ?? null)
+      : null;
+
+  const [data, setData] = useState<HomeDashboardDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // A failed load is a state of its own. Without it the screen cannot tell
-  // "nothing is here" from "nothing arrived", and it used to say the first
-  // when it meant the second.
-  const [error, setError] = useState<string | null>(null);
-  // True when what is on screen came from the cache and the refresh failed.
-  const [isStale, setIsStale] = useState(false);
-  const [isStamping, setIsStamping] = useState(false);
-  const [busyLineId, setBusyLineId] = useState<string | null>(null);
-  const [now, setNow] = useState(() => new Date());
-  const [quickOpen, setQuickOpen] = useState(false);
-  const [quickTitle, setQuickTitle] = useState('');
-  const [quickSaving, setQuickSaving] = useState(false);
-  const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const data = await apiClient.home.getReceipt();
-      // Whatever the cache held, a completed fetch repaints the screen.
-      setReceipt(data);
-      setIsStale(wasServedFromCache('home.getReceipt'));
-      setError(null);
-    } catch (err: unknown) {
-      // The receipt that was here stays here; if there was none, the screen
-      // says the load failed instead of pretending the day is empty.
-      setError(err instanceof Error ? err.message : 'load-failed');
+      const dashboard = await apiClient.home.getDashboard();
+      setData(dashboard);
+    } catch {
+      const cached = await readCached<HomeDashboardDto>('/api/home/dashboard');
+      if (cached) setData(cached);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -78,546 +112,352 @@ export default function HomeReceiptScreen() {
   }, []);
 
   useEffect(() => {
-    let alive = true;
-    // The last receipt paints first, so a second open shows the day at once
-    // instead of a spinner. The refresh below replaces it when it lands.
-    void readCached<DayReceiptDto>('home.getReceipt').then((cached) => {
-      if (!alive || !cached) return;
-      setReceipt((current) => current ?? cached);
-      setIsStale(true);
-      setIsLoading(false);
-    });
     void load();
-    return () => {
-      alive = false;
-    };
   }, [load]);
 
-  // One minute is enough resolution for a countdown shown in hours and minutes,
-  // and it costs nothing while the phone is in a pocket.
-  useEffect(() => {
-    tick.current = setInterval(() => setNow(new Date()), 30_000);
-    return () => {
-      if (tick.current) clearInterval(tick.current);
-    };
-  }, []);
+  const card = {
+    backgroundColor: home.card,
+    borderRadius: radii.lg,
+    padding: 16,
+    shadowColor: '#0b1530',
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
+  } as const;
 
-  const toggleLine = async (line: ReceiptLineDto) => {
-    setBusyLineId(line.id);
-    try {
-      if (line.kind === 'TASK') {
-        if (line.isDone) {
-          await apiClient.tasks.update(line.id, { status: 'TODO' });
-        } else {
-          await apiClient.tasks.complete(line.id);
-        }
-        await load();
-      } else if (!line.isDone) {
-        await apiClient.habits.records.create({
-          habitDefinitionId: line.id,
-          recordType: 'REGULAR_COMPLETION',
-        });
-        await load();
-      }
-    } catch {
-      // The line stays as it was; the next pull-to-refresh reconciles.
-    } finally {
-      setBusyLineId(null);
-    }
-  };
+  if (isLoading || !data) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: home.canvas }}>
+        <ActivityIndicator color={home.accent} />
+      </View>
+    );
+  }
 
-  const stampDay = async () => {
-    setIsStamping(true);
-    try {
-      setReceipt(await apiClient.home.closeDay());
-    } catch {
-      // Leave the receipt open; stamping again is always safe.
-    } finally {
-      setIsStamping(false);
-    }
-  };
-
-  const reopenDay = async () => {
-    setIsStamping(true);
-    try {
-      setReceipt(await apiClient.home.reopenDay());
-    } catch {
-      // Nothing changes if the server refuses.
-    } finally {
-      setIsStamping(false);
-    }
-  };
-
-  const createQuickTask = async () => {
-    if (!quickTitle.trim()) return;
-    setQuickSaving(true);
-    try {
-      await apiClient.tasks.create({
-        title: quickTitle.trim(),
-        dueDate: new Date().toISOString().slice(0, 10),
-      });
-      setQuickTitle('');
-      setQuickOpen(false);
-      await load();
-    } catch {
-      // Keep the typed title so nothing is lost.
-    } finally {
-      setQuickSaving(false);
-    }
-  };
-
-  const remaining = receipt ? millisecondsUntil(receipt.dayEndsAt, now) : 0;
-  const openCount = receipt ? receipt.totalCount - receipt.closedCount : 0;
-  // The date in the header is the receipt's own day once it is here, and the
-  // device's today until then: the header is chrome, so it is on screen in
-  // every state, not only when data has arrived.
-  const headerDate = receipt ? receipt.date : localTodayString();
-  // On screen from the cache, or here from before a refresh that failed: either
-  // way what is shown may not be today's, and the screen says so.
-  const showingSaved = receipt !== null && (isStale || error !== null);
+  const { receipt, overview, finance, projects, upcoming, week } = data;
+  const total = receipt.totalCount;
+  const closed = receipt.closedCount;
+  const percent = total > 0 ? Math.round((closed / total) * 100) : 0;
+  const remaining = receipt.lines.filter((line) => !line.isDone).reduce((sum, line) => sum + line.durationMinutes, 0);
+  const remainingLabel = t('homeDash.durationShort', {
+    hours: Math.floor(remaining / 60),
+    minutes: remaining % 60,
+  });
+  const dash = '—';
+  const dateLabel = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: data.timezone,
+  }).format(new Date());
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.receipt.ground }}>
-      <ScrollView
-        contentContainerStyle={{ padding: spacing[4], paddingBottom: 120 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={() => {
-              setIsRefreshing(true);
-              void load();
-            }}
-            tintColor={colors.receipt.accent}
-          />
-        }
-      >
-        <View style={[styles.topline, { flexDirection: rowDirection }]}>
-          <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-            {formatDate(headerDate, locale)}
-          </Text>
-          <Text style={{ color: colors.receipt.accent, fontWeight: '700' }}>LifeOS</Text>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: home.canvas }}
+      contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 96 }}
+      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => { setIsRefreshing(true); void load(); }} tintColor={home.accent} />}
+    >
+      {/* top bar: the same controls as the web bar, in the same order */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: home.accent, alignItems: 'center', justifyContent: 'center' }}>
+            <Check size={12} color="#ffffff" />
+          </View>
+          <Text style={{ fontSize: 14, fontWeight: '700', color: home.textPrimary }}>LifeOS</Text>
         </View>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: home.card,
+            borderRadius: 999,
+            paddingVertical: 8,
+            paddingHorizontal: 12,
+          }}
+        >
+          <Search size={14} color={home.textMuted} />
+          <Text numberOfLines={1} style={{ flex: 1, fontSize: 11.5, color: home.textMeta }}>
+            {t('homeDash.search')}
+          </Text>
+        </View>
+        <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: home.card, alignItems: 'center', justifyContent: 'center' }}>
+          <Bell size={16} color={home.textSecondary} />
+          <View style={{ position: 'absolute', top: 8, right: 9, width: 6, height: 6, borderRadius: 3, backgroundColor: home.danger }} />
+        </View>
+        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: home.card, borderWidth: 1, borderColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: home.accent }}>
+            {(data.greetingName ?? 'E').trim().charAt(0).toUpperCase()}
+          </Text>
+        </View>
+      </View>
 
-        {showingSaved ? (
-          <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize, marginTop: spacing[1] }}>
-            {t('common.showingSaved')}
+      {/* hero */}
+      <View
+        style={{
+          borderRadius: radii.lg,
+          overflow: 'hidden',
+          padding: 16,
+          minHeight: 168,
+          justifyContent: 'space-between',
+        }}
+      >
+        {/* The gradient is the floor: it draws first and stays under the frame. */}
+        <LinearGradient
+          colors={['#221630', '#452a4d', '#7b4164', '#b06b7e']}
+          start={{ x: 0, y: 0.1 }}
+          end={{ x: 1, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+        />
+        {heroImage && Platform.OS === 'web' && heroUri ? (
+          // The web build paints the frame as a background so it is visible on
+          // the first frame, without the fade the web Image starts from.
+          <View
+            style={
+              [
+                StyleSheet.absoluteFill,
+                { backgroundImage: `url(${heroUri})`, backgroundSize: 'cover', backgroundPosition: 'center' },
+              ] as object
+            }
+          />
+        ) : heroImage ? (
+          <Image source={heroImage} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        ) : null}
+        <View style={{ alignItems: 'flex-end', gap: 4 }}>
+          <Text style={{ color: '#ffffff', fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
+            {t('homeDash.greetingMorning', { name: data.greetingName ?? '' }).trim()}
+          </Text>
+          <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, textAlign: 'right' }}>{dateLabel}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+          <View style={{ backgroundColor: 'rgba(18,12,26,0.55)', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, maxWidth: 160 }}>
+            <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 11, textAlign: 'center' }}>{t('homeDash.quote')}</Text>
+          </View>
+          <View style={{ backgroundColor: '#ffffff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}>
+            <Text style={{ color: '#14213d', fontSize: 12, fontWeight: '600' }}>{t('homeDash.openReceipt')}</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* receipt */}
+      <View style={card}>
+        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('receipt.title')}</Text>
+        <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 12 }}>
+          <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+          <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.itemsCount', { count: total })}</Text>
+          <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.remaining', { time: remainingLabel })}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', marginTop: 12, gap: 12 }}>
+          <Ring
+            value={percent}
+            size={96}
+            stroke={9}
+            color={home.ringReceipt}
+            track={home.ringTrack}
+            label={`${percent}%`}
+            sublabel={`${closed} / ${total}`}
+          />
+          {data.overdueCount > 0 ? (
+            <View style={{ flex: 1, maxWidth: 220, backgroundColor: home.dangerBg, borderRadius: 12, padding: 12 }}>
+              <Text style={{ color: home.danger, fontSize: 12.5, fontWeight: '600', textAlign: 'center' }}>
+                {t('homeDash.lateNow', { count: data.overdueCount })}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+
+      {/* tasks */}
+      <View style={card}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.tasks')}</Text>
+          <Text style={{ color: home.textMuted, fontSize: 11 }}>
+            {t('homeDash.openCount', { count: data.openTasks.length })}
+          </Text>
+        </View>
+        {data.openTasks.slice(0, 4).map((task) => (
+          <View
+            key={task.id}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingVertical: 10,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: home.divider,
+              gap: 8,
+            }}
+          >
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>
+              <Text
+                numberOfLines={1}
+                style={{ color: task.isOverdue ? home.danger : home.textPrimary, fontSize: 13, fontWeight: '600' }}
+              >
+                {task.title}
+              </Text>
+              <Text style={{ color: home.textMeta, fontSize: 11 }}>
+                {[task.projectName, task.dueTime].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            {task.isOverdue ? (
+              <View style={{ backgroundColor: home.dangerBg, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 }}>
+                <Text style={{ color: home.danger, fontSize: 10.5, fontWeight: '600' }}>{t('homeDash.overdue')}</Text>
+              </View>
+            ) : null}
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityLabel={t('home.markDone')}
+              style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
+            />
+          </View>
+        ))}
+      </View>
+
+      {/* overview */}
+      <View style={card}>
+        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.overview')}</Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 22, fontWeight: '700', color: home.textPrimary }}>
+                {overview.activeProjects ?? dash}
+              </Text>
+            </View>
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.activeProjects')}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
+              {overview.activeProjects === null ? dash : overview.activeProjects}
+            </Text>
+          </View>
+          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <Ring value={overview.goalsProgress ?? 0} size={72} stroke={7} color={home.ringGoals} track={home.ringTrack} />
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.goals')}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
+              {overview.goalsProgress === null ? dash : `${overview.goalsProgress}%`}
+            </Text>
+          </View>
+          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+            <Ring value={overview.habitsAdherence ?? 0} size={72} stroke={7} color={home.ringHabits} track={home.ringTrack} />
+            <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.habits')}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
+              {overview.habitsAdherence === null ? dash : `${overview.habitsAdherence}%`}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* finance */}
+      <View style={card}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.finance')}</Text>
+          <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.thisMonth')}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+          {finance.series.length > 1 ? (
+            <Svg width={96} height={44} viewBox="0 0 96 44">
+              <Polyline
+                points={finance.series
+                  .map((value, index) => {
+                    const min = Math.min(...finance.series);
+                    const max = Math.max(...finance.series);
+                    const span = max - min || 1;
+                    const x = (index / (finance.series.length - 1)) * 92 + 2;
+                    const y = 40 - ((value - min) / span) * 34;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                  })
+                  .join(' ')}
+                fill="none"
+                stroke={home.sparkline}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </Svg>
+          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+            <Text style={{ fontSize: 24, fontWeight: '700', color: home.textPrimary }}>
+              {finance.net === null ? dash : finance.net.toLocaleString('en-US')}
+            </Text>
+            <Text style={{ fontSize: 11, color: home.textMuted }}>{finance.currency}</Text>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
+          <View style={{ alignItems: 'center', gap: 3 }}>
+            <Text style={{ fontSize: 11, color: home.textMuted }}>{t('homeDash.income')}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: home.success }}>
+              {finance.income === null ? dash : finance.income.toLocaleString('en-US')}
+            </Text>
+          </View>
+          <View style={{ alignItems: 'center', gap: 3 }}>
+            <Text style={{ fontSize: 11, color: home.textMuted }}>{t('homeDash.expense')}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: home.danger }}>
+              {finance.expense === null ? dash : finance.expense.toLocaleString('en-US')}
+            </Text>
+          </View>
+        </View>
+        {finance.withinBudget !== null ? (
+          <Text style={{ marginTop: 10, fontSize: 11, color: home.textSecondary, textAlign: 'right' }}>
+            {finance.withinBudget ? t('homeDash.underCeiling') : t('homeDash.overCeiling')}
           </Text>
         ) : null}
+      </View>
 
-        {!receipt ? (
-          isLoading ? (
-            <View style={styles.loadingBlock}>
-              <ActivityIndicator color={colors.receipt.accent} />
+      {/* projects */}
+      <View style={card}>
+        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.projects')}</Text>
+        {projects.map((project) => (
+          <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>{project.progressPercentage}%</Text>
+              <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
             </View>
-          ) : (
-            <LoadError
-              title={t('common.loadFailed')}
-              onRetry={() => {
-                setIsLoading(true);
-                void load();
-              }}
-            />
-          )
-        ) : receipt.isClosed ? (
-          <>
-            <Text
-              style={{
-                color: colors.receipt.groundMuted,
-                textAlign: 'center',
-                marginTop: spacing[6],
-                fontSize: typography.sm.fontSize,
-              }}
-            >
-              {t('receipt.dayClosed', { date: formatDate(receipt.date, locale) })}
-            </Text>
-
-            <View
-              style={[
-                styles.paper,
-                { backgroundColor: colors.receipt.paper, borderRadius: radii.xs, marginTop: spacing[4] },
-              ]}
-            >
-              <View style={styles.stamp}>
-                <Text style={[styles.stampWord, { color: colors.receipt.stamp }]}>
-                  {t('receipt.stamped')}
-                </Text>
-                <Text style={[styles.stampTime, { color: colors.receipt.stamp }]}>
-                  {receipt.closedAt ? new Date(receipt.closedAt).toLocaleTimeString() : ''}
-                </Text>
-              </View>
-
-              <Text style={[styles.eyebrow, { color: colors.receipt.inkMuted }]}>
-                {t('receipt.title')}
-              </Text>
-              <View style={[styles.scoreRow, { flexDirection: rowDirection }]}>
-                <Text style={[styles.score, { color: colors.receipt.ink }]}>{receipt.closedCount}</Text>
-                <Text style={{ color: colors.receipt.inkMuted, fontSize: typography.lg.fontSize }}>
-                  {t('receipt.closedOf', { total: receipt.totalCount })}
-                </Text>
-              </View>
-
-              <View style={{ marginTop: spacing[4] }}>
-                <TallyRow
-                  label={t('receipt.tallyDone')}
-                  value={t('receipt.tallyDoneValue', { count: receipt.tally.itemsDone })}
-                  colors={colors}
-                  rowDirection={rowDirection}
-                />
-                <TallyRow
-                  label={t('receipt.tallyFree')}
-                  value={formatCountdown(t, receipt.tally.freeMinutes * 60_000)}
-                  colors={colors}
-                  rowDirection={rowDirection}
-                />
-                <TallyRow
-                  label={t('receipt.tallyProjects')}
-                  value={String(receipt.tally.projectsMoved)}
-                  colors={colors}
-                  rowDirection={rowDirection}
-                />
-              </View>
+            <View style={{ height: 7, borderRadius: 999, backgroundColor: home.ringTrack }}>
+              <View style={{ width: `${project.progressPercentage}%`, height: 7, borderRadius: 999, backgroundColor: home.accent }} />
             </View>
+          </View>
+        ))}
+      </View>
 
-            <View
-              style={[
-                styles.nextDay,
-                { flexDirection: rowDirection, borderColor: colors.receipt.paperEdge, marginTop: spacing[4] },
-              ]}
-            >
-              <View>
-                <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize }}>
-                  {t('receipt.nextDay', { date: formatDate(receipt.nextDay.date, locale) })}
-                </Text>
-                <Text style={{ color: colors.receipt.groundText, fontSize: typography.xl.fontSize, fontWeight: '700' }}>
-                  {receipt.nextDay.firstDueTime ?? '—'}
-                </Text>
-              </View>
-              <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-                {t('receipt.nextDayReady', { count: receipt.nextDay.readyCount })}
-              </Text>
-            </View>
-
-            <Pressable
-              onPress={() => router.push('/(tabs)/review')}
-              accessibilityRole="button"
-              style={[
-                styles.primaryButton,
-                { backgroundColor: colors.receipt.accent, borderRadius: radii.lg, marginTop: spacing[4] },
-              ]}
-            >
-              <Text style={{ color: colors.receipt.accentText, fontWeight: '700', fontSize: typography.base.fontSize }}>
-                {t('receipt.viewReview')}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={reopenDay}
-              disabled={isStamping}
-              accessibilityRole="button"
-              style={{ minHeight: HIT_TARGET, justifyContent: 'center', marginTop: spacing[3] }}
-            >
-              <Text style={{ color: colors.receipt.groundMuted, textAlign: 'center', textDecorationLine: 'underline' }}>
-                {t('receipt.undoStamp')}
-              </Text>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            <View style={{ marginTop: spacing[5] }}>
-              <Text style={{ color: colors.receipt.groundText, fontSize: 40, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-                {formatCountdown(t, remaining)}
-              </Text>
-              <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize, marginTop: 2 }}>
-                {t('receipt.countdownLabel')}
-              </Text>
-            </View>
-
-            <View style={{ marginTop: spacing[5] }}>
-              <Text style={{ color: colors.receipt.groundText, fontSize: typography.xl.fontSize, fontWeight: '700', textAlign }}>
-                <Text style={{ color: colors.receipt.accent }}>{receipt.closedCount}</Text>{' '}
-                {t('receipt.ofTotal', { total: receipt.totalCount })}
-              </Text>
-              <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize, marginTop: 2, textAlign }}>
-                {openCount > 0 ? t('receipt.remaining', { count: openCount }) : t('receipt.allClosed')}
-              </Text>
-            </View>
-
-            <View style={[styles.segments, { flexDirection: rowDirection }]}>
-              {Array.from({ length: Math.max(receipt.totalCount, 1) }, (_, index) => (
-                <View
-                  key={index}
-                  style={{
-                    flex: 1,
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor:
-                      index < receipt.closedCount ? colors.receipt.accent : colors.border.subtle,
-                  }}
-                />
-              ))}
-            </View>
-
-            <View style={[styles.paper, { backgroundColor: colors.receipt.paper, borderRadius: radii.xs }]}>
-              <View style={[styles.paperHead, { flexDirection: rowDirection }]}>
-                <Text style={{ color: colors.receipt.ink, fontWeight: '700', fontSize: typography.base.fontSize }}>
-                  {t('receipt.title')}
-                </Text>
-                <Text style={{ color: colors.receipt.inkMuted, fontSize: typography.sm.fontSize }}>
-                  {formatDate(receipt.date, locale)}
-                </Text>
-              </View>
-              <View style={styles.rule} />
-
-              {receipt.lines.length === 0 ? (
-                <Text style={{ color: colors.receipt.inkMuted, paddingVertical: spacing[4] }}>
-                  {t('receipt.empty')}
-                </Text>
-              ) : (
-                receipt.lines.map((line) => (
-                  <Pressable
-                    key={`${line.kind}-${line.id}`}
-                    onPress={() => void toggleLine(line)}
-                    disabled={busyLineId === line.id}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: line.isDone }}
-                    accessibilityLabel={line.title}
-                    style={[styles.line, { flexDirection: rowDirection, minHeight: ROW_HEIGHT }]}
-                  >
-                    <View
-                      style={[
-                        styles.check,
-                        line.isDone
-                          ? { backgroundColor: colors.receipt.ink, borderColor: colors.receipt.ink }
-                          : { borderColor: colors.receipt.lateInk, borderStyle: 'dashed' },
-                      ]}
-                    >
-                      {line.isDone ? <Icon name="check" size={14} color={colors.receipt.paper} /> : null}
-                    </View>
-
-                    <View style={{ flex: 1, paddingHorizontal: spacing[2] }}>
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          color: line.isDone ? colors.receipt.inkMuted : colors.receipt.ink,
-                          fontSize: typography.base.fontSize,
-                          fontWeight: line.isDone ? '400' : '600',
-                          textDecorationLine: line.isDone ? 'line-through' : 'none',
-                          textAlign,
-                        }}
-                      >
-                        {line.title}
-                      </Text>
-                      {line.projectName ? (
-                        <Text numberOfLines={1} style={{ color: colors.receipt.inkMuted, fontSize: 11, textAlign }}>
-                          {line.projectName}
-                        </Text>
-                      ) : null}
-                    </View>
-
-                    <Text
-                      style={{
-                        color: colors.receipt.inkMuted,
-                        fontSize: typography.sm.fontSize,
-                        fontVariant: ['tabular-nums'],
-                        textDecorationLine: line.isDone ? 'line-through' : 'none',
-                      }}
-                    >
-                      {formatLineDuration(t, line.durationMinutes)}
-                    </Text>
-                  </Pressable>
-                ))
-              )}
-
-              <View style={[styles.foot, { flexDirection: rowDirection }]}>
-                <Text style={{ color: colors.receipt.ink, fontWeight: '700' }}>
-                  {t('receipt.countdownLabel')}
-                </Text>
-                <Text style={{ color: colors.receipt.ink, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-                  {formatCountdown(t, remaining)}
-                </Text>
-              </View>
-            </View>
-          </>
-        )}
-      </ScrollView>
-
-      {receipt && !receipt.isClosed ? (
-        <View
-          style={[
-            styles.bottomBar,
-            { backgroundColor: colors.receipt.ground, borderTopColor: colors.border.subtle },
-          ]}
-        >
-          <Pressable
-            onPress={() => setQuickOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel={t('receipt.quickAdd')}
-            style={[styles.addButton, { borderColor: colors.receipt.groundMuted, borderRadius: radii.md }]}
+      {/* upcoming */}
+      <View style={card}>
+        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.upcoming')}</Text>
+        {upcoming.map((item) => (
+          <View
+            key={`${item.kind}-${item.id}`}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingVertical: 10,
+              borderBottomWidth: StyleSheet.hairlineWidth,
+              borderBottomColor: home.divider,
+            }}
           >
-            <Icon name="plus" size={22} color={colors.receipt.groundText} />
-          </Pressable>
-
-          <Pressable
-            onPress={stampDay}
-            disabled={isStamping}
-            accessibilityRole="button"
-            style={[
-              styles.stampButton,
-              { borderColor: colors.receipt.accent, borderRadius: radii.md },
-            ]}
-          >
-            <Text style={{ color: colors.receipt.accent, fontWeight: '700', fontSize: typography.base.fontSize }}>
-              {t('receipt.stampAction')}
-            </Text>
-            <Text style={{ color: colors.receipt.groundMuted, fontSize: 11 }}>
-              {formatStampHint(t, openCount, remaining)}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      <Modal visible={quickOpen} onClose={() => setQuickOpen(false)} title={t('home.quickTask')}>
-        <TextInput
-          value={quickTitle}
-          onChangeText={setQuickTitle}
-          placeholder={t('home.quickTaskPlaceholder')}
-          placeholderTextColor={colors.text.muted}
-          returnKeyType="done"
-          onSubmitEditing={createQuickTask}
-          blurOnSubmit={false}
-          style={[
-            styles.input,
-            {
-              color: colors.text.primary,
-              backgroundColor: colors.bg.surfaceInset,
-              borderColor: colors.border.subtle,
-              borderRadius: radii.md,
-              textAlign,
-            },
-          ]}
-          autoFocus
-        />
-        <View style={{ flexDirection: rowDirection, gap: spacing[2], marginTop: spacing[4] }}>
-          <Button variant="ghost" onPress={() => setQuickOpen(false)} style={{ flex: 1 }}>
-            {t('common.cancel')}
-          </Button>
-          <Button onPress={createQuickTask} loading={quickSaving} style={{ flex: 1 }}>
-            {t('common.save')}
-          </Button>
-        </View>
-      </Modal>
-    </View>
-  );
-}
-
-function TallyRow({
-  label,
-  value,
-  colors,
-  rowDirection,
-}: {
-  label: string;
-  value: string;
-  colors: ReturnType<typeof useTheme>['colors'];
-  rowDirection: 'row' | 'row-reverse';
-}) {
-  return (
-    <View
-      style={{
-        flexDirection: rowDirection,
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderTopWidth: 1,
-        borderTopColor: colors.receipt.ruleDashed,
-        borderStyle: 'dashed',
-      }}
-    >
-      <Text style={{ color: colors.receipt.inkMuted }}>{label}</Text>
-      <Text style={{ color: colors.receipt.ink, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-        {value}
-      </Text>
-    </View>
+            <View style={{ alignItems: 'flex-end', flex: 1 }}>
+              <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '600', color: home.textPrimary }}>
+                {item.title}
+              </Text>
+              <Text style={{ fontSize: 11, color: home.textMeta }}>
+                {item.dueDate}
+                {item.dueTime ? ` · ${item.dueTime}` : ''}
+              </Text>
+            </View>
+          </View>
+        ))}
+        <Text style={{ marginTop: 10, fontSize: 10.5, color: home.textMeta }}>
+          {t('homeDash.thisWeek')} · {week.doneThisWeek}
+        </Text>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  // The scroll view's content has no height of its own, so a spinner laid out
-  // with flex would sit at the top edge with nothing under it.
-  loadingBlock: { minHeight: 320, alignItems: 'center', justifyContent: 'center' },
-  topline: { justifyContent: 'space-between', alignItems: 'center' },
-  paper: { padding: 18, marginTop: 16, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 8 } },
-  paperHead: { justifyContent: 'space-between', alignItems: 'baseline' },
-  rule: { height: 2, backgroundColor: '#2A2520', marginTop: 10 },
-  line: { alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#C9BFA9', borderStyle: 'dashed' },
-  check: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
+  cardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    textAlign: 'right',
   },
-  foot: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 12,
-    marginTop: 4,
-    borderTopWidth: 2,
-    borderTopColor: '#2A2520',
-  },
-  stamp: {
-    position: 'absolute',
-    top: 14,
-    start: 14,
-    borderWidth: 2,
-    borderColor: '#B23A2E',
-    borderRadius: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    transform: [{ rotate: '-7deg' }],
-  },
-  stampWord: { fontWeight: '700', fontSize: 14 },
-  stampTime: { fontSize: 10 },
-  eyebrow: { fontSize: 11, textAlign: 'center', marginTop: 24, letterSpacing: 1 },
-  scoreRow: { alignItems: 'baseline', justifyContent: 'center', gap: 6 },
-  score: { fontSize: 52, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  nextDay: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    borderWidth: 1,
-    borderRadius: 12,
-  },
-  primaryButton: { minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  segments: { gap: 6, marginTop: 16, marginBottom: 4 },
-  bottomBar: {
-    position: 'absolute',
-    start: 0,
-    end: 0,
-    bottom: 0,
-    flexDirection: 'row',
-    gap: 10,
-    padding: 12,
-    borderTopWidth: 1,
-  },
-  addButton: {
-    width: 56,
-    minHeight: 56,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stampButton: {
-    flex: 1,
-    minHeight: 56,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  input: { borderWidth: 1, paddingHorizontal: 12, minHeight: 44 },
 });

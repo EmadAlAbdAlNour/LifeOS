@@ -71,8 +71,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('nav.today'),
-          tabBarLabel: t('nav.today'),
+          title: t('nav.home'),
+          tabBarLabel: t('nav.home'),
           tabBarIcon: ({ color, focused }) => (
             <Icon name="home" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
           ),
