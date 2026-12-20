@@ -35,6 +35,9 @@ export default function DashboardLayout({
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    // The flag exists to keep the first paint identical on both sides: the tab
+    // bar's labels come from the stored locale, which the server cannot know.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one mount flag, not a render loop
     setIsMounted(true);
   }, []);
 

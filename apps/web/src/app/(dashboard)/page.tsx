@@ -76,6 +76,9 @@ function useDashboard() {
   }, []);
 
   useEffect(() => {
+    // The dashboard is fetched once on mount and again on reload; the setState
+    // calls inside load() land after the await, not during the effect body.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fetch is the effect's whole purpose
     void load();
   }, [load]);
 
