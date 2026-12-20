@@ -142,8 +142,8 @@ export default function WeeklyReviewPage() {
             }
           }}
         >
-          {t('review.back')}
           <ArrowLeft className="ui-arrow" size={14} aria-hidden="true" />
+          {t('review.back')}
         </RowAction>
       </PageHead>
 

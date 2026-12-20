@@ -1518,3 +1518,10 @@
   text-align: center;
   padding: 32px;
 }
+
+/* Writing a note: each paragraph reads in the direction it is written in, so an
+   English body inside an Arabic screen is not pushed to the wrong edge. */
+.ui-textarea--code,
+.ui-note-preview {
+  unicode-bidi: plaintext;
+}
