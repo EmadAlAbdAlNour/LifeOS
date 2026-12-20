@@ -299,15 +299,6 @@ export default function ProjectsPage() {
                 + {t('projects.addMilestone')}
               </Button>
               <RowAction onClick={() => openEditProjectModal(focusProject)}>{t('common.edit')}</RowAction>
-              <RowAction
-                danger
-                onClick={() => {
-                  setActiveProject(focusProject);
-                  setIsDeleteModalOpen(true);
-                }}
-              >
-                {t('common.delete')}
-              </RowAction>
             </>
           }
         >

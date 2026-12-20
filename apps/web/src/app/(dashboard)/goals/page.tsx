@@ -21,7 +21,6 @@ import {
   PageHead,
   ProgressBar,
   Row,
-  RowAction,
   SelectInput,
   Sheet,
   TextArea,
@@ -320,15 +319,6 @@ export default function GoalsPage() {
           actions={
             <>
               <Button onClick={() => openEditGoalModal(focusGoal)}>{t('goals.updateProgress')}</Button>
-              <RowAction
-                danger
-                onClick={() => {
-                  setActiveGoal(focusGoal);
-                  setIsDeleteModalOpen(true);
-                }}
-              >
-                {t('common.delete')}
-              </RowAction>
             </>
           }
         >

@@ -360,7 +360,7 @@ export default function TasksPage() {
         <div className="ui-toolbar-search">
           <SearchField
             id="tasks-search"
-            placeholder={t('common.search')}
+            placeholder={t('tasks.searchPlaceholder')}
             value={searchQuery}
             onChange={setSearchQuery}
           />

@@ -331,7 +331,7 @@ export default function NotesPage() {
         <div className="ui-toolbar-search">
           <SearchField
             id="notes-search-input"
-            placeholder={t('common.search')}
+            placeholder={t('notes.searchPlaceholder')}
             value={searchQuery}
             onChange={setSearchQuery}
           />

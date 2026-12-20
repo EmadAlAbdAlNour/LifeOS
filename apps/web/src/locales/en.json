@@ -170,7 +170,8 @@
     "dueTime": "Due time",
     "focusOnly": "One task on screen, and it is the focus above.",
     "toDo": "To do",
-    "blocked": "Blocked"
+    "blocked": "Blocked",
+    "searchPlaceholder": "Search tasks..."
   },
   "projects": {
     "title": "Projects",
@@ -461,7 +462,7 @@
     "pinned": "Pinned Notes",
     "allNotes": "All Notes",
     "archived": "Archived Notes",
-    "searchPlaceholder": "Search notes by title or content...",
+    "searchPlaceholder": "Search notes...",
     "linkedEntity": "Link to Entity",
     "linkTask": "Link to Task",
     "linkProject": "Link to Project",

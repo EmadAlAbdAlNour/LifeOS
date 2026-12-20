@@ -12,6 +12,11 @@ interface TopbarProps {
   userEmail?: string;
   /** The person's own name: the avatar carries its first letter. */
   userName?: string;
+  /**
+   * A screen with its own scoped search hides this one, so the page never
+   * shows two search fields that look alike but do different things.
+   */
+  hideSearch?: boolean;
 }
 
 /**
@@ -23,7 +28,7 @@ interface TopbarProps {
  * Language and sign-out live in the navigation column, which is where a person
  * looks for settings that apply to the whole app.
  */
-export function Topbar({ onToggleSidebar, userEmail, userName }: TopbarProps) {
+export function Topbar({ onToggleSidebar, userEmail, userName, hideSearch = false }: TopbarProps) {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const { updatePreferences } = useAuth();
@@ -52,11 +57,17 @@ export function Topbar({ onToggleSidebar, userEmail, userName }: TopbarProps) {
         </IconButton>
       ) : null}
 
-      <div className="app-topbar-search">
-        <SearchField placeholder={t('homeDash.search')} shortcut="⌘K" />
-      </div>
+      {hideSearch ? (
+        <div className="app-topbar-spacer" />
+      ) : (
+        <>
+          <div className="app-topbar-search">
+            <SearchField placeholder={t('homeDash.search')} shortcut="⌘K" />
+          </div>
 
-      <div className="app-topbar-spacer" />
+          <div className="app-topbar-spacer" />
+        </>
+      )}
 
       <div className="app-topbar-actions">
         <IconButton label={t('theme.light')} onClick={cycleTheme}>

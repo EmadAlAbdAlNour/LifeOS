@@ -10,6 +10,9 @@ import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 
+/** Screens whose list carries its own search field. */
+const SCOPED_SEARCH_ROUTES = ['/tasks', '/notes'];
+
 export default function DashboardLayout({
   children,
 }: {
@@ -136,6 +139,7 @@ export default function DashboardLayout({
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           userEmail={user?.email}
           userName={user?.name ?? undefined}
+          hideSearch={SCOPED_SEARCH_ROUTES.includes(pathname)}
         />
 
         <main id="main-content" tabIndex={-1} className="app-content">
