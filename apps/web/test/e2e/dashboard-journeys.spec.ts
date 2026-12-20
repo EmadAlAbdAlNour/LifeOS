@@ -1,4 +1,3 @@
-import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
 import dashboardFixture from './home-dashboard.fixture.json';
 
