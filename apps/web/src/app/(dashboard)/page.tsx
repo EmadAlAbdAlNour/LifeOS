@@ -4,8 +4,9 @@
 // Standards: FR-HOME-001..006, NFR-A11Y-002, AGENTS.md §3.2
 //
 // The reference screen. A photograph names the day and one quote sits on it;
-// then six cards answer the same question from six sides — the day's receipt,
-// the shape of the week, what is coming, habits, projects and money.
+// then nine cards answer the same question from nine sides — the day's receipt,
+// the four rings, what is coming, the streak, projects, money, notes and the
+// four things a person starts most often.
 //
 // Every figure comes from GET /api/home/dashboard, which computes it from the
 // user's own rows. Where the model cannot supply a number the screen prints «—»
@@ -18,13 +19,14 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
+  CheckCircle2,
   ChevronDown,
+  ChevronRight,
   Flame,
   Folder,
   Hand,
-  PieChart,
-  Sparkles,
-  Sprout,
+  Plus,
+  StickyNote,
   Trophy,
   Wallet,
 } from 'lucide-react';
@@ -41,9 +43,9 @@ import {
   CardTitle,
   EmptyLine,
   HeroMedia,
-  IconChip,
   ProgressBar,
   Ring,
+  Sparkline,
 } from '@/components/design';
 
 const CLIENT_TIME_ZONE_HEADER = 'x-client-timezone';
@@ -85,6 +87,19 @@ function useDashboard() {
   return { dashboard, error, isLoading, reload: load };
 }
 
+/** "2h ago" in the reader's own language, from a timestamp. */
+function relativeTime(iso: string, locale: string, now: Date): string {
+  const minutes = Math.round((new Date(iso).getTime() - now.getTime()) / 60000);
+  const formatter = new Intl.RelativeTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
+    numeric: 'auto',
+    style: 'short',
+  });
+  if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) return formatter.format(hours, 'hour');
+  return formatter.format(Math.round(hours / 24), 'day');
+}
+
 export default function HomePage() {
   const { t, locale } = useTranslation();
   const { dashboard, error, isLoading, reload } = useDashboard();
@@ -96,8 +111,8 @@ export default function HomePage() {
       <div className="home">
         <div className="ui-skeleton hero" />
         <div className="home-grid">
-          {[0, 1, 2, 3, 4, 5].map((key) => (
-            <div key={key} className="ui-skeleton home-col-4" style={{ minHeight: 190 }} />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((key) => (
+            <div key={key} className="ui-skeleton" style={{ minHeight: 190 }} />
           ))}
         </div>
       </div>
@@ -117,7 +132,7 @@ export default function HomePage() {
     );
   }
 
-  const { receipt, overview, finance, projects, upcoming } = dashboard;
+  const { receipt, overview, finance, projects, openTasks, notes, streak } = dashboard;
   const hour = Number(
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
@@ -161,6 +176,13 @@ export default function HomePage() {
 
   const deltaUp = finance.changePercentage !== null && finance.changePercentage >= 0;
 
+  const quickActions = [
+    { href: '/tasks', label: t('homeDash.newTask'), tone: 'blue', icon: <Check size={17} strokeWidth={2.2} /> },
+    { href: '/goals', label: t('homeDash.newGoal'), tone: 'purple', icon: <Target20 /> },
+    { href: '/projects', label: t('homeDash.newProject'), tone: 'teal', icon: <Folder size={17} strokeWidth={1.9} /> },
+    { href: '/notes', label: t('homeDash.newNote'), tone: 'amber', icon: <StickyNote size={17} strokeWidth={1.9} /> },
+  ] as const;
+
   return (
     <div className="home">
       {/* ------------------------------------------------------------- hero */}
@@ -170,10 +192,9 @@ export default function HomePage() {
         <div className="hero-body">
           <h1 className="hero-greeting">
             {greeting}
-            <Hand className="hero-wave" size={26} aria-hidden="true" />
+            <Hand className="hero-wave" size={26} strokeWidth={1.8} aria-hidden="true" />
           </h1>
           <p className="hero-sub">{t('homeDash.sub')}</p>
-          <p className="hero-date">{dateLabel}</p>
           <Button variant="onImage" href="/review" className="hero-cta">
             {t('homeDash.openReceipt')}
             <ArrowRight className="ui-arrow" size={15} aria-hidden="true" />
@@ -190,7 +211,7 @@ export default function HomePage() {
 
       <div className="home-grid">
         {/* ------------------------------------------------------ receipt */}
-        <Card className="home-col-4" label={t('receipt.title')}>
+        <Card label={t('receipt.title')}>
           <CardHead>
             <CardTitle icon={<CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />}>
               {t('receipt.title')}
@@ -203,9 +224,10 @@ export default function HomePage() {
             <div className="home-receipt-ring">
               <Ring
                 value={percent}
-                size={106}
-                stroke={9.5}
+                size={112}
+                stroke={11}
                 color="var(--home-ring-receipt)"
+                gradient={{ from: 'var(--home-ring-receipt-from)', to: 'var(--home-ring-receipt-to)' }}
                 label={`${formatNumber(percent, locale)}%`}
               />
             </div>
@@ -223,9 +245,9 @@ export default function HomePage() {
           <ProgressBar value={percent} />
 
           <div className="home-receipt-foot">
-            <IconChip tone="warning">
-              <Trophy size={16} strokeWidth={1.9} aria-hidden="true" />
-            </IconChip>
+            <span className="ui-tile ui-tile--amber home-receipt-tile" aria-hidden="true">
+              <Trophy size={16} strokeWidth={1.9} />
+            </span>
             <span className="home-receipt-foot-text">
               <b>
                 {lateCount > 0
@@ -254,27 +276,21 @@ export default function HomePage() {
                 )}
               </span>
             </span>
-            <span className="home-receipt-spark" aria-hidden="true">
-              <Sparkles size={18} strokeWidth={1.7} />
-            </span>
           </div>
         </Card>
 
-        {/* ----------------------------------------------------- overview */}
-        <Card className="home-col-5" label={t('homeDash.overview')}>
+        {/* -------------------------------------------------------- rings */}
+        <Card label={t('homeDash.overview')}>
           <CardHead>
-            <CardTitle icon={<PieChart size={17} strokeWidth={1.9} aria-hidden="true" />}>
-              {t('homeDash.overview')}
+            <CardTitle icon={<Flame size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.habits')}
             </CardTitle>
-            <span className="ui-chip ui-chip--period">
-              {t('homeDash.thisWeek')}
-              <ChevronDown size={13} strokeWidth={2.2} aria-hidden="true" />
-            </span>
+            <CardLink href="/habits">{t('homeDash.viewAll')}</CardLink>
           </CardHead>
 
           <div className="home-rings">
             <div className="home-ring-cell">
-              <Ring value={percent} size={88} stroke={9} color="var(--home-ring-blue)">
+              <Ring value={percent} size={92} stroke={10} color="var(--home-ring-blue)">
                 <span className="ui-ring-icon" style={{ color: 'var(--home-ring-blue)' }}>
                   <Check size={20} strokeWidth={2.6} aria-hidden="true" />
                 </span>
@@ -286,8 +302,8 @@ export default function HomePage() {
             <div className="home-ring-cell">
               <Ring
                 value={overview.habitsAdherence ?? 0}
-                size={88}
-                stroke={9}
+                size={92}
+                stroke={10}
                 color="var(--home-ring-green)"
               >
                 <span className="ui-ring-icon" style={{ color: 'var(--home-ring-green)' }}>
@@ -305,8 +321,8 @@ export default function HomePage() {
             <div className="home-ring-cell">
               <Ring
                 value={overview.goalsProgress ?? 0}
-                size={88}
-                stroke={9}
+                size={92}
+                stroke={10}
                 color="var(--home-ring-purple)"
               >
                 <span className="ui-ring-icon" style={{ color: 'var(--home-ring-purple)' }}>
@@ -322,7 +338,7 @@ export default function HomePage() {
             </div>
 
             <div className="home-ring-cell">
-              <Ring value={balanceShare} size={88} stroke={9} color="var(--home-ring-balance)">
+              <Ring value={balanceShare} size={92} stroke={10} color="var(--home-ring-balance)">
                 <span className="ui-ring-icon" style={{ color: 'var(--home-ring-balance)' }}>
                   <Wallet size={20} strokeWidth={1.9} aria-hidden="true" />
                 </span>
@@ -342,90 +358,71 @@ export default function HomePage() {
           </div>
         </Card>
 
-        {/* ------------------------------------------------------ upcoming */}
-        <Card className="home-col-3" label={t('homeDash.upcoming')}>
+        {/* ----------------------------------------------------- upcoming */}
+        <Card label={t('homeDash.upcoming')}>
           <CardHead>
-            <CardTitle icon={<CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />}>
+            <CardTitle icon={<CheckCircle2 size={17} strokeWidth={1.9} aria-hidden="true" />}>
               {t('homeDash.upcoming')}
             </CardTitle>
             <CardLink href="/tasks">{t('homeDash.viewAll')}</CardLink>
           </CardHead>
 
-          {upcoming.length === 0 ? (
-            <EmptyLine>{t('homeDash.noUpcoming')}</EmptyLine>
+          {openTasks.length === 0 ? (
+            <EmptyLine>{t('homeDash.noTasks')}</EmptyLine>
           ) : (
-            <div className="home-upcoming">
-              {upcoming.map((item) => (
-                <div key={`${item.kind}-${item.id}`} className="home-upcoming-row">
-                  <span
-                    className={`ui-tile ${
-                      item.kind === 'GOAL'
-                        ? 'ui-tile--amber'
-                        : item.kind === 'PROJECT'
-                          ? 'ui-tile--green'
-                          : 'ui-tile--blue'
-                    }`}
-                  >
-                    {item.kind === 'GOAL' ? (
-                      <Trophy size={18} strokeWidth={1.9} aria-hidden="true" />
-                    ) : item.kind === 'PROJECT' ? (
-                      <Folder size={18} strokeWidth={1.9} aria-hidden="true" />
-                    ) : (
-                      <CalendarDays size={18} strokeWidth={1.9} aria-hidden="true" />
-                    )}
-                  </span>
-                  <div className="home-upcoming-main">
-                    <span className="home-upcoming-title">{displayText(item.title)}</span>
-                    <span className="home-upcoming-meta">
-                      {new Intl.DateTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                      }).format(new Date(`${item.dueDate}T12:00:00Z`))}
-                      {item.dueTime ? ` · ${item.dueTime}` : ''}
+            <ul className="home-tasks">
+              {openTasks.slice(0, 3).map((task) => (
+                <li key={task.id} className="home-task-row">
+                  <span className="home-task-box" aria-hidden="true" />
+                  <span className="home-task-main">
+                    <span className="home-task-title">{displayText(task.title)}</span>
+                    <span
+                      className={`home-task-meta ${
+                        task.isOverdue
+                          ? 'home-task-meta--late'
+                          : task.isDueToday
+                            ? 'home-task-meta--today'
+                            : 'home-task-meta--later'
+                      }`}
+                    >
+                      {task.isOverdue
+                        ? t('homeDash.overdue')
+                        : task.isDueToday
+                          ? t('homeDash.tasks')
+                          : t('homeDash.upcoming')}
+                      {task.dueTime ? ` · ${task.dueTime}` : ''}
                     </span>
-                  </div>
-                </div>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </Card>
 
-        {/* ------------------------------------------------------- habits */}
-        <Card className="home-col-4" label={t('homeDash.habits')}>
-          <CardHead>
-            <CardTitle icon={<Flame size={17} strokeWidth={1.9} aria-hidden="true" />}>
-              {t('homeDash.habits')}
-            </CardTitle>
-            <CardLink href="/habits">{t('homeDash.viewAll')}</CardLink>
-          </CardHead>
-
-          <div className="home-habits-lead">
-            <span className="ui-tile ui-tile--green">
-              <Sprout size={19} strokeWidth={1.9} aria-hidden="true" />
+        {/* ------------------------------------------------------- streak */}
+        <section className="home-streak" aria-label={t('homeDash.streakTitle', { count: streak.days })}>
+          <div className="home-streak-head">
+            <Flame size={18} strokeWidth={2} aria-hidden="true" />
+            <span className="home-streak-title">
+              {t('homeDash.streakTitle', { count: streak.days })}
             </span>
-            <div>
-              <div className="home-habits-title">{t('homeDash.keepGoing')}</div>
-              <div className="home-habits-sub">{t('homeDash.buildingHabits')}</div>
-            </div>
+          </div>
+          <p className="home-streak-sub">{t('homeDash.streakHint')}</p>
+
+          <div className="home-streak-chart">
+            {streak.series.length >= 2 ? (
+              <Sparkline series={streak.series} width={168} height={56} color="rgba(255,255,255,0.92)" />
+            ) : null}
           </div>
 
-          <div className="home-habits-chart">
-            {overview.habitsSeries.length >= 2 ? (
-              <AreaChart
-                series={overview.habitsSeries}
-                color="var(--home-chart-line)"
-                fill="var(--home-chart-fill)"
-                height={104}
-              />
-            ) : (
-              <EmptyLine>{t('homeDash.noHabits')}</EmptyLine>
-            )}
-          </div>
-        </Card>
+          <Link className="home-streak-cta" href="/habits">
+            <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+            {t('homeDash.streakCheckIn')}
+          </Link>
+        </section>
 
         {/* ----------------------------------------------------- projects */}
-        <Card className="home-col-4" label={t('homeDash.projects')}>
+        <Card label={t('homeDash.projects')}>
           <CardHead>
             <CardTitle icon={<Folder size={17} strokeWidth={1.9} aria-hidden="true" />}>
               {t('homeDash.projects')}
@@ -441,7 +438,7 @@ export default function HomePage() {
                 <div key={project.id} className="home-project-row">
                   <span
                     className={`ui-tile ${
-                      index === 1 ? 'ui-tile--purple' : index === 2 ? 'ui-tile--amber' : 'ui-tile--blue'
+                      index === 1 ? 'ui-tile--purple' : index === 2 ? 'ui-tile--teal' : 'ui-tile--blue'
                     }`}
                   >
                     <Folder size={18} strokeWidth={1.9} aria-hidden="true" />
@@ -450,7 +447,7 @@ export default function HomePage() {
                     <span className="home-project-name">{displayText(project.name)}</span>
                     <ProgressBar
                       value={project.progressPercentage}
-                      tone={index === 1 ? 'goals' : index === 2 ? 'warning' : 'accent'}
+                      tone={index === 1 ? 'goals' : index === 2 ? 'success' : 'accent'}
                     />
                   </div>
                   <span className="home-project-pct">
@@ -463,7 +460,7 @@ export default function HomePage() {
         </Card>
 
         {/* ------------------------------------------------------ finance */}
-        <Card className="home-col-4" label={t('homeDash.finance')}>
+        <Card label={t('homeDash.finance')}>
           <CardHead>
             <CardTitle icon={<Wallet size={17} strokeWidth={1.9} aria-hidden="true" />}>
               {t('homeDash.finance')}
@@ -500,7 +497,7 @@ export default function HomePage() {
                 series={finance.series}
                 color="var(--home-chart-blue-line)"
                 fill="var(--home-chart-blue-fill)"
-                height={84}
+                height={96}
               />
             ) : (
               <EmptyLine>{t('homeDash.noMoney')}</EmptyLine>
@@ -524,12 +521,77 @@ export default function HomePage() {
             </div>
           </div>
         </Card>
+
+        {/* -------------------------------------------------------- notes */}
+        <Card label={t('homeDash.recentNotes')}>
+          <CardHead>
+            <CardTitle icon={<StickyNote size={17} strokeWidth={1.9} aria-hidden="true" />}>
+              {t('homeDash.recentNotes')}
+            </CardTitle>
+            <CardLink href="/notes">{t('homeDash.viewAll')}</CardLink>
+          </CardHead>
+
+          {notes.length === 0 ? (
+            <EmptyLine>{t('homeDash.noNotes')}</EmptyLine>
+          ) : (
+            <ul className="home-notes">
+              {notes.map((note, index) => (
+                <li key={note.id} className="home-note-row">
+                  <span
+                    className={`ui-tile ${
+                      index === 1 ? 'ui-tile--purple' : index === 2 ? 'ui-tile--teal' : 'ui-tile--amber'
+                    }`}
+                  >
+                    <StickyNote size={17} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                  <span className="home-note-main">
+                    <span className="home-note-title">{displayText(note.title)}</span>
+                    <span className="home-note-meta">
+                      {note.tag ? `${note.tag} · ${note.snippet}` : note.snippet}
+                    </span>
+                  </span>
+                  <span className="home-note-time">{relativeTime(note.updatedAt, locale, now)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* ------------------------------------------------- quick actions */}
+        <Card label={t('homeDash.quickActions')}>
+          <CardHead>
+            <CardTitle icon={<Plus size={17} strokeWidth={2.2} aria-hidden="true" />}>
+              {t('homeDash.quickActions')}
+            </CardTitle>
+          </CardHead>
+
+          <ul className="home-quick">
+            {quickActions.map((action) => (
+              <li key={action.href}>
+                <Link className="home-quick-row" href={action.href}>
+                  <span className={`ui-tile ui-tile--${action.tone}`}>{action.icon}</span>
+                  <span className="home-quick-label">{action.label}</span>
+                  <ChevronRight className="home-quick-chevron" size={16} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        {/* --------------------------------------------------- motivation */}
+        <section className="home-motivate" aria-label={t('homeDash.motivateTitle')}>
+          <HeroMedia desktop="/home/hero-desktop.png" mobile="/home/hero-mobile.png" />
+          <div className="home-motivate-body">
+            <p className="home-motivate-title">{t('homeDash.motivateTitle')}</p>
+            <p className="home-motivate-sub">{t('homeDash.motivateSub')}</p>
+          </div>
+        </section>
       </div>
     </div>
   );
 }
 
-/** The goals ring carries the target mark, drawn at the ring's own weight. */
+/** The goals mark, drawn at the ring's own weight. */
 function Target20() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">

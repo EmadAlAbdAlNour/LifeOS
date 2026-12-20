@@ -4,8 +4,9 @@ import React from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth/auth-context';
-import { Bell, Menu, Sun, Moon, Monitor } from 'lucide-react';
-import { Avatar, IconButton, SearchField } from '@/components/design';
+import { Menu, Sun, Moon, Monitor } from 'lucide-react';
+import { Avatar, IconButton } from '@/components/design';
+import { GlobalSearch } from './global-search';
 
 interface TopbarProps {
   onToggleSidebar?: () => void;
@@ -62,7 +63,7 @@ export function Topbar({ onToggleSidebar, userEmail, userName, hideSearch = fals
       ) : (
         <>
           <div className="app-topbar-search">
-            <SearchField placeholder={t('homeDash.search')} shortcut="⌘K" />
+            <GlobalSearch />
           </div>
 
           <div className="app-topbar-spacer" />
@@ -72,9 +73,6 @@ export function Topbar({ onToggleSidebar, userEmail, userName, hideSearch = fals
       <div className="app-topbar-actions">
         <IconButton label={t('theme.light')} onClick={cycleTheme}>
           <ThemeIcon size={18} strokeWidth={1.8} aria-hidden="true" />
-        </IconButton>
-        <IconButton label={t('homeDash.upcoming')} badge>
-          <Bell size={18} strokeWidth={1.8} aria-hidden="true" />
         </IconButton>
         <Avatar name={userName} email={userEmail} />
       </div>

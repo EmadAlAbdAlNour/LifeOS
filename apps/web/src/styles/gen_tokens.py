@@ -171,11 +171,16 @@ RECEIPT = {
 
 HOME = {
     # Ground and cards
-    "--home-canvas": ("#F1F3F9", "#0A1020"),
+    "--home-canvas": ("#EEF2FC", "#0A1020"),
+    "--home-canvas-top": ("#E9EFFD", "#0C1428"),
+    "--home-canvas-bottom": ("#F7F9FE", "#080E1C"),
     "--home-card": ("#FFFFFF", "#121B2E"),
+    "--home-card-edge": ("rgba(37, 99, 235, 0.10)", "rgba(120, 160, 255, 0.12)"),
+    "--home-gradient-from": ("#3B82F6", "#2563EB"),
+    "--home-gradient-to": ("#1D4ED8", "#1E40AF"),
     "--home-card-shadow": (
-        "0 8px 28px rgba(23, 37, 84, 0.07), 0 1px 2px rgba(23, 37, 84, 0.04)",
-        "0 10px 28px rgba(2, 6, 16, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4)",
+        "0 10px 30px rgba(23, 37, 84, 0.08), 0 1px 2px rgba(23, 37, 84, 0.04)",
+        "0 12px 32px rgba(2, 6, 16, 0.55), 0 1px 2px rgba(0, 0, 0, 0.4)",
     ),
     "--home-card-shadow-lift": (
         "0 14px 36px rgba(23, 37, 84, 0.11), 0 2px 4px rgba(23, 37, 84, 0.05)",
@@ -187,9 +192,9 @@ HOME = {
     "--home-inset-strong": ("#EAEEF7", "#1F2C46"),
     "--home-divider": ("#EEF1F8", "#1E2A42"),
     # Navigation
-    "--home-nav-active-bg": ("#2563EB", "#2563EB"),
-    "--home-nav-active-bg-end": ("#3B7BFB", "#2B6BE0"),
-    "--home-nav-active-text": ("#FFFFFF", "#FFFFFF"),
+    "--home-nav-active-bg": ("#DFE9FD", "#1C2B4E"),
+    "--home-nav-active-bg-end": ("#D3E1FD", "#243659"),
+    "--home-nav-active-text": ("#1D4ED8", "#9EC0FF"),
     "--home-nav-inactive-text": ("#46536E", "#A9B7D0"),
     "--home-nav-inactive-icon": ("#5A6784", "#8B9AB6"),
     # Type
@@ -213,16 +218,18 @@ HOME = {
     "--home-warning": ("#8F5D06", "#FBBF24"),
     "--home-warning-bg": ("#FEF4E4", "#3A2A10"),
     # Data marks — the five hues
-    "--home-ring-track": ("#E9EDF6", "#22304C"),
+    "--home-ring-track": ("#E7EBF8", "#22304C"),
     "--home-ring-blue": ("#2563EB", "#4C8DFF"),
-    "--home-ring-teal": ("#22A7BE", "#35B9D0"),
-    "--home-ring-green": ("#23B26D", "#3DDC97"),
+    "--home-ring-teal": ("#16B8CE", "#35C9E0"),
+    "--home-ring-green": ("#22C55E", "#3DDC97"),
     "--home-ring-purple": ("#8B5CF6", "#A98BFF"),
-    "--home-ring-mint": ("#45C99B", "#55D6A8"),
+    "--home-ring-mint": ("#2FC98F", "#55D6A8"),
     "--home-ring-goals": ("#8B5CF6", "#A98BFF"),
-    "--home-ring-habits": ("#23B26D", "#3DDC97"),
-    "--home-ring-receipt": ("#22A7BE", "#35B9D0"),
-    "--home-ring-balance": ("#45C99B", "#55D6A8"),
+    "--home-ring-habits": ("#22C55E", "#3DDC97"),
+    "--home-ring-receipt": ("#2F6BFF", "#4C8DFF"),
+    "--home-ring-receipt-from": ("#2F6BFF", "#4C8DFF"),
+    "--home-ring-receipt-to": ("#22C3E8", "#35C9E0"),
+    "--home-ring-balance": ("#2FC98F", "#55D6A8"),
     "--home-sparkline": ("#2563EB", "#4C8DFF"),
     "--home-chart-line": ("#23B26D", "#3DDC97"),
     "--home-chart-fill": ("rgba(35, 178, 109, 0.16)", "rgba(61, 220, 151, 0.18)"),

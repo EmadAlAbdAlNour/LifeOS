@@ -16,6 +16,14 @@ export interface HomeColors {
   readonly card: string;
   /** The card's shadow; cards carry no border. */
   readonly cardShadow: string;
+  /** The page is a wash, not a flat fill: it runs top to bottom. */
+  readonly canvasTop: string;
+  readonly canvasBottom: string;
+  /** The faint glass edge a card carries on top of its shadow. */
+  readonly cardEdge: string;
+  /** A card that wants the eye (the streak): a blue gradient, no edge. */
+  readonly gradientFrom: string;
+  readonly gradientTo: string;
   /** The navigation column. */
   readonly sidebar: string;
   /** The hairline at the sidebar's edge. */
@@ -60,6 +68,9 @@ export interface HomeColors {
   readonly ringGoals: string;
   readonly ringHabits: string;
   readonly ringReceipt: string;
+  /** The receipt's ring is the one gradient stroke: blue into cyan. */
+  readonly ringReceiptFrom: string;
+  readonly ringReceiptTo: string;
 
   readonly sparkline: string;
   readonly chartLine: string;
@@ -80,16 +91,21 @@ export interface HomeColors {
 }
 
 export const homeLight: HomeColors = {
-  canvas: '#F1F3F9',
+  canvas: '#EEF2FC',
+  canvasTop: '#E9EFFD',
+  canvasBottom: '#F7F9FE',
   card: '#FFFFFF',
-  cardShadow: '0 8px 28px rgba(23, 37, 84, 0.07)',
+  cardEdge: 'rgba(37, 99, 235, 0.10)',
+  cardShadow: '0 10px 30px rgba(23, 37, 84, 0.08)',
+  gradientFrom: '#3B82F6',
+  gradientTo: '#1D4ED8',
   sidebar: '#FFFFFF',
   sidebarDivider: '#EDF0F8',
   trendCard: '#F4F6FB',
   inset: '#F4F6FB',
 
-  navActiveBg: '#2563EB',
-  navActiveText: '#FFFFFF',
+  navActiveBg: '#DFE9FD',
+  navActiveText: '#1D4ED8',
   navInactiveText: '#46536E',
 
   textPrimary: '#0E1A33',
@@ -109,15 +125,17 @@ export const homeLight: HomeColors = {
   warning: '#8F5D06',
   warningBg: '#FEF4E4',
 
-  ringTrack: '#E9EDF6',
+  ringTrack: '#E7EBF8',
   ringBlue: '#2563EB',
-  ringTeal: '#22A7BE',
-  ringGreen: '#23B26D',
+  ringTeal: '#16B8CE',
+  ringGreen: '#22C55E',
   ringPurple: '#8B5CF6',
-  ringMint: '#45C99B',
+  ringMint: '#2FC98F',
   ringGoals: '#8B5CF6',
-  ringHabits: '#23B26D',
-  ringReceipt: '#22A7BE',
+  ringHabits: '#22C55E',
+  ringReceipt: '#2F6BFF',
+  ringReceiptFrom: '#2F6BFF',
+  ringReceiptTo: '#22C3E8',
 
   sparkline: '#2563EB',
   chartLine: '#23B26D',
@@ -138,15 +156,20 @@ export const homeLight: HomeColors = {
 
 export const homeDark: HomeColors = {
   canvas: '#0A1020',
+  canvasTop: '#0C1428',
+  canvasBottom: '#080E1C',
   card: '#121B2E',
-  cardShadow: '0 10px 28px rgba(2, 6, 16, 0.5)',
+  cardEdge: 'rgba(120, 160, 255, 0.12)',
+  cardShadow: '0 12px 32px rgba(2, 6, 16, 0.55)',
+  gradientFrom: '#2563EB',
+  gradientTo: '#1E40AF',
   sidebar: '#0D1626',
   sidebarDivider: '#1B2740',
   trendCard: '#18233A',
   inset: '#18233A',
 
-  navActiveBg: '#2563EB',
-  navActiveText: '#FFFFFF',
+  navActiveBg: '#1C2B4E',
+  navActiveText: '#9EC0FF',
   navInactiveText: '#A9B7D0',
 
   textPrimary: '#F2F6FE',
@@ -174,7 +197,9 @@ export const homeDark: HomeColors = {
   ringMint: '#55D6A8',
   ringGoals: '#A98BFF',
   ringHabits: '#3DDC97',
-  ringReceipt: '#35B9D0',
+  ringReceipt: '#4C8DFF',
+  ringReceiptFrom: '#4C8DFF',
+  ringReceiptTo: '#35C9E0',
 
   sparkline: '#4C8DFF',
   chartLine: '#3DDC97',

@@ -934,6 +934,29 @@
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",
     "timeLeftM": "باقي {minutes} د اليوم",
     "noHabits": "ما في عادات متتبَّعة بعد.",
-    "noMoney": "ما في حركات مالية هذا الشهر."
+    "noMoney": "ما في حركات مالية هذا الشهر.",
+    "recentNotes": "الملاحظات",
+    "noNotes": "ما في ملاحظات بعد.",
+    "streakTitle": {
+      "zero": "ما في سلسلة بعد",
+      "one": "سلسلة يوم واحد",
+      "two": "سلسلة يومين",
+      "few": "سلسلة {count} أيام",
+      "many": "سلسلة {count} يومًا",
+      "other": "سلسلة {count} يوم"
+    },
+    "streakCheckIn": "سجّل حضور اليوم",
+    "streakHint": "كمّل!",
+    "quickActions": "إجراءات سريعة",
+    "newTask": "مهمة جديدة",
+    "newGoal": "هدف جديد",
+    "newProject": "مشروع جديد",
+    "newNote": "ملاحظة جديدة",
+    "motivateTitle": "عم تعمل منيح!",
+    "motivateSub": "كمّل نحو أهدافك.",
+    "noResults": "ما في نتائج بعد.",
+    "darkMode": "الوضع الليلي",
+    "smallStepsTitle": "خطوات صغيرة. تغيير كبير.",
+    "smallStepsSub": "خطوة كل يوم."
   }
 }

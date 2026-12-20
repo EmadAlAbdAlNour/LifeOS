@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
+import { useTheme } from '@/lib/theme';
 import { NavItem } from '@/components/design';
 import {
   Home,
@@ -19,6 +20,7 @@ import {
   Check,
   LogOut,
   Languages,
+  Moon,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -58,6 +60,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
   const pathname = usePathname();
   const { t, locale, setLocale } = useTranslation();
   const { logout, updatePreferences } = useAuth();
+  const { theme, setTheme } = useTheme();
 
   const [week, setWeek] = useState<{ days: WeekDay[]; deltaPercentage: number | null } | null>(null);
 
@@ -167,6 +170,37 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
           </span>
           <span className="home-sidebar-foot-sub">{t('homeDash.vsLastWeek')}</span>
         </div>
+
+        <div className="home-sidebar-theme">
+          <span className="home-sidebar-theme-label">
+            <Moon size={15} strokeWidth={1.8} aria-hidden="true" />
+            {t('homeDash.darkMode')}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={theme === 'DARK'}
+            aria-label={t('homeDash.darkMode')}
+            className="home-switch"
+            onClick={() => {
+              const next = theme === 'DARK' ? 'LIGHT' : 'DARK';
+              setTheme(next);
+              void updatePreferences({ theme: next }).catch(() => {
+                // The choice still holds for this session.
+              });
+            }}
+          >
+            <span className="home-switch-knob" aria-hidden="true" />
+          </button>
+        </div>
+
+        <section className="home-sidebar-photo" aria-label={t('homeDash.smallStepsTitle')}>
+          <img src="/home/hero-mobile.png" alt="" aria-hidden="true" />
+          <div className="home-sidebar-photo-body">
+            <b>{t('homeDash.smallStepsTitle')}</b>
+            <span>{t('homeDash.smallStepsSub')}</span>
+          </div>
+        </section>
 
         <div className="home-sidebar-actions">
           <button

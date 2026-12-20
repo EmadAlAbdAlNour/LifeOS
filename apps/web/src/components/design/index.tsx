@@ -541,6 +541,7 @@ export function Ring({
   track = 'var(--home-ring-track)',
   label,
   sublabel,
+  gradient,
   children,
 }: {
   value: number;
@@ -550,9 +551,15 @@ export function Ring({
   track?: string;
   label?: string;
   sublabel?: string;
+  /**
+   * A two-stop stroke instead of a flat one. The day's receipt is the only
+   * ring that carries it: blue at the start of the day, cyan by the end.
+   */
+  gradient?: { from: string; to: string };
   /** Anything that should sit in the middle instead of the printed label. */
   children?: React.ReactNode;
 }) {
+  const gradientId = `ring-${React.useId().replace(/:/g, '')}`;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(100, Math.max(0, value));
@@ -561,13 +568,21 @@ export function Ring({
   return (
     <span className="ui-ring" style={{ '--ring-size': `${size}px` } as React.CSSProperties}>
       <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" aria-hidden="true">
+        {gradient ? (
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor={gradient.from} />
+              <stop offset="1" stopColor={gradient.to} />
+            </linearGradient>
+          </defs>
+        ) : null}
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke={color}
+          stroke={gradient ? `url(#${gradientId})` : color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circumference - dash}`}
@@ -585,7 +600,17 @@ export function Ring({
   );
 }
 
-export function Sparkline({ series, width = 96, height = 44 }: { series: readonly number[]; width?: number; height?: number }) {
+export function Sparkline({
+  series,
+  width = 96,
+  height = 44,
+  color = 'var(--home-sparkline)',
+}: {
+  series: readonly number[];
+  width?: number;
+  height?: number;
+  color?: string;
+}) {
   if (series.length < 2) return null;
   const min = Math.min(...series);
   const max = Math.max(...series);
@@ -603,8 +628,8 @@ export function Sparkline({ series, width = 96, height = 44 }: { series: readonl
 
   return (
     <svg className="ui-sparkline" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      <polyline points={points} fill="none" stroke="var(--home-sparkline)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={lastX} cy={lastY} r="2.6" fill="var(--home-sparkline)" />
+      <polyline points={points} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={lastX} cy={lastY} r="2.6" fill={color} />
     </svg>
   );
 }

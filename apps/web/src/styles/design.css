@@ -251,7 +251,7 @@
   background: linear-gradient(180deg, var(--home-nav-active-bg-end), var(--home-nav-active-bg));
   color: var(--home-nav-active-text);
   font-weight: 600;
-  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.10);
 }
 
 .ui-nav-item--active svg,

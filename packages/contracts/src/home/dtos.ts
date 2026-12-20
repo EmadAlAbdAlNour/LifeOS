@@ -233,6 +233,23 @@ export interface HomeWeekDto {
   readonly deltaPercentage: number | null;
 }
 
+/** A recent note, as the home screen lists it. */
+export interface HomeNoteItemDto {
+  readonly id: string;
+  readonly title: string;
+  readonly updatedAt: ISODateTimeString;
+  /** The note's first tag, when it has one. */
+  readonly tag: string | null;
+  /** The opening of the note's text, for the list's second line. */
+  readonly snippet: string;
+}
+
+/** Consecutive days with at least one habit check-in, plus the last seven. */
+export interface HomeStreakDto {
+  readonly days: number;
+  readonly series: readonly number[];
+}
+
 /** Everything the home screen prints, in one payload. */
 export interface HomeDashboardDto {
   readonly greetingName: string | null;
@@ -247,4 +264,6 @@ export interface HomeDashboardDto {
   readonly projects: readonly HomeProjectItemDto[];
   readonly upcoming: readonly HomeUpcomingItemDto[];
   readonly week: HomeWeekDto;
+  readonly notes: readonly HomeNoteItemDto[];
+  readonly streak: HomeStreakDto;
 }

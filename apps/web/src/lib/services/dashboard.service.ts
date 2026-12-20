@@ -11,7 +11,9 @@ import type {
   HomeDashboardDto,
   HomeFinanceDto,
   HomeOverviewDto,
+  HomeNoteItemDto,
   HomeProjectItemDto,
+  HomeStreakDto,
   HomeTaskItemDto,
   HomeUpcomingItemDto,
   HomeWeekDto,
@@ -91,7 +93,9 @@ export class HomeDashboardService {
           id: true,
           schedule: { select: { frequency: true, targetDaysOfWeek: true } },
           records: {
-            where: { timestamp: { gte: localDayStartUtc(addCalendarDays(today, -6), timeZone) } },
+            // Thirty days, not seven: the habits card reads the last week and
+            // the streak card reads back far enough to find the run's start.
+            where: { timestamp: { gte: localDayStartUtc(addCalendarDays(today, -29), timeZone) } },
             select: { timestamp: true, recordType: true },
           },
         },
@@ -100,6 +104,21 @@ export class HomeDashboardService {
     ]);
 
     const weekStartsOn = preferences?.weekStartsOn ?? 1;
+
+    const noteRows = await db.note.findMany({
+      where: { userId },
+      select: { id: true, title: true, tags: true, content: true, updatedAt: true },
+      orderBy: { updatedAt: 'desc' },
+      take: 3,
+    });
+
+    const notes: HomeNoteItemDto[] = noteRows.map((note) => ({
+      id: note.id,
+      title: note.title,
+      updatedAt: note.updatedAt.toISOString(),
+      tag: note.tags.length > 0 ? note.tags[0] : null,
+      snippet: note.content.replace(/\s+/g, ' ').trim().slice(0, 60),
+    }));
 
     // ---- Tasks: today's open lines plus anything already overdue -----------
     const overdueTasks = await db.task.findMany({
@@ -266,7 +285,45 @@ export class HomeDashboardService {
       projects,
       upcoming,
       week,
+      notes,
+      streak: HomeDashboardService.getStreak(habitRows, today, timeZone),
     };
+  }
+
+  /**
+   * The run of days, ending today or yesterday, on which at least one habit was
+   * checked in. Today does not break a streak that is still unbroken: a day only
+   * counts against the run once it is over.
+   */
+  private static getStreak(
+    habits: readonly {
+      records: readonly { timestamp: Date; recordType: string }[];
+    }[],
+    today: string,
+    timeZone: string
+  ): HomeStreakDto {
+    const perDay = new Map<string, number>();
+    for (const habit of habits) {
+      for (const record of habit.records) {
+        if (record.recordType !== 'REGULAR_COMPLETION') continue;
+        const date = getLocalDateString(timeZone, new Date(record.timestamp));
+        perDay.set(date, (perDay.get(date) ?? 0) + 1);
+      }
+    }
+
+    let days = 0;
+    let offset = perDay.has(today) ? 0 : 1;
+    for (; offset < 30; offset += 1) {
+      if (!perDay.has(addCalendarDays(today, -offset))) break;
+      days += 1;
+    }
+
+    const series: number[] = [];
+    for (let i = 6; i >= 0; i -= 1) {
+      series.push(perDay.get(addCalendarDays(today, -i)) ?? 0);
+    }
+
+    return { days, series };
   }
 
   /**

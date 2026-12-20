@@ -934,6 +934,29 @@
     "timeLeftHM": "{hours}h {minutes}m left today",
     "timeLeftM": "{minutes}m left today",
     "noHabits": "No habits tracked yet.",
-    "noMoney": "No money moved this month."
+    "noMoney": "No money moved this month.",
+    "recentNotes": "Notes",
+    "noNotes": "No notes yet.",
+    "streakTitle": {
+      "zero": "No streak yet",
+      "one": "1-Day Streak",
+      "two": "2-Day Streak",
+      "few": "{count}-Day Streak",
+      "many": "{count}-Day Streak",
+      "other": "{count}-Day Streak"
+    },
+    "streakCheckIn": "Check In Today",
+    "streakHint": "Keep going!",
+    "quickActions": "Quick actions",
+    "newTask": "New Task",
+    "newGoal": "New Goal",
+    "newProject": "New Project",
+    "newNote": "New Note",
+    "motivateTitle": "You're doing great!",
+    "motivateSub": "Keep going towards your goals.",
+    "noResults": "Nothing matches yet.",
+    "darkMode": "Dark Mode",
+    "smallStepsTitle": "Small steps. Big changes.",
+    "smallStepsSub": "One card at a time."
   }
 }
