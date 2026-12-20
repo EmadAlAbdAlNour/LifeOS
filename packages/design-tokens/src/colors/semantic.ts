@@ -126,10 +126,13 @@ const lightCore = {
     focus: palette.sky[600], // #0284C7
   },
   action: {
-    primaryBg: palette.slate[900], // #111827 (Apple-style bold contrast pill)
-    primaryHover: palette.slate[800], // #1E293B
-    primaryActive: palette.pure.black, // #000000
-    primaryText: palette.pure.white, // #FFFFFF (17.2:1 against #111827)
+    // The reference's one blue, not the old near-black pill: screens that have
+    // not been rebuilt still draw their primary action from here, and a black
+    // button beside the new blue ones is what made the app read as two designs.
+    primaryBg: '#2563EB',
+    primaryHover: '#1D4ED8',
+    primaryActive: '#1E40AF',
+    primaryText: palette.pure.white, // #FFFFFF (5.17:1 against #2563EB)
     secondaryBg: palette.pure.white, // #FFFFFF
     secondaryHover: palette.slate[100], // #F1F3F5
     secondaryActive: palette.slate[200], // #E5E7EB
@@ -192,10 +195,11 @@ const darkCore = {
     focus: palette.sky[400], // #38BDF8
   },
   action: {
-    primaryBg: palette.sky[400], // #38BDF8 (Vibrant sky accent on dark)
-    primaryHover: palette.sky[300], // #7DD3FC
-    primaryActive: palette.sky[200], // #BAE6FD
-    primaryText: palette.slate[950], // #0B0F17 (9.8:1 contrast against #38BDF8)
+    // The same blue, one step lighter for a dark ground; white reads at 4.9:1.
+    primaryBg: '#2B6BE0',
+    primaryHover: '#2563EB',
+    primaryActive: '#1D4ED8',
+    primaryText: palette.pure.white,
     secondaryBg: '#161E2E',
     secondaryHover: palette.slate[800],
     secondaryActive: '#27354A',

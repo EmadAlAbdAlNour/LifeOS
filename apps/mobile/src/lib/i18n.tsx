@@ -39,12 +39,16 @@ interface TranslationProviderProps {
 // otherwise. A stored preference wins from the moment the user picks one. The
 // old hard default of 'en' made an Arabic-first app open in English on a fresh
 // install, which is what the login screen showed.
+// Arabic is the product's first language: an Arabic phone gets Arabic, and so
+// does a phone whose language we cannot read, because the person holding it
+// reads Arabic and an English first launch is the wrong way round for them.
 function deviceLocale(): SupportedLocale {
   try {
     const tag = new Intl.DateTimeFormat().resolvedOptions().locale || '';
-    return tag.toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en';
+    if (tag.toLowerCase().indexOf('ar') === 0) return 'ar';
+    return tag ? 'en' : 'ar';
   } catch {
-    return 'en';
+    return 'ar';
   }
 }
 
@@ -63,6 +67,19 @@ export function TranslationProvider({ children, initialLocale }: TranslationProv
       mounted = false;
     };
   }, []);
+
+  // The first launch has to be right without the reader touching a switch: a
+  // stored choice or the phone's own language decides, and the native layout
+  // direction is set to match before anything is drawn.
+  useEffect(() => {
+    try {
+      I18nManager.allowRTL(locale === 'ar');
+      I18nManager.forceRTL(locale === 'ar');
+    } catch {
+      // Web and any platform without the manager simply follows the direction
+      // the screens set themselves.
+    }
+  }, [locale]);
 
   const isRTL = locale === 'ar';
 

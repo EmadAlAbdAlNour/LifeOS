@@ -60,8 +60,10 @@ describe('Light Theme Contrast Verification (WCAG 2.1 AA)', () => {
       lightSemanticColors.action.primaryText,
       lightSemanticColors.action.primaryBg,
     );
+    // The button carries the reference's blue now, so the floor is the WCAG one
+    // for its 14px label. The old 15:1 was a property of the black pill it
+    // replaced, not a requirement of its own.
     expect(ratio).toBeGreaterThanOrEqual(4.5);
-    expect(ratio).toBeGreaterThanOrEqual(15.0); // Apple-style crisp high-contrast pill
   });
 
   it('status indicators meet WCAG AA normal text (4.5:1) against surface', () => {

@@ -37,6 +37,7 @@ function Ring({
   track,
   label,
   sublabel,
+  labelColor,
 }: {
   value: number;
   size: number;
@@ -45,6 +46,7 @@ function Ring({
   track: string;
   label?: string;
   sublabel?: string;
+  labelColor?: string;
 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -63,15 +65,16 @@ function Ring({
           stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
-          strokeDasharray={`${dash} ${circumference - dash}`}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          strokeDasharray={[dash, Math.max(circumference - dash, 0)]}
+          rotation={-90}
+          origin={`${size / 2}, ${size / 2}`}
         />
       </Svg>
       {label ? (
         <View style={StyleSheet.absoluteFill}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ fontSize: 18, fontWeight: '700' }}>{label}</Text>
-            {sublabel ? <Text style={{ fontSize: 10 }}>{sublabel}</Text> : null}
+            <Text style={{ fontSize: 18, fontWeight: '700', color: labelColor }}>{label}</Text>
+            {sublabel ? <Text style={{ fontSize: 10, color: labelColor, opacity: 0.7 }}>{sublabel}</Text> : null}
           </View>
         </View>
       ) : null}
@@ -273,6 +276,7 @@ export default function HomeScreen() {
             color={home.ringReceipt}
             track={home.ringTrack}
             label={`${percent}%`}
+            labelColor={home.textPrimary}
             sublabel={`${closed} / ${total}`}
           />
           {data.overdueCount > 0 ? (
