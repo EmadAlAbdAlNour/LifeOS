@@ -22,26 +22,31 @@ import { useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { Card } from '../../src/components/ui/Card';
-import { FocusCard } from '../../src/components/ui/FocusCard';
 import { formatDate } from '../../src/lib/receipt-format';
-import { Badge } from '../../src/components/ui/Badge';
-import { Button } from '../../src/components/ui/Button';
-import { Input } from '../../src/components/ui/Input';
-import { SegmentedControl } from '../../src/components/ui/SegmentedControl';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { LoadError } from '../../src/components/ui/LoadError';
-import { Modal } from '../../src/components/ui/Modal';
-import { ActionSheet, RowMenuButton, type SheetAction } from '../../src/components/ui/ActionSheet';
-import { Icon } from '../../src/components/ui/Icon';
+import {
+  Screen,
+  PageHead,
+  Card,
+  CardHead,
+  Row,
+  Button,
+  Pill,
+  SearchField,
+  Sheet,
+  Field,
+  TextField,
+  EmptyState,
+  Loading,
+} from '../../src/components/design';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
 
 export default function TasksScreen() {
   const router = useRouter();
-  const { colors, spacing, radii } = useTheme();
+  const { home } = useTheme();
   const { t, locale, textAlign, rowDirection } = useTranslation();
+  const [search, setSearch] = useState('');
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'TODO' | 'IN_PROGRESS' | 'DONE'>('ALL');
@@ -54,7 +59,6 @@ export default function TasksScreen() {
 
   // Edit and delete sit behind the row's own menu: the web can put them beside
   // every row because a pointer is precise, a thumb is not.
-  const [sheetTask, setSheetTask] = useState<TaskDto | null>(null);
   const [editingTask, setEditingTask] = useState<TaskDto | null>(null);
   const [editDraft, setEditDraft] = useState<TaskDraft | null>(null);
   const [editError, setEditError] = useState('');
@@ -146,7 +150,6 @@ export default function TasksScreen() {
     }
   };
 
-  const openTaskMenu = (task: TaskDto) => setSheetTask(task);
 
   const openTaskEdit = (task: TaskDto) => {
     setEditingTask(task);
@@ -197,20 +200,9 @@ export default function TasksScreen() {
     ]);
   };
 
-  const handleSheetAction = (key: string) => {
-    const task = sheetTask;
-    setSheetTask(null);
-    if (!task) return;
-    if (key === 'edit') openTaskEdit(task);
-    if (key === 'delete') confirmDeleteTask(task);
-  };
-
-  const taskActions: SheetAction[] = [
-    { key: 'edit', label: t('tasks.editTask'), icon: 'edit' },
-    { key: 'delete', label: t('tasks.deleteTask'), icon: 'trash', destructive: true },
-  ];
-
+  const searchTerm = search.trim().toLowerCase();
   const filteredTasks = tasks.filter((task) => {
+    if (searchTerm && !task.title.toLowerCase().includes(searchTerm)) return false;
     if (statusFilter !== 'ALL' && task.status !== statusFilter) return false;
     if (priorityFilter !== 'ALL' && !task.priority.startsWith(priorityFilter)) return false;
     return true;
@@ -226,6 +218,7 @@ export default function TasksScreen() {
     const bucket = due && due < todayStr ? 0 : due === todayStr ? 1 : 2;
     return bucket * 10 + (priorityRank[task.priority] ?? 3);
   };
+  const visibleTasks = filteredTasks;
   const focusTask = filteredTasks.filter(isOpen).slice().sort((a, b) => urgency(a) - urgency(b))[0] ?? null;
   const focusMeta = focusTask
     ? [
@@ -237,528 +230,220 @@ export default function TasksScreen() {
         .join(' · ')
     : null;
 
+  const isLate = (task: TaskDto) =>
+    !!task.dueDate && String(task.dueDate).slice(0, 10) < todayStr && isOpen(task);
+
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
+    <Screen>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.action.primary}
-          />
-        }
+        contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
       >
-        {/* Header */}
-        <View style={[styles.header, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
-              {t('tasks.title')}
-            </Text>
-          </View>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => setCreateModalVisible(true)}
-            accessibilityLabel={t('tasks.newTask')}
-          >
-            {t('tasks.newTask')}
-          </Button>
-        </View>
-
-        {/* Work Hub Switcher (Tasks, Projects, Goals) */}
-        <View style={[{ flexDirection: rowDirection, gap: 8, marginBottom: spacing[3] }]}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => router.push('/projects')}
-            style={{ flex: 1 }}
-          >
-            {t('projects.title')}
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={() => router.push('/goals')}
-            style={{ flex: 1 }}
-          >
-            {t('goals.title')}
-          </Button>
-        </View>
-
-        {/* Status Filter */}
-        <SegmentedControl
-          options={[
-            { value: 'ALL', label: t('common.all') },
-            { value: 'TODO', label: t('tasks.statusTodo') },
-            { value: 'IN_PROGRESS', label: t('tasks.statusInProgress') },
-            { value: 'DONE', label: t('tasks.statusDone') },
-          ]}
-          value={statusFilter}
-          onChange={setStatusFilter}
-          style={{ marginBottom: spacing[3] }}
+        <PageHead
+          title={t('tasks.title')}
+          action={
+            <Button label={t('tasks.create')} onPress={() => setCreateModalVisible(true)} />
+          }
         />
 
-        {focusTask ? (
-          <FocusCard
-            label={t('home.nextUp')}
-            title={focusTask.title}
-            meta={focusMeta}
-            actionLabel={t('home.markDone')}
-            onAction={() => toggleTaskStatus(focusTask)}
-            onMenu={() => openTaskMenu(focusTask)}
-          />
-        ) : null}
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={t('tasks.searchPlaceholder')}
+        />
 
-        {/* Task List */}
-        {loadFailed && tasks.length === 0 ? (
-          <LoadError
-            onRetry={() => {
-              setIsLoading(true);
-              void loadTasks();
-            }}
-          />
-        ) : tasks.length === 0 ? (
-          <EmptyState
-            iconName="tasks"
-            title={t('tasks.noTasks')}
-            description={t('tasks.emptyDescription')}
-            actionLabel={t('tasks.newTask')}
-            onAction={() => setCreateModalVisible(true)}
-          />
-        ) : filteredTasks.length === 0 ? (
-          <EmptyState
-            iconName="filter"
-            title={t('tasks.emptyTitle')}
-            description={t('tasks.filterByStatus')}
-            actionLabel={t('common.all')}
-            onAction={() => {
-              setStatusFilter('ALL');
-              setPriorityFilter('ALL');
-            }}
-          />
+        <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
+          {(['ALL', 'TODO', 'IN_PROGRESS', 'DONE'] as const).map((value) => (
+            <Pill
+              key={value}
+              label={
+                value === 'ALL'
+                  ? t('tasks.allStatuses')
+                  : value === 'TODO'
+                    ? t('tasks.open')
+                    : value === 'IN_PROGRESS'
+                      ? t('tasks.inProgress')
+                      : t('tasks.completed')
+              }
+              active={statusFilter === value}
+              onPress={() => setStatusFilter(value)}
+            />
+          ))}
+        </View>
+
+        <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
+          {(['ALL', 'P1', 'P2', 'P3', 'P4'] as const).map((value) => (
+            <Pill
+              key={value}
+              label={
+                value === 'ALL'
+                  ? t('tasks.allPriorities')
+                  : enumLabel(t, value === 'P1' ? 'P1_URGENT' : value === 'P2' ? 'P2_HIGH' : value === 'P3' ? 'P3_MEDIUM' : 'P4_LOW', TASK_PRIORITY_KEYS)
+              }
+              active={priorityFilter === value}
+              onPress={() => setPriorityFilter(value)}
+            />
+          ))}
+        </View>
+
+        {isLoading ? (
+          <Loading />
+        ) : loadFailed ? (
+          <Card>
+            <EmptyState title={t('common.error')} description={t('common.tryAgain')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('common.retry')} variant="secondary" onPress={() => void loadTasks()} />
+            </View>
+          </Card>
         ) : (
-          filteredTasks
-            // The focused task already sits in the card above; repeating it in
-            // the list below read as a duplicate entry.
-            .filter((task) => task.id !== focusTask?.id)
-            .map((task) => {
-            const isDone = task.status === 'DONE';
-            return (
-              <View
-                key={task.id}
-                style={{
-                  backgroundColor: 'transparent',
-                  borderWidth: 0,
-                  borderBottomWidth: 1,
-                  borderBottomColor: colors.border.subtle,
-                  borderRadius: 0,
-                  paddingHorizontal: 0,
-                  paddingVertical: spacing[3],
-                  marginBottom: 0,
-                }}
-              >
-                <View style={[styles.taskRow, { flexDirection: rowDirection }]}>
-                  <Pressable
-                    onPress={() => toggleTaskStatus(task)}
-                    /* The box is 24px; the target around it is not. */
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    style={[
-                      styles.checkbox,
-                      {
-                        borderColor: isDone ? colors.action.primary : colors.border.default,
-                        backgroundColor: isDone ? colors.action.primary : 'transparent',
-                        borderRadius: radii.sm,
-                        marginEnd: spacing[3],
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      },
-                    ]}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isDone }}
-                    accessibilityLabel={task.title}
-                  >
-                    {isDone ? <Icon name="check" size={13} color="#FFFFFF" strokeWidth={3} /> : null}
-                  </Pressable>
-
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={[
-                        styles.taskTitle,
-                        {
-                          color: isDone ? colors.text.tertiary : colors.text.primary,
-                          textAlign,
-                        },
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {task.title}
-                    </Text>
-                    {task.description ? (
-                      <Text
-                        style={[
-                          styles.taskDescription,
-                          { color: colors.text.secondary, textAlign, marginTop: 2 },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {task.description}
-                      </Text>
-                    ) : null}
-                    <View
-                      style={[
-                        styles.metaRow,
-                        { flexDirection: rowDirection, marginTop: spacing[2], alignItems: 'center' },
-                      ]}
-                    >
-                      {task.dueDate ? (
-                        <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginEnd: spacing[3] }]}>
-                          <Icon name="calendar" size={12} color={colors.text.tertiary} />
-                          <Text
-                            style={[
-                              styles.metaText,
-                              { color: colors.text.tertiary, marginStart: 4 },
-                            ]}
-                          >
-                            {formatDate(task.dueDate, locale)}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {task.recurrenceRule ? (
-                        <View style={[{ flexDirection: rowDirection, alignItems: 'center' }]}>
-                          <Icon name="habits" size={12} color={colors.action.primary} />
-                          <Text style={[styles.metaText, { color: colors.action.primary, marginStart: 4 }]}>
-                            {enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-
-                    {/* Subtasks (FR-TASK-004), tickable straight from the card */}
-                    {task.checklist.length > 0 ? (
-                      <View style={[styles.checklistSection, { marginTop: spacing[2] }]}>
-                        <View style={[{ flexDirection: rowDirection, alignItems: 'center' }]}>
-                          <Icon name="tasks" size={11} color={colors.text.tertiary} />
-                          <Text style={[styles.metaText, { color: colors.text.tertiary, marginStart: 4 }]}>
-                            {checklistProgress(task).completed}/{checklistProgress(task).total}
-                          </Text>
-                        </View>
-                        {task.checklist.map((item) => (
-                          <Pressable
-                            key={item.id}
-                            onPress={() => toggleChecklistItem(task, item)}
-                            accessibilityRole="checkbox"
-                            accessibilityState={{ checked: item.isCompleted }}
-                            accessibilityLabel={item.title}
-                            style={({ pressed }) => [
-                              styles.checklistItem,
-                              {
-                                flexDirection: rowDirection,
-                                alignItems: 'center',
-                                opacity: pressed ? 0.6 : 1,
-                              },
-                            ]}
-                          >
-                            <View
-                              style={[
-                                styles.checklistBox,
-                                {
-                                  borderColor: item.isCompleted
-                                    ? colors.action.primary
-                                    : colors.border.default,
-                                  backgroundColor: item.isCompleted
-                                    ? colors.action.primary
-                                    : 'transparent',
-                                  borderRadius: radii.sm,
-                                  marginEnd: spacing[2],
-                                },
-                              ]}
-                            >
-                              {item.isCompleted ? (
-                                <Icon name="check" size={9} color="#FFFFFF" strokeWidth={3} />
-                              ) : null}
-                            </View>
-                            <Text
-                              style={[
-                                styles.checklistText,
-                                {
-                                  color: item.isCompleted
-                                    ? colors.text.tertiary
-                                    : colors.text.secondary,
-                                  textDecorationLine: item.isCompleted ? 'line-through' : 'none',
-                                  textAlign,
-                                  flex: 1,
-                                },
-                              ]}
-                              numberOfLines={1}
-                            >
-                              {item.title}
-                            </Text>
-                          </Pressable>
-                        ))}
-                      </View>
-                    ) : null}
-                  </View>
-
-                  <Badge
-                    label={enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}
-                    variant={
-                      task.priority === 'P1_URGENT'
-                        ? 'urgent'
-                        : task.priority === 'P2_HIGH'
-                        ? 'warning'
-                        : 'default'
-                    }
-                  />
-                  <RowMenuButton
-                    label={t('common.actions')}
-                    onPress={() => openTaskMenu(task)}
-                  />
+          <>
+            {focusTask ? (
+              <Card label={t('home.nextUp')}>
+                <CardHead title={t('home.nextUp')} />
+                <Row
+                  first
+                  title={focusTask.title}
+                  meta={focusMeta ?? undefined}
+                  chip={
+                    isLate(focusTask) ? (
+                      <Pill label={t('home.chipLate')} />
+                    ) : undefined
+                  }
+                  onOpen={() => openTaskEdit(focusTask)}
+                />
+                <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
+                  <Button label={t('home.markDone')} onPress={() => void toggleTaskStatus(focusTask)} />
                 </View>
-              </View>
-            );
-          })
+              </Card>
+            ) : null}
+
+            <Card>
+              <CardHead title={t('tasks.listTitle')} />
+              {visibleTasks.length === 0 ? (
+                <EmptyState title={t('tasks.emptyTitle')} description={t('tasks.emptyBody')} />
+              ) : (
+                visibleTasks.map((task, index) => (
+                  <Row
+                    key={task.id}
+                    first={index === 0}
+                    title={task.title}
+                    meta={[task.dueDate ? formatDate(task.dueDate, locale) : null, enumLabel(t, task.priority, TASK_PRIORITY_KEYS)]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    chip={isLate(task) ? <Pill label={t('home.chipLate')} /> : undefined}
+                    check={
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: task.status === 'DONE' }}
+                        accessibilityLabel={task.title}
+                        hitSlop={10}
+                        onPress={() => void toggleTaskStatus(task)}
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: 6,
+                          borderWidth: 1.5,
+                          borderColor: task.status === 'DONE' ? home.accent : home.textMuted,
+                          backgroundColor: task.status === 'DONE' ? home.accent : 'transparent',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        {task.status === 'DONE' ? <Text style={{ color: home.accentText, fontSize: 11 }}>✓</Text> : null}
+                      </Pressable>
+                    }
+                    onOpen={() => openTaskEdit(task)}
+                  />
+                ))
+              )}
+            </Card>
+          </>
         )}
       </ScrollView>
 
-      {/* Create Task Modal */}
-      <Modal
-        visible={createModalVisible}
+      {/* create */}
+      <Sheet
+        open={createModalVisible}
         onClose={() => setCreateModalVisible(false)}
-        title={t('tasks.newTask')}
+        title={t('tasks.create')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateModalVisible(false)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.save')} onPress={() => void handleCreateTask()} />
+            </View>
+          </>
+        }
       >
-        <Input
-          label={t('tasks.taskTitle')}
-          value={newTitle}
-          onChangeText={setNewTitle}
-          error={formError}
-          autoFocus
-        />
+        <Field label={t('tasks.fieldTitle')}>
+          <TextField value={newTitle} onChangeText={setNewTitle} placeholder={t('tasks.titlePlaceholder')} />
+        </Field>
+        <Field label={t('tasks.fieldDescription')}>
+          <TextField
+            value={newDescription}
+            onChangeText={setNewDescription}
+            placeholder={t('tasks.descriptionPlaceholder')}
+            multiline
+          />
+        </Field>
+        <Field label={t('tasks.fieldDueDate')}>
+          <TextField value={newDueDate} onChangeText={setNewDueDate} placeholder="YYYY-MM-DD" />
+        </Field>
+        {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
+      </Sheet>
 
-        <Input
-          label={t('tasks.description')}
-          value={newDescription}
-          onChangeText={setNewDescription}
-          multiline
-        />
-
-        <Text
-          style={[
-            styles.label,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-          ]}
-        >
-          {t('tasks.priorityLabel')}
-        </Text>
-        <SegmentedControl
-          options={[
-            { value: 'P1_URGENT', label: 'P1' },
-            { value: 'P2_HIGH', label: 'P2' },
-            { value: 'P3_MEDIUM', label: 'P3' },
-            { value: 'P4_LOW', label: 'P4' },
-          ]}
-          value={newPriority}
-          onChange={(val) => setNewPriority(val as TaskPriority)}
-          style={{ marginBottom: spacing[3] }}
-        />
-
-        <Text
-          style={[
-            styles.label,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-          ]}
-        >
-          {t('tasks.recurrence')}
-        </Text>
-        <SegmentedControl
-          options={[
-            { value: '', label: t('tasks.recurrenceNone') },
-            { value: 'DAILY', label: t('tasks.recurrenceDaily') },
-            { value: 'WEEKLY', label: t('tasks.recurrenceWeekly') },
-            { value: 'MONTHLY', label: t('tasks.recurrenceMonthly') },
-          ]}
-          value={newRecurrence}
-          onChange={(val) => setNewRecurrence(val as RecurrenceFrequency | '')}
-          style={{ marginBottom: spacing[3] }}
-        />
-
-        <Input
-          label={t('tasks.dueDateLabel')}
-          placeholder={t('common.datePlaceholder')}
-          value={newDueDate}
-          onChangeText={setNewDueDate}
-        />
-
-        <Button
-          variant="primary"
-          size="lg"
-          onPress={handleCreateTask}
-          style={{ marginTop: spacing[3] }}
-        >
-          {t('common.create')}
-        </Button>
-      </Modal>
-
-      <ActionSheet
-        visible={sheetTask !== null}
-        title={sheetTask?.title}
-        actions={taskActions}
-        onSelect={handleSheetAction}
-        onClose={() => setSheetTask(null)}
-      />
-
-      {/* Edit Task Modal — the same fields the web editor has */}
-      <Modal
-        visible={editingTask !== null}
+      {/* the editor: one sheet per record, and the only place a record is deleted */}
+      <Sheet
+        open={!!editingTask}
         onClose={closeTaskEdit}
         title={t('tasks.editTask')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('tasks.deleteTask')}
+                variant="danger"
+                onPress={() => editingTask && confirmDeleteTask(editingTask)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('common.save')}
+                disabled={isSavingEdit}
+                onPress={() => void handleSaveTaskEdit()}
+              />
+            </View>
+          </>
+        }
       >
         {editDraft ? (
           <>
-            <Input
-              label={t('tasks.taskTitle')}
-              value={editDraft.title}
-              onChangeText={(value) => setEditDraft({ ...editDraft, title: value })}
-              error={editError}
-            />
-
-            <Input
-              label={t('tasks.description')}
-              value={editDraft.description}
-              onChangeText={(value) => setEditDraft({ ...editDraft, description: value })}
-              multiline
-            />
-
-            <Text
-              style={[
-                styles.label,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-              ]}
-            >
-              {t('tasks.priorityLabel')}
-            </Text>
-            <SegmentedControl
-              options={[
-                { value: 'P1_URGENT', label: 'P1' },
-                { value: 'P2_HIGH', label: 'P2' },
-                { value: 'P3_MEDIUM', label: 'P3' },
-                { value: 'P4_LOW', label: 'P4' },
-              ]}
-              value={editDraft.priority}
-              onChange={(val) => setEditDraft({ ...editDraft, priority: val as TaskPriority })}
-              style={{ marginBottom: spacing[3] }}
-            />
-
-            <Text
-              style={[
-                styles.label,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-              ]}
-            >
-              {t('tasks.recurrence')}
-            </Text>
-            <SegmentedControl
-              options={[
-                { value: '', label: t('tasks.recurrenceNone') },
-                { value: 'DAILY', label: t('tasks.recurrenceDaily') },
-                { value: 'WEEKLY', label: t('tasks.recurrenceWeekly') },
-                { value: 'MONTHLY', label: t('tasks.recurrenceMonthly') },
-              ]}
-              value={editDraft.recurrence}
-              onChange={(val) =>
-                setEditDraft({ ...editDraft, recurrence: val as RecurrenceFrequency | '' })
-              }
-              style={{ marginBottom: spacing[3] }}
-            />
-
-            <Input
-              label={t('tasks.dueDateLabel')}
-              placeholder={t('common.datePlaceholder')}
-              value={editDraft.dueDate}
-              onChangeText={(value) => setEditDraft({ ...editDraft, dueDate: value })}
-            />
-
-            <Button
-              variant="primary"
-              size="lg"
-              onPress={handleSaveTaskEdit}
-              loading={isSavingEdit}
-              style={{ marginTop: spacing[3] }}
-            >
-              {t('common.save')}
-            </Button>
+            <Field label={t('tasks.fieldTitle')}>
+              <TextField
+                value={editDraft.title}
+                onChangeText={(next) => setEditDraft({ ...editDraft, title: next })}
+              />
+            </Field>
+            <Field label={t('tasks.fieldDescription')}>
+              <TextField
+                value={editDraft.description}
+                onChangeText={(next) => setEditDraft({ ...editDraft, description: next })}
+                multiline
+              />
+            </Field>
+            <Field label={t('tasks.fieldDueDate')}>
+              <TextField
+                value={editDraft.dueDate}
+                onChangeText={(next) => setEditDraft({ ...editDraft, dueDate: next })}
+                placeholder="YYYY-MM-DD"
+              />
+            </Field>
+            {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
           </>
         ) : null}
-      </Modal>
-    </View>
+      </Sheet>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-  },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 14,
-  },
-  taskRow: {
-    alignItems: 'center',
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkIcon: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  taskTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  taskDescription: {
-    fontSize: 13,
-  },
-  metaRow: {
-    alignItems: 'center',
-  },
-  metaText: {
-    fontSize: 12,
-  },
-  checklistSection: {
-    width: '100%',
-  },
-  checklistItem: {
-    marginTop: 3,
-  },
-  checklistBox: {
-    width: 14,
-    height: 14,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checklistText: {
-    fontSize: 12,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-});

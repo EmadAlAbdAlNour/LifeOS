@@ -40,7 +40,8 @@
     "overdue": "Overdue",
     "add": "Add",
     "datePlaceholder": "YYYY-MM-DD",
-    "deleteWarning": "This cannot be undone."
+    "deleteWarning": "This cannot be undone.",
+    "tryAgain": "Try again"
   },
   "nav": {
     "home": "Home",
@@ -148,7 +149,16 @@
     "nextOccurrence": "Next scheduled occurrence:",
     "emptyTitle": "No tasks found",
     "emptyDescription": "Create your first task to start organizing your daily priorities and tracking progress.",
-    "filterByStatus": "Filter by status"
+    "filterByStatus": "Filter by status",
+    "searchPlaceholder": "Search tasks...",
+    "open": "Open",
+    "listTitle": "All tasks",
+    "emptyBody": "Add a task and start there.",
+    "fieldTitle": "Title",
+    "fieldDescription": "Details",
+    "fieldDueDate": "Due date",
+    "titlePlaceholder": "e.g. Send the stock report",
+    "descriptionPlaceholder": "Write the details here"
   },
   "projects": {
     "title": "Projects",

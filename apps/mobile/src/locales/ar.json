@@ -40,7 +40,8 @@
     "overdue": "متأخر",
     "add": "إضافة",
     "datePlaceholder": "مثال: 2026-12-15",
-    "deleteWarning": "لا يمكن التراجع عن هذا الإجراء."
+    "deleteWarning": "لا يمكن التراجع عن هذا الإجراء.",
+    "tryAgain": "جرّب تاني"
   },
   "nav": {
     "home": "الرئيسية",
@@ -148,7 +149,16 @@
     "nextOccurrence": "التكرار القادم المجدول:",
     "emptyTitle": "لم يتم العثور على مهام",
     "emptyDescription": "أنشئ مهمتك الأولى للبدء في تنظيم أولوياتك اليومية ومتابعة تقدمك.",
-    "filterByStatus": "تصفية حسب الحالة"
+    "filterByStatus": "تصفية حسب الحالة",
+    "searchPlaceholder": "ابحث في المهام...",
+    "open": "مفتوحة",
+    "listTitle": "كل المهام",
+    "emptyBody": "أضف مهمة وابدأ من هناك.",
+    "fieldTitle": "العنوان",
+    "fieldDescription": "التفاصيل",
+    "fieldDueDate": "تاريخ الاستحقاق",
+    "titlePlaceholder": "مثال: تسليم تقرير المخزون",
+    "descriptionPlaceholder": "اكتب التفاصيل هنا"
   },
   "projects": {
     "title": "المشاريع",
