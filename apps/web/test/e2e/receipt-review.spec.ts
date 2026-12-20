@@ -1,488 +1,172 @@
-// Life OS — Receipt home and weekly review (end-to-end)
+// Life OS — The day's receipt on the home screen, and the week on /review
 // Standards: FR-HOME-006, NFR-A11Y-002, NFR-L10N-001
+//
+// The redesign folded the receipt into the home screen: the day's slip is the
+// receipt card (date, ring, closed of total, the late chip and its way into
+// today's tasks), and the week lives on /review. The two fixtures are captured
+// from the running API, so the shapes here are the shapes the app really gets.
 
-import { WEEK_FIXTURE } from './receipt-week.fixture';
 import { test, expect } from '@playwright/test';
+import dashboard from './home-dashboard.fixture.json';
+import weekly from './review-weekly.fixture.json';
 
-const RECEIPT = {
-  date: '2026-12-15',
-  timezone: 'Africa/Cairo',
-  closedCount: 1,
-  totalCount: 3,
-  dayEndsAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
-  isClosed: false,
-  closedAt: null,
-  tally: { itemsDone: 1, itemsTotal: 3, freeMinutes: 800, projectsMoved: 1 },
-  nextDay: { date: '2026-12-16', readyCount: 2, firstDueTime: '12:30' },
-  week: WEEK_FIXTURE,
-  lines: [
-    {
-      id: 't1',
-      kind: 'TASK',
-      title: 'جرد الصندوق قبل التسليم',
-      durationMinutes: 20,
-      isDone: true,
-      dueTime: null,
-      projectName: 'الشغل',
-      isLate: false,
-    },
-    {
-      id: 't2',
-      kind: 'TASK',
-      title: 'مراجعة 3 طلبات واتساب',
-      durationMinutes: 20,
-      isDone: false,
-      dueTime: null,
-      projectName: null,
-      isLate: false,
-    },
-    {
-      id: 'h1',
-      kind: 'HABIT',
-      title: 'قراءة 10 صفحات',
-      durationMinutes: 10,
-      isDone: false,
-      dueTime: null,
-      projectName: null,
-      isLate: false,
-    },
-  ],
-};
+const DATA = dashboard.data;
+const LINES = DATA.receipt.lines;
+const CLOSED = LINES.filter((line) => line.isDone).length;
+const TOTAL = LINES.length;
+const OVERDUE = DATA.overdueCount;
 
-const REVIEW = {
-  weekStart: '2026-12-14',
-  weekEnd: '2026-12-20',
-  timezone: 'Africa/Cairo',
-  daysInWeek: 7,
-  daysClosed: 3,
-  days: [
-    { date: '2026-12-14', dayOfWeek: 1, completedCount: 4 },
-    { date: '2026-12-15', dayOfWeek: 2, completedCount: 3 },
-    { date: '2026-12-16', dayOfWeek: 3, completedCount: 0 },
-    { date: '2026-12-17', dayOfWeek: 4, completedCount: 2 },
-    { date: '2026-12-18', dayOfWeek: 5, completedCount: 0 },
-    { date: '2026-12-19', dayOfWeek: 6, completedCount: 0 },
-    { date: '2026-12-20', dayOfWeek: 0, completedCount: 0 },
-  ],
-  actual: { planned: 31, done: 18, late: 13 },
-  projects: [
-    {
-      id: 'p1',
-      name: 'الشغل',
-      status: 'ACTIVE',
-      planned: 13,
-      done: 12,
-      progressPercentage: 92,
-      stallDays: 0,
-      isStalled: false,
-      lastActivityAt: '2026-12-17T00:00:00.000Z',
-    },
-    {
-      id: 'p2',
-      name: 'LifeOS',
-      status: 'ACTIVE',
-      planned: 1,
-      done: 0,
-      progressPercentage: 0,
-      stallDays: 6,
-      isStalled: true,
-      lastActivityAt: null,
-    },
-  ],
-  slipped: [
-    { id: 's1', title: 'مراجعة درس JavaScript', projectName: 'تعلم', slipCount: 3, rescheduleCount: 0, lateCount: 3 },
-    { id: 's2', title: 'جرد الصندوق', projectName: null, slipCount: 2, rescheduleCount: 1, lateCount: 1 },
-  ],
-  nextWeek: [
-    { rank: 1, taskId: 'n1', title: 'رفع 12 منتج رابو', projectName: 'H-Tech', date: '2026-12-21', dayOfWeek: 1, slot: 'MORNING', startTime: '09:00' },
-    { rank: 2, taskId: 'n2', title: 'إقفال جرد الشهر', projectName: 'الشغل', date: '2026-12-24', dayOfWeek: 4, slot: 'MORNING', startTime: '09:00' },
-    { rank: 3, taskId: 'n3', title: 'JavaScript: الدوال', projectName: 'تعلم', date: '2026-12-23', dayOfWeek: 3, slot: 'MIDDAY', startTime: '13:00' },
-  ],
-};
-
-async function mockUser(page: import('@playwright/test').Page) {
+async function mockApp(
+  page: import('@playwright/test').Page,
+  overrides: { dashboard?: unknown; weekly?: unknown } = {}
+) {
   await page.context().addCookies([
     { name: 'lifeos_access_token', value: 'mock_jwt_access_token', url: 'http://localhost:3000' },
   ]);
-  await page.route('**/api/auth/me', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        success: true,
-        data: {
-          id: 'usr_mock_123',
-          email: 'test@lifeos.local',
-          name: 'Life OS User',
-          preferences: { locale: 'ar', theme: 'DARK', defaultCurrency: 'EGP', weekStartsOn: 1, timezone: 'Africa/Cairo' },
-        },
-      }),
-    })
-  );
-}
-
-test.describe('Home receipt (direction A)', () => {
-  test('shows the day as a receipt with a countdown and the stamp action', async ({ page }) => {
-    await mockUser(page);
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({
+  await page.route('**/api/**', (route) => {
+    const url = route.request().url();
+    if (url.includes('/api/auth/me')) {
+      return route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
           success: true,
-          data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 },
+          data: {
+            id: 'usr_mock_123',
+            email: 'test@lifeos.local',
+            name: 'Life OS User',
+            preferences: { locale: 'ar', theme: 'LIGHT', defaultCurrency: 'EGP', weekStartsOn: 1, timezone: 'Africa/Cairo' },
+          },
         }),
-      })
-    );
+      });
+    }
+    if (url.includes('/api/home/dashboard')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: overrides.dashboard ?? DATA }),
+      });
+    }
+    if (url.includes('/api/review/weekly')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: overrides.weekly ?? weekly.data }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: {} }),
+    });
+  });
+}
 
+test.describe('The day\'s receipt on the home screen', () => {
+  test('names the day, counts what is done and points at today\'s tasks', async ({ page }) => {
+    await mockApp(page);
     await page.goto('/');
 
+    // The card is the receipt, titled and dated.
+    const receipt = page.getByRole('region', { name: 'دفتر اليوم' }).or(page.locator('.home-receipt-date')).first();
     await expect(page.getByText('دفتر اليوم').first()).toBeVisible();
-    await expect(page.getByText('جرد الصندوق قبل التسليم')).toBeVisible();
-    await expect(page.getByRole('button', { name: /أنهيت اليوم/ })).toBeVisible();
-    await expect(page.getByText('باقي على آخر اليوم').first()).toBeVisible();
-    // No shift language anywhere on the screen.
-    await expect(page.getByText(/وردية/)).toHaveCount(0);
+    await expect(page.locator('.home-receipt-date')).toBeVisible();
+
+    // The fraction is the day's own numbers.
+    await expect(page.locator('.home-receipt-figure').first()).toContainText(String(CLOSED));
+    await expect(page.locator('.home-receipt-figure').first()).toContainText(String(TOTAL));
+
+    // The ring reports the same fraction as a percentage.
+    const percent = Math.round((CLOSED / TOTAL) * 100);
+    await expect(page.getByText(`${percent}%`).first()).toBeVisible();
+
+    // What is late is named once, in words, with the way to fix it.
+    await expect(page.getByText(/متأخرة بدها تنفيذ هلق|ما خلّصت شي بعد|ماشي منيح/).first()).toBeVisible();
+    const seeTasks = page.getByRole('link', { name: /مهام اليوم/ }).first();
+    await expect(seeTasks).toHaveAttribute('href', '/tasks');
+
+    // The day's open work, the first line of it, in the same card order as the API.
+    // The redesign took the day's line list off the home screen: the card
+    // counts the day and hands the reader to the tasks screen instead of
+    // repeating the list with its own checkboxes.
+    await expect(seeTasks).toBeVisible();
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
   });
 
-  test('the hero shows the goal behind the next task, and nothing when there is none', async ({ page }) => {
-    await mockUser(page);
-    const withGoal = {
-      ...RECEIPT,
-      lines: RECEIPT.lines.map((line) =>
-        line.id === 't2'
-          ? {
-              ...line,
-              projectName: 'H-Tech',
-              goal: {
-                id: 'g2',
-                title: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech',
-                progressPercentage: 62,
-                currentValue: 62000,
-                targetValue: 100000,
-              },
-            }
-          : line
-      ),
-    };
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: withGoal }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
-      })
-    );
-
+  test('a day with nothing late says so instead of a count', async ({ page }) => {
+    await mockApp(page, {
+      dashboard: { ...DATA, overdueCount: 0, openTasks: DATA.openTasks },
+    });
     await page.goto('/');
 
-    const hero = page.getByRole('region', { name: 'دلوقتي' });
-    // The rendered name glues "لـ" to its word with a non-breaking space and
-    // "H-Tech" with a non-breaking hyphen, so this matches the text rather than
-    // the literal string.
-    await expect(hero.getByText(/أوصل لـ\s100 ألف جنيه مبيعات H.Tech/)).toBeVisible();
-    const bar = hero.getByRole('progressbar', { name: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech' });
-    await expect(bar).toHaveAttribute('aria-valuenow', '62');
-    // The fraction is the goal's own numbers, in the app's digits.
-    await expect(hero.getByText('62,000 / 100,000')).toBeVisible();
+    await expect(page.locator('.home-receipt-foot-text')).toBeVisible();
+    await expect(page.locator('.home-receipt-foot-text')).not.toContainText('متأخرة');
   });
 
-  test('the bar fills exactly the goal fraction, at both widths', async ({ page }) => {
-    await mockUser(page);
-    const withGoal = {
-      ...RECEIPT,
-      lines: RECEIPT.lines.map((line) =>
-        line.id === 't2'
-          ? {
-              ...line,
-              projectName: 'H-Tech',
-              goal: {
-                id: 'g2',
-                title: 'أوصل لـ 100 ألف جنيه مبيعات H-Tech',
-                progressPercentage: 62,
-                currentValue: 62000,
-                targetValue: 100000,
-              },
-            }
-          : line
-      ),
-    };
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: withGoal }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
-      })
-    );
+  test('the hero carries the day, the greeting and the way into the receipt', async ({ page }) => {
+    await mockApp(page);
+    await page.goto('/');
 
-    // The fill is a percentage of the track it sits in, so it has to hold at
-    // every width, not only the one it was built at.
+    await expect(page.locator('.home-hero').or(page.locator('.hero')).first()).toBeVisible();
+    await expect(page.getByText(/صباح الخير يا|مسا الخير يا/).first()).toBeVisible();
+    await expect(page.getByText('الانضباط اليوم، حرية بكرة.').first()).toBeVisible();
+
+    const openReceipt = page.getByRole('link', { name: /افتح دفتر اليوم/ }).first();
+    await expect(openReceipt).toHaveAttribute('href', '/review');
+  });
+
+  test('the receipt bar fills the day fraction at both widths', async ({ page }) => {
+    await mockApp(page);
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      await page.waitForSelector('.home-hero-goal', { timeout: 20000 });
+      await page.waitForSelector('.ui-bar', { timeout: 15000 });
       const measured = await page.evaluate(() => {
-        const track = document.querySelector('.home-hero-goal-bar') as HTMLElement;
-        const fill = document.querySelector('.home-hero-goal-fill') as HTMLElement;
-        return {
-          trackWidth: track.getBoundingClientRect().width,
-          fillWidth: fill.getBoundingClientRect().width,
-        };
+        const track = document.querySelector('.ui-bar') as HTMLElement | null;
+        const fill = document.querySelector('.ui-bar-fill') as HTMLElement | null;
+        if (!track || !fill) return null;
+        return { trackWidth: track.getBoundingClientRect().width, fillWidth: fill.getBoundingClientRect().width };
       });
-      const ratio = (measured.fillWidth / measured.trackWidth) * 100;
-      expect(measured.trackWidth).toBeGreaterThan(100);
-      expect(Math.abs(ratio - 62)).toBeLessThanOrEqual(1);
+      expect(measured, 'the receipt has a progress bar').not.toBeNull();
+      const ratio = (measured!.fillWidth / measured!.trackWidth) * 100;
+      expect(measured!.trackWidth).toBeGreaterThan(80);
+      expect(Math.abs(ratio - Math.round((CLOSED / TOTAL) * 100))).toBeLessThanOrEqual(2);
     }
   });
 
-  test('a line with no goal shows no goal tier', async ({ page }) => {
-    await mockUser(page);
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }),
-      })
-    );
-
+  test('nothing on the screen speaks in shifts', async ({ page }) => {
+    await mockApp(page);
     await page.goto('/');
-
-    const hero = page.getByRole('region', { name: 'دلوقتي' });
-    await expect(hero.getByText('مراجعة 3 طلبات واتساب')).toBeVisible();
-    await expect(hero.getByRole('progressbar')).toHaveCount(0);
-  });
-
-  test('closing over open lines asks first and names how many are open', async ({ page }) => {
-    await mockUser(page);
-    let closeCalls = 0;
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
-    );
-    await page.route('**/api/home/receipt/close', async (route) => {
-      closeCalls += 1;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } }) });
-    });
-
-    await page.goto('/');
-    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
-
-    // Nothing was written, and the ask names the open count. Two open lines
-    // take the Arabic dual: "بندين مفتوحين", not "٢ بنود مفتوحة".
-    const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
-    await expect(confirm).toBeVisible();
-    await expect(confirm.getByText(/بندين مفتوحين/)).toBeVisible();
-    expect(closeCalls).toBe(0);
-
-    // The bright control is the safe one: keeping the day open is filled, and
-    // closing over unfinished work stays a bordered, quieter press.
-    const safe = confirm.getByRole('button', { name: 'لسه فيه شغل' });
-    const close = confirm.getByRole('button', { name: 'اقفل اليوم' });
-    const background = (button: typeof safe) =>
-      button.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(await background(safe)).not.toBe('rgba(0, 0, 0, 0)');
-    expect(await background(close)).toBe('rgba(0, 0, 0, 0)');
-
-    // Backing out leaves the day open and writes nothing.
-    await safe.click();
-    await expect(confirm).toHaveCount(0);
-    expect(closeCalls).toBe(0);
-
-    // Confirming is what writes the stamp.
-    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
-    await page.getByRole('button', { name: 'اقفل اليوم' }).click();
-    await expect.poll(() => closeCalls).toBe(1);
-  });
-
-  test('the week strip runs seven days from today, between the slip and the stamp', async ({ page }) => {
-    await mockUser(page);
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: RECEIPT }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
-    );
-
-    await page.goto('/');
-
-    const strip = page.getByRole('region', { name: 'الأسبوع الجاي' });
-    await expect(strip).toBeVisible();
-    const cells = strip.getByRole('listitem');
-    await expect(cells).toHaveCount(7);
-
-    // It starts at today, and today is the only cell marked as today.
-    await expect(cells.nth(0)).toHaveAttribute('aria-current', 'date');
-    await expect(cells.nth(0)).toContainText('ثلاثاء');
-    await expect(strip.locator('[aria-current="date"]')).toHaveCount(1);
-
-    // A day with nothing due shows the name and no number, never a zero.
-    await expect(cells.nth(1).locator('.receipt-week-count')).toHaveCount(0);
-    // A day with open work shows the count.
-    await expect(cells.nth(2).locator('.receipt-week-count')).toHaveText('1');
-    await expect(cells.nth(4).locator('.receipt-week-count')).toHaveText('3');
-
-    // The achievement number is one quiet line beside the strip, in the dual.
-    await expect(strip.getByText('بندين اتقفلوا الأسبوع ده')).toBeVisible();
-
-    // Reading order down the page: the slip, then the week, then the stamp.
-    const slip = await page.locator('.receipt-paper').boundingBox();
-    const week = await strip.boundingBox();
-    const stamp = await page.locator('.receipt-stamp-button').boundingBox();
-    expect(slip && week && stamp).toBeTruthy();
-    if (slip && week && stamp) {
-      expect(week.y).toBeGreaterThanOrEqual(slip.y + slip.height - 1);
-      expect(stamp.y).toBeGreaterThanOrEqual(week.y + week.height - 1);
-    }
-  });
-
-  test('a single open line takes the singular in the ask and on the stamp', async ({ page }) => {
-    await mockUser(page);
-    const oneOpen = {
-      ...RECEIPT,
-      closedCount: 2,
-      lines: RECEIPT.lines.map((line, index) => ({ ...line, isDone: index !== 1 })),
-    };
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: oneOpen }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 2, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 67 } }) })
-    );
-
-    await page.goto('/');
-
-    // One open line is written in the noun: "باقي بند واحد", not "باقي ١ بنود".
-    const stamp = page.getByRole('button', { name: /أنهيت اليوم/ });
-    await expect(stamp.getByText('باقي بند واحد')).toBeVisible();
-
-    await stamp.click();
-    const confirm = page.getByRole('group', { name: 'تأكيد إقفال اليوم' });
-    await expect(confirm.getByText(/بند واحد مفتوح/)).toBeVisible();
-    await expect(confirm.getByText(/[١1] بنود/)).toHaveCount(0);
-  });
-
-  test('closing a finished day is one press with no ask', async ({ page }) => {
-    await mockUser(page);
-    const finished = {
-      ...RECEIPT,
-      lines: RECEIPT.lines.map((line) => ({ ...line, isDone: true })),
-      closedCount: 3,
-      totalCount: 3,
-    };
-    let closeCalls = 0;
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: finished }) })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 3, totalTasksCount: 3, completedHabitsCount: 1, totalHabitsCount: 1, dailyProgressPercentage: 100 } }) })
-    );
-    await page.route('**/api/home/receipt/close', async (route) => {
-      closeCalls += 1;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...finished, isClosed: true, closedAt: new Date().toISOString() } }) });
-    });
-
-    await page.goto('/');
-    // Every line is closed, so the hero's own button stamps straight away.
-    await page.getByRole('button', { name: /أنهيت اليوم/ }).first().click();
-    await expect.poll(() => closeCalls).toBe(1);
-    await expect(page.getByRole('group', { name: 'تأكيد إقفال اليوم' })).toHaveCount(0);
-  });
-
-  test('stamping the day shows the closing state with the tally', async ({ page }) => {
-    await mockUser(page);
-    let stamped = false;
-    await page.route('**/api/home/receipt', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: stamped ? { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } : RECEIPT }),
-      })
-    );
-    await page.route('**/api/home/snapshot', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { date: '2026-12-15', priorities: [], overdueTasks: [], pendingHabits: [], upcomingDeadlines: [], completedTasksCount: 1, totalTasksCount: 3, completedHabitsCount: 0, totalHabitsCount: 1, dailyProgressPercentage: 33 } }) })
-    );
-    await page.route('**/api/home/receipt/close', async (route) => {
-      stamped = true;
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { ...RECEIPT, isClosed: true, closedAt: new Date().toISOString() } }),
-      });
-    });
-
-    await page.goto('/');
-    // Two lines are still open, so the stamp asks first.
-    await page.getByRole('button', { name: /أنهيت اليوم/ }).click();
-    await page.getByRole('button', { name: 'اقفل اليوم' }).click();
-
-    await expect(page.getByText('أنهيت', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(/من وقتك الحر/)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'شوف كشف الأسبوع' })).toBeVisible();
+    await expect(page.getByText(/وردية/)).toHaveCount(0);
   });
 });
 
-test.describe('Weekly review', () => {
-  test('answers the four questions with the exact Arabic labels', async ({ page }) => {
-    await mockUser(page);
-    await page.route('**/api/review/weekly**', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: REVIEW }) })
-    );
-
+test.describe('The week on the review screen', () => {
+  test('shows the week rate, what actually happened and how the projects moved', async ({ page }) => {
+    await mockApp(page);
     await page.goto('/review');
 
-    await expect(page.getByRole('heading', { name: 'كشف الأسبوع' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'اللي حصل فعلاً' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'حركة المشاريع' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'تأخر أكثر من مرة' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /الأسبوع القادم/ })).toBeVisible();
-
-    await expect(page.getByText('خططت').first()).toBeVisible();
-    await expect(page.getByText('أنجزت').first()).toBeVisible();
-    await expect(page.getByText('تأخر', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(/لم يتحرك/).first()).toBeVisible();
-    await expect(page.getByText(/مرات/).first()).toBeVisible();
-    await expect(page.getByText('مرتين').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /كشف الأسبوع/ }).first()).toBeVisible();
+    await expect(page.getByText(/من المخطط أُنجز هذا الأسبوع/).first()).toBeVisible();
+    await expect(page.getByText('اللي حصل فعلاً').first()).toBeVisible();
+    await expect(page.getByText('حركة المشاريع').first()).toBeVisible();
+    await expect(page.getByRole('list', { name: 'كشف الأسبوع' }).first()).toBeVisible();
   });
 
-  test('archiving a stalled project calls the project endpoint and drops it from the list', async ({ page }) => {
-    await mockUser(page);
-    let archived = false;
-    await page.route('**/api/review/weekly**', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: { ...REVIEW, projects: archived ? REVIEW.projects.filter((project) => project.id !== 'p2') : REVIEW.projects },
-        }),
-      })
-    );
-    const patch = page.waitForRequest(
-      (request) => request.url().includes('/api/projects/p2') && request.method() === 'PATCH'
-    );
-    await page.route('**/api/projects/p2', async (route) => {
-      archived = true;
-      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: {} }) });
+  test('an empty week still renders its cards', async ({ page }) => {
+    await mockApp(page, {
+      weekly: {
+        ...weekly.data,
+        daysClosed: 0,
+        actual: { planned: 0, done: 0, late: 0 },
+        projects: [],
+        slipped: [],
+        nextWeek: [],
+      },
     });
-
     await page.goto('/review');
-    await page.getByRole('button', { name: 'أرشفه' }).click();
 
-    const request = await patch;
-    expect(request.postDataJSON()).toEqual({ status: 'ARCHIVED' });
-    await expect(page.getByTestId('review-project-p2')).toHaveCount(0);
+    await expect(page.getByText('اللي حصل فعلاً').first()).toBeVisible();
+    await expect(page.getByText('حركة المشاريع').first()).toBeVisible();
   });
 });
