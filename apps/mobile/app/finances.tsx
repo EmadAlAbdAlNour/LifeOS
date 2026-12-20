@@ -377,15 +377,23 @@ export default function FinancesScreen() {
               >
                 {formatMoney(cashFlow?.netCashFlow || '0.00')}
               </Text>
-              <View style={{ flexDirection: rowDirection, gap: 24, marginTop: 10 }}>
-                <Figure
-                  label={t('finances.totalIncome')}
-                  value={`+${formatMoney(cashFlow?.totalIncome || '0.00')}`}
-                />
-                <Figure
-                  label={t('finances.totalExpenses')}
-                  value={`-${formatMoney(cashFlow?.totalExpenses || '0.00')}`}
-                />
+              {/* Two columns with a rule between them: the divider is a real
+                  line with space on both sides, so nothing reads as a stray
+                  mark hanging off the end of a label. */}
+              <View style={{ flexDirection: rowDirection, marginTop: 10 }}>
+                <View style={{ flex: 1 }}>
+                  <Figure
+                    label={t('finances.totalIncome')}
+                    value={`+${formatMoney(cashFlow?.totalIncome || '0.00')}`}
+                  />
+                </View>
+                <View style={{ width: 1, backgroundColor: home.divider, marginHorizontal: 14 }} />
+                <View style={{ flex: 1 }}>
+                  <Figure
+                    label={t('finances.totalExpenses')}
+                    value={`-${formatMoney(cashFlow?.totalExpenses || '0.00')}`}
+                  />
+                </View>
               </View>
             </Card>
 
