@@ -1,35 +1,39 @@
-// Life OS Mobile — Weekly review: "كشف الأسبوع" (design direction A)
+// Life OS Mobile — Weekly review: "كشف الأسبوع"
 // Standards: FR-HOME-006, FR-PROJ-005, NFR-A11Y-002
 //
-// The same four answers as the web, stacked for a phone: the week strip scrolls
-// horizontally instead of being hidden, and the stalled project's archive/drop
-// actions sit under the row they belong to.
+// The same four answers as the web, stacked for a phone. The numbers sit on the
+// design layer's cards; the project movement keeps the receipt's paper, because
+// that sheet is what a review is: a printed week you read once and act on.
 
 import { isolateBidiRuns } from '../../src/lib/bidi';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
 import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { readCached, wasServedFromCache } from '../../src/services/offline';
-import { LoadError } from '../../src/components/ui/LoadError';
 import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
-import { useRtlScrollStart } from '../../src/components/ui/useRtlScrollStart';
+import {
+  Screen,
+  PageHead,
+  Card,
+  CardHead,
+  Row,
+  Button,
+  Pill,
+  FilterRow,
+  Progress,
+  EmptyState,
+  Loading,
+  Figure,
+} from '../../src/components/design';
 
 export default function WeeklyReviewScreen() {
-  const { colors, spacing, radii, typography } = useTheme();
-  const { t, locale, rowDirection, textAlign, isRTL } = useTranslation();
-  const { ref: stripRef, onContentSizeChange: onStripContentSizeChange } = useRtlScrollStart(isRTL);
+  const { colors, home } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t, locale, rowDirection, textAlign } = useTranslation();
 
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -77,88 +81,88 @@ export default function WeeklyReviewScreen() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !review) {
     return (
-      <View style={[styles.center, { backgroundColor: colors.receipt.ground }]}>
-        <ActivityIndicator color={colors.receipt.accent} />
-      </View>
+      <Screen>
+        <Loading />
+      </Screen>
     );
   }
 
   if (!review) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.receipt.ground, padding: spacing[4] }}>
-        <LoadError
-          title={t('review.error')}
-          description=""
-          onRetry={() => {
-            setIsLoading(true);
-            void load();
-          }}
-        />
-      </View>
+      <Screen>
+        <View style={{ padding: 16 }}>
+          <Card>
+            <EmptyState title={t('review.error')} />
+            <View style={{ marginTop: 12 }}>
+              <Button
+                label={t('common.retry')}
+                variant="secondary"
+                onPress={() => {
+                  setIsLoading(true);
+                  void load();
+                }}
+              />
+            </View>
+          </Card>
+        </View>
+      </Screen>
     );
   }
 
-  const rate = review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : 0;
+  const rate =
+    review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : 0;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.receipt.ground }}
-      contentContainerStyle={{ padding: spacing[4], paddingBottom: 48 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefreshing}
-          onRefresh={() => {
-            setIsRefreshing(true);
-            void load();
-          }}
-          tintColor={colors.receipt.accent}
-        />
-      }
-    >
-      {isStale ? (
-        <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.xs.fontSize, marginBottom: spacing[2] }}>
-          {t('common.showingSaved')}
-        </Text>
-      ) : null}
-
-      <View style={[styles.head, { flexDirection: rowDirection }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.receipt.groundText, fontSize: typography.xl.fontSize, fontWeight: '700', textAlign }}>
-            {t('review.title')}
-          </Text>
-          <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize, textAlign }}>
-            {t('review.subtitle', {
-              start: formatDate(review.weekStart, locale),
-              end: formatDate(review.weekEnd, locale),
-              closed: review.daysClosed,
-              total: review.daysInWeek,
-            })}
-          </Text>
-        </View>
-      </View>
-
+    <Screen>
       <ScrollView
-        ref={stripRef}
-        onContentSizeChange={onStripContentSizeChange}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ marginTop: spacing[4] }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              setIsRefreshing(true);
+              void load();
+            }}
+          />
+        }
       >
-        <View style={{ flexDirection: rowDirection, gap: 8 }}>
+        <PageHead
+          title={t('review.title')}
+          subtitle={t('review.subtitle', {
+            start: formatDate(review.weekStart, locale),
+            end: formatDate(review.weekEnd, locale),
+            closed: review.daysClosed,
+            total: review.daysInWeek,
+          })}
+        />
+
+        {isStale ? (
+          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
+            {t('common.showingSaved')}
+          </Text>
+        ) : null}
+
+        {/* The week at a glance: one box a day, the count in it. */}
+        <FilterRow>
           {review.days.map((day) => (
             <View
               key={day.date}
-              style={[styles.weekDay, { borderColor: colors.border.subtle, borderRadius: radii.md }]}
+              style={{
+                minWidth: 52,
+                alignItems: 'center',
+                paddingVertical: 8,
+                borderRadius: 12,
+                backgroundColor: home.inset,
+              }}
             >
-              <Text style={{ color: colors.receipt.groundMuted, fontSize: 10 }}>
-                {t(weekdayKey(day.dayOfWeek))}
-              </Text>
+              <Text style={{ color: home.textMuted, fontSize: 10 }}>{t(weekdayKey(day.dayOfWeek))}</Text>
               <Text
                 style={{
-                  color: day.completedCount === 0 ? colors.receipt.late : colors.receipt.groundText,
+                  color: day.completedCount === 0 ? home.danger : home.textPrimary,
                   fontWeight: '700',
+                  fontSize: 15,
                   fontVariant: ['tabular-nums'],
                 }}
               >
@@ -166,186 +170,157 @@ export default function WeeklyReviewScreen() {
               </Text>
             </View>
           ))}
-        </View>
-      </ScrollView>
+        </FilterRow>
 
-      <Text style={[styles.heading, { color: colors.receipt.groundText, textAlign }]}>
-        {t('review.actual')}
-      </Text>
-      <View style={[styles.actualCard, { borderColor: colors.border.subtle, borderRadius: radii.lg }]}>
-        <ActualCell value={review.actual.planned} label={t('review.planned')} color={colors.receipt.groundText} />
-        <ActualCell value={review.actual.done} label={t('review.done')} color={colors.receipt.done} />
-        <ActualCell value={review.actual.late} label={t('review.late')} color={colors.receipt.late} />
-      </View>
-
-      <View style={[styles.paper, { backgroundColor: colors.receipt.paper, borderRadius: radii.xs }]}>
-        <View style={[styles.paperHead, { flexDirection: rowDirection }]}>
-          <Text style={{ color: colors.receipt.ink, fontWeight: '700' }}>{t('review.movement')}</Text>
-          <Text style={{ color: colors.receipt.inkMuted, fontSize: 11 }}>{t('review.movementHint')}</Text>
-        </View>
-
-        {review.projects.map((project) => (
-          <View
-            key={project.id}
-            testID={`review-project-${project.id}`}
-            style={[
-              styles.project,
-              project.isStalled ? { backgroundColor: colors.receipt.stalledBg, marginHorizontal: -18, paddingHorizontal: 18 } : null,
-            ]}
-          >
-            <View style={[styles.projectHead, { flexDirection: rowDirection }]}>
-              <Text style={{ color: colors.receipt.ink, fontWeight: '600' }}>{project.name}</Text>
-              <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8 }}>
-                {project.isStalled ? (
-                  <Text style={{ color: colors.receipt.lateInk, fontSize: 11 }}>
-                    {t('review.stalled', { days: project.stallDays })}
-                  </Text>
-                ) : null}
-                <Text style={{ color: colors.receipt.inkMuted, fontSize: typography.sm.fontSize }}>
-                  {formatRatio(t, project.done, project.planned)}
-                </Text>
-              </View>
+        <Card>
+          <CardHead title={t('review.actual')} />
+          <View style={{ flexDirection: rowDirection, gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Figure label={t('review.planned')} value={String(review.actual.planned)} />
             </View>
-
-            <View style={styles.bar}>
-              <View
-                style={{
-                  width: `${project.progressPercentage}%`,
-                  height: 3,
-                  backgroundColor: colors.receipt.ink,
-                  borderRadius: 2,
-                }}
-              />
+            <View style={{ flex: 1 }}>
+              <Figure label={t('review.done')} value={String(review.actual.done)} />
             </View>
-
-            {project.isStalled ? (
-              <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 12 }}>
-                <Pressable
-                  onPress={() => void setStatus(project, 'ARCHIVED')}
-                  disabled={busyProjectId === project.id}
-                  accessibilityRole="button"
-                  style={[styles.projectAction, { backgroundColor: colors.receipt.ink, borderColor: colors.receipt.ink }]}
-                >
-                  <Text style={{ color: colors.receipt.paper, fontWeight: '600', fontSize: typography.sm.fontSize }}>
-                    {t('review.archive')}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => void setStatus(project, 'DROPPED')}
-                  disabled={busyProjectId === project.id}
-                  accessibilityRole="button"
-                  style={[styles.projectAction, { borderColor: colors.receipt.ink }]}
-                >
-                  <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: typography.sm.fontSize }}>
-                    {t('review.drop')}
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
+            <View style={{ flex: 1 }}>
+              <Figure label={t('review.late')} value={String(review.actual.late)} />
+            </View>
           </View>
-        ))}
-      </View>
+          <View style={{ marginTop: 12 }}>
+            <Progress value={rate} />
+          </View>
+        </Card>
 
-      <View style={[styles.sectionHead, { flexDirection: rowDirection }]}>
-        <Text style={[styles.heading, { color: colors.receipt.groundText }]}>{t('review.slipped')}</Text>
-        <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-          {t('review.slippedCount', { count: review.slipped.length })}
-        </Text>
-      </View>
-
-      {review.slipped.length === 0 ? (
-        <Text style={{ color: colors.receipt.groundMuted }}>{t('review.noSlipped')}</Text>
-      ) : (
-        review.slipped.map((item) => (
+        {/* The receipt: where each project moved, and what to do about the ones
+            that did not. */}
+        <Card>
+          <CardHead title={t('review.movement')} />
           <View
-            key={item.id}
-            style={[styles.slipRow, { flexDirection: rowDirection, borderBottomColor: colors.border.subtle }]}
+            style={{
+              backgroundColor: colors.receipt.paper,
+              borderRadius: 10,
+              padding: 14,
+              gap: 2,
+            }}
           >
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ color: colors.receipt.groundText, flexShrink: 1 }} numberOfLines={2}>
-                {item.title}
-              </Text>
-              {item.projectName ? (
-                <Text style={{ color: colors.receipt.groundMuted, fontSize: 11 }}>{item.projectName}</Text>
-              ) : null}
-            </View>
-            <Text style={{ color: colors.receipt.late, fontWeight: '600', flexShrink: 0, marginStart: 8 }}>
-              {formatSlipCount(t, item.slipCount)}
+            <Text style={{ color: colors.receipt.inkMuted, fontSize: 11, textAlign }}>
+              {t('review.movementHint')}
+            </Text>
+            {review.projects.map((project) => (
+              <View
+                key={project.id}
+                testID={`review-project-${project.id}`}
+                style={{
+                  paddingVertical: 10,
+                  borderTopWidth: 1,
+                  borderTopColor: 'rgba(0,0,0,0.06)',
+                  backgroundColor: project.isStalled ? colors.receipt.stalledBg : 'transparent',
+                  borderRadius: project.isStalled ? 8 : 0,
+                  paddingHorizontal: project.isStalled ? 8 : 0,
+                }}
+              >
+                <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                  <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
+                    {project.name}
+                  </Text>
+                  <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
+                    {formatRatio(t, project.done, project.planned)}
+                  </Text>
+                </View>
+                <View style={{ marginTop: 8 }}>
+                  <Progress value={project.progressPercentage} />
+                </View>
+                {project.isStalled ? (
+                  <>
+                    <Text style={{ color: colors.receipt.lateInk, fontSize: 11, marginTop: 6, textAlign }}>
+                      {t('review.stalled', { days: project.stallDays })}
+                    </Text>
+                    <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 8 }}>
+                      <View style={{ flex: 1 }}>
+                        <Button
+                          label={t('review.archive')}
+                          variant="secondary"
+                          disabled={busyProjectId === project.id}
+                          onPress={() => void setStatus(project, 'ARCHIVED')}
+                        />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Button
+                          label={t('review.drop')}
+                          variant="ghost"
+                          disabled={busyProjectId === project.id}
+                          onPress={() => void setStatus(project, 'DROPPED')}
+                        />
+                      </View>
+                    </View>
+                  </>
+                ) : null}
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        <Card>
+          <CardHead title={`${t('review.slipped')} · ${formatSlipCount(t, review.slipped.length)}`} />
+          {review.slipped.length === 0 ? (
+            <EmptyState title={t('review.noSlipped')} />
+          ) : (
+            review.slipped.map((item, index) => (
+              <Row
+                key={item.id}
+                first={index === 0}
+                title={item.title}
+                meta={item.projectName ?? undefined}
+                trailing={
+                  <Text style={{ color: home.danger, fontSize: 12.5, fontWeight: '600' }}>
+                    {formatSlipCount(t, item.slipCount)}
+                  </Text>
+                }
+              />
+            ))
+          )}
+        </Card>
+
+        <Card>
+          <CardHead title={t('review.nextWeek', { count: review.nextWeek.length })} />
+          {review.nextWeek.length === 0 ? (
+            <EmptyState title={t('review.noNextWeek')} />
+          ) : (
+            review.nextWeek.map((item, index) => (
+              <Row
+                key={item.taskId}
+                first={index === 0}
+                title={item.title}
+                chip={<Pill label={String(item.rank)} />}
+                meta={[
+                  t(weekdayKey(item.dayOfWeek)),
+                  item.startTime,
+                  item.projectName,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            ))
+          )}
+        </Card>
+
+        <Card>
+          <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 14 }}>
+            <Text
+              style={{
+                color: home.textPrimary,
+                fontSize: 30,
+                fontWeight: '700',
+                fontVariant: ['tabular-nums'],
+              }}
+            >
+              {isolateBidiRuns(`${rate}%`)}
+            </Text>
+            <Text style={{ color: home.textMuted, fontSize: 12, flex: 1, textAlign }}>
+              {t('review.weekRate', { rate })}
             </Text>
           </View>
-        ))
-      )}
-
-      <View style={[styles.sectionHead, { flexDirection: rowDirection }]}>
-        <Text style={[styles.heading, { color: colors.receipt.groundText }]}>
-          {t('review.nextWeek', { count: review.nextWeek.length })}
-        </Text>
-        <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-          {t('review.nextWeekRange', {
-            start: formatDate(review.nextWeekStart, locale),
-            end: formatDate(review.nextWeekEnd, locale),
-          })}
-        </Text>
-      </View>
-
-      {review.nextWeek.length === 0 ? (
-        <Text style={{ color: colors.receipt.groundMuted }}>{t('review.noNextWeek')}</Text>
-      ) : (
-        review.nextWeek.map((item) => (
-          <View key={item.taskId} style={[styles.nextItem, { flexDirection: rowDirection }]}>
-            <Text style={{ color: colors.receipt.accent, fontWeight: '700', width: 16 }}>{item.rank}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.receipt.groundText, fontWeight: '600' }}>{item.title}</Text>
-              <Text style={{ color: colors.receipt.groundMuted, fontSize: typography.sm.fontSize }}>
-                {t(weekdayKey(item.dayOfWeek))} · {item.startTime}
-                {item.projectName ? ` · ${item.projectName}` : ''}
-              </Text>
-            </View>
-          </View>
-        ))
-      )}
-
-      <View style={[styles.rateCard, { borderColor: colors.border.subtle, borderRadius: radii.lg, flexDirection: rowDirection }]}>
-        <Text style={{ color: colors.receipt.groundText, fontSize: 30, fontWeight: '700' }}>{isolateBidiRuns(`${rate}%`)}</Text>
-        <Text style={{ color: colors.receipt.groundMuted, flex: 1, fontSize: typography.sm.fontSize }}>
-          {t('review.weekRate', { rate })}
-        </Text>
-      </View>
-    </ScrollView>
+        </Card>
+      </ScrollView>
+    </Screen>
   );
 }
-
-function ActualCell({ value, label, color }: { value: number; label: string; color: string }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 18 }}>
-      <Text style={{ color, fontSize: 30, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{value}</Text>
-      <Text style={{ color, opacity: 0.7, fontSize: 12, marginTop: 4 }}>{label}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  head: { alignItems: 'flex-start', gap: 12 },
-  back: { width: 40, height: 40, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  weekDay: { minWidth: 56, borderWidth: 1, alignItems: 'center', paddingVertical: 6 },
-  heading: { fontSize: 22, fontWeight: '700', marginTop: 24, marginBottom: 12 },
-  actualCard: { flexDirection: 'row', borderWidth: 1, overflow: 'hidden' },
-  paper: { padding: 18, marginTop: 24 },
-  paperHead: { justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 10 },
-  project: { paddingVertical: 14 },
-  projectHead: { justifyContent: 'space-between', alignItems: 'baseline' },
-  bar: { height: 3, backgroundColor: '#DCD0B6', borderRadius: 2, marginTop: 10, overflow: 'hidden' },
-  projectAction: {
-    flex: 1,
-    minHeight: 40,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionHead: { justifyContent: 'space-between', alignItems: 'baseline' },
-  slipRow: { justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
-  nextItem: { alignItems: 'flex-start', gap: 8, paddingVertical: 12 },
-  rateCard: { alignItems: 'center', gap: 16, borderWidth: 1, padding: 16, marginTop: 24 },
-});

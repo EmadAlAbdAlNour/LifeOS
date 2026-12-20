@@ -1,99 +1,59 @@
 // Life OS Mobile — "More" tab
 // Standards: FR-NAV, NFR-A11Y-002, apple-design
 //
-// Four primary tabs, and everything else behind this screen. Habits, finances,
-// notes, settings, projects and goals all live here so the bottom bar never has
-// to squeeze seven labels onto a phone.
+// Four primary tabs, and everything else behind this screen. Money, notes,
+// projects, goals and settings live here so the bottom bar never has to squeeze
+// seven labels onto a phone.
 
 import React from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Banknote, FileText, FolderKanban, Target, Settings } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
-import { Icon, type IconName } from '../../src/components/ui/Icon';
+import { Screen, PageHead, Card, Row } from '../../src/components/design';
 
 interface MoreItem {
   readonly key: string;
   readonly labelKey: string;
-  readonly icon: IconName;
+  readonly icon: React.ReactNode;
   readonly href: string;
 }
 
-const ITEMS: readonly MoreItem[] = [
-  { key: 'finances', labelKey: 'nav.finances', icon: 'finances', href: '/finances' },
-  { key: 'notes', labelKey: 'nav.notes', icon: 'notes', href: '/notes' },
-  { key: 'projects', labelKey: 'nav.projects', icon: 'projects', href: '/projects' },
-  { key: 'goals', labelKey: 'nav.goals', icon: 'target', href: '/goals' },
-  { key: 'settings', labelKey: 'nav.settings', icon: 'settings', href: '/settings' },
-];
-
 export default function MoreScreen() {
   const router = useRouter();
-  const { colors, spacing, radii, typography } = useTheme();
-  const { t, rowDirection, textAlign } = useTranslation();
+  const { home } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
+
+  const ITEMS: readonly MoreItem[] = [
+    { key: 'finances', labelKey: 'nav.finances', icon: <Banknote size={18} color={home.accent} />, href: '/finances' },
+    { key: 'notes', labelKey: 'nav.notes', icon: <FileText size={18} color={home.accent} />, href: '/notes' },
+    { key: 'projects', labelKey: 'nav.projects', icon: <FolderKanban size={18} color={home.accent} />, href: '/projects' },
+    { key: 'goals', labelKey: 'nav.goals', icon: <Target size={18} color={home.accent} />, href: '/goals' },
+    { key: 'settings', labelKey: 'nav.settings', icon: <Settings size={18} color={home.accent} />, href: '/settings' },
+  ];
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: colors.bg.canvas }}
-      contentContainerStyle={{ padding: spacing[4], paddingBottom: 32 }}
-    >
-      <Text
-        style={{
-          color: colors.text.primary,
-          fontSize: typography.xl.fontSize,
-          fontWeight: '700',
-          textAlign,
-        }}
+    <Screen>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
       >
-        {t('more.title')}
-      </Text>
-      <Text
-        style={{
-          color: colors.text.secondary,
-          fontSize: typography.sm.fontSize,
-          marginTop: 4,
-          marginBottom: spacing[4],
-          textAlign,
-        }}
-      >
-        {t('more.subtitle')}
-      </Text>
+        <PageHead title={t('more.title')} subtitle={t('more.subtitle')} />
 
-      {ITEMS.map((item) => (
-        <Pressable
-          key={item.key}
-          onPress={() => router.push(item.href as never)}
-          accessibilityRole="button"
-          accessibilityLabel={t(item.labelKey)}
-          style={({ pressed }) => [
-            styles.row,
-            {
-              flexDirection: rowDirection,
-              backgroundColor: colors.bg.surface,
-              borderColor: colors.border.subtle,
-              borderRadius: radii.lg,
-              opacity: pressed ? 0.9 : 1,
-            },
-          ]}
-        >
-          <Icon name={item.icon} size={20} color={colors.action.primary} />
-          <Text style={{ flex: 1, color: colors.text.primary, fontSize: typography.base.fontSize, textAlign }}>
-            {t(item.labelKey)}
-          </Text>
-          <Icon name="chevronRight" size={18} color={colors.text.muted} />
-        </Pressable>
-      ))}
-    </ScrollView>
+        <Card>
+          {ITEMS.map((item, index) => (
+            <Row
+              key={item.key}
+              first={index === 0}
+              title={t(item.labelKey)}
+              check={<View style={{ width: 20, alignItems: 'center' }}>{item.icon}</View>}
+              onOpen={() => router.push(item.href as never)}
+            />
+          ))}
+        </Card>
+      </ScrollView>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 56,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    marginBottom: 10,
-  },
-});
