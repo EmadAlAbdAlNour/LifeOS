@@ -233,6 +233,20 @@ export default function HomeScreen() {
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <View style={{ backgroundColor: 'rgba(18,12,26,0.55)', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, maxWidth: 160 }}>
+            {/* One decorative mark, then the words alone: the same treatment as
+                the web card, and the reference's. */}
+            <Text
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+              style={{
+                color: 'rgba(255,255,255,0.42)',
+                fontSize: 18,
+                lineHeight: 18,
+                fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
+              }}
+            >
+              {'\u201C'}
+            </Text>
             <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 11, textAlign: 'center' }}>{t('homeDash.quote')}</Text>
           </View>
           <View style={{ backgroundColor: '#ffffff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}>
