@@ -158,7 +158,7 @@ export function Row({
 
   const content = (
     <>
-      {check ? <View style={{ marginEnd: 10 }}>{check}</View> : null}
+      {check ? <View style={{ marginEnd: 14, marginStart: 2 }}>{check}</View> : null}
       {body}
       {trailing}
       {onOpen ? <View style={{ opacity: 0.45 }}>{chevron}</View> : null}
@@ -245,6 +245,26 @@ export function Pill({ label, active, onPress }: { label: string; active?: boole
     >
       <Text style={{ color: active ? home.accentText : home.textSecondary, fontSize: 12, fontWeight: '600' }}>{label}</Text>
     </Pressable>
+  );
+}
+
+/**
+ * A row of filters: one line, scrolled sideways when it is longer than the
+ * screen. A filter row that wraps leaves a lone pill under the rest, which reads
+ * as a mistake rather than a control.
+ */
+export function FilterRow({ children }: { children: React.ReactNode }) {
+  // No flexDirection here: a horizontal scroll view already follows the
+  // platform's direction, and forcing row-reverse inside it put the first
+  // filter at the far edge, half scrolled out of view.
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingEnd: 4, alignItems: 'center' }}
+    >
+      {children}
+    </ScrollView>
   );
 }
 

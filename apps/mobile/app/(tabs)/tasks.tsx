@@ -37,7 +37,9 @@ import {
   TextField,
   EmptyState,
   Loading,
+  FilterRow,
 } from '../../src/components/design';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
@@ -45,6 +47,7 @@ import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edi
 export default function TasksScreen() {
   const router = useRouter();
   const { home } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
   const [search, setSearch] = useState('');
 
@@ -230,13 +233,20 @@ export default function TasksScreen() {
         .join(' · ')
     : null;
 
+  // A filter pill carries the word alone: the Latin code beside an Arabic word
+  // reorders itself under bidi and the same row ends up reading two ways.
+  const priorityWord = (value: 'P1' | 'P2' | 'P3' | 'P4') => {
+    const enumValue = value === 'P1' ? 'P1_URGENT' : value === 'P2' ? 'P2_HIGH' : value === 'P3' ? 'P3_MEDIUM' : 'P4_LOW';
+    return enumLabel(t, enumValue, TASK_PRIORITY_KEYS).replace(/\bP\d\b/g, '').replace(/[·\s]+$/,'').trim();
+  };
+
   const isLate = (task: TaskDto) =>
     !!task.dueDate && String(task.dueDate).slice(0, 10) < todayStr && isOpen(task);
 
   return (
     <Screen>
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 120, gap: 12 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
       >
         <PageHead
@@ -252,7 +262,7 @@ export default function TasksScreen() {
           placeholder={t('tasks.searchPlaceholder')}
         />
 
-        <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
+        <FilterRow>
           {(['ALL', 'TODO', 'IN_PROGRESS', 'DONE'] as const).map((value) => (
             <Pill
               key={value}
@@ -269,22 +279,22 @@ export default function TasksScreen() {
               onPress={() => setStatusFilter(value)}
             />
           ))}
-        </View>
+        </FilterRow>
 
-        <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
+        <FilterRow>
           {(['ALL', 'P1', 'P2', 'P3', 'P4'] as const).map((value) => (
             <Pill
               key={value}
               label={
                 value === 'ALL'
                   ? t('tasks.allPriorities')
-                  : enumLabel(t, value === 'P1' ? 'P1_URGENT' : value === 'P2' ? 'P2_HIGH' : value === 'P3' ? 'P3_MEDIUM' : 'P4_LOW', TASK_PRIORITY_KEYS)
+                  : priorityWord(value)
               }
               active={priorityFilter === value}
               onPress={() => setPriorityFilter(value)}
             />
           ))}
-        </View>
+        </FilterRow>
 
         {isLoading ? (
           <Loading />
