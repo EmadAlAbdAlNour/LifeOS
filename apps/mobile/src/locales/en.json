@@ -235,7 +235,8 @@
     "placeholderUnit": "e.g. books",
     "badgeNumeric": "Numeric",
     "badgeTasks": "Tasks",
-    "badgeHabits": "Habits"
+    "badgeHabits": "Habits",
+    "progress": "Progress"
   },
   "habits": {
     "span7": "7d",

@@ -412,10 +412,7 @@ export default function GoalsScreen() {
         {editingGoal ? (
           <>
             <View style={{ flexDirection: rowDirection, gap: 24 }}>
-              <Figure label={t('common.status')} value={`${Math.round(progressOfGoal(editingGoal))}%`} />
-              {fractionOfGoal(editingGoal) ? (
-                <Figure label={t('goals.targetValue')} value={fractionOfGoal(editingGoal) as string} />
-              ) : null}
+              <Figure label={t('goals.progress')} value={`${Math.round(progressOfGoal(editingGoal))}%`} />
             </View>
             <Progress value={progressOfGoal(editingGoal)} />
 

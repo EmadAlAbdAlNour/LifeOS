@@ -235,7 +235,8 @@
     "placeholderUnit": "مثال: كتب",
     "badgeNumeric": "رقمي",
     "badgeTasks": "مهام",
-    "badgeHabits": "عادة"
+    "badgeHabits": "عادة",
+    "progress": "التقدّم"
   },
   "habits": {
     "span7": "7 أيام",
