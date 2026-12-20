@@ -60,6 +60,7 @@ const READ_METHODS: ReadonlySet<string> = new Set([
   'getMonthlySummary',
   'getSnapshot',
   'getReceipt',
+  'getDashboard',
   'getWeekly',
   'exportCsv',
   'exportMarkdown',

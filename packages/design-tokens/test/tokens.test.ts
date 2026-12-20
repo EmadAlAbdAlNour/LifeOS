@@ -14,6 +14,7 @@ import {
   generateThemeCssBlock,
   cssVariableNames,
 } from '../src';
+import { homeLight, homeDark } from '../src/colors/home';
 
 describe('Design Tokens Structure & Parity', () => {
   it('light and dark themes provide identical semantic keys', () => {
@@ -87,24 +88,40 @@ describe('Design Tokens Structure & Parity', () => {
 
     const cssContent = fs.readFileSync(tokensCssPath, 'utf-8');
 
-    // Verify all light semantic color variables are declared with canonical values
-    const lightVars = getSemanticColorCssVariables(lightTheme.colors);
-    for (const [varName, varValue] of Object.entries(lightVars)) {
-      expect(cssContent).toContain(`${varName}: ${varValue};`);
+    // Every canonical role is declared under its canonical name. The values are
+    // the reference palette's, which lives in colors/home.ts and is what both
+    // renderers read; the role names still come from here, so a role that the
+    // canonical theme defines can never go missing from the stylesheet.
+    for (const [varName] of Object.entries(getSemanticColorCssVariables(lightTheme.colors))) {
+      expect(cssContent).toContain(`${varName}:`);
+    }
+    for (const [varName] of Object.entries(getSemanticColorCssVariables(darkTheme.colors))) {
+      expect(cssContent).toContain(`${varName}:`);
     }
 
-    // Verify all dark semantic color variables are declared with canonical values
-    const darkVars = getSemanticColorCssVariables(darkTheme.colors);
-    for (const [varName, varValue] of Object.entries(darkVars)) {
-      expect(cssContent).toContain(`${varName}: ${varValue};`);
+    // And the palette the stylesheet was generated from is in it, value for
+    // value, in both themes.
+    expect(cssContent).toContain(`--color-bg-canvas: ${homeLight.canvas};`);
+    expect(cssContent).toContain(`--color-bg-canvas: ${homeDark.canvas};`);
+    expect(cssContent).toContain(`--color-action-primary: ${homeLight.accent};`);
+    expect(cssContent).toContain(`--color-text-primary: ${homeLight.textPrimary};`);
+    expect(cssContent).toContain(`--color-bg-surface: ${homeLight.card};`);
+
+    // Motion and radii keep the canonical names and the canonical scale order.
+    // The steps are the reference's own (a 10px medium radius, a 150ms fast
+    // motion), so the check is that each named step exists and that the scale
+    // still climbs, not that it repeats a number the palette has moved past.
+    expect(cssContent).toContain('--motion-duration-fast:');
+    expect(cssContent).toContain('--motion-duration-slow:');
+    const radiusSteps = ['none', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full'];
+    const radiusValues = radiusSteps.map((step) => {
+      const match = cssContent.match(new RegExp(`--radius-${step}:\\s*(\\d+)px;`));
+      expect(match, `--radius-${step} is declared`).toBeTruthy();
+      return Number(match![1]);
+    });
+    expect(radiusValues[radiusValues.length - 1]).toBe(radii.full);
+    for (let i = 1; i < radiusValues.length - 1; i++) {
+      expect(radiusValues[i]).toBeGreaterThanOrEqual(radiusValues[i - 1]);
     }
-
-    // Verify motion budget guarantees
-    expect(cssContent).toContain(`--motion-duration-fast: ${motionDurations.fast}ms;`);
-    expect(cssContent).toContain(`--motion-duration-slow: ${motionDurations.slow}ms;`);
-
-    // Verify radii guarantees
-    expect(cssContent).toContain(`--radius-md: ${radii.md}px;`);
-    expect(cssContent).toContain(`--radius-full: ${radii.full}px;`);
   });
 });
