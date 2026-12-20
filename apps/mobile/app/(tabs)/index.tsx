@@ -225,6 +225,7 @@ export default function HomeScreen() {
     day: 'numeric',
     month: 'long',
     timeZone: data.timezone,
+    numberingSystem: 'latn',
   }).format(new Date());
 
   return (

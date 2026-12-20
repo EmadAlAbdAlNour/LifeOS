@@ -93,7 +93,11 @@ function relativeTime(iso: string, locale: string, now: Date): string {
   const formatter = new Intl.RelativeTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
     numeric: 'auto',
     style: 'short',
-  });
+    // Latin digits in both languages. The tag pins it and this option holds it
+    // even where an engine honours the option but not the -u-nu- extension;
+    // the cast is only because the TS lib has not typed this standard option.
+    numberingSystem: 'latn',
+  } as Intl.RelativeTimeFormatOptions & { numberingSystem: 'latn' });
   if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
   const hours = Math.round(minutes / 60);
   if (Math.abs(hours) < 24) return formatter.format(hours, 'hour');
