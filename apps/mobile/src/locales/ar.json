@@ -732,6 +732,7 @@
     ],
     "more": "المزيد",
     "behindLastWeek": "أقل من الأسبوع الماضي",
-    "durationShort": "{hours}س {minutes}د"
+    "durationShort": "{hours}س {minutes}د",
+    "noOpenTasks": "ما في مهام مفتوحة اليوم."
   }
 }

@@ -732,6 +732,7 @@
     ],
     "more": "More",
     "behindLastWeek": "Behind last week",
-    "durationShort": "{hours}h {minutes}m"
+    "durationShort": "{hours}h {minutes}m",
+    "noOpenTasks": "Nothing open today."
   }
 }

@@ -225,7 +225,14 @@ export default function HomeScreen() {
             }
           />
         ) : heroImage ? (
-          <Image source={heroImage} resizeMode="cover" style={StyleSheet.absoluteFill} />
+          <Image
+            source={heroImage}
+            resizeMode="cover"
+            // An explicit box rather than an absolute fill: the frame has to
+            // cover the hero the same way on the device as it does on the web.
+            {...({ fadeDuration: 0 } as object)}
+            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+          />
         ) : null}
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Text style={{ color: '#ffffff', fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
@@ -297,6 +304,11 @@ export default function HomeScreen() {
             {t('homeDash.openCount', { count: data.openTasks.length })}
           </Text>
         </View>
+        {data.openTasks.length === 0 ? (
+          <Text style={{ color: home.textMuted, fontSize: 12, paddingVertical: 12 }}>
+            {t('homeDash.noOpenTasks')}
+          </Text>
+        ) : null}
         {data.openTasks.slice(0, 4).map((task) => (
           <View
             key={task.id}
