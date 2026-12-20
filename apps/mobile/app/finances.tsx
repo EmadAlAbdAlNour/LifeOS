@@ -423,7 +423,12 @@ export default function FinancesScreen() {
             <Card>
               <CardHead title={t('finances.savingsTargets')} />
               {savingsTargets.length === 0 ? (
-                <EmptyState title={t('finances.noSavingsTargets')} description={t('finances.noSavingsDesc')} />
+                // Nothing to show is one line, not a card of air. There is no
+                // create flow for a savings target yet, so the line carries the
+                // sentence alone rather than a button that would go nowhere.
+                <Text style={{ color: home.textMuted, fontSize: 12, paddingVertical: 6, textAlign }}>
+                  {t('finances.noSavingsTargets')} {t('finances.noSavingsDesc')}
+                </Text>
               ) : (
                 savingsTargets.map((target, index) => {
                   const saved = parseFloat(target.currentAmount || '0');

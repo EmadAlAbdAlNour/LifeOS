@@ -134,3 +134,22 @@ check. If either symptom survives, the next suspects
 are named above (for the hero: the measure pass in a card sized by `minHeight`; for
 the ring: the `react-native-svg` version's dash parsing), and the build should be
 checked against those before anything else is touched.
+
+---
+
+## Known limitation: finance category names are stored in one language
+
+A user's built-in finance categories are written once, at sign-up, in the language
+the account was created in (`apps/web/src/app/api/auth/register/route.ts` seeds
+them from `DEFAULT_FINANCE_CATEGORIES`, which carries `nameAr` and `nameEn`, and the
+row keeps only one `name`). `FinanceCategory` has no second column, so an account
+created in Arabic keeps Arabic category names after the app is switched to English.
+
+This build works around it at display time: `localizedCategoryName` in
+`apps/mobile/src/lib/finances.ts` maps a stored name that matches a built-in back to
+the active language, and leaves a category the user named themselves in their own
+words. A test covers both cases.
+
+The real fix is a `name_en` column on `finance_categories` plus a migration and a
+backfill of the built-ins. That is a schema change and was deliberately kept out of
+this build.
