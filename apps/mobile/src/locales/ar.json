@@ -196,7 +196,15 @@
     "placeholderName": "مثال: تجديد الموقع",
     "placeholderDescription": "أهداف المشروع ونطاقه",
     "placeholderMilestone": "مثال: اعتماد الهيكل الأساسي",
-    "noMilestones": "لا مراحل بعد"
+    "noMilestones": "لا مراحل بعد",
+    "rowsHeading": {
+      "zero": "لا مشاريع أخرى",
+      "one": "مشروع آخر واحد",
+      "two": "مشروعان آخران",
+      "few": "{count} مشاريع أخرى",
+      "many": "{count} مشروعاً آخر",
+      "other": "{count} مشروع آخر"
+    }
   },
   "goals": {
     "title": "الأهداف",
@@ -237,7 +245,15 @@
     "badgeNumeric": "رقمي",
     "badgeTasks": "مهام",
     "badgeHabits": "عادة",
-    "progress": "التقدّم"
+    "progress": "التقدّم",
+    "rowsHeading": {
+      "zero": "لا أهداف أخرى",
+      "one": "هدف آخر واحد",
+      "two": "هدفان آخران",
+      "few": "{count} أهداف أخرى",
+      "many": "{count} هدفاً آخر",
+      "other": "{count} هدف آخر"
+    }
   },
   "habits": {
     "span7": "7 أيام",
@@ -368,7 +384,9 @@
     "noTransactions": "لا توجد معاملات مسجلة لهذه العملة.",
     "noBudgets": "لا توجد ميزانيات محددة لهذا الشهر.",
     "noSavingsTargets": "لا توجد أهداف ادخار محددة لهذه العملة.",
-    "placeholderCategory": "مثال: بقالة، أدوات"
+    "placeholderCategory": "مثال: بقالة، أدوات",
+    "ledger": "المعاملات",
+    "invalidAmount": "مبلغ غير صالح"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",

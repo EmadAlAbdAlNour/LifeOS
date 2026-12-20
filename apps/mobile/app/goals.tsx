@@ -290,6 +290,7 @@ export default function GoalsScreen() {
               </Card>
             ) : listGoals.length === 0 ? null : (
               <Card>
+                <CardHead title={t('goals.rowsHeading', { count: listGoals.length })} />
                 {(
                   listGoals.map((goal, index) => (
                     <Row

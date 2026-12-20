@@ -196,7 +196,15 @@
     "placeholderName": "e.g. Website Overhaul",
     "placeholderDescription": "Project goals and scope",
     "placeholderMilestone": "e.g. Core Architecture Approved",
-    "noMilestones": "No milestones yet"
+    "noMilestones": "No milestones yet",
+    "rowsHeading": {
+      "zero": "No other projects",
+      "one": "One more project",
+      "two": "Two more projects",
+      "few": "{count} more projects",
+      "many": "{count} more projects",
+      "other": "{count} more projects"
+    }
   },
   "goals": {
     "title": "Goals",
@@ -237,7 +245,15 @@
     "badgeNumeric": "Numeric",
     "badgeTasks": "Tasks",
     "badgeHabits": "Habits",
-    "progress": "Progress"
+    "progress": "Progress",
+    "rowsHeading": {
+      "zero": "No other goals",
+      "one": "One more goal",
+      "two": "Two more goals",
+      "few": "{count} more goals",
+      "many": "{count} more goals",
+      "other": "{count} more goals"
+    }
   },
   "habits": {
     "span7": "7d",
@@ -368,7 +384,9 @@
     "noTransactions": "No transactions recorded for this currency.",
     "noBudgets": "No budgets set for this month.",
     "noSavingsTargets": "No savings targets defined for this currency.",
-    "placeholderCategory": "e.g. groceries, hardware tools"
+    "placeholderCategory": "e.g. groceries, hardware tools",
+    "ledger": "Transactions",
+    "invalidAmount": "Invalid amount"
   },
   "notes": {
     "focusLabel": "Most recent note",

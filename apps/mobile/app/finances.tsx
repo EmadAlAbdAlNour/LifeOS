@@ -1,18 +1,9 @@
-// Life OS Mobile — Finances Screen
+// Life OS Mobile — Money
 // Standards: FR-FIN-001..012, Strict Currency Isolation, Exact Decimal Precision
 
-import React, { useState, useEffect, useCallback , useRef} from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  RefreshControl,
-  Alert,
-} from 'react-native';
-import {
-  formatCurrencyLabel,
   formatMoneyDisplay,
   type FinanceCategoryDto,
   type SupportedCurrency,
@@ -22,29 +13,35 @@ import {
   type MonthlyCashFlowSummaryDto,
   type TransactionType,
 } from '@lifeos/contracts';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { FocusCard } from '../src/components/ui/FocusCard';
 import { formatDate, formatNumber } from '../src/lib/receipt-format';
-import { Badge } from '../src/components/ui/Badge';
 import { useAuth } from '../src/context/auth-context';
-import { Button } from '../src/components/ui/Button';
-import { Input } from '../src/components/ui/Input';
-import { SegmentedControl } from '../src/components/ui/SegmentedControl';
-import { ProgressBar } from '../src/components/ui/ProgressBar';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { LoadError } from '../src/components/ui/LoadError';
-import { Modal } from '../src/components/ui/Modal';
-import { ActionSheet, RowMenuButton, type SheetAction } from '../src/components/ui/ActionSheet';
-import { Icon } from '../src/components/ui/Icon';
+import {
+  Screen,
+  PageHead,
+  Card,
+  CardHead,
+  Row,
+  Button,
+  Pill,
+  FilterRow,
+  Progress,
+  Sheet,
+  Field,
+  TextField,
+  EmptyState,
+  Loading,
+  Figure,
+} from '../src/components/design';
 import {
   categoriesForType,
   categoryNameFor,
   categoryNameMap,
   nextSelectedCategoryId,
 } from '../src/lib/finances';
-import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 import {
   transactionDraftFrom,
   transactionUpdateFrom,
@@ -52,7 +49,8 @@ import {
 } from '../src/lib/edit-forms';
 
 export default function FinancesScreen() {
-  const { colors, spacing, radii, isDark } = useTheme();
+  const { home } = useTheme();
+  const insets = useSafeAreaInsets();
   const { t, textAlign, rowDirection, locale } = useTranslation();
 
   // The wallet opens on the currency he chose in Settings, not on a local
@@ -81,22 +79,21 @@ export default function FinancesScreen() {
   // One failed section is enough to stop the screen claiming there is nothing.
   const [loadFailed, setLoadFailed] = useState(false);
 
-  // New Transaction modal
-  const [createModalVisible, setCreateModalVisible] = useState(false);
+  // New transaction
+  const [createOpen, setCreateOpen] = useState(false);
   const [txType, setTxType] = useState<TransactionType>('EXPENSE');
   const [txAmount, setTxAmount] = useState('');
   const [txDescription, setTxDescription] = useState('');
   const [txCategoryId, setTxCategoryId] = useState('');
   const [formError, setFormError] = useState('');
 
-  // Edit & delete of a recorded transaction, behind the row's menu
-  const [sheetTransaction, setSheetTransaction] = useState<TransactionDto | null>(null);
+  // The record's one editor, and the only place a transaction is deleted
   const [editingTransaction, setEditingTransaction] = useState<TransactionDto | null>(null);
   const [editDraft, setEditDraft] = useState<TransactionDraft | null>(null);
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
-  // Inline category creation inside the transaction modal (FR-FIN-004)
+  // A category can be made from inside the record that needs it (FR-FIN-004)
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
   const [categoryFormError, setCategoryFormError] = useState('');
@@ -128,7 +125,6 @@ export default function FinancesScreen() {
       setCategories(catRes);
       setLoadFailed(failed);
     } catch {
-      // Offline fallback. If nothing came back, the screen says so.
       setLoadFailed(true);
     } finally {
       setIsLoading(false);
@@ -146,12 +142,12 @@ export default function FinancesScreen() {
   };
 
   // A category belongs to one transaction type, so keep the selection valid
-  // when the user flips between Expense and Income.
+  // when the user flips between expense and income.
   useEffect(() => {
     setTxCategoryId((current) => nextSelectedCategoryId(categories, txType, current));
   }, [categories, txType]);
 
-  const openTransactionModal = () => {
+  const openCreate = () => {
     setTxType('EXPENSE');
     setTxAmount('');
     setTxDescription('');
@@ -160,7 +156,7 @@ export default function FinancesScreen() {
     setNewCategoryName('');
     setCategoryFormError('');
     setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
-    setCreateModalVisible(true);
+    setCreateOpen(true);
   };
 
   const handleCreateCategory = async () => {
@@ -169,7 +165,6 @@ export default function FinancesScreen() {
       setCategoryFormError(t('common.required'));
       return;
     }
-
     setCategoryFormError('');
     setIsCreatingCategory(true);
     try {
@@ -179,9 +174,7 @@ export default function FinancesScreen() {
       setNewCategoryName('');
       setIsAddingCategory(false);
     } catch (err: unknown) {
-      setCategoryFormError(
-        err instanceof Error ? err.message : t('common.error')
-      );
+      setCategoryFormError(err instanceof Error ? err.message : t('common.error'));
     } finally {
       setIsCreatingCategory(false);
     }
@@ -194,7 +187,7 @@ export default function FinancesScreen() {
     }
     const parsedAmount = parseFloat(txAmount.trim());
     if (isNaN(parsedAmount) || parsedAmount <= 0) {
-      setFormError('Invalid amount');
+      setFormError(t('finances.invalidAmount'));
       return;
     }
     if (!txCategoryId) {
@@ -215,32 +208,30 @@ export default function FinancesScreen() {
       setTxAmount('');
       setTxDescription('');
       setTxCategoryId('');
-      setCreateModalVisible(false);
+      setCreateOpen(false);
       loadFinancialData();
     } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : 'Error recording transaction');
+      setFormError(err instanceof Error ? err.message : t('common.error'));
     }
   };
 
-  const openTransactionMenu = (transaction: TransactionDto) => setSheetTransaction(transaction);
-
-  const openTransactionEdit = (transaction: TransactionDto) => {
+  const openTransaction = (transaction: TransactionDto) => {
     setEditingTransaction(transaction);
     setEditDraft(transactionDraftFrom(transaction));
     setEditError('');
   };
 
-  const closeTransactionEdit = () => {
+  const closeTransaction = () => {
     setEditingTransaction(null);
     setEditDraft(null);
     setEditError('');
   };
 
-  const handleSaveTransactionEdit = async () => {
+  const handleSaveEdit = async () => {
     if (!editingTransaction || !editDraft) return;
     const parsed = Number(editDraft.amount.trim());
     if (!editDraft.amount.trim() || !Number.isFinite(parsed) || parsed <= 0) {
-      setEditError('Invalid amount');
+      setEditError(t('finances.invalidAmount'));
       return;
     }
     if (!editDraft.categoryId) {
@@ -254,7 +245,7 @@ export default function FinancesScreen() {
         editingTransaction.id,
         transactionUpdateFrom(editDraft)
       );
-      closeTransactionEdit();
+      closeTransaction();
       loadFinancialData();
     } catch (err: unknown) {
       setEditError(err instanceof Error ? err.message : t('common.error'));
@@ -267,6 +258,7 @@ export default function FinancesScreen() {
     try {
       await apiClient.finances.transactions.delete(transaction.id);
       setTransactions((prev) => prev.filter((item) => item.id !== transaction.id));
+      closeTransaction();
       loadFinancialData();
     } catch {
       Alert.alert(t('common.error'), t('common.retry'));
@@ -284,618 +276,383 @@ export default function FinancesScreen() {
     ]);
   };
 
-  const handleSheetAction = (key: string) => {
-    const transaction = sheetTransaction;
-    setSheetTransaction(null);
-    if (!transaction) return;
-    if (key === 'edit') openTransactionEdit(transaction);
-    if (key === 'delete') confirmDeleteTransaction(transaction);
-  };
-
-  const transactionActions: SheetAction[] = [
-    { key: 'edit', label: t('finances.editTransaction'), icon: 'edit' },
-    { key: 'delete', label: t('finances.deleteTransaction'), icon: 'trash', destructive: true },
-  ];
-
   const categoryNames = categoryNameMap(categories);
 
-  const formatMoney = (amount: string | number) => {
-    return formatMoneyDisplay({ amount: String(amount), currency: activeCurrency }, locale);
+  const formatMoney = (amount: string | number) =>
+    formatMoneyDisplay({ amount: String(amount), currency: activeCurrency }, locale);
+
+  const spentIn = (categoryId: string): number =>
+    transactions
+      .filter((tx) => tx.categoryId === categoryId && tx.type === 'EXPENSE')
+      .reduce((sum, tx) => sum + parseFloat(tx.amount || '0'), 0);
+
+  const categoriesOf = (type: TransactionType) => categoriesForType(categories, type);
+
+  const categoryPicker = (
+    type: TransactionType,
+    selectedId: string,
+    onSelect: (id: string) => void
+  ) => {
+    const options = categoriesOf(type);
+    if (options.length === 0) {
+      return (
+        <Text style={{ color: home.textMuted, fontSize: 12, textAlign }}>
+          {t('finances.noCategoriesForType')}
+        </Text>
+      );
+    }
+    return (
+      <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
+        {options.map((category) => (
+          <Pill
+            key={category.id}
+            label={category.name}
+            active={category.id === selectedId}
+            onPress={() => onSelect(category.id)}
+          />
+        ))}
+      </View>
+    );
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg.canvas }]}>
-      <ScreenHeader />
+    <Screen>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing[4], paddingBottom: 80 }]}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.action.primary}
-          />
-        }
+        contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
       >
-        {/* Header */}
-        <View style={[styles.header, { flexDirection: rowDirection, marginBottom: spacing[3] }]}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.text.primary, textAlign }]}>
-              {t('finances.title')}
-            </Text>
-            <Text
-              style={[
-                styles.subtitle,
-                { color: colors.text.secondary, textAlign, marginTop: 2 },
-              ]}
-            >
-              {t('currency.newSypOnly')}
-            </Text>
-          </View>
-          <Button
-            variant="primary"
-            size="sm"
-            onPress={openTransactionModal}
-            accessibilityLabel={t('finances.newTransaction')}
-          >
-            {t('finances.newTransaction')}
-          </Button>
-        </View>
-
-        {/* Currency Switcher (Strict Isolation: FR-FIN-003, FR-FIN-011) */}
-        <SegmentedControl
-          options={[
-            { value: 'USD', label: t('currency.usd') },
-            { value: 'EGP', label: t('currency.egp') },
-            { value: 'SYP', label: t('currency.syp') },
-          ]}
-          value={activeCurrency}
-          onChange={(cur) => setActiveCurrency(cur as SupportedCurrency)}
-          style={{ marginBottom: spacing[3] }}
+        <PageHead
+          title={t('finances.title')}
+          subtitle={t('currency.newSypOnly')}
+          action={<Button label={t('finances.newTransaction')} onPress={openCreate} />}
         />
 
-        {/* The month's one number: what came in, what went out, what is left. */}
-        <FocusCard
-          label={`${t('finances.netCashFlow')} · ${activeCurrency}`}
-          title={formatMoney(cashFlow?.netCashFlow || '0.00')}
-          meta={`${t('finances.totalIncome')} +${formatMoney(cashFlow?.totalIncome || '0.00')} · ${t('finances.totalExpenses')} -${formatMoney(cashFlow?.totalExpenses || '0.00')}`}
-          actionLabel={t('finances.newTransaction')}
-          onAction={openTransactionModal}
-        />
+        {/* Strict currency isolation (FR-FIN-003, FR-FIN-011): one wallet at a
+            time, and the month's numbers always belong to the one in hand. */}
+        <FilterRow>
+          {(['EGP', 'USD', 'SYP'] as const).map((currency) => (
+            <Pill
+              key={currency}
+              label={
+                currency === 'EGP'
+                  ? t('currency.egp')
+                  : currency === 'USD'
+                    ? t('currency.usd')
+                    : t('currency.syp')
+              }
+              active={activeCurrency === currency}
+              onPress={() => setActiveCurrency(currency)}
+            />
+          ))}
+        </FilterRow>
 
-        {/* Monthly Category Budgets with 80% / 100% Alerts (FR-FIN-005, FR-FIN-006) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[2] }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
-            {t('finances.budgets')}
-          </Text>
-        </View>
-
-        {loadFailed && budgets.length === 0 && transactions.length === 0 ? (
-          <LoadError
-            onRetry={() => {
-              setIsLoading(true);
-              void loadFinancialData();
-            }}
-          />
-        ) : budgets.length === 0 ? (
-          <EmptyState
-            iconName="finances"
-            title={t('finances.noBudgets')}
-            description={t('finances.noBudgetsDesc')}
-          />
+        {isLoading ? (
+          <Loading />
+        ) : loadFailed && transactions.length === 0 && budgets.length === 0 ? (
+          <Card>
+            <EmptyState title={t('common.loadFailed')} description={t('common.loadFailedBody')} />
+            <View style={{ marginTop: 12 }}>
+              <Button label={t('common.retry')} variant="secondary" onPress={() => void loadFinancialData()} />
+            </View>
+          </Card>
         ) : (
-          budgets.map((b) => {
-            const spent = transactions
-              .filter((t) => t.categoryId === b.categoryId && t.type === 'EXPENSE')
-              .reduce((sum, t) => sum + parseFloat(t.amount || '0'), 0);
-            const limit = parseFloat(b.amount || '1');
-            const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
-
-            return (
-              <View key={b.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
-                <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
-                  <Text
-                    style={[
-                      styles.itemTitle,
-                      { color: colors.text.primary, textAlign, flex: 1, fontWeight: '600' },
-                    ]}
-                  >
-                    {categoryNameFor(categoryNames, b.categoryId, t('finances.category'))}
-                  </Text>
-                  <Text style={[styles.statLabel, { color: colors.text.secondary }]}>
-                    {formatMoney(spent.toFixed(2))} / {formatMoney(b.amount)}
-                  </Text>
-                </View>
-                <ProgressBar progress={pct} isBudget style={{ marginTop: spacing[2] }} />
-                {pct >= (b.criticalThreshold || 100) ? (
-                  <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] }]}>
-                    <Icon name="alertCircle" size={12} color={colors.feedback.error} />
-                    <Text
-                      style={[
-                        styles.alertText,
-                        { color: colors.feedback.error, marginStart: 4 },
-                      ]}
-                    >
-                      {t('finances.budgetAlert100')}
-                    </Text>
-                  </View>
-                ) : pct >= (b.warningThreshold || 80) ? (
-                  <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: spacing[1] }]}>
-                    <Icon name="alertTriangle" size={12} color={colors.feedback.warning} />
-                    <Text
-                      style={[
-                        styles.alertText,
-                        { color: colors.feedback.warning, marginStart: 4 },
-                      ]}
-                    >
-                      {t('finances.budgetAlert80')}
-                    </Text>
-                  </View>
-                ) : null}
+          <>
+            {/* The month's one number: what came in, what went out, what is left. */}
+            <Card label={`${t('finances.netCashFlow')} · ${activeCurrency}`}>
+              <CardHead title={`${t('finances.netCashFlow')} · ${activeCurrency}`} />
+              <Text
+                style={{
+                  color: home.textPrimary,
+                  fontSize: 26,
+                  fontWeight: '700',
+                  letterSpacing: -0.5,
+                  textAlign,
+                }}
+              >
+                {formatMoney(cashFlow?.netCashFlow || '0.00')}
+              </Text>
+              <View style={{ flexDirection: rowDirection, gap: 24, marginTop: 10 }}>
+                <Figure
+                  label={t('finances.totalIncome')}
+                  value={`+${formatMoney(cashFlow?.totalIncome || '0.00')}`}
+                />
+                <Figure
+                  label={t('finances.totalExpenses')}
+                  value={`-${formatMoney(cashFlow?.totalExpenses || '0.00')}`}
+                />
               </View>
-            );
-          })
-        )}
+            </Card>
 
-        {/* Savings Targets (FR-FIN-007) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
-            {t('finances.savingsTargets')}
-          </Text>
-        </View>
+            {/* Monthly category budgets (FR-FIN-005, FR-FIN-006) */}
+            <Card>
+              <CardHead title={t('finances.budgets')} />
+              {budgets.length === 0 ? (
+                <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
+              ) : (
+                budgets.map((budget, index) => {
+                  const spent = spentIn(budget.categoryId);
+                  const limit = parseFloat(budget.amount || '1');
+                  const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+                  const over = pct >= (budget.criticalThreshold || 100);
+                  const near = !over && pct >= (budget.warningThreshold || 80);
+                  return (
+                    <Row
+                      key={budget.id}
+                      first={index === 0}
+                      title={categoryNameFor(categoryNames, budget.categoryId, t('finances.category'))}
+                      meta={`${formatMoney(spent.toFixed(2))} / ${formatMoney(budget.amount)}`}
+                      progress={pct}
+                      chip={
+                        over || near ? (
+                          <Pill label={over ? t('finances.budgetAlert100') : t('finances.budgetAlert80')} />
+                        ) : undefined
+                      }
+                    />
+                  );
+                })
+              )}
+            </Card>
 
-        {savingsTargets.length === 0 ? (
-          <EmptyState
-            iconName="target"
-            title={t('finances.noSavingsTargets')}
-            description={t('finances.noSavingsDesc')}
-          />
-        ) : (
-          savingsTargets.map((st) => {
-            const saved = parseFloat(st.currentAmount || '0');
-            const target = parseFloat(st.targetAmount || '1');
-            const pct = Math.min(100, Math.round((saved / target) * 100));
+            {/* Savings targets (FR-FIN-007) */}
+            <Card>
+              <CardHead title={t('finances.savingsTargets')} />
+              {savingsTargets.length === 0 ? (
+                <EmptyState title={t('finances.noSavingsTargets')} description={t('finances.noSavingsDesc')} />
+              ) : (
+                savingsTargets.map((target, index) => {
+                  const saved = parseFloat(target.currentAmount || '0');
+                  const goal = parseFloat(target.targetAmount || '1');
+                  const pct = Math.min(100, Math.round((saved / goal) * 100));
+                  return (
+                    <Row
+                      key={target.id}
+                      first={index === 0}
+                      title={target.title}
+                      meta={`${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatNumber(pct, locale)}%`}
+                      progress={pct}
+                    />
+                  );
+                })
+              )}
+            </Card>
 
-            return (
-              <View key={st.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
-                <View style={[styles.budgetRow, { flexDirection: rowDirection }]}>
-                  <Text
-                    style={[
-                      styles.itemTitle,
-                      { color: colors.text.primary, textAlign, flex: 1, fontWeight: '600' },
-                    ]}
-                  >
-                    {st.title}
-                  </Text>
-                  <Text style={[styles.statLabel, { color: colors.text.secondary }]}>
-                    {formatMoney(st.currentAmount)} / {formatMoney(st.targetAmount)} ({formatNumber(pct, locale)}%)
-                  </Text>
-                </View>
-                <ProgressBar progress={pct} color={colors.feedback.success} style={{ marginTop: spacing[2] }} />
-              </View>
-            );
-          })
-        )}
-
-        {/* Transactions Ledger (FR-FIN-001) */}
-        <View style={[styles.sectionHeader, { flexDirection: rowDirection, marginTop: spacing[3] }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text.primary, textAlign, flex: 1 }]}>
-            {t('common.details')} ({transactions.length})
-          </Text>
-        </View>
-
-        {transactions.length === 0 ? (
-          <EmptyState
-            iconName="finances"
-            title={t('finances.noTransactions')}
-            description={t('finances.noTransactionsDesc')}
-            actionLabel={t('finances.newTransaction')}
-            onAction={() => setCreateModalVisible(true)}
-          />
-        ) : (
-          transactions.map((tx) => {
-            const isInc = tx.type === 'INCOME';
-            return (
-              <View key={tx.id} style={{ borderBottomWidth: 1, borderBottomColor: colors.border.subtle, paddingVertical: spacing[3] }}>
-                <View style={[styles.txRow, { flexDirection: rowDirection }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={[
-                        styles.itemTitle,
-                        { color: colors.text.primary, textAlign, fontWeight: '600' },
-                      ]}
-                    >
-                      {tx.description ||
-                        categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))}
-                    </Text>
-                    <View style={[{ flexDirection: rowDirection, alignItems: 'center', marginTop: 2 }]}>
-                      <Icon name="calendar" size={14} color={colors.text.tertiary} />
-                      <Text
-                        style={[
-                          styles.metaText,
-                          { color: colors.text.tertiary, marginStart: 6 },
-                        ]}
-                      >
-                        {formatDate(tx.date, locale)}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text
-                    style={[
-                      styles.txAmount,
-                      {
-                        color: isInc ? colors.feedback.success : colors.text.primary,
-                        fontWeight: '700',
-                      },
-                    ]}
-                  >
-                    {isInc ? '+' : '-'}{formatMoney(tx.amount)}
-                  </Text>
-                  <RowMenuButton
-                    label={t('common.actions')}
-                    onPress={() => openTransactionMenu(tx)}
+            {/* The ledger (FR-FIN-001) */}
+            <Card>
+              <CardHead title={`${t('finances.ledger')} · ${formatNumber(transactions.length, locale)}`} />
+              {transactions.length === 0 ? (
+                <>
+                  <EmptyState
+                    title={t('finances.noTransactions')}
+                    description={t('finances.noTransactionsDesc')}
                   />
-                </View>
-              </View>
-            );
-          })
+                  <View style={{ marginTop: 12 }}>
+                    <Button label={t('finances.newTransaction')} onPress={openCreate} />
+                  </View>
+                </>
+              ) : (
+                transactions.map((tx, index) => {
+                  const isIncome = tx.type === 'INCOME';
+                  return (
+                    <Row
+                      key={tx.id}
+                      first={index === 0}
+                      title={tx.description || categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))}
+                      // Without a description the category is already the
+                      // title, so the meta line is the date alone.
+                      meta={[
+                        formatDate(tx.date, locale),
+                        tx.description
+                          ? categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                      trailing={
+                        <Text
+                          style={{
+                            color: isIncome ? home.success : home.textPrimary,
+                            fontSize: 13.5,
+                            fontWeight: '700',
+                          }}
+                        >
+                          {isIncome ? '+' : '-'}
+                          {formatMoney(tx.amount)}
+                        </Text>
+                      }
+                      onOpen={() => openTransaction(tx)}
+                    />
+                  );
+                })
+              )}
+            </Card>
+          </>
         )}
       </ScrollView>
 
-      {/* New Transaction Modal */}
-      <Modal
-        visible={createModalVisible}
-        onClose={() => setCreateModalVisible(false)}
+      {/* new transaction */}
+      <Sheet
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
         title={t('finances.newTransaction')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateOpen(false)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.save')} onPress={() => void handleCreateTransaction()} />
+            </View>
+          </>
+        }
       >
-        <Text
-          style={[
-            styles.label,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-          ]}
-        >
-          {t('finances.transactionType')}
-        </Text>
-        <SegmentedControl
-          options={[
-            { value: 'EXPENSE', label: t('finances.expense') },
-            { value: 'INCOME', label: t('finances.income') },
-          ]}
-          value={txType}
-          onChange={(val) => setTxType(val as TransactionType)}
-          style={{ marginBottom: spacing[3] }}
-        />
-
-        <Input
-          label={`${t('finances.amount')} (${activeCurrency})`}
-          placeholder="0.00"
-          value={txAmount}
-          onChangeText={setTxAmount}
-          keyboardType="decimal-pad"
-          error={formError}
-          autoFocus
-        />
-
-        <Input
-          label={t('finances.description')}
-          placeholder={t('finances.placeholderCategory')}
-          value={txDescription}
-          onChangeText={setTxDescription}
-        />
-
-        <Text
-          style={[
-            styles.label,
-            { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-          ]}
-        >
-          {t('finances.category')}
-        </Text>
-        {categoriesForType(categories, txType).length === 0 ? (
-          <Text style={[styles.metaText, { color: colors.text.tertiary, textAlign }]}>
-            {t('finances.noCategoriesForType')}
-          </Text>
-        ) : (
-          <View style={[styles.categoryChips, { flexDirection: rowDirection }]}>
-            {categoriesForType(categories, txType).map((category) => {
-              const selected = category.id === txCategoryId;
-              return (
-                <Pressable
-                  key={category.id}
-                  onPress={() => {
-                    setTxCategoryId(category.id);
-                    setFormError('');
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  accessibilityLabel={category.name}
-                  style={({ pressed }) => [
-                    styles.categoryChip,
-                    {
-                      borderColor: selected ? colors.action.primary : colors.border.default,
-                      backgroundColor: selected ? colors.action.primary : 'transparent',
-                      borderRadius: radii.sm,
-                      opacity: pressed ? 0.7 : 1,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.categoryChipText,
-                      { color: selected ? colors.text.inverse : colors.text.secondary },
-                    ]}
-                  >
-                    {category.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
+        <Field label={t('finances.transactionType')}>
+          <View style={{ flexDirection: rowDirection, gap: 8 }}>
+            {(['EXPENSE', 'INCOME'] as const).map((value) => (
+              <Pill
+                key={value}
+                label={value === 'EXPENSE' ? t('finances.expense') : t('finances.income')}
+                active={txType === value}
+                onPress={() => setTxType(value)}
+              />
+            ))}
           </View>
-        )}
-
+        </Field>
+        <Field label={`${t('finances.amount')} (${activeCurrency})`}>
+          <TextField
+            value={txAmount}
+            onChangeText={setTxAmount}
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+            autoFocus
+          />
+        </Field>
+        <Field label={t('finances.description')}>
+          <TextField
+            value={txDescription}
+            onChangeText={setTxDescription}
+            placeholder={t('finances.placeholderCategory')}
+          />
+        </Field>
+        <Field label={t('finances.category')}>
+          {categoryPicker(txType, txCategoryId, (id) => {
+            setTxCategoryId(id);
+            setFormError('');
+          })}
+        </Field>
         {isAddingCategory ? (
-          <View style={{ marginTop: spacing[2] }}>
-            <Input
-              label={t('finances.categoryName')}
+          <View style={{ gap: 8 }}>
+            <TextField
               value={newCategoryName}
               onChangeText={setNewCategoryName}
-              error={categoryFormError}
+              placeholder={t('finances.categoryName')}
               autoFocus
             />
-            <View style={[{ flexDirection: rowDirection, gap: 8, marginTop: spacing[2] }]}>
-              <Button
-                variant="primary"
-                size="sm"
-                onPress={handleCreateCategory}
-                loading={isCreatingCategory}
-                style={{ flex: 1 }}
-              >
-                {t('common.save')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => {
-                  setIsAddingCategory(false);
-                  setNewCategoryName('');
-                  setCategoryFormError('');
-                }}
-                style={{ flex: 1 }}
-              >
-                {t('common.cancel')}
-              </Button>
+            <View style={{ flexDirection: rowDirection, gap: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label={t('common.save')}
+                  variant="secondary"
+                  disabled={isCreatingCategory}
+                  onPress={() => void handleCreateCategory()}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button
+                  label={t('common.cancel')}
+                  variant="ghost"
+                  onPress={() => {
+                    setIsAddingCategory(false);
+                    setNewCategoryName('');
+                    setCategoryFormError('');
+                  }}
+                />
+              </View>
             </View>
+            {categoryFormError ? (
+              <Text style={{ color: home.danger, fontSize: 12 }}>{categoryFormError}</Text>
+            ) : null}
           </View>
         ) : (
           <Button
+            label={t('finances.addCategory')}
             variant="ghost"
-            size="sm"
             onPress={() => setIsAddingCategory(true)}
-            style={{ alignSelf: 'flex-start', marginTop: spacing[1] }}
-          >
-            + {t('finances.addCategory')}
-          </Button>
+          />
         )}
+        {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
+      </Sheet>
 
-        <Button
-          variant="primary"
-          size="lg"
-          onPress={handleCreateTransaction}
-          style={{ marginTop: spacing[3] }}
-        >
-          {t('common.save')}
-        </Button>
-      </Modal>
-
-      <ActionSheet
-        visible={sheetTransaction !== null}
-        title={
-          sheetTransaction
-            ? sheetTransaction.description ||
-              categoryNameFor(categoryNames, sheetTransaction.categoryId, t('finances.category'))
-            : undefined
-        }
-        actions={transactionActions}
-        onSelect={handleSheetAction}
-        onClose={() => setSheetTransaction(null)}
-      />
-
-      {/* Edit Transaction Modal */}
-      <Modal
-        visible={editingTransaction !== null}
-        onClose={closeTransactionEdit}
+      {/* the record's editor */}
+      <Sheet
+        open={!!editingTransaction}
+        onClose={closeTransaction}
         title={t('finances.editTransaction')}
+        footer={
+          <>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('finances.deleteTransaction')}
+                variant="danger"
+                onPress={() => editingTransaction && confirmDeleteTransaction(editingTransaction)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
+            </View>
+          </>
+        }
       >
         {editDraft ? (
           <>
-            <Text
-              style={[
-                styles.label,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-              ]}
-            >
-              {t('finances.transactionType')}
-            </Text>
-            <SegmentedControl
-              options={[
-                { value: 'EXPENSE', label: t('finances.expense') },
-                { value: 'INCOME', label: t('finances.income') },
-              ]}
-              value={editDraft.type}
-              onChange={(val) =>
-                setEditDraft({
-                  ...editDraft,
-                  type: val as TransactionType,
-                  categoryId: nextSelectedCategoryId(
-                    categories,
-                    val as TransactionType,
-                    editDraft.categoryId
-                  ),
-                })
-              }
-              style={{ marginBottom: spacing[3] }}
-            />
-
-            <Input
-              label={`${t('finances.amount')} (${editDraft.currency})`}
-              placeholder="0.00"
-              value={editDraft.amount}
-              onChangeText={(value) => setEditDraft({ ...editDraft, amount: value })}
-              keyboardType="decimal-pad"
-              error={editError}
-            />
-
-            <Input
-              label={t('finances.description')}
-              value={editDraft.description}
-              onChangeText={(value) => setEditDraft({ ...editDraft, description: value })}
-            />
-
-            <Input
-              label={t('finances.date')}
-              placeholder={t('common.datePlaceholder')}
-              value={editDraft.date}
-              onChangeText={(value) => setEditDraft({ ...editDraft, date: value })}
-            />
-
-            <Text
-              style={[
-                styles.label,
-                { color: colors.text.secondary, textAlign, marginBottom: spacing[1] },
-              ]}
-            >
-              {t('finances.category')}
-            </Text>
-            <View style={[styles.categoryChips, { flexDirection: rowDirection }]}>
-              {categoriesForType(categories, editDraft.type).map((category) => {
-                const selected = category.id === editDraft.categoryId;
-                return (
-                  <Pressable
-                    key={category.id}
-                    onPress={() => {
-                      setEditDraft({ ...editDraft, categoryId: category.id });
-                      setEditError('');
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={category.name}
-                    style={({ pressed }) => [
-                      styles.categoryChip,
-                      {
-                        borderColor: selected ? colors.action.primary : colors.border.default,
-                        backgroundColor: selected ? colors.action.primary : 'transparent',
-                        borderRadius: radii.sm,
-                        opacity: pressed ? 0.7 : 1,
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.categoryChipText,
-                        { color: selected ? colors.text.inverse : colors.text.secondary },
-                      ]}
-                    >
-                      {category.name}
-                    </Text>
-                  </Pressable>
-                );
+            <Field label={t('finances.transactionType')}>
+              <View style={{ flexDirection: rowDirection, gap: 8 }}>
+                {(['EXPENSE', 'INCOME'] as const).map((value) => (
+                  <Pill
+                    key={value}
+                    label={value === 'EXPENSE' ? t('finances.expense') : t('finances.income')}
+                    active={editDraft.type === value}
+                    onPress={() =>
+                      setEditDraft({
+                        ...editDraft,
+                        type: value as TransactionType,
+                        categoryId: nextSelectedCategoryId(categories, value as TransactionType, editDraft.categoryId),
+                      })
+                    }
+                  />
+                ))}
+              </View>
+            </Field>
+            <Field label={`${t('finances.amount')} (${editDraft.currency})`}>
+              <TextField
+                value={editDraft.amount}
+                onChangeText={(next) => setEditDraft({ ...editDraft, amount: next })}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+              />
+            </Field>
+            <Field label={t('finances.description')}>
+              <TextField
+                value={editDraft.description}
+                onChangeText={(next) => setEditDraft({ ...editDraft, description: next })}
+              />
+            </Field>
+            <Field label={t('finances.date')}>
+              <TextField
+                value={editDraft.date}
+                onChangeText={(next) => setEditDraft({ ...editDraft, date: next })}
+                placeholder={t('common.datePlaceholder')}
+              />
+            </Field>
+            <Field label={t('finances.category')}>
+              {categoryPicker(editDraft.type, editDraft.categoryId, (id) => {
+                setEditDraft({ ...editDraft, categoryId: id });
+                setEditError('');
               })}
-            </View>
-
-            <Button
-              variant="primary"
-              size="lg"
-              onPress={handleSaveTransactionEdit}
-              loading={isSavingEdit}
-              style={{ marginTop: spacing[3] }}
-            >
-              {t('common.save')}
-            </Button>
+            </Field>
+            {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
           </>
         ) : null}
-      </Modal>
-    </View>
+      </Sheet>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-  },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-  },
-  subtitle: {
-    fontSize: 13,
-  },
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-  },
-  cashFlowGrid: {
-    justifyContent: 'space-between',
-  },
-  cashFlowCol: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statLabel: {
-    fontSize: 12,
-  },
-  statValue: {
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  sectionHeader: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  budgetRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  itemTitle: {
-    fontSize: 15,
-  },
-  alertText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  txRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  txAmount: {
-    fontSize: 16,
-  },
-  metaText: {
-    fontSize: 12,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  categoryChips: {
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 4,
-  },
-  categoryChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderWidth: 1,
-  },
-  categoryChipText: {
-    fontSize: 13,
-    fontWeight: '500',
-  },
-});

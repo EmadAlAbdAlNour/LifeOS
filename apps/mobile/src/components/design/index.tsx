@@ -16,6 +16,7 @@ import {
   Modal,
   ScrollView,
   ActivityIndicator,
+  Platform,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -280,14 +281,17 @@ export function Pill({ label, active, onPress }: { label: string; active?: boole
  * as a mistake rather than a control.
  */
 export function FilterRow({ children }: { children: React.ReactNode }) {
-  // No flexDirection here: a horizontal scroll view already follows the
-  // platform's direction, and forcing row-reverse inside it put the first
-  // filter at the far edge, half scrolled out of view.
+  const { isRTL } = useTranslation();
+  // A horizontal scroll view follows the platform's direction on a device. On
+  // the web build it lays its children out left to right whatever the language,
+  // which reads as reversed filters, so the direction is stated there.
+  const webDirection = Platform.OS === 'web' ? ({ direction: isRTL ? 'rtl' : 'ltr' } as object) : null;
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 8, paddingEnd: 4, alignItems: 'center' }}
+      style={webDirection ?? undefined}
+      contentContainerStyle={[webDirection ?? {}, { gap: 8, paddingEnd: 4, alignItems: 'center' }]}
     >
       {children}
     </ScrollView>

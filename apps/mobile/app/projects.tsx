@@ -246,9 +246,15 @@ export default function ProjectsScreen() {
     statusFilter === 'ALL' ? project.status !== 'ARCHIVED' : project.status === statusFilter
   );
 
-  // One focus per screen: the active project whose target date is nearest, and
-  // failing a date, the one furthest from done.
-  const activeProjects = projects.filter((project) => project.status === 'ACTIVE');
+  // A focus card is a call to act, so it only takes a project with something to
+  // measure: milestones or linked tasks. A project with neither would sit there
+  // at 0 من 0 with an empty bar and nothing to do about it.
+  const measurable = (project: ProjectDto): boolean =>
+    project.milestones.length > 0 || taskCountsOf(project).total > 0;
+
+  // One focus per screen: the active, measurable project whose target date is
+  // nearest, and failing a date, the one furthest from done.
+  const activeProjects = projects.filter((project) => project.status === 'ACTIVE' && measurable(project));
   const dated = activeProjects.filter((project) => project.targetDate);
   const focusProject =
     (dated.length
@@ -335,6 +341,7 @@ export default function ProjectsScreen() {
               </Card>
             ) : listProjects.length === 0 ? null : (
               <Card>
+                <CardHead title={t('projects.rowsHeading', { count: listProjects.length })} />
                 {listProjects.map((project, index) => (
                   <Row
                     key={project.id}
