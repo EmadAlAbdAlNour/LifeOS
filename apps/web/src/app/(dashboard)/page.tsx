@@ -350,7 +350,7 @@ export default function HomePage() {
                 ) : (
                   <>
                     {formatNumber(overview.balance, locale, { grouping: true })}
-                    <span className="home-ring-unit">{overview.balanceCurrency}</span>
+                    <span className="home-ring-unit"> {overview.balanceCurrency}</span>
                   </>
                 )}
               </span>
@@ -447,7 +447,13 @@ export default function HomePage() {
                     <span className="home-project-name">{displayText(project.name)}</span>
                     <ProgressBar
                       value={project.progressPercentage}
-                      tone={index === 1 ? 'goals' : index === 2 ? 'success' : 'accent'}
+                      color={
+                        index % 3 === 1
+                          ? 'var(--home-ring-purple)'
+                          : index % 3 === 2
+                            ? 'var(--home-ring-teal)'
+                            : 'var(--home-accent)'
+                      }
                     />
                   </div>
                   <span className="home-project-pct">
@@ -476,7 +482,7 @@ export default function HomePage() {
               <span className="ui-figure">
                 {finance.net === null ? DASH : formatNumber(finance.net, locale, { grouping: true })}
               </span>
-              <span className="ui-figure-unit">{finance.currency}</span>
+              <span className="ui-figure-unit"> {finance.currency}</span>
             </div>
             {finance.changePercentage !== null ? (
               <span className={`ui-delta ui-delta--${deltaUp ? 'up' : 'down'}`}>

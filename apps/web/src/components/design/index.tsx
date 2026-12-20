@@ -774,13 +774,22 @@ export function EmptyLine({ children }: { children: React.ReactNode }) {
 export function ProgressBar({
   value,
   tone = 'accent',
+  color,
 }: {
   value: number;
   tone?: 'accent' | 'success' | 'goals' | 'warning' | 'danger';
+  /** An exact fill colour, for a bar that follows the data's own rule. */
+  color?: string;
 }) {
   return (
     <div className="ui-bar">
-      <div className={`ui-bar-fill ui-bar-fill--${tone}`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <div
+        className={`ui-bar-fill ui-bar-fill--${tone}`}
+        style={{
+          width: `${Math.min(100, Math.max(0, value))}%`,
+          ...(color ? { backgroundColor: color } : null),
+        }}
+      />
     </div>
   );
 }

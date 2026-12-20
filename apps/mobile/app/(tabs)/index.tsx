@@ -215,6 +215,11 @@ export default function HomeScreen() {
     finance.income !== null && finance.income > 0 && finance.net !== null
       ? Math.max(0, Math.min(100, (finance.net / finance.income) * 100))
       : 0;
+  // The greeting follows the clock the same way the web's does, so the phone
+  // does not wish someone good morning at ten at night.
+  const hour = new Date().getHours();
+  const greetingKey =
+    hour < 12 ? 'homeDash.greetingMorning' : hour < 18 ? 'homeDash.greetingAfternoon' : 'homeDash.greetingEvening';
   const dateLabel = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -300,7 +305,7 @@ export default function HomeScreen() {
         ) : null}
         <View style={{ alignItems: 'flex-end', gap: 4 }}>
           <Text style={{ color: '#ffffff', fontSize: 20, fontWeight: '700', textAlign: 'right' }}>
-            {t('homeDash.greetingMorning', { name: data.greetingName ?? '' }).trim()}
+            {t(greetingKey, { name: data.greetingName ?? '' }).trim()}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
           <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, textAlign: 'right' }}>{dateLabel}</Text>
@@ -565,14 +570,24 @@ export default function HomeScreen() {
       {/* projects */}
       <View style={card}>
         <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.projects')}</Text>
-        {projects.map((project) => (
+        {projects.map((project, index) => (
           <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>{project.progressPercentage}%</Text>
               <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
             </View>
             <View style={{ height: 7, borderRadius: 999, backgroundColor: home.ringTrack }}>
-              <View style={{ width: `${project.progressPercentage}%`, height: 7, borderRadius: 999, backgroundColor: home.accent }} />
+              {/* One rule on both platforms: the first project blue, the second
+                  purple, the third teal, and round again after that. */}
+              <View
+                style={{
+                  width: `${project.progressPercentage}%`,
+                  height: 7,
+                  borderRadius: 999,
+                  backgroundColor:
+                    index % 3 === 1 ? home.ringPurple : index % 3 === 2 ? home.ringTeal : home.accent,
+                }}
+              />
             </View>
           </View>
         ))}

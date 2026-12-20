@@ -48,7 +48,7 @@
   },
   "nav": {
     "home": "Home",
-    "review": "Review",
+    "review": "Weekly review",
     "tasks": "Tasks",
     "projects": "Projects",
     "goals": "Goals",
@@ -942,11 +942,11 @@
     "ofCount": "{closed} of {total}",
     "lateNow": {
       "zero": "Nothing late right now",
-      "one": "{count} still to do now",
-      "two": "{count} still to do now",
-      "few": "{count} still to do now",
-      "many": "{count} still to do now",
-      "other": "{count} still to do now"
+      "one": "{count} task still to do now",
+      "two": "{count} tasks still to do now",
+      "few": "{count} tasks still to do now",
+      "many": "{count} tasks still to do now",
+      "other": "{count} tasks still to do now"
     },
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
@@ -988,7 +988,7 @@
     "thisWeek": "This week",
     "onTrack": "You are on track",
     "vsLastWeek": "vs last week",
-    "search": "Search a task or a note...",
+    "search": "Search tasks, notes or projects...",
     "dayInitials": [
       "Sun",
       "Mon",
