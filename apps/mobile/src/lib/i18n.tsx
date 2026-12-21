@@ -68,32 +68,29 @@ export function TranslationProvider({ children, initialLocale }: TranslationProv
     };
   }, []);
 
-  // The first launch has to be right without the reader touching a switch: a
-  // stored choice or the phone's own language decides, and the native layout
-  // direction is set to match before anything is drawn.
+  // One mirroring mechanism, not two. The app mirrors itself in its own styles
+  // - every row takes rowDirection and every label takes textAlign - so the
+  // native layout direction must stay LTR. When both were on, each row was
+  // mirrored twice and the result depended on whether the forced direction had
+  // taken effect yet, which needs a restart: his profile screen was in English
+  // with its back control on the right, and the quick-action chevrons sat
+  // detached on the wrong edge.
   useEffect(() => {
     try {
-      I18nManager.allowRTL(locale === 'ar');
-      I18nManager.forceRTL(locale === 'ar');
+      I18nManager.allowRTL(false);
+      I18nManager.forceRTL(false);
     } catch {
-      // Web and any platform without the manager simply follows the direction
-      // the screens set themselves.
+      // Web and test environments have no manager.
     }
-  }, [locale]);
+  }, []);
 
   const isRTL = locale === 'ar';
 
   const setLocale = async (newLocale: SupportedLocale) => {
     setLocaleState(newLocale);
     await storage.setLocale(newLocale);
-    // Note: React Native I18nManager.forceRTL requires app restart for native layout,
-    // but in-app style-level RTL (flexDirection, textAlign) adapts reactively immediately.
-    try {
-      I18nManager.allowRTL(newLocale === 'ar');
-      I18nManager.forceRTL(newLocale === 'ar');
-    } catch {
-      // Ignored in test/mock environments
-    }
+    // The native layout direction stays LTR: the screens mirror themselves, so
+    // flipping both would mirror twice.
   };
 
   // Resolution, including the count grammar, lives in ./plural so it can be

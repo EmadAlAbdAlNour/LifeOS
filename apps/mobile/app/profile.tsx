@@ -6,6 +6,11 @@
 // week start, data, the lock, deleting the account. This screen keeps the
 // account itself, so neither one holds a second copy of the other.
 //
+// It is built from the same components as every other screen - Screen,
+// ScreenHeader, Card, CardHead, Field, TextField, Row - because a bare form of
+// bordered inputs in the middle of this app reads as something bolted on. His
+// words for the first version: «شكله كتير row ومو متناسب مع باقي التطبيق».
+//
 // The email is shown and not editable: changing an address needs a code sent to
 // the new one, and until the app can send mail that field would be a promise it
 // cannot keep.
@@ -13,18 +18,17 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { KeyRound, Settings, User } from 'lucide-react-native';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { useAuth } from '../src/context/auth-context';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
-import { Card } from '../src/components/ui/Card';
-import { Input } from '../src/components/ui/Input';
-import { Button } from '../src/components/ui/Button';
+import { Card, CardHead, Field, Row, Screen, TextField, Button } from '../src/components/design';
 import { apiClient } from '../src/services/api';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { colors, spacing, typography } = useTheme();
+  const { home } = useTheme();
   const { t, textAlign } = useTranslation();
   const { user, refreshUser } = useAuth();
 
@@ -77,116 +81,104 @@ export default function ProfileScreen() {
   }, [currentPassword, newPassword, confirmPassword, savingPassword, t]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg.canvas }}>
-      <ScreenHeader title={t('profile.title')} />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView contentContainerStyle={{ padding: spacing[4], gap: spacing[4], paddingBottom: spacing[8] }}>
+    <Screen>
+      <ScreenHeader title={t('profile.title')} onBack={() => router.back()} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 96, gap: 12 }}>
           <Card>
-            <Text
-              style={{
-                color: colors.text.primary,
-                fontSize: typography.lg.fontSize,
-                fontWeight: '700',
-                textAlign,
-                marginBottom: spacing[3],
-              }}
-            >
-              {t('profile.accountSection')}
-            </Text>
+            <CardHead title={t('profile.accountSection')} icon={<User size={15} />} tone="accent" />
 
-            <Input
-              label={t('profile.nameLabel')}
-              value={name}
-              onChangeText={setName}
-              autoCapitalize="words"
-              returnKeyType="done"
-              onSubmitEditing={() => void saveName()}
-            />
-            <View style={{ height: spacing[3] }} />
-            <Button
-              onPress={() => void saveName()}
-              loading={savingName}
-              disabled={savingName || name.trim() === (user?.name ?? '')}
-              accessibilityLabel={t('profile.saveName')}
-            >
-              {t('profile.saveName')}
-            </Button>
+            <View style={{ gap: 12, marginTop: 12 }}>
+              <Field label={t('profile.nameLabel')}>
+                <TextField
+                  value={name}
+                  onChangeText={setName}
+                  autoCapitalize="words"
+                  returnKeyType="done"
+                  onSubmitEditing={() => void saveName()}
+                />
+              </Field>
 
-            <View style={{ height: spacing[5] }} />
-            <Text style={{ color: colors.text.secondary, fontSize: typography.sm.fontSize, textAlign }}>
-              {t('profile.emailLabel')}
-            </Text>
-            <Text style={{ color: colors.text.primary, fontSize: typography.base.fontSize, textAlign, marginTop: 4 }}>
-              {user?.email ?? ''}
-            </Text>
-            <Text style={{ color: colors.text.secondary, fontSize: typography.xs.fontSize, textAlign, marginTop: 6 }}>
-              {t('profile.emailReadOnly')}
-            </Text>
+              <Button
+                label={t('profile.saveName')}
+                onPress={() => void saveName()}
+                disabled={savingName || name.trim() === (user?.name ?? '')}
+              />
+
+              <View style={{ gap: 4 }}>
+                <Text style={{ color: home.textSecondary, fontSize: 12, fontWeight: '600', textAlign }}>
+                  {t('profile.emailLabel')}
+                </Text>
+                <Text style={{ color: home.textPrimary, fontSize: 13.5, textAlign }}>{user?.email ?? ''}</Text>
+                <Text style={{ color: home.textMuted, fontSize: 11, textAlign }}>{t('profile.emailReadOnly')}</Text>
+              </View>
+            </View>
           </Card>
 
           <Card>
-            <Text
-              style={{
-                color: colors.text.primary,
-                fontSize: typography.lg.fontSize,
-                fontWeight: '700',
-                textAlign,
-                marginBottom: spacing[3],
-              }}
-            >
-              {t('profile.passwordSection')}
-            </Text>
-            <Input
-              label={t('profile.currentPassword')}
-              value={currentPassword}
-              onChangeText={setCurrentPassword}
-              secureTextEntry
-              autoComplete="current-password"
-            />
-            <View style={{ height: spacing[3] }} />
-            <Input
-              label={t('profile.newPassword')}
-              value={newPassword}
-              onChangeText={setNewPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              helperText={t('profile.passwordHint')}
-            />
-            <View style={{ height: spacing[3] }} />
-            <Input
-              label={t('profile.confirmPassword')}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              error={passwordError ?? undefined}
-            />
-            <View style={{ height: spacing[3] }} />
-            <Button
-              onPress={() => void savePassword()}
-              loading={savingPassword}
-              disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
-              accessibilityLabel={t('profile.savePassword')}
-            >
-              {t('profile.savePassword')}
-            </Button>
-            <Text style={{ color: colors.text.secondary, fontSize: typography.xs.fontSize, textAlign, marginTop: spacing[3] }}>
-              {t('profile.passwordSignsOut')}
-            </Text>
+            <CardHead title={t('profile.passwordSection')} icon={<KeyRound size={15} />} tone="warning" />
+
+            <View style={{ gap: 12, marginTop: 12 }}>
+              <Field label={t('profile.currentPassword')}>
+                <TextField
+                  value={currentPassword}
+                  onChangeText={setCurrentPassword}
+                  secureTextEntry
+                  autoComplete="current-password"
+                />
+              </Field>
+              <Field label={t('profile.newPassword')}>
+                <TextField
+                  value={newPassword}
+                  onChangeText={setNewPassword}
+                  secureTextEntry
+                  autoComplete="new-password"
+                />
+              </Field>
+              <Text style={{ color: home.textMuted, fontSize: 11, textAlign }}>{t('profile.passwordHint')}</Text>
+              <Field label={t('profile.confirmPassword')}>
+                <TextField
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  secureTextEntry
+                  autoComplete="new-password"
+                />
+              </Field>
+              {passwordError ? (
+                <Text style={{ color: home.danger, fontSize: 11.5, textAlign }}>{passwordError}</Text>
+              ) : null}
+              <Button
+                label={t('profile.savePassword')}
+                onPress={() => void savePassword()}
+                disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
+              />
+              <Text style={{ color: home.textMuted, fontSize: 11, textAlign }}>{t('profile.passwordSignsOut')}</Text>
+            </View>
           </Card>
 
-          <Button
-            variant="outline"
-            onPress={() => router.push('/(tabs)/settings')}
-            accessibilityLabel={t('profile.openSettings')}
-          >
-            {t('profile.openSettings')}
-          </Button>
+          <Card>
+            <Row
+              first
+              title={t('profile.openSettings')}
+              check={
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 10,
+                    backgroundColor: home.tileTealBg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Settings size={16} color={home.tileTealFg} />
+                </View>
+              }
+              onOpen={() => router.push('/more/settings')}
+            />
+          </Card>
         </ScrollView>
       </KeyboardAvoidingView>
-    </View>
+    </Screen>
   );
 }

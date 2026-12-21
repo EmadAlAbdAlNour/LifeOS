@@ -10,9 +10,9 @@ import { View, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Banknote, CalendarCheck, FileText, FolderKanban, LayoutGrid, Settings, Target } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { Screen, PageHead, Card, Row, IconTile } from '../../src/components/design';
+import { useTheme } from '../../../src/theme';
+import { useTranslation } from '../../../src/lib/i18n';
+import { Screen, PageHead, Card, Row, IconTile } from '../../../src/components/design';
 
 interface MoreItem {
   readonly key: string;
@@ -30,12 +30,12 @@ export default function MoreScreen() {
 
   const ITEMS: readonly MoreItem[] = [
     // The weekly review is the point of the app, and it had no door at all.
-    { key: 'review', labelKey: 'nav.weeklyReview', tone: 'purple', icon: <CalendarCheck size={18} />, href: '/review' },
-    { key: 'finances', labelKey: 'nav.finances', tone: 'teal', icon: <Banknote size={18} />, href: '/finances' },
-    { key: 'notes', labelKey: 'nav.notes', tone: 'accent', icon: <FileText size={18} />, href: '/notes' },
-    { key: 'projects', labelKey: 'nav.projects', tone: 'warning', icon: <FolderKanban size={18} />, href: '/projects' },
-    { key: 'goals', labelKey: 'nav.goals', tone: 'purple', icon: <Target size={18} />, href: '/goals' },
-    { key: 'settings', labelKey: 'nav.settings', tone: 'teal', icon: <Settings size={18} />, href: '/settings' },
+    { key: 'review', labelKey: 'nav.weeklyReview', tone: 'purple', icon: <CalendarCheck size={18} />, href: '/more/review' },
+    { key: 'finances', labelKey: 'nav.finances', tone: 'teal', icon: <Banknote size={18} />, href: '/more/finances' },
+    { key: 'notes', labelKey: 'nav.notes', tone: 'accent', icon: <FileText size={18} />, href: '/more/notes' },
+    { key: 'projects', labelKey: 'nav.projects', tone: 'warning', icon: <FolderKanban size={18} />, href: '/more/projects' },
+    { key: 'goals', labelKey: 'nav.goals', tone: 'purple', icon: <Target size={18} />, href: '/more/goals' },
+    { key: 'settings', labelKey: 'nav.settings', tone: 'teal', icon: <Settings size={18} />, href: '/more/settings' },
   ];
 
   return (

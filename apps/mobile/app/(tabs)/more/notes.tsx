@@ -11,10 +11,10 @@ import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { NoteDto } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { apiClient } from '../../src/services/api';
-import {  formatDate, formatHashtag } from '../../src/lib/receipt-format';
+import { useTheme } from '../../../src/theme';
+import { useTranslation } from '../../../src/lib/i18n';
+import { apiClient } from '../../../src/services/api';
+import {  formatDate, formatHashtag } from '../../../src/lib/receipt-format';
 import {
   Screen,
   PageHead,
@@ -25,8 +25,9 @@ import {
   FilterRow,
   SearchField,
   EmptyState,
-} from '../../src/components/design';
+} from '../../../src/components/design';
 import { StickyNote } from 'lucide-react-native';
+import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
 
 export default function NotesScreen() {
   const { home } = useTheme();
@@ -96,6 +97,7 @@ export default function NotesScreen() {
 
   return (
     <Screen>
+      <ScreenHeader onBack={() => router.back()} />
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}

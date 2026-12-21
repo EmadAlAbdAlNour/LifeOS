@@ -5,21 +5,24 @@
 // design layer's cards; the project movement keeps the receipt's paper, because
 // that sheet is what a review is: a printed week you read once and act on.
 
-import { isolateBidiRuns } from '../../src/lib/bidi';
+import { isolateBidiRuns } from '../../../src/lib/bidi';
 import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
 import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { apiClient } from '../../src/services/api';
-import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
-import { CachedAt } from '../../src/components/ui/CachedAt';
-import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../src/lib/receipt-format';
-import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
+import { useTheme } from '../../../src/theme';
+import { useTranslation } from '../../../src/lib/i18n';
+import { apiClient } from '../../../src/services/api';
+import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../../src/services/offline';
+import { CachedAt } from '../../../src/components/ui/CachedAt';
+import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../../src/lib/receipt-format';
+import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../../src/components/design';
 import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
+import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
+import { useRouter } from 'expo-router';
 
 export default function WeeklyReviewScreen() {
+  const router = useRouter();
   const { colors, home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, rowDirection, textAlign } = useTranslation();
@@ -77,6 +80,7 @@ export default function WeeklyReviewScreen() {
   if (isLoading && !review) {
     return (
       <Screen>
+      <ScreenHeader onBack={() => router.back()} />
         <Loading />
       </Screen>
     );

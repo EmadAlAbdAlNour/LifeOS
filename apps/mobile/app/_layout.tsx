@@ -70,7 +70,6 @@ function NavigationStack() {
           {/* Pushed from More. Root-stack routes, so back returns to More.
               Goals, projects, finances, notes and settings moved into the tab
               group so they keep the bar; habits stays here. */}
-          <Stack.Screen name="habits" options={{ headerShown: false }} />
           {/* A note opens on its own page, pushed over the list it came from. */}
           <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
           {/* The account, pushed over whatever is on screen. */}

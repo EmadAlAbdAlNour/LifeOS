@@ -6,12 +6,12 @@ import { View, Text, ScrollView, Share, Switch, Alert, Pressable } from 'react-n
 import { useRouter } from 'expo-router';
 import type { SupportedCurrency, ThemeMode } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../src/theme';
-import { useTranslation, SupportedLocale } from '../../src/lib/i18n';
-import { useAuth } from '../../src/context/auth-context';
-import { apiClient } from '../../src/services/api';
-import { biometricService } from '../../src/services/biometrics';
-import { notificationService } from '../../src/services/notifications';
+import { useTheme } from '../../../src/theme';
+import { useTranslation, SupportedLocale } from '../../../src/lib/i18n';
+import { useAuth } from '../../../src/context/auth-context';
+import { apiClient } from '../../../src/services/api';
+import { biometricService } from '../../../src/services/biometrics';
+import { notificationService } from '../../../src/services/notifications';
 import {
   Screen,
   PageHead,
@@ -22,8 +22,9 @@ import {
   Sheet,
   Field,
   TextField,
-} from '../../src/components/design';
+} from '../../../src/components/design';
 import { AlertTriangle, CalendarDays, Coins, Database, Languages, Palette, Settings, ShieldCheck, User } from 'lucide-react-native';
+import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -178,6 +179,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen>
+      <ScreenHeader onBack={() => router.back()} />
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
       >

@@ -58,8 +58,8 @@ export default function SearchScreen() {
 
   const open = (result: SearchResultDto) => {
     if (result.type === 'note') router.push(`/note/${result.id}`);
-    else if (result.type === 'project') router.push('/(tabs)/projects');
-    else router.push('/(tabs)/tasks');
+    else if (result.type === 'project') router.push('/more/projects');
+    else router.push('/tasks');
   };
 
   // The route hands back the priority code for a task; the app translates its

@@ -15,7 +15,7 @@ import {
   ActivityIndicator,
   RefreshControl,
   Pressable,
-  Image,
+  ImageBackground,
   Platform,
   useWindowDimensions,
 } from 'react-native';
@@ -314,7 +314,13 @@ export default function HomeScreen() {
       </View>
 
       {/* hero */}
-      <View
+      {/* ImageBackground with resizeMode="cover" is React Native's own answer to
+          "the picture fills this box": it measures the container and scales the
+          frame to cover it. The gradient stays underneath as the floor, so a
+          frame that cannot load leaves the card looking intentional. */}
+      <ImageBackground
+        source={heroImage ?? undefined}
+        resizeMode="cover"
         style={{
           borderRadius: radii.lg,
           overflow: 'hidden',
@@ -322,17 +328,11 @@ export default function HomeScreen() {
           minHeight: 168,
           justifyContent: 'space-between',
         }}
+        imageStyle={{ borderRadius: radii.lg }}
       >
-        {/* The gradient is the floor: it draws first and stays under the frame. */}
-        <LinearGradient
-          colors={['#221630', '#452a4d', '#7b4164', '#b06b7e']}
-          start={{ x: 0, y: 0.1 }}
-          end={{ x: 1, y: 0.9 }}
-          style={StyleSheet.absoluteFill}
-        />
-        {heroImage && Platform.OS === 'web' && heroUri ? (
-          // The web build paints the frame as a background so it is visible on
-          // the first frame, without the fade the web Image starts from.
+        {/* The web build paints the frame as a background: React Native Web's
+            Image starts from a fade, and the hero is the first thing drawn. */}
+        {Platform.OS === 'web' && heroUri ? (
           <View
             style={
               [
@@ -341,19 +341,25 @@ export default function HomeScreen() {
               ] as object
             }
           />
-        ) : heroImage ? (
-          <Image
-            source={heroImage}
-            resizeMode="cover"
-            // Insets only, never width/height percentages: the hero's height
-            // comes from its content plus a minimum, so a percentage height has
-            // no definite box to resolve against and the frame stopped short of
-            // the card's right and bottom edges. Insets stretch to the padding
-            // box in both directions, which also keeps RTL anchored correctly.
-            {...({ fadeDuration: 0 } as object)}
+        ) : null}
+        {/* With a frame behind it the gradient is a scrim, not a floor: opaque
+            colours here would paint over the photograph. Without one it is the
+            floor the card falls back to. */}
+        {heroImage ? (
+          <LinearGradient
+            colors={['rgba(8,4,18,0.55)', 'rgba(8,4,18,0.10)', 'rgba(8,4,18,0.45)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
-        ) : null}
+        ) : (
+          <LinearGradient
+            colors={['#221630', '#452a4d', '#7b4164', '#b06b7e']}
+            start={{ x: 0, y: 0.1 }}
+            end={{ x: 1, y: 0.9 }}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
         {/* The greeting sits at the reading start, whichever that is. */}
         <View style={{ alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start', gap: 4 }}>
           <Text
@@ -396,16 +402,16 @@ export default function HomeScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/review')}
+            onPress={() => router.push('/more/review')}
             style={{ backgroundColor: '#ffffff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
           >
             <Text style={{ color: '#14213d', fontSize: 12, fontWeight: '600' }}>{t('homeDash.openReceipt')}</Text>
           </Pressable>
         </View>
-      </View>
+      </ImageBackground>
 
       {/* receipt */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/review')}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/review')}>
         <Head
           tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }}
           icon={<CalendarDays size={15} color={home.tileBlueFg} />}
@@ -610,7 +616,7 @@ export default function HomeScreen() {
 
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/goals')}
+            onPress={() => router.push('/more/goals')}
             style={{ alignItems: 'center', gap: 6, flex: 1 }}
           >
             <Ring
@@ -634,7 +640,7 @@ export default function HomeScreen() {
               rather than four proportions and a missing ring. */}
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/finances')}
+            onPress={() => router.push('/more/finances')}
             style={{ alignItems: 'center', gap: 6, flex: 1 }}
           >
             <View
@@ -658,7 +664,7 @@ export default function HomeScreen() {
       </View>
 
       {/* finance */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/finances')}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/finances')}>
         <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}>
           <Head
             tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
@@ -720,7 +726,7 @@ export default function HomeScreen() {
       </Pressable>
 
       {/* projects */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/projects')}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/projects')}>
         <Head
           tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
           icon={<Folder size={15} color={home.tileTealFg} />}
@@ -791,6 +797,7 @@ export default function HomeScreen() {
       </Pressable>
 
       {/* streak */}
+      <Pressable accessibilityRole="button" accessibilityLabel={t('homeDash.streakTitle', { count: streak.days })} onPress={() => router.push('/habits')}>
       <LinearGradient
         colors={[home.gradientFrom, home.gradientTo]}
         start={{ x: 0, y: 0 }}
@@ -844,9 +851,10 @@ export default function HomeScreen() {
           </Text>
         </View>
       </LinearGradient>
+      </Pressable>
 
       {/* notes */}
-      <View style={card}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/notes')}>
         <Head
           tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
           icon={<StickyNote size={15} color={home.tileAmberFg} />}
@@ -887,7 +895,7 @@ export default function HomeScreen() {
             </View>
           </View>
         ))}
-      </View>
+      </Pressable>
 
       {/* quick actions */}
       <View style={card}>
@@ -897,18 +905,24 @@ export default function HomeScreen() {
           title={t('homeDash.quickActions')}
         />
         {[
-          { label: t('homeDash.newTask'), bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
-          { label: t('homeDash.newGoal'), bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
-          { label: t('homeDash.newProject'), bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
-          { label: t('homeDash.newNote'), bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+          { label: t('homeDash.newTask'), href: '/tasks', bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
+          { label: t('homeDash.newGoal'), href: '/more/goals', bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
+          { label: t('homeDash.newProject'), href: '/more/projects', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
+          { label: t('homeDash.newNote'), href: '/more/notes', bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
         ].map((action) => (
-          <View key={action.label} style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+          <Pressable
+            key={action.label}
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+            onPress={() => router.push(action.href as never)}
+            style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, paddingVertical: 8 }}
+          >
             <Tile tone={{ bg: action.bg, fg: action.fg }} size={26}>
               {action.icon}
             </Tile>
             <Text style={{ flex: 1, fontSize: 12.5, fontWeight: '600', color: home.textPrimary }}>{action.label}</Text>
             <ChevronLeft size={15} color={home.textMeta} style={{ transform: [{ rotate: isRTL ? '0deg' : '180deg' }] }} />
-          </View>
+          </Pressable>
         ))}
       </View>
     </ScrollView>

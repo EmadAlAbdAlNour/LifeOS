@@ -10,10 +10,10 @@ import {
   type GoalStatus,
 } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../../src/theme';
-import { useTranslation } from '../../src/lib/i18n';
-import { apiClient } from '../../src/services/api';
-import {  formatDate, formatNumber, formatPercent } from '../../src/lib/receipt-format';
+import { useTheme } from '../../../src/theme';
+import { useTranslation } from '../../../src/lib/i18n';
+import { apiClient } from '../../../src/services/api';
+import {  formatDate, formatNumber, formatPercent } from '../../../src/lib/receipt-format';
 import {
   Screen,
   PageHead,
@@ -30,15 +30,18 @@ import {
   EmptyState,
   Loading,
   Figure,
-} from '../../src/components/design';
+} from '../../../src/components/design';
 import { Target } from 'lucide-react-native';
-import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../../src/lib/edit-forms';
-import { useCacheStamp } from '../../src/lib/use-cache-stamp';
-import { CachedAt } from '../../src/components/ui/CachedAt';
+import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../../../src/lib/edit-forms';
+import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../../src/components/ui/CachedAt';
+import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
+import { useRouter } from 'expo-router';
 
 type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
 
 export default function GoalsScreen() {
+  const router = useRouter();
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
@@ -220,6 +223,7 @@ export default function GoalsScreen() {
 
   return (
     <Screen>
+      <ScreenHeader onBack={() => router.back()} />
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />}
