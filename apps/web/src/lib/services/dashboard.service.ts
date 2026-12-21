@@ -242,9 +242,20 @@ export class HomeDashboardService {
 
     // ---- Week: this week's completions against the week before -------------
     const thisWeek = weekWindowFor(today, weekStartsOn);
+    // Compared like with like. Against the whole of last week, Monday morning
+    // is always -100%: one day of work against seven. The baseline is the
+    // same span of last week - the same number of days, starting on the same
+    // weekday - so the number means something on a Tuesday as well as a
+    // Sunday.
+    const elapsedDays = Math.max(
+      1,
+      Math.round(
+        (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${thisWeek.start}T00:00:00Z`)) / 86_400_000
+      ) + 1
+    );
     const lastWeek = {
       start: addCalendarDays(thisWeek.start, -7),
-      end: addCalendarDays(thisWeek.start, -1),
+      end: addCalendarDays(thisWeek.start, -7 + elapsedDays - 1),
     };
     const [doneLastWeek] = await Promise.all([
       db.task.count({
