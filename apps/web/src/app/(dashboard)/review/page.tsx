@@ -57,26 +57,10 @@ export default function WeeklyReviewPage() {
   }, [t]);
 
   useEffect(() => {
-    let active = true;
-    apiClient.review
-      .getWeekly()
-      .then((data) => {
-        if (active) {
-          setReview(data);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : t('review.error'));
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [t]);
+    // Use the same loader as retry and post-mutation refresh. The previous
+    // inline request duplicated this call on every mount.
+    void load();
+  }, [load]);
 
   const setProjectStatus = async (project: ProjectMovementDto, status: 'ARCHIVED' | 'DROPPED') => {
     setBusyProjectId(project.id);
