@@ -1203,3 +1203,13 @@
   color: var(--color-text-secondary);
   background: var(--color-bg-subtle, var(--color-bg-canvas));
 }
+
+/* A chip row that filters one dimension carries its own short label, so two
+   rows of chips read as two questions rather than one long list. */
+.ui-tools-label {
+  flex-basis: 100%;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}

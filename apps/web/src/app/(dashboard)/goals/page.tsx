@@ -287,6 +287,7 @@ export default function GoalsPage() {
       {/* One filter pattern on every list: a row of chips, the same control the
           tasks and habits screens use. */}
       <div className="ui-page-tools">
+        <span className="ui-tools-label">{t('goals.filterByStatus') || 'Status'}</span>
         {(
           [
             ['ALL', t('goals.allStatuses')],
@@ -299,6 +300,7 @@ export default function GoalsPage() {
             {label}
           </FilterChip>
         ))}
+        <span className="ui-tools-label">{t('goals.filterByMetricType') || 'Metric'}</span>
         {(
           [
             ['ALL', t('goals.allMetricTypes')],
@@ -364,7 +366,11 @@ export default function GoalsPage() {
           <EmptyState
             title={t('goals.emptyTitle')}
             description={t('goals.emptyDescription')}
-            action={<Button onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>}
+            action={
+              <Button tone="purple" onClick={openCreateGoalModal}>
+                + {t('goals.create')}
+              </Button>
+            }
           />
         ) : (
           <List>

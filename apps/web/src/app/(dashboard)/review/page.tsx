@@ -232,7 +232,10 @@ export default function WeeklyReviewPage() {
               <div key={project.id} className="ui-meter-item" data-testid={`review-project-${project.id}`}>
                 <div className="ui-meter-head">
                   <span className="ui-meter-name">{project.name}</span>
-                  {project.isStalled ? (
+                  {/* A project with nothing planned cannot have stalled: the
+                      card already says so, and a duration would measure
+                      nothing. */}
+                  {project.isStalled && project.planned > 0 ? (
                     <Chip tone="late">{t('review.stalled', { days: project.stallDays })}</Chip>
                   ) : null}
                   <span className="ui-meter-ratio">
