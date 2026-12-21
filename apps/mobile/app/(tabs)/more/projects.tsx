@@ -101,7 +101,11 @@ export default function ProjectsScreen() {
   }, [loadData]);
 
   useEffect(() => {
-    if (quickAdd !== 'project' || quickAddHandled.current) return;
+    if (quickAdd !== 'project') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
     quickAddHandled.current = true;
     setCreateOpen(true);
     router.setParams({ quickAdd: undefined });

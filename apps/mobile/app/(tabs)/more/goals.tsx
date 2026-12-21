@@ -92,7 +92,11 @@ export default function GoalsScreen() {
   }, [loadGoals]);
 
   useEffect(() => {
-    if (quickAdd !== 'goal' || quickAddHandled.current) return;
+    if (quickAdd !== 'goal') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
     quickAddHandled.current = true;
     setCreateOpen(true);
     router.setParams({ quickAdd: undefined });

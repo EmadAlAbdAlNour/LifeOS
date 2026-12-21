@@ -109,7 +109,11 @@ export default function TasksScreen() {
   }, [loadTasks]);
 
   useEffect(() => {
-    if (quickAdd !== 'task' || quickAddHandled.current) return;
+    if (quickAdd !== 'task') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
     quickAddHandled.current = true;
     setCreateModalVisible(true);
     router.setParams({ quickAdd: undefined });

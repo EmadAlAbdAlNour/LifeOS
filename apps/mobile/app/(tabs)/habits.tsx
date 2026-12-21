@@ -238,7 +238,11 @@ export default function HabitsScreen() {
 
   // A generic quick check-in must never imply that an unwanted trigger was resisted.
   useEffect(() => {
-    if (quickCheckIn !== '1' || quickCheckInHandled.current || isLoading) return;
+    if (quickCheckIn !== '1') {
+      quickCheckInHandled.current = false;
+      return;
+    }
+    if (quickCheckInHandled.current || isLoading) return;
     quickCheckInHandled.current = true;
     const target = pendingHabits.find((habit) => habit.type === 'POSITIVE');
     if (target) void handleRecord(target.id, 'REGULAR_COMPLETION');

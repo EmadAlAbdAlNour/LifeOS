@@ -231,7 +231,11 @@ export default function FinancesScreen() {
   };
 
   useEffect(() => {
-    if (quickAdd !== 'expense' || quickAddHandled.current) return;
+    if (quickAdd !== 'expense') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
     quickAddHandled.current = true;
     setTxType('EXPENSE');
     setTxAmount('');

@@ -80,7 +80,11 @@ export default function NotesScreen() {
   }, [router]);
 
   useEffect(() => {
-    if (quickAdd !== 'note' || quickAddHandled.current) return;
+    if (quickAdd !== 'note') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
     quickAddHandled.current = true;
     openNote('new');
     router.setParams({ quickAdd: undefined });
