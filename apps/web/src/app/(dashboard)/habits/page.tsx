@@ -420,8 +420,11 @@ export default function HabitsPage() {
                             {t('habits.span7')} {formatPercent(trends.consistency7Days, locale)}
                           </span>
                         ) : null}
+                        {/* The 30-day rate is the least immediate of the four
+                            facts and it is what pushes the line onto a second
+                            row at phone width; it stays on the wider screen. */}
                         {trends ? (
-                          <span>
+                          <span className="ui-meta-wide">
                             {t('habits.span30')} {formatPercent(trends.consistency30Days, locale)}
                           </span>
                         ) : null}

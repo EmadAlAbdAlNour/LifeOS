@@ -473,6 +473,15 @@
 /* The separator belongs between two items, so it is drawn at the start of the
    item that follows. Trailing it on the item before strands a dot at the end
    of a wrapped line, where it separates nothing. */
+/* Each item is one atomic box, dot included, so a wrapped line can never
+   leave a separator behind on the line above. */
+.ui-row-meta > span {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .ui-row-meta > span + span::before {
   /* The non-breaking space keeps the dot glued to the item it introduces, so
      a wrapped line cannot leave the dot behind at the end of the line above. */
@@ -484,6 +493,14 @@
    the label, and the item after it already carries its own separator. */
 .ui-row-meta > span.ui-chip::before {
   content: none;
+}
+
+/* A row on a phone carries what the row is for, not everything known about it.
+   The wide-only facts come back at the first width where the line has room. */
+@media (max-width: 767px) {
+  .ui-row-meta > .ui-meta-wide {
+    display: none;
+  }
 }
 
 .ui-row-side {

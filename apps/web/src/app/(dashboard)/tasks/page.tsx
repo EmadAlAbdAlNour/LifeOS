@@ -497,8 +497,15 @@ export default function TasksPage() {
                   done={isDone}
                   meta={
                     <>
-                      {projectName ? <span>{projectName}</span> : null}
-                      {task.dueDate ? <span>{formatDate(task.dueDate, locale)}</span> : null}
+                      {/* The project is context, not the row's job: it is in
+                          the task's own sheet, and on a phone it is what pushes
+                          the meta line onto a second row. */}
+                      {projectName ? <span className="ui-meta-wide">{projectName}</span> : null}
+                      {/* Late says the date already: printing both puts the same
+                          fact twice on a line with room for one. */}
+                      {task.dueDate && !isOverdue ? (
+                        <span>{formatDate(task.dueDate, locale)}</span>
+                      ) : null}
                       {isOverdue ? <Chip tone="late">{t('home.chipLate')}</Chip> : null}
                       <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
                       {task.recurrenceRule ? (
