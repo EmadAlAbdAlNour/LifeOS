@@ -24,6 +24,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
+import { formatPercent } from '../../lib/receipt-format';
 
 /* ------------------------------------------------------------------ screen */
 
@@ -261,7 +262,7 @@ export function Row({
   first?: boolean;
 }) {
   const { home } = useTheme();
-  const { rowDirection, textAlign, isRTL } = useTranslation();
+  const { rowDirection, textAlign, isRTL, locale } = useTranslation();
 
   const body = (
     <View style={{ flex: 1, minWidth: 0 }}>
@@ -288,7 +289,7 @@ export function Row({
     progress === undefined ? null : (
       <Ring value={progress} size={40} stroke={5} color={RING_COLOR[progressTone](home)}>
         <Text style={{ color: home.textPrimary, fontSize: 10.5, fontWeight: '700' }}>
-          {Math.round(progress)}%
+          {formatPercent(Math.round(progress), locale)}
         </Text>
       </Ring>
     );

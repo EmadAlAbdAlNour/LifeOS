@@ -37,6 +37,7 @@ import {
 import type { HomeDashboardDto } from '@lifeos/contracts';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
+import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import { readCached } from '../../src/services/offline';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
@@ -366,7 +367,7 @@ export default function HomeScreen() {
             color={home.ringReceipt}
             gradient={[home.ringReceiptFrom, home.ringReceiptTo]}
             track={home.ringTrack}
-            label={`${percent}%`}
+            label={formatPercent(percent, locale)}
             labelColor={home.textPrimary}
           />
           <View style={{ gap: 3 }}>
@@ -502,7 +503,7 @@ export default function HomeScreen() {
             </Ring>
             <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringHabits')}</Text>
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
-              {overview.habitsAdherence === null ? dash : `${overview.habitsAdherence}%`}
+              {overview.habitsAdherence === null ? dash : formatPercent(overview.habitsAdherence, locale)}
             </Text>
           </View>
 
@@ -518,7 +519,7 @@ export default function HomeScreen() {
             </Ring>
             <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringGoals')}</Text>
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
-              {overview.goalsProgress === null ? dash : `${overview.goalsProgress}%`}
+              {overview.goalsProgress === null ? dash : formatPercent(overview.goalsProgress, locale)}
             </Text>
           </View>
 
@@ -595,7 +596,7 @@ export default function HomeScreen() {
         {projects.map((project, index) => (
           <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>{project.progressPercentage}%</Text>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>{formatPercent(project.progressPercentage, locale)}</Text>
               <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
             </View>
             <View style={{ height: 7, borderRadius: 999, backgroundColor: home.ringTrack }}>
@@ -603,7 +604,7 @@ export default function HomeScreen() {
                   purple, the third teal, and round again after that. */}
               <View
                 style={{
-                  width: `${project.progressPercentage}%`,
+                  width: `${formatPercent(project.progressPercentage, locale)}`,
                   height: 7,
                   borderRadius: 999,
                   backgroundColor:

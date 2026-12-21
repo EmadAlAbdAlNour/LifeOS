@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, GOAL_STATUS_KEYS, GOAL_VELOCITY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
 import { keepWordHyphens } from '@/lib/text';
-import { formatNumber } from '@/lib/i18n/format-duration';
+import { formatNumber, formatPercent } from '@/lib/i18n/format-duration';
 import type { GoalDto, GoalStatus, GoalMetricType } from '@lifeos/contracts';
 import { calculateNumericGoalProgress } from '@lifeos/contracts';
 import {
@@ -335,7 +335,7 @@ export default function GoalsPage() {
               stroke={7}
               color="var(--home-ring-goals)"
             >
-              <span className="ui-ring-mid">{formatNumber(progressOf(focusGoal), locale)}%</span>
+              <span className="ui-ring-mid">{formatPercent(progressOf(focusGoal), locale)}</span>
             </Ring>
           </div>
         </FocusCard>
@@ -378,7 +378,7 @@ export default function GoalsPage() {
                       ) : null}
                       {fraction ? <span>{fraction}</span> : null}
                       {goal.targetDate ? <span>{formatDate(goal.targetDate, locale)}</span> : null}
-                      <span>{formatNumber(progress, locale)}%</span>
+                      <span>{formatPercent(progress, locale)}</span>
                       {milestones.length > 0 ? (
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
@@ -395,7 +395,7 @@ export default function GoalsPage() {
                   }
                   side={
                     <Ring value={progress} size={44} stroke={5} color="var(--home-ring-goals)">
-                      <span className="ui-ring-mini">{formatNumber(progress, locale)}%</span>
+                      <span className="ui-ring-mini">{formatPercent(progress, locale)}</span>
                     </Ring>
                   }
                   onOpen={() => openEditGoalModal(goal)}

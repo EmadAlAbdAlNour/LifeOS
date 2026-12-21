@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { formatDate, formatNumber } from '../src/lib/receipt-format';
+import {  formatDate, formatNumber, formatPercent } from '../src/lib/receipt-format';
 import { useAuth } from '../src/context/auth-context';
 import {
   Screen,
@@ -462,7 +462,7 @@ export default function FinancesScreen() {
                       key={target.id}
                       first={index === 0}
                       title={target.title}
-                      meta={`${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatNumber(pct, locale)}%`}
+                      meta={`${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatPercent(pct, locale)}`}
                       progress={pct}
                     />
                   );

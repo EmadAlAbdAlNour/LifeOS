@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ProjectMovementDto, SlippedItemDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useTranslation } from '@/lib/i18n';
-import { formatNumber } from '@/lib/i18n/format-duration';
+import {  formatNumber, formatPercent } from '@/lib/i18n/format-duration';
 import { formatDate } from '@/lib/i18n/format-date';
 import { apiClient } from '@/lib/api';
 import { useToast } from '@/components/ui/toast';
@@ -192,7 +192,7 @@ export default function WeeklyReviewPage() {
           </CardHead>
           <div className="ui-review-rate">
             <Ring value={rate} size={116} color="var(--home-ring-blue)">
-              <span className="ui-ring-value">{rate}%</span>
+              <span className="ui-ring-value">{formatPercent(rate, locale)}</span>
             </Ring>
             <ol className="ui-week" aria-label={t('review.title')}>
               {review.days.map((day) => (

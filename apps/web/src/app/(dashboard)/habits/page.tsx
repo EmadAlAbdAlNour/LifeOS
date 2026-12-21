@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { formatNumber } from '@/lib/i18n/format-duration';
+import { formatPercent } from '@/lib/i18n/format-duration';
 import { keepWordHyphens } from '@/lib/text';
 import { enumLabel, HABIT_FREQUENCY_KEYS } from '@/lib/i18n/enums';
 import { apiClient } from '@/lib/api';
@@ -326,7 +326,7 @@ export default function HabitsPage() {
               ) : null}
               {focusHabit.trends ? (
                 <span>
-                  {t('habits.span7')} {formatNumber(focusHabit.trends.consistency7Days, locale)}%
+                  {t('habits.span7')} {formatPercent(focusHabit.trends.consistency7Days, locale)}
                 </span>
               ) : null}
               {doneToday(focusHabit) ? <span>{t('habits.doneToday')}</span> : null}
@@ -364,7 +364,7 @@ export default function HabitsPage() {
                   color="var(--home-ring-green)"
                 >
                   <span className="ui-ring-mid">
-                    {formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%
+                    {formatPercent(focusHabit.trends.triggerResiliencePercentage, locale)}
                   </span>
                 </Ring>
               </div>
@@ -410,12 +410,12 @@ export default function HabitsPage() {
                         ) : null}
                         {trends ? (
                           <span>
-                            {t('habits.span7')} {formatNumber(trends.consistency7Days, locale)}%
+                            {t('habits.span7')} {formatPercent(trends.consistency7Days, locale)}
                           </span>
                         ) : null}
                         {trends ? (
                           <span>
-                            {t('habits.span30')} {formatNumber(trends.consistency30Days, locale)}%
+                            {t('habits.span30')} {formatPercent(trends.consistency30Days, locale)}
                           </span>
                         ) : null}
                         {doneToday(habit) ? <span>{t('habits.doneToday')}</span> : null}

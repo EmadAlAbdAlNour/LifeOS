@@ -20,6 +20,24 @@ export function formatNumber(
   }).format(value);
 }
 
+/** "86%" — one token, so the percent sign never crosses to the other side of
+ *  the number in a right-to-left line. Every screen prints percentages through
+ *  this, never as a number and a "%" in two JSX children. */
+export function formatPercent(
+  value: number,
+  locale: SupportedLocale,
+  options: { grouping?: boolean } = {}
+): string {
+  return `\u2066${formatNumber(value, locale, options)}%\u2069`;
+}
+
+/** "#فكرة" — one place for the tag form. The browser already puts the neutral
+ *  hash on the right of an Arabic word; this keeps that true if a screen ever
+ *  renders a tag without the bidi-isolating wrapper. */
+export function formatHashtag(tag: string): string {
+  return `#${tag}`;
+}
+
 /** "9:21 م" / "9:21 pm" — the clock in the receipt header. */
 export function formatClock(date: Date, locale: SupportedLocale, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE_TAGS[locale] ?? 'en-GB', {

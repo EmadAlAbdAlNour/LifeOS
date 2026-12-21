@@ -6,7 +6,7 @@ import { apiClient } from '@/lib/api';
 import type { ProjectDto, ProjectMilestone, ProjectStatus, GoalDto } from '@lifeos/contracts';
 import { formatDate } from '@/lib/i18n/format-date';
 import { keepWordHyphens } from '@/lib/text';
-import { formatNumber } from '@/lib/i18n/format-duration';
+import { formatPercent } from '@/lib/i18n/format-duration';
 import { enumLabel, PROJECT_STATUS_KEYS } from '@/lib/i18n/enums';
 import { calculateProjectProgress } from '@lifeos/contracts';
 import {
@@ -315,7 +315,7 @@ export default function ProjectsPage() {
               stroke={7}
               color="var(--home-tile-amber-fg)"
             >
-              <span className="ui-ring-mid">{formatNumber(progressOf(focusProject), locale)}%</span>
+              <span className="ui-ring-mid">{formatPercent(progressOf(focusProject), locale)}</span>
             </Ring>
           </div>
           {/* The focused project is not in the list below, so its milestones
@@ -380,7 +380,7 @@ export default function ProjectsPage() {
                         </span>
                       ) : null}
                       {project.targetDate ? <span>{formatDate(project.targetDate, locale)}</span> : null}
-                      <span>{formatNumber(progress, locale)}%</span>
+                      <span>{formatPercent(progress, locale)}</span>
                       {milestones.length > 0 ? (
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
@@ -401,7 +401,7 @@ export default function ProjectsPage() {
                   }
                   side={
                     <Ring value={progress} size={44} stroke={5} color="var(--home-tile-amber-fg)">
-                      <span className="ui-ring-mini">{formatNumber(progress, locale)}%</span>
+                      <span className="ui-ring-mini">{formatPercent(progress, locale)}</span>
                     </Ring>
                   }
                   onOpen={() => openEditProjectModal(project)}

@@ -12,7 +12,7 @@ import type {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
-import { formatNumber } from '../../src/lib/receipt-format';
+import {  formatNumber, formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import {
   Screen,
@@ -233,7 +233,7 @@ export default function HabitsScreen() {
     [
       isUnwanted(habit) ? t('habits.unwanted') : t('habits.positive'),
       habit.trends
-        ? `${t('habits.span7')} ${formatNumber(Math.round(habit.trends.consistency7Days), locale)}%`
+        ? `${t('habits.span7')} ${formatPercent(Math.round(habit.trends.consistency7Days), locale)}`
         : null,
       doneToday(habit) ? t('habits.doneToday') : null,
     ]
@@ -491,11 +491,11 @@ export default function HabitsScreen() {
             <View style={{ flexDirection: rowDirection, gap: 20 }}>
               <Figure
                 label={t('habits.consistency7d')}
-                value={`${formatNumber(Math.round(editingHabit.trends?.consistency7Days ?? 0), locale)}%`}
+                value={formatPercent(Math.round(editingHabit.trends?.consistency7Days ?? 0), locale)}
               />
               <Figure
                 label={t('habits.consistency30d')}
-                value={`${formatNumber(Math.round(editingHabit.trends?.consistency30Days ?? 0), locale)}%`}
+                value={formatPercent(Math.round(editingHabit.trends?.consistency30Days ?? 0), locale)}
               />
             </View>
 

@@ -4,6 +4,8 @@
 // Pure functions so the receipt's numbers are testable without a renderer, and
 // so the mobile client presents exactly what the API computed.
 
+import { isolateBidiRuns } from './bidi';
+
 // One numeral system per locale, the same rule the web app follows: an Arabic
 // interface counts in Arabic-Indic digits, and a bare JS number prints Latin
 // ones next to them.
@@ -12,6 +14,12 @@ export function formatNumber(value: number, locale: 'en' | 'ar'): string {
     maximumFractionDigits: 0,
     numberingSystem: 'latn',
   }).format(value);
+}
+
+/** "86%" — the number and its sign are one token, so the percent never
+ *  crosses to the other side of the number in a right-to-left line. */
+export function formatPercent(value: number, locale: 'en' | 'ar'): string {
+  return isolateBidiRuns(`${formatNumber(value, locale)}%`);
 }
 
 export type TranslateFn = (path: string, params?: Record<string, string | number>) => string;

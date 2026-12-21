@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { formatDate, formatNumber } from '../src/lib/receipt-format';
+import {  formatDate, formatNumber, formatPercent } from '../src/lib/receipt-format';
 import {
   Screen,
   PageHead,
@@ -179,7 +179,7 @@ export default function GoalsScreen() {
     const unit = (goal.unit || '').trim();
     // A goal measured in percent has no fraction to show: "62 / 100 %" reads as
     // sixty-two over one hundred percent. It says "62%" and nothing else.
-    if (unit === '%') return `${formatNumber(goal.currentValue ?? 0, locale)}%`;
+    if (unit === '%') return formatPercent(goal.currentValue ?? 0, locale);
     const values = `${formatNumber(goal.currentValue ?? 0, locale)} / ${formatNumber(goal.targetValue, locale)}`;
     return unit ? `${values} ${unit}` : values;
   };
@@ -189,7 +189,7 @@ export default function GoalsScreen() {
   const metaForGoal = (goal: GoalDto): string => {
     const fraction = fractionOfGoal(goal);
     return [
-      fraction ?? `${Math.round(progressOfGoal(goal))}%`,
+      fraction ?? formatPercent(Math.round(progressOfGoal(goal)), locale),
       goal.targetDate ? formatDate(goal.targetDate, locale) : null,
     ]
       .filter(Boolean)

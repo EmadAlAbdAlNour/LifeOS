@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { formatNumber } from '@/lib/i18n/format-duration';
+import { formatPercent } from '@/lib/i18n/format-duration';
 import { formatDate } from '@/lib/i18n/format-date';
 import { apiClient } from '@/lib/api';
 import type {
@@ -548,7 +548,7 @@ export default function FinancesPage() {
                             : 'var(--home-ring-mint)'
                       }
                     >
-                      <span className="ui-ring-mini">{formatNumber(percentage, locale)}%</span>
+                      <span className="ui-ring-mini">{formatPercent(percentage, locale)}</span>
                     </Ring>
                   }
                 />
@@ -586,7 +586,7 @@ export default function FinancesPage() {
                       <bdi>{formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}</bdi>
                     </span>
                   }
-                  side={<span className="ui-row-meta">{formatNumber(percentage, locale)}%</span>}
+                  side={<span className="ui-row-meta">{formatPercent(percentage, locale)}</span>}
                   bar={<ProgressBar value={percentage} tone={percentage === 100 ? 'success' : 'accent'} />}
                 />
               );

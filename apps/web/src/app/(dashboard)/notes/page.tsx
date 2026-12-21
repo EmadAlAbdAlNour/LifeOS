@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
+import { formatHashtag } from '@/lib/i18n/format-duration';
 import { keepWordHyphens } from '@/lib/text';
 import { apiClient } from '@/lib/api';
 import type { NoteDto, ProjectDto, GoalDto, TaskDto, HabitWithScheduleDto } from '@lifeos/contracts';
@@ -358,7 +359,7 @@ export default function NotesPage() {
               active={selectedTag === tag}
               onClick={() => setSelectedTag(tag)}
             >
-              <DataText>#{tag}</DataText>
+              <DataText>{formatHashtag(tag)}</DataText>
             </FilterChip>
           ))}
         </div>
@@ -377,7 +378,7 @@ export default function NotesPage() {
                   {focusNote.tags.map((tag, index) => (
                     <React.Fragment key={tag}>
                       {index > 0 ? ' ' : null}
-                      <DataText>#{tag}</DataText>
+                      <DataText>{formatHashtag(tag)}</DataText>
                     </React.Fragment>
                   ))}
                 </span>
@@ -435,7 +436,7 @@ export default function NotesPage() {
                         {note.tags.map((tag, index) => (
                           <React.Fragment key={tag}>
                             {index > 0 ? ' ' : null}
-                            <DataText>#{tag}</DataText>
+                            <DataText>{formatHashtag(tag)}</DataText>
                           </React.Fragment>
                         ))}
                       </span>

@@ -33,7 +33,7 @@ import {
 import type { HomeDashboardDto } from '@lifeos/contracts';
 import { useTranslation } from '@/lib/i18n';
 import { displayText } from '@/lib/text';
-import { formatNumber, splitMinutes } from '@/lib/i18n/format-duration';
+import { formatNumber, splitMinutes, formatPercent } from '@/lib/i18n/format-duration';
 import {
   AreaChart,
   Button,
@@ -240,7 +240,7 @@ export default function HomePage() {
                 stroke={11}
                 color="var(--home-ring-receipt)"
                 gradient={{ from: 'var(--home-ring-receipt-from)', to: 'var(--home-ring-receipt-to)' }}
-                label={`${formatNumber(percent, locale)}%`}
+                label={`${formatPercent(percent, locale)}`}
               />
             </div>
             <div className="home-receipt-count">
@@ -308,7 +308,7 @@ export default function HomePage() {
                 </span>
               </Ring>
               <span className="home-ring-label">{t('homeDash.ringTasks')}</span>
-              <span className="home-ring-value">{formatNumber(percent, locale)}%</span>
+              <span className="home-ring-value">{formatPercent(percent, locale)}</span>
             </div>
 
             <div className="home-ring-cell">
@@ -326,7 +326,7 @@ export default function HomePage() {
               <span className="home-ring-value">
                 {overview.habitsAdherence === null
                   ? DASH
-                  : `${formatNumber(overview.habitsAdherence, locale)}%`}
+                  : `${formatPercent(overview.habitsAdherence, locale)}`}
               </span>
             </div>
 
@@ -345,7 +345,7 @@ export default function HomePage() {
               <span className="home-ring-value">
                 {overview.goalsProgress === null
                   ? DASH
-                  : `${formatNumber(overview.goalsProgress, locale)}%`}
+                  : `${formatPercent(overview.goalsProgress, locale)}`}
               </span>
             </div>
 
@@ -469,7 +469,7 @@ export default function HomePage() {
                     />
                   </div>
                   <span className="home-project-pct">
-                    {formatNumber(project.progressPercentage, locale)}%
+                    {formatPercent(project.progressPercentage, locale)}
                   </span>
                 </div>
               ))}

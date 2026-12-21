@@ -14,7 +14,7 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { readCached, wasServedFromCache } from '../../src/services/offline';
-import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
+import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../src/lib/receipt-format';
 import { Button, Card, CardHead, EmptyState, Figure, FilterRow, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
 import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
 
@@ -181,7 +181,7 @@ export default function WeeklyReviewScreen() {
           </View>
           <View style={{ marginTop: 12, flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
             <Ring value={rate} size={62} stroke={7} color={home.ringPurple}>
-              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{rate}%</Text>
+              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{formatPercent(rate, locale)}</Text>
             </Ring>
           </View>
         </Card>
@@ -321,7 +321,7 @@ export default function WeeklyReviewScreen() {
                 fontVariant: ['tabular-nums'],
               }}
             >
-              {isolateBidiRuns(`${rate}%`)}
+              {isolateBidiRuns(`${formatPercent(rate, locale)}`)}
             </Text>
             <Text style={{ color: home.textMuted, fontSize: 12, flex: 1, textAlign }}>
               {t('review.weekRate', { rate })}
