@@ -38,7 +38,7 @@ export default function NoteEditorPage() {
   const latest = useRef<NoteDraft>(EMPTY_DRAFT);
   const noteId = useRef<string | null>(isNew ? null : routeId);
   const dirty = useRef(false);
-  const saving = useRef(false);
+  const activeSave = useRef<Promise<void> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveNowRef = useRef<() => Promise<void>>(async () => undefined);
   const textarea = useRef<HTMLTextAreaElement>(null);
@@ -88,45 +88,58 @@ export default function NoteEditorPage() {
     return () => { active = false; };
   }, [isNew, routeId, t]);
 
-  const persist = useCallback(async () => {
-    if (saving.current || !dirty.current || !latest.current.title.trim()) return;
-    saving.current = true;
-    dirty.current = false;
-    const snapshot = { ...latest.current };
-    let saveFailed = false;
-    setSaveState('saving');
-    setError(null);
-    try {
-      const tags = snapshot.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
-      const payload = {
-        title: snapshot.title.trim(), content: snapshot.content, tags,
-        projectId: snapshot.projectId || null, goalId: snapshot.goalId || null,
-        taskId: snapshot.taskId || null, habitDefinitionId: snapshot.habitId || null,
-        isPinned: snapshot.isPinned, isArchived: snapshot.isArchived,
-      };
-      const saved = noteId.current
-        ? await apiClient.notes.update(noteId.current, payload)
-        : await apiClient.notes.create({
-            title: payload.title, content: payload.content, tags: payload.tags,
-            projectId: payload.projectId, goalId: payload.goalId, taskId: payload.taskId,
-            habitDefinitionId: payload.habitDefinitionId, isPinned: payload.isPinned,
-          });
-      noteId.current = saved.id;
-      setCreatedAt(saved.createdAt);
-      setUpdatedAt(saved.updatedAt);
-      setSaveState(dirty.current ? 'saving' : 'saved');
-    } catch (err: unknown) {
-      dirty.current = true;
-      saveFailed = true;
-      setError(err instanceof Error ? err.message : t('common.error'));
-      setSaveState('error');
-    } finally {
-      saving.current = false;
-      if (dirty.current && !saveFailed) {
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => { void saveNowRef.current(); }, 700);
+  const persist = useCallback((): Promise<void> => {
+    if (activeSave.current) return activeSave.current;
+    const operation = (async () => {
+      if (!dirty.current) return;
+      if (!latest.current.title.trim()) {
+        if (latest.current.content.trim() || latest.current.tags.trim()) {
+          setError(t('notes.titleRequired'));
+          setSaveState('error');
+        }
+        return;
       }
-    }
+
+      dirty.current = false;
+      const snapshot = { ...latest.current };
+      let saveFailed = false;
+      setSaveState('saving');
+      setError(null);
+      try {
+        const tags = snapshot.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+        const payload = {
+          title: snapshot.title.trim(), content: snapshot.content, tags,
+          projectId: snapshot.projectId || null, goalId: snapshot.goalId || null,
+          taskId: snapshot.taskId || null, habitDefinitionId: snapshot.habitId || null,
+          isPinned: snapshot.isPinned, isArchived: snapshot.isArchived,
+        };
+        const saved = noteId.current
+          ? await apiClient.notes.update(noteId.current, payload)
+          : await apiClient.notes.create({
+              title: payload.title, content: payload.content, tags: payload.tags,
+              projectId: payload.projectId, goalId: payload.goalId, taskId: payload.taskId,
+              habitDefinitionId: payload.habitDefinitionId, isPinned: payload.isPinned,
+            });
+        noteId.current = saved.id;
+        setCreatedAt(saved.createdAt);
+        setUpdatedAt(saved.updatedAt);
+        setSaveState(dirty.current ? 'saving' : 'saved');
+      } catch (err: unknown) {
+        dirty.current = true;
+        saveFailed = true;
+        setError(err instanceof Error ? err.message : t('common.error'));
+        setSaveState('error');
+      } finally {
+        if (dirty.current && !saveFailed) {
+          if (timer.current) clearTimeout(timer.current);
+          timer.current = setTimeout(() => { void saveNowRef.current(); }, 700);
+        }
+      }
+    })();
+    activeSave.current = operation.finally(() => {
+      activeSave.current = null;
+    });
+    return activeSave.current;
   }, [t]);
   saveNowRef.current = persist;
 
@@ -149,13 +162,26 @@ export default function NoteEditorPage() {
       clearTimeout(timer.current);
       timer.current = null;
     }
+    if (activeSave.current) await activeSave.current;
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
     if (!latest.current.title.trim()) {
+      if (latest.current.content.trim() || latest.current.tags.trim()) {
+        setError(t('notes.titleRequired'));
+        setSaveState('error');
+        return false;
+      }
       dirty.current = false;
       return true;
     }
-    if (dirty.current) await saveNowRef.current();
+    if (dirty.current) {
+      await saveNowRef.current();
+      if (activeSave.current) await activeSave.current;
+    }
     return !dirty.current;
-  }, []);
+  }, [t]);
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);

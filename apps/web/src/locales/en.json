@@ -534,7 +534,8 @@
     "goalNone": "No goal",
     "taskNone": "No task",
     "habitNone": "No habit",
-    "deleteConfirm": "Delete this note permanently?"
+    "deleteConfirm": "Delete this note permanently?",
+    "titleRequired": "Add a title before leaving this note."
   },
   "settings": {
     "title": "Settings",
