@@ -62,7 +62,12 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
   const { logout, updatePreferences } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  const [week, setWeek] = useState<{ days: WeekDay[]; deltaPercentage: number | null } | null>(null);
+  const [week, setWeek] = useState<{
+    days: WeekDay[];
+    doneThisWeek: number;
+    doneLastWeek: number | null;
+    deltaPercentage: number | null;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +99,13 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
     href === '/' ? pathname === '/' : pathname === href || pathname?.startsWith(`${href}/`);
 
   const delta = week?.deltaPercentage ?? null;
-  const behind = delta !== null && delta < 0;
+  // A percentage off a two-task baseline is noise dressed as a verdict: it
+  // printed a red -100% every Monday morning. Under three completed tasks in
+  // the comparable span the figure shows the two counts instead, and nothing
+  // turns red for a sample that small.
+  const smallSample =
+    week !== null && week.doneLastWeek !== null && week.doneLastWeek > 0 && week.doneLastWeek < 3;
+  const behind = delta !== null && delta < 0 && !smallSample;
   const maxOpen = week ? Math.max(1, ...week.days.map((day) => day.openCount)) : 1;
 
   return (
@@ -166,7 +177,17 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
             {behind ? t('homeDash.behindLastWeek') : t('homeDash.onTrack')}
           </span>
           <span className={`home-sidebar-foot-value${behind ? ' home-sidebar-foot-value--behind' : ''}`}>
-            {delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta}%`}
+            {delta === null ? (
+              '—'
+            ) : smallSample ? (
+              <>
+                <bdi>{week.doneLastWeek}</bdi>
+                {' ← '}
+                <bdi>{week.doneThisWeek}</bdi>
+              </>
+            ) : (
+              `${delta > 0 ? '+' : ''}${delta}%`
+            )}
           </span>
           <span className="home-sidebar-foot-sub">{t('homeDash.vsLastWeek')}</span>
         </div>

@@ -879,6 +879,12 @@
     align-items: stretch;
   }
 
+  /* The main block's basis was written for a row: as a column it became a
+     220px-tall box with 77px of text inside it. */
+  .ui-focus-main {
+    flex: 0 1 auto;
+  }
+
   .ui-focus-actions {
     width: 100%;
   }
