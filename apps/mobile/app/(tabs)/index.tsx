@@ -40,6 +40,7 @@ import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import { readCached, readCacheAt, cacheKeyFor } from '../../src/services/offline';
+import { useFocusEffect } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
 
@@ -158,6 +159,16 @@ export default function HomeScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Coming back to this tab asks again: the numbers on it are the ones a person
+  // acts on, and a screen that keeps yesterday's figures while it has focus is
+  // the screen that lies. When the ask fails, the cached copy paints and the
+  // line under it says when it was taken.
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
 
   const card = {
     backgroundColor: home.card,
