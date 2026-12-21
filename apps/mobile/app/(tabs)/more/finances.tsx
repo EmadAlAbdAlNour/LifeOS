@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
 import { useTranslation } from '../../../src/lib/i18n';
 import { apiClient } from '../../../src/services/api';
-import {  formatDate, formatNumber, formatPercent } from '../../../src/lib/receipt-format';
+import {  formatDate, formatNumber, formatPercent, localTodayString } from '../../../src/lib/receipt-format';
 import { useAuth } from '../../../src/context/auth-context';
 import {
   Screen,
@@ -121,7 +121,8 @@ export default function FinancesScreen() {
   const [categoryFormError, setCategoryFormError] = useState('');
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
-  const currentMonthStr = new Date().toISOString().slice(0, 7); // YYYY-MM
+  // A finance period follows the user's local calendar, not the UTC date at midnight.
+  const currentMonthStr = localTodayString().slice(0, 7); // YYYY-MM
 
   const loadFinancialData = useCallback(async () => {
     let failed = false;
@@ -225,7 +226,7 @@ export default function FinancesScreen() {
         type: txType,
         categoryId: txCategoryId,
         description: txDescription.trim() || undefined,
-        date: new Date().toISOString().slice(0, 10),
+        date: localTodayString(),
       });
       setTxAmount('');
       setTxDescription('');

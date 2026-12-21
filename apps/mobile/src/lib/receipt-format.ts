@@ -96,6 +96,11 @@ export function localTodayString(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/** The user's current local month as YYYY-MM, for finance period boundaries. */
+export function localMonthString(now: Date = new Date()): string {
+  return localTodayString(now).slice(0, 7);
+}
+
 /** Adds calendar days to a YYYY-MM-DD string without drifting over a month end. */
 export function addDays(dateStr: string, days: number): string {
   const [year, month, day] = dateStr.split('-').map(Number);

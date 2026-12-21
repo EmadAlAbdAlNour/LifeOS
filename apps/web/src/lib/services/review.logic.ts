@@ -74,9 +74,9 @@ export function dayOfWeekOf(dateStr: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-/** First day of the week containing `dateStr`, honouring the user's week start (0 or 1). */
+/** First day of the week containing `dateStr`, honouring Sunday (0), Monday (1), or Saturday (6). */
 export function weekStartFor(dateStr: string, weekStartsOn: number): string {
-  const startsOn = weekStartsOn === 0 ? 0 : 1;
+  const startsOn = weekStartsOn === 0 || weekStartsOn === 6 ? weekStartsOn : 1;
   const current = dayOfWeekOf(dateStr);
   const delta = (current - startsOn + 7) % 7;
   return addCalendarDays(dateStr, -delta);

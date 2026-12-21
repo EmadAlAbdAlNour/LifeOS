@@ -158,7 +158,8 @@ export default function WeeklyReviewScreen() {
               <Text style={{ color: home.textMuted, fontSize: 10 }}>{t(weekdayKey(day.dayOfWeek))}</Text>
               <Text
                 style={{
-                  color: day.completedCount === 0 ? home.danger : home.textPrimary,
+                  // A zero on a day is neutral: it may simply mean nothing was planned.
+                  color: day.completedCount === 0 ? home.textMuted : home.textPrimary,
                   fontWeight: '700',
                   fontSize: 15,
                   fontVariant: ['tabular-nums'],

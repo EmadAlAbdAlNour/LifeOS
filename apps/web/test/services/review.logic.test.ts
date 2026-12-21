@@ -39,7 +39,9 @@ describe('week window', () => {
   it('starts the week on the configured day', () => {
     expect(weekStartFor('2026-12-16', 1)).toBe('2026-12-14');
     expect(weekStartFor('2026-12-16', 0)).toBe('2026-12-13');
+    expect(weekStartFor('2026-12-16', 6)).toBe('2026-12-12');
     expect(weekWindowFor('2026-12-16', 1)).toEqual({ start: '2026-12-14', end: '2026-12-20' });
+    expect(weekWindowFor('2026-12-16', 6)).toEqual({ start: '2026-12-12', end: '2026-12-18' });
   });
 
   it('keeps the window on the calendar across month boundaries', () => {

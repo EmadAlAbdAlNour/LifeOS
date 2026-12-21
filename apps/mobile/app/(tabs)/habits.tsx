@@ -106,7 +106,7 @@ export default function HabitsScreen() {
       });
       loadHabits();
     } catch {
-      // The row keeps its state; a retry is the same tap.
+      Alert.alert(t('common.error'), t('common.retry'));
     }
   };
 
