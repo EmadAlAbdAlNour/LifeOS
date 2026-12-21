@@ -1050,8 +1050,7 @@
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",
     "timeLeftM": "باقي {minutes} د اليوم",
     "noHabits": "ما في عادات متتبَّعة بعد.",
-    "noMoney": "ما في حركات مالية هذا الشهر.",
-    "noTasksToday": "لا مهام اليوم"
+    "noMoney": "ما في حركات مالية هذا الشهر."
   },
   "download": {
     "pageTitle": "تحميل لايف أو إس لأندرويد",

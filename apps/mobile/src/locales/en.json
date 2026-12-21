@@ -1050,8 +1050,7 @@
     "timeLeftHM": "{hours}h {minutes}m left today",
     "timeLeftM": "{minutes}m left today",
     "noHabits": "No habits tracked yet.",
-    "noMoney": "No money moved this month.",
-    "noTasksToday": "No tasks today"
+    "noMoney": "No money moved this month."
   },
   "download": {
     "pageTitle": "Download LifeOS for Android",

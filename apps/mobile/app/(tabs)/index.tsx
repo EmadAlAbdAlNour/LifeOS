@@ -400,14 +400,16 @@ export default function HomeScreen() {
               labelColor={home.textPrimary}
             />
           )}
+          {/* With nothing planned the ring's dash says it, and the footer says
+              what to do; a second dash here would read as a mistake. */}
+          {total === 0 ? null : (
           <View style={{ gap: 3 }}>
             <Text style={{ fontSize: 21, fontWeight: '700', color: home.textPrimary }}>
-              {total === 0 ? t('homeDash.noTasksToday') : t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
+              {t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
             </Text>
-            {total === 0 ? null : (
-              <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
-            )}
+            <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
           </View>
+          )}
         </View>
 
         {percent === null ? null : (
