@@ -160,7 +160,7 @@ export default function FinancesPage() {
     };
   }, [selectedCurrency, currentMonth, t]);
 
-  const openCreateTxModal = () => {
+  const openCreateTxModal = useCallback(() => {
     setActiveTx(null);
     setTxType('EXPENSE');
     setTxAmount('');
@@ -168,7 +168,7 @@ export default function FinancesPage() {
     setTxDate(localDateInputValue());
     setTxDescription('');
     setIsTxModalOpen(true);
-  };
+  }, [categories]);
 
   // Match the mobile dashboard shortcut and wait until categories are loaded
   // so the expense form opens with a valid category selected.
@@ -184,7 +184,7 @@ export default function FinancesPage() {
     openCreateTxModal();
     url.searchParams.delete('quickAdd');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [isLoading, categories]);
+  }, [isLoading, openCreateTxModal]);
 
   const openEditTxModal = (tx: TransactionDto) => {
     setActiveTx(tx);
