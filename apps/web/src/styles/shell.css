@@ -142,7 +142,7 @@
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .app-sidebar {
     position: fixed;
     inset-block: 0;

@@ -512,7 +512,38 @@
   .hero-quote { display: none; }
 }
 
-@media (max-width: 899px) {
+/* A tablet keeps the desktop's chrome - the sidebar is there and the bottom
+   bar is gone - but its content column is only about 500px wide once the
+   sidebar has taken its 264px. Four tracks in that space squeezed the cards
+   until the figures inside them broke one digit per line, so the tablet
+   stacks in a single column and lets each card use the full width. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-motivate,
+  .home-col-3,
+  .home-col-4,
+  .home-col-5 {
+    grid-column: auto;
+  }
+
+  /* The photograph is a band, not a backdrop: on a wide-but-short tablet the
+     phone's 268px hero ate a third of the screen before any content. */
+  .hero {
+    min-height: 200px;
+    max-height: 220px;
+    aspect-ratio: auto;
+    padding: 24px 26px;
+  }
+
+  .hero-body {
+    max-width: min(78%, 620px);
+  }
+}
+
+@media (max-width: 767px) {
   .home {
     gap: 14px;
   }
