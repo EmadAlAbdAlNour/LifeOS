@@ -179,7 +179,8 @@
     "groupToday": "اليوم",
     "groupLater": "لاحقاً",
     "showMore": "عرض المزيد · {count}",
-    "showLess": "عرض أقل"
+    "showLess": "عرض أقل",
+    "nameLabel": "اسم المهمة"
   },
   "projects": {
     "title": "المشاريع",

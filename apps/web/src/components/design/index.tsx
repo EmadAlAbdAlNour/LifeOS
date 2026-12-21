@@ -472,7 +472,9 @@ export function Sheet({
             </svg>
           </IconButton>
         </div>
-        {children}
+        {/* The body scrolls; the actions do not. A sheet whose Cancel and Save
+            scroll away is a sheet with no way out at phone height. */}
+        <div className="ui-sheet-body">{children}</div>
         {footer ? <div className="ui-sheet-actions">{footer}</div> : null}
       </div>
     </div>

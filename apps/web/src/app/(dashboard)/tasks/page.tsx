@@ -551,7 +551,7 @@ export default function TasksPage() {
         title={activeTask ? t('tasks.edit') : t('tasks.create')}
       >
         <form onSubmit={handleSaveTask} className="ui-form">
-          <Field label={t('tasks.title')} htmlFor="task-form-title">
+          <Field label={t('tasks.nameLabel')} htmlFor="task-form-title">
             <TextInput
               id="task-form-title"
               value={formTitle}

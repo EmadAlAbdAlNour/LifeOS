@@ -659,8 +659,9 @@
   flex-direction: column;
   gap: 16px;
   width: min(480px, 100%);
+  /* Never taller than the screen it is on, and the footer always visible. */
   max-height: min(86vh, 720px);
-  overflow-y: auto;
+  overflow: hidden;
   padding: 22px;
   border-radius: var(--radius-3xl);
   background-color: var(--home-card);
@@ -682,7 +683,33 @@
   color: var(--home-text-primary);
 }
 
+.ui-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the focus ring on the last field, so nothing hides under the
+     footer. */
+  padding-bottom: 2px;
+}
+
+/* Every sheet in the app passes its Cancel and Save as content, so the actions
+   row is pinned from here rather than from each screen: it sticks to the
+   bottom of the scrolling body instead of scrolling out of the sheet. */
+.ui-sheet-body .ui-sheet-actions {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--home-card);
+  padding-top: 10px;
+  padding-bottom: 2px;
+  z-index: 1;
+  /* A hairline so the pinned row reads as a layer over the body rather than as
+     content cut off mid-field. */
+  border-top: 1px solid var(--home-divider);
+  margin-top: 4px;
+}
+
 .ui-sheet-actions {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;

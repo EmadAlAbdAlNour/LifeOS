@@ -179,7 +179,8 @@
     "groupToday": "Today",
     "groupLater": "Later",
     "showMore": "Show more · {count}",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "nameLabel": "Task Name"
   },
   "projects": {
     "title": "Projects",
