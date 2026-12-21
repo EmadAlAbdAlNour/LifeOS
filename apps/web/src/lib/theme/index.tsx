@@ -83,6 +83,9 @@ export function ThemeProvider({ children, initialTheme = 'SYSTEM' }: ThemeProvid
   const resolvedTheme: ResolvedTheme =
     theme === 'SYSTEM' ? (systemIsDark ? 'DARK' : 'LIGHT') : theme;
 
+  // Apply the theme to the document. This effect never writes the stored
+  // preference: it runs first with the server's snapshot, and writing that
+  // back would overwrite the reader's choice before it is ever read.
   useEffect(() => {
     if (typeof document !== 'undefined') {
       const root = document.documentElement;
@@ -90,11 +93,6 @@ export function ThemeProvider({ children, initialTheme = 'SYSTEM' }: ThemeProvid
         root.removeAttribute('data-theme');
       } else {
         root.setAttribute('data-theme', theme.toLowerCase());
-      }
-      try {
-        localStorage.setItem('lifeos_theme', theme);
-      } catch {
-        // Storage unavailable
       }
     }
   }, [theme]);
