@@ -15,7 +15,7 @@ import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { readCached, wasServedFromCache } from '../../src/services/offline';
 import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../src/lib/receipt-format';
-import { Button, Card, CardHead, EmptyState, Figure, FilterRow, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
+import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
 import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
 
 export default function WeeklyReviewScreen() {
@@ -134,13 +134,16 @@ export default function WeeklyReviewScreen() {
           </Text>
         ) : null}
 
-        {/* The week at a glance: one box a day, the count in it. */}
-        <FilterRow>
+        {/* The week at a glance: one box a day, the count in it. Seven days
+            are the whole week, so the boxes share the width instead of
+            scrolling: a strip that overflows hides a day off the edge. */}
+        <View style={{ flexDirection: rowDirection, gap: 6 }}>
           {review.days.map((day) => (
             <View
               key={day.date}
               style={{
-                minWidth: 52,
+                flex: 1,
+                minWidth: 0,
                 alignItems: 'center',
                 paddingVertical: 8,
                 borderRadius: 12,
@@ -160,7 +163,7 @@ export default function WeeklyReviewScreen() {
               </Text>
             </View>
           ))}
-        </FilterRow>
+        </View>
 
         <Card>
           <CardHead
@@ -256,6 +259,35 @@ export default function WeeklyReviewScreen() {
                 ) : null}
               </View>
             ))}
+            {/* Tasks with no project are part of the week's plan, so they get
+                their own row: without it the project rows do not add up to the
+                number planned above them. */}
+            {review.unassigned ? (
+              <View
+                testID="review-project-unassigned"
+                style={{
+                  paddingVertical: 10,
+                  borderTopWidth: 1,
+                  borderTopColor: 'rgba(0,0,0,0.06)',
+                }}
+              >
+                <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                  <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
+                    {t('review.noProject')}
+                  </Text>
+                  <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
+                    {formatRatio(t, review.unassigned.done, review.unassigned.planned)}
+                  </Text>
+                </View>
+                <View style={{ marginTop: 8 }}>
+                  <Progress
+                    value={
+                      (review.unassigned.done / Math.max(1, review.unassigned.planned)) * 100
+                    }
+                  />
+                </View>
+              </View>
+            ) : null}
           </View>
         </Card>
 

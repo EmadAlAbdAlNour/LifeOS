@@ -842,7 +842,7 @@
       "other": "Next week · {count} items"
     },
     "nextWeekRange": "{start} - {end}",
-    "noSlipped": "Nothing slipped more than once. Clean week.",
+    "noSlipped": "Nothing slipped more than once.",
     "noNextWeek": "No items lined up for next week yet.",
     "weekRate": "{rate}% of the plan done this week",
     "error": "Could not load the review.",
@@ -863,7 +863,8 @@
       "many": "{count} items opened, none finished",
       "other": "{count} items opened, none finished"
     },
-    "navLabel": "Review"
+    "navLabel": "Review",
+    "noProject": "No project"
   },
   "enums": {
     "weekday": {

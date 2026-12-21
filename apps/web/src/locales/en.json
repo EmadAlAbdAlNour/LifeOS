@@ -727,7 +727,7 @@
       "other": "Next week · {count} items"
     },
     "nextWeekRange": "{start} - {end}",
-    "noSlipped": "Nothing slipped more than once. Clean week.",
+    "noSlipped": "Nothing slipped more than once.",
     "noStalled": "Every project moved this week.",
     "noNextWeek": "No items lined up for next week yet.",
     "empty": "No data for this week yet.",
