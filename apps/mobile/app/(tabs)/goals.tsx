@@ -225,7 +225,7 @@ export default function GoalsScreen() {
           title={t('goals.title')}
           icon={<Target size={20} />}
           tone="purple"
-          action={<Button label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />}
+          action={<Button tone="purple" label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />}
         />
 
         <FilterRow>
@@ -260,7 +260,7 @@ export default function GoalsScreen() {
           <Card>
             <EmptyState title={t('goals.emptyTitle')} description={t('goals.emptyDescription')} />
             <View style={{ marginTop: 12 }}>
-              <Button label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />
+              <Button tone="purple" label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />
             </View>
           </Card>
         ) : (
@@ -283,7 +283,7 @@ export default function GoalsScreen() {
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Button label={t('goals.updateProgress')} onPress={() => openGoal(focusGoal)} />
+                    <Button tone="purple" label={t('goals.updateProgress')} onPress={() => openGoal(focusGoal)} />
                   </View>
                 </View>
               </Card>
@@ -334,7 +334,7 @@ export default function GoalsScreen() {
               <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateOpen(false)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.create')} onPress={() => void handleCreateGoal()} />
+              <Button tone="purple" label={t('common.create')} onPress={() => void handleCreateGoal()} />
             </View>
           </>
         }
@@ -423,7 +423,7 @@ export default function GoalsScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
+              <Button tone="purple" label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
             </View>
           </>
         }

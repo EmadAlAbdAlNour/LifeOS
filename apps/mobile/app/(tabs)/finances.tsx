@@ -327,7 +327,7 @@ export default function FinancesScreen() {
           title={t('finances.title')}
           icon={<Wallet size={20} />}
           tone="teal"
-          action={<Button label={t('finances.newTransaction')} onPress={openCreate} />}
+          action={<Button tone="teal" label={t('finances.newTransaction')} onPress={openCreate} />}
         />
 
         {/* Strict currency isolation (FR-FIN-003, FR-FIN-011): one wallet at a
@@ -484,7 +484,7 @@ export default function FinancesScreen() {
                     description={t('finances.noTransactionsDesc')}
                   />
                   <View style={{ marginTop: 12 }}>
-                    <Button label={t('finances.newTransaction')} onPress={openCreate} />
+                    <Button tone="teal" label={t('finances.newTransaction')} onPress={openCreate} />
                   </View>
                 </>
               ) : (
@@ -537,7 +537,7 @@ export default function FinancesScreen() {
               <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateOpen(false)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.save')} onPress={() => void handleCreateTransaction()} />
+              <Button tone="teal" label={t('common.save')} onPress={() => void handleCreateTransaction()} />
             </View>
           </>
         }
@@ -634,7 +634,7 @@ export default function FinancesScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
+              <Button tone="teal" label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
             </View>
           </>
         }

@@ -92,7 +92,9 @@ function Ring({
           fill="none"
           stroke={gradient ? `url(#${gradientId})` : color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          // Zero draws nothing: a round cap on a zero-length arc is a dot that
+          // reads as a measurement start.
+          strokeLinecap={dash === 0 ? 'butt' : 'round'}
           strokeDasharray={[dash, Math.max(circumference - dash, 0)]}
           rotation={-90}
           origin={`${size / 2}, ${size / 2}`}
@@ -212,19 +214,16 @@ export default function HomeScreen() {
     minutes: remaining % 60,
   });
   const dash = '—';
-  const balanceShare =
-    finance.income !== null && finance.income > 0 && finance.net !== null
-      ? Math.max(0, Math.min(100, (finance.net / finance.income) * 100))
-      : 0;
   // The greeting follows the clock the same way the web's does, so the phone
   // does not wish someone good morning at ten at night.
   const hour = new Date().getHours();
   const greetingKey =
     hour < 12 ? 'homeDash.greetingMorning' : hour < 18 ? 'homeDash.greetingAfternoon' : 'homeDash.greetingEvening';
+  // The day's name, the same string the web app's receipt prints. A second
+  // date format on the same screen made the two platforms read as two
+  // calendars; every other date in the product is year/month/day.
   const dateLabel = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
     weekday: 'long',
-    day: 'numeric',
-    month: 'long',
     timeZone: data.timezone,
     numberingSystem: 'latn',
   }).format(new Date());
@@ -523,10 +522,23 @@ export default function HomeScreen() {
             </Text>
           </View>
 
+          {/* Balance is a figure, not a share of anything, so it gets a tile
+              instead of a ring: the same 68px footprint, filled rather than
+              tracked, so the row reads as three proportions and one amount
+              rather than four proportions and a missing ring. */}
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-            <Ring value={balanceShare} size={68} stroke={8} color={home.ringMint} track={home.ringTrack}>
-              <Wallet size={17} color={home.ringMint} />
-            </Ring>
+            <View
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: 34,
+                backgroundColor: home.inset,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Wallet size={20} color={home.ringMint} />
+            </View>
             <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringBalance')}</Text>
             <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
               {overview.balance === null ? dash : overview.balance.toLocaleString('en-US')}

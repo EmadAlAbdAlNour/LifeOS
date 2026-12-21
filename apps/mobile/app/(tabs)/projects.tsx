@@ -285,7 +285,7 @@ export default function ProjectsScreen() {
           title={t('projects.title')}
           icon={<FolderKanban size={20} />}
           tone="warning"
-          action={<Button label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />}
+          action={<Button tone="warning" label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />}
         />
 
         <FilterRow>
@@ -320,7 +320,7 @@ export default function ProjectsScreen() {
           <Card>
             <EmptyState title={t('projects.emptyTitle')} description={t('projects.emptyDescription')} />
             <View style={{ marginTop: 12 }}>
-              <Button label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />
+              <Button tone="warning" label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />
             </View>
           </Card>
         ) : (
@@ -342,7 +342,7 @@ export default function ProjectsScreen() {
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Button label={t('projects.addMilestone')} onPress={() => openProject(focusProject)} />
+                    <Button tone="warning" label={t('projects.addMilestone')} onPress={() => openProject(focusProject)} />
                   </View>
                 </View>
               </Card>
@@ -394,7 +394,7 @@ export default function ProjectsScreen() {
               <Button label={t('common.cancel')} variant="secondary" onPress={() => setCreateOpen(false)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.create')} onPress={() => void handleCreateProject()} />
+              <Button tone="warning" label={t('common.create')} onPress={() => void handleCreateProject()} />
             </View>
           </>
         }
@@ -453,7 +453,7 @@ export default function ProjectsScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
+              <Button tone="warning" label={t('common.save')} disabled={isSavingEdit} onPress={() => void handleSaveEdit()} />
             </View>
           </>
         }

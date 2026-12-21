@@ -231,7 +231,6 @@ export default function TasksScreen() {
     ? [
         focusTask.dueDate ? formatDate(focusTask.dueDate, locale) : null,
         enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS),
-        focusTask.dueDate && String(focusTask.dueDate).slice(0, 10) < todayStr ? t('home.chipLate') : null,
       ]
         .filter(Boolean)
         .join(' · ')

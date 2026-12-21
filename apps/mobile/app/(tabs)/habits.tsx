@@ -232,7 +232,10 @@ export default function HabitsScreen() {
   const habitMeta = (habit: HabitWithScheduleDto): string =>
     [
       isUnwanted(habit) ? t('habits.unwanted') : t('habits.positive'),
-      habit.trends
+      // For an unwanted habit the seven-day consistency counts how often it was
+      // performed, which is the opposite of the goal. The web app drops the
+      // figure for that type; the phone printed it and argued with the habit.
+      habit.trends && !isUnwanted(habit)
         ? `${t('habits.span7')} ${formatPercent(Math.round(habit.trends.consistency7Days), locale)}`
         : null,
       doneToday(habit) ? t('habits.doneToday') : null,
@@ -273,7 +276,7 @@ export default function HabitsScreen() {
           icon={<Flame size={20} />}
           tone="success"
           subtitle={t('habits.total', { count: habits.length })}
-          action={<Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
+          action={<Button tone="success" label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
         />
 
         {/* Permanent medical disclaimer (FR-HABIT-015): still on the screen every
@@ -328,7 +331,7 @@ export default function HabitsScreen() {
           <Card>
             <EmptyState title={t('habits.noHabits')} description={t('habits.emptyDescription')} />
             <View style={{ marginTop: 12 }}>
-              <Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />
+              <Button tone="success" label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />
             </View>
           </Card>
         ) : (
@@ -350,7 +353,7 @@ export default function HabitsScreen() {
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
-                    <Button
+                    <Button tone="success"
                       label={recordLabel(focusHabit)}
                       onPress={() => void handleRecord(focusHabit.id, recordType(focusHabit))}
                     />
@@ -412,7 +415,7 @@ export default function HabitsScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label={t('common.create')} onPress={() => void handleCreate()} />
+              <Button tone="success" label={t('common.create')} onPress={() => void handleCreate()} />
             </View>
           </>
         }
@@ -477,7 +480,7 @@ export default function HabitsScreen() {
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button
+              <Button tone="success"
                 label={t('common.save')}
                 disabled={isSavingEdit}
                 onPress={() => void handleSaveEdit()}
@@ -555,7 +558,7 @@ export default function HabitsScreen() {
                     />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Button label={t('common.save')} onPress={() => void submitSlip()} />
+                    <Button tone="success" label={t('common.save')} onPress={() => void submitSlip()} />
                   </View>
                 </View>
               </View>

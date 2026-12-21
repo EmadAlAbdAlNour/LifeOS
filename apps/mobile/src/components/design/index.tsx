@@ -16,7 +16,6 @@ import {
   Modal,
   ScrollView,
   ActivityIndicator,
-  Platform,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -200,7 +199,7 @@ export function Ring({
           fill="none"
           stroke={color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap={dash === 0 ? 'butt' : 'round'}
           strokeDasharray={[dash, Math.max(circumference - dash, 0)]}
           rotation={-90}
           origin={`${size / 2}, ${size / 2}`}
@@ -334,23 +333,41 @@ export function Row({
 /* ---------------------------------------------------------------- controls */
 
 /** The one primary action on a screen, in the one blue. */
+/**
+ * A filled primary wears its section's colour, not the app blue: tasks blue,
+ * habits green, goals purple, projects amber, money teal. The values are the
+ * web app's `--home-action-*` tokens, so one screen does not read as two
+ * products across the two platforms.
+ */
+const ACTION_FILL: Record<Tone, string> = {
+  accent: '#2563EB',
+  success: '#14785A',
+  warning: '#96600B',
+  purple: '#7C4DF0',
+  teal: '#146C7D',
+  danger: '#B42318',
+};
+
 export function Button({
   label,
   onPress,
   variant = 'primary',
+  tone = 'accent',
   disabled,
   icon,
 }: {
   label: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  /** A filled primary in its section's colour instead of the app blue. */
+  tone?: Tone;
   disabled?: boolean;
   icon?: React.ReactNode;
 }) {
   const { home } = useTheme();
   const { rowDirection } = useTranslation();
   const palette = {
-    primary: { bg: home.accent, fg: home.accentText, border: 'transparent' },
+    primary: { bg: ACTION_FILL[tone], fg: '#FFFFFF', border: 'transparent' },
     secondary: { bg: home.card, fg: home.textPrimary, border: home.divider },
     ghost: { bg: 'transparent', fg: home.textSecondary, border: 'transparent' },
     danger: { bg: home.dangerBg, fg: home.danger, border: 'transparent' },
@@ -415,25 +432,16 @@ export function Pill({ label, active, onPress }: { label: string; active?: boole
 }
 
 /**
- * A row of filters: one line, scrolled sideways when it is longer than the
- * screen. A filter row that wraps leaves a lone pill under the rest, which reads
- * as a mistake rather than a control.
+ * A row of filters. It wraps: scrolling sideways hid every filter past the edge
+ * and cut the last one mid-word, with nothing on screen saying more existed.
+ * The web app wraps for the same reason.
  */
 export function FilterRow({ children }: { children: React.ReactNode }) {
-  const { isRTL } = useTranslation();
-  // A horizontal scroll view follows the platform's direction on a device. On
-  // the web build it lays its children out left to right whatever the language,
-  // which reads as reversed filters, so the direction is stated there.
-  const webDirection = Platform.OS === 'web' ? ({ direction: isRTL ? 'rtl' : 'ltr' } as object) : null;
+  const { rowDirection } = useTranslation();
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={webDirection ?? undefined}
-      contentContainerStyle={[webDirection ?? {}, { gap: 8, paddingEnd: 4, alignItems: 'center' }]}
-    >
+    <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
       {children}
-    </ScrollView>
+    </View>
   );
 }
 
