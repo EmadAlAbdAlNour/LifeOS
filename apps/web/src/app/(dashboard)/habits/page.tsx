@@ -164,7 +164,10 @@ export default function HabitsPage() {
     if (isLoading || quickCheckInHandled.current) return;
     quickCheckInHandled.current = true;
     const target = habits.find((habit) => !habit.todayRecord && habit.type === 'POSITIVE');
-    if (target) void handlePositiveCheckIn(target);
+    if (target) {
+      // Defer the async action out of the effect body; the handler updates UI state.
+      void Promise.resolve().then(() => handlePositiveCheckIn(target));
+    }
     url.searchParams.delete('quickCheckIn');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }, [isLoading, habits, handlePositiveCheckIn]);
