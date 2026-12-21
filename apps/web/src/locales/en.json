@@ -669,6 +669,7 @@
     }
   },
   "review": {
+    "noProject": "No project",
     "title": "Weekly review",
     "subtitle": {
       "zero": "{start} - {end} · {closed} of {total} days closed",

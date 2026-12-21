@@ -264,6 +264,19 @@ export default function WeeklyReviewPage() {
                 ) : null}
               </div>
             ))}
+            {review.unassigned ? (
+              <div className="ui-meter-item" data-testid="review-project-unassigned">
+                <div className="ui-meter-head">
+                  <span className="ui-meter-name">{t('review.noProject')}</span>
+                  <span className="ui-meter-ratio">
+                    {t('review.doneOfPlanned', {
+                      done: review.unassigned.done,
+                      planned: review.unassigned.planned,
+                    })}
+                  </span>
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
       </Card>

@@ -23,6 +23,7 @@ import {
   computeDays,
   computeProjectMovement,
   computeSlips,
+  isDueInWindow,
   pickNextWeek,
   weekWindowFor,
   type DueDateChangeLike,
@@ -148,6 +149,15 @@ export class WeeklyReviewService {
     const projectNameById = new Map(projectLikes.map((project) => [project.id, project.name]));
 
     const days = computeDays(taskLikes, window, timeZone);
+    const unassignedTasks = taskLikes.filter(
+      (task) => !task.projectId && task.status !== 'CANCELLED' && isDueInWindow(task, window)
+    );
+    const unassigned = unassignedTasks.length
+      ? {
+          planned: unassignedTasks.length,
+          done: unassignedTasks.filter((task) => task.status === 'DONE').length,
+        }
+      : null;
     const actual = computeActual(taskLikes, window, timeZone);
     const projectsMovement = computeProjectMovement(
       projectLikes,
@@ -169,6 +179,7 @@ export class WeeklyReviewService {
       daysClosed: days.filter((day) => day.completedCount > 0).length,
       daysInWeek: calendarDayDiff(window.start, window.end) + 1,
       projects: projectsMovement,
+      unassigned,
       slipped,
       nextWeek,
       nextWeekStart: nextWindow.start,

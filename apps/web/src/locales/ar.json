@@ -669,6 +669,7 @@
     }
   },
   "review": {
+    "noProject": "بدون مشروع",
     "title": "كشف الأسبوع",
     "subtitle": {
       "zero": "{start} - {end} · أُقفل {closed} من {total}",

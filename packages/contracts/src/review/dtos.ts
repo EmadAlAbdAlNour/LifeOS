@@ -83,6 +83,11 @@ export interface WeeklyReviewDto {
   readonly daysInWeek: number;
   /** Projects with movement in the week, most progress first, then the stalled ones. */
   readonly projects: readonly ProjectMovementDto[];
+  /** Tasks due this week that belong to no project. They are counted in
+      `actual.planned` and in no project row, so the review prints them as their
+      own row and the column adds up to the total above it. Null when there are
+      none, so a week without them shows no row at all. */
+  readonly unassigned: { readonly planned: number; readonly done: number } | null;
   /** Items that slipped more than once in the week. */
   readonly slipped: readonly SlippedItemDto[];
   /** Up to three items proposed for next week. */
