@@ -275,7 +275,11 @@
 }
 
 .home-ring-value {
-  white-space: nowrap;
+  /* A figure that cannot fit its column wraps inside it: a nowrap value in a
+     four-column grid bled into the next cell, which is how «4,820» and «43.5%»
+     came out as one word on a narrow screen. */
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 15.5px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -616,8 +620,10 @@
 }
 
 .home-ring-unit {
-  margin-inline-start: 4px;
-  font-size: 11px;
+  /* The currency drops under its number rather than trailing it off the edge. */
+  display: block;
+  margin-inline-start: 0;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--home-text-muted);
 }
