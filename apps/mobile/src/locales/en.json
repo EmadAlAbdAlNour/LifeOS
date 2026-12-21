@@ -1093,5 +1093,38 @@
     "writeFailedBody": "It is still here. Send it again or discard it.",
     "discard": "Discard",
     "waitingToSend": "{count} waiting to send"
+  },
+  "profile": {
+    "title": "Profile",
+    "accountSection": "Account",
+    "nameLabel": "Full name",
+    "saveName": "Save name",
+    "nameSaved": "Your name is saved.",
+    "saveFailed": "That did not save. Try again.",
+    "emailLabel": "Email address",
+    "emailReadOnly": "Changing your email needs a code sent to the new address, which this app cannot send yet.",
+    "passwordSection": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordHint": "At least 8 characters.",
+    "passwordTooShort": "The new password needs at least 8 characters.",
+    "passwordMismatch": "The two new passwords do not match.",
+    "passwordWrong": "The current password is not correct.",
+    "passwordSaved": "Your password is changed, and other devices are signed out.",
+    "passwordSignsOut": "Changing it signs out every other device.",
+    "savePassword": "Change password",
+    "openSettings": "Open settings"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search tasks, notes and projects",
+    "tasks": "Tasks",
+    "notes": "Notes",
+    "projects": "Projects",
+    "startTitle": "Type at least two letters",
+    "startBody": "Search looks through your tasks, notes and projects.",
+    "noneTitle": "Nothing matched",
+    "noneBody": "Try a shorter word, or a different one."
   }
 }

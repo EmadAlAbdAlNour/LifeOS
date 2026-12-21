@@ -71,9 +71,14 @@ export async function PATCH(request: Request): Promise<NextResponse> {
     return validation.response;
   }
 
-  const preferencesData = validation.data;
+  const { name, ...preferencesData } = validation.data;
 
   try {
+    // The name belongs to the account, the rest to the preferences row.
+    if (typeof name === 'string') {
+      await db.user.update({ where: { id: auth.user.id }, data: { name } });
+    }
+
     await db.userPreferences.upsert({
       where: { userId: auth.user.id },
       create: {

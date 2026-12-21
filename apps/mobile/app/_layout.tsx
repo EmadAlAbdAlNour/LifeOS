@@ -73,6 +73,10 @@ function NavigationStack() {
           <Stack.Screen name="habits" options={{ headerShown: false }} />
           {/* A note opens on its own page, pushed over the list it came from. */}
           <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
+          {/* The account, pushed over whatever is on screen. */}
+          <Stack.Screen name="profile" options={{ headerShown: false }} />
+          {/* One field over tasks, notes and projects. */}
+          <Stack.Screen name="search" options={{ headerShown: false }} />
         </Stack>
         </SessionGate>
         {/* The lock covers the app, not the session: whatever page the user left

@@ -56,6 +56,9 @@ export interface FailedWrite extends QueuedWrite {
  */
 const READ_METHODS: ReadonlySet<string> = new Set([
   'me',
+  // The shell's search is a GET: a failed search is a failed read, never a
+  // queued write.
+  'query',
   'list',
   'get',
   'getMonthlySummary',

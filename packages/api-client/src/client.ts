@@ -2,6 +2,7 @@
 // Standards: NFR-ERR-001, NFR-SEC-002, NFR-VAL-003
 
 import {
+  SearchResponseDto,
   API_ERROR_CODES,
   type ApiErrorCode,
   type ApiErrorDetail,
@@ -534,6 +535,26 @@ export class LifeOsApiClient {
 
     updatePreferences: async (input: UpdateUserPreferencesInput): Promise<UserDto> => {
       return this.patch<UserDto>('/api/auth/me', input);
+    },
+
+    /** The account's own name, on the same route as the preferences. */
+    updateProfile: async (input: { name: string }): Promise<UserDto> => {
+      return this.patch<UserDto>('/api/auth/me', input);
+    },
+
+    /** Changing the password requires the current one and signs out other sessions. */
+    changePassword: async (input: {
+      currentPassword: string;
+      newPassword: string;
+    }): Promise<{ changed: boolean }> => {
+      return this.post<{ changed: boolean }>('/api/auth/password', input);
+    },
+  };
+
+  /** One query across tasks, notes and projects - the shell's search. */
+  readonly search = {
+    query: async (term: string): Promise<SearchResponseDto> => {
+      return this.get<SearchResponseDto>(`/api/search?q=${encodeURIComponent(term)}`);
     },
   };
 

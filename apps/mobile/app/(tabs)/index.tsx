@@ -281,18 +281,36 @@ export default function HomeScreen() {
           <BrandMark size={22} dark={isDark} />
           <Text style={{ fontSize: 14, fontWeight: '700', color: home.textPrimary }}>LifeOS</Text>
         </View>
-        {/* No search surface exists on the phone yet, so this is a label, not
-            a field: a pill that opens nothing reads as a broken control. */}
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('homeDash.search')}
+          onPress={() => router.push('/search')}
+          style={{
+            flex: 1,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            backgroundColor: home.card,
+            borderRadius: 999,
+            paddingVertical: 8,
+            paddingHorizontal: 12,
+          }}
+        >
+          <Search size={14} color={home.textMuted} />
           <Text numberOfLines={1} style={{ flex: 1, fontSize: 11.5, color: home.textMeta }}>
-            {t('homeDash.sub')}
+            {t('homeDash.search')}
           </Text>
-        </View>
-        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: home.card, borderWidth: 1, borderColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('profile.title')}
+          onPress={() => router.push('/profile')}
+          style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: home.card, borderWidth: 1, borderColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}
+        >
           <Text style={{ fontSize: 12, fontWeight: '700', color: home.accent }}>
             {(data.greetingName ?? 'E').trim().charAt(0).toUpperCase()}
           </Text>
-        </View>
+        </Pressable>
       </View>
 
       {/* hero */}

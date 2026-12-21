@@ -7,10 +7,19 @@ import { localeSchema, themeModeSchema, weekStartsOnSchema } from '../common/pre
 
 export const updateUserPreferencesSchema = z
   .object({
+    /** The account's display name. Empty strings are not a name. */
+    name: z.string().trim().min(1).max(80).optional(),
     locale: localeSchema.optional(),
     theme: themeModeSchema.optional(),
     defaultCurrency: supportedCurrencySchema.optional(),
     weekStartsOn: weekStartsOnSchema.optional(),
+  })
+  .strip();
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8).max(72),
   })
   .strip();
 

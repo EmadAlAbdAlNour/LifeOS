@@ -2,7 +2,7 @@
 // Standards: FR-I18N-001..004, FR-THEME-001..003, FR-DATA-001, FR-DATA-003
 
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Share, Switch, Alert } from 'react-native';
+import { View, Text, ScrollView, Share, Switch, Alert, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { SupportedCurrency, ThemeMode } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -195,7 +195,12 @@ export default function SettingsScreen() {
                   icon={<User size={17} />}
                   tone="accent"
                 />
-          <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('profile.title')}
+            onPress={() => router.push('/profile')}
+            style={{ flexDirection: rowDirection, alignItems: 'center', gap: 12 }}
+          >
             <View style={{ flex: 1, minWidth: 0 }}>
               {user?.name ? (
                 <Text
@@ -210,7 +215,7 @@ export default function SettingsScreen() {
               </Text>
             </View>
             <Button label={t('nav.logout')} variant="secondary" onPress={() => void handleLogout()} />
-          </View>
+          </Pressable>
         </Card>
 
         <Card>
