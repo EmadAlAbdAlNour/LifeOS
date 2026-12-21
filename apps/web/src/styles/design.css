@@ -869,6 +869,26 @@
   flex-wrap: wrap;
 }
 
+/* On a phone the action goes under the text, every time. Leaving it inline
+   while the title happened to fit worked only for short titles: a two-word
+   title in English pushed against the button and wrapped inside a column a
+   third of its width. One layout, no squeeze. */
+@media (max-width: 430px) {
+  .ui-focus {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-focus-actions {
+    width: 100%;
+  }
+
+  .ui-focus-actions > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 /* ------------------------------------------------------------ data marks */
 
 .ui-ring {

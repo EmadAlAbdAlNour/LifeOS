@@ -344,7 +344,7 @@ export default function ProjectsPage() {
                     label={milestone.title}
                     onChange={() => handleToggleMilestone(focusProject.id, milestone)}
                   />
-                  <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                  <span dir="auto" className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
                     {milestone.title}
                   </span>
                 </span>
@@ -409,7 +409,7 @@ export default function ProjectsPage() {
                                 label={milestone.title}
                                 onChange={() => handleToggleMilestone(project.id, milestone)}
                               />
-                              <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                              <span dir="auto" className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
                                 {milestone.title}
                               </span>
                             </span>

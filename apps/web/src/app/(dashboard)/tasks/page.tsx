@@ -509,7 +509,7 @@ export default function TasksPage() {
                                 label={item.title}
                                 onChange={() => handleToggleChecklistItem(task, item)}
                               />
-                              <span className={item.isCompleted ? 'ui-row-title--done' : undefined}>
+                              <span dir="auto" className={item.isCompleted ? 'ui-row-title--done' : undefined}>
                                 {displayText(item.title)}
                               </span>
                             </span>

@@ -259,7 +259,10 @@ export function Row({
 }) {
   const main = (
     <div className="ui-row-main">
-      <span className={`ui-row-title${overdue ? ' ui-row-title--overdue' : ''}${done ? ' ui-row-title--done' : ''}`}>
+      <span
+        dir="auto"
+        className={`ui-row-title${overdue ? ' ui-row-title--overdue' : ''}${done ? ' ui-row-title--done' : ''}`}
+      >
         {title}
       </span>
       {meta ? <span className="ui-row-meta">{meta}</span> : null}
@@ -536,7 +539,9 @@ export function FocusCard({
     <span className="ui-focus-text">
       <span className="ui-focus-label">{label}</span>
       <span className="ui-focus-record">
-        <span className="ui-focus-title">{title}</span>
+        <span dir="auto" className="ui-focus-title">
+          {title}
+        </span>
         {meta ? <span className="ui-row-meta">{meta}</span> : null}
       </span>
       {children}

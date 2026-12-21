@@ -381,13 +381,15 @@ export default function GoalsPage() {
                       ) : null}
                       {fraction ? <span>{fraction}</span> : null}
                       {goal.targetDate ? <span>{formatDate(goal.targetDate, locale)}</span> : null}
-                      <span>{formatPercent(progress, locale)}</span>
+                      {/* The ring on the side already carries the percentage;
+                          printing it again in the meta line made the same
+                          figure appear twice in one row. */}
                       {milestones.length > 0 ? (
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
                             <span key={milestone.id} className="ui-checklist-item">
                               {milestone.isCompleted ? <span aria-hidden="true">✓</span> : null}
-                              <span className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
+                              <span dir="auto" className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
                                 {milestone.title}
                               </span>
                             </span>

@@ -158,10 +158,12 @@ export default function HomePage() {
   const greetBefore = greetParts[0];
   const greetAfter = greetParts.length > 1 ? greetParts[1] : '';
 
+  // The receipt's own subtitle is the day's name, not a second date format.
+  // Every date in the interface is year/month/day (formatDate); a "Monday 21
+  // December" here put two formats on one screen and made the English side
+  // read as two different calendars.
   const dateLabel = new Intl.DateTimeFormat(`${locale === 'ar' ? 'ar-EG' : 'en-GB'}-u-nu-latn`, {
     weekday: 'long',
-    day: 'numeric',
-    month: 'long',
     timeZone: dashboard.timezone,
   }).format(now);
 
