@@ -66,7 +66,8 @@ export default function WeeklyReviewPage() {
   useEffect(() => {
     // Use the same loader as retry and post-mutation refresh. The previous
     // inline request duplicated this call on every mount.
-    void load();
+    // Defer loading so state updates happen outside the effect's synchronous body.
+    void Promise.resolve().then(() => load());
   }, [load]);
 
   const setProjectStatus = async (project: ProjectMovementDto, status: 'ARCHIVED' | 'DROPPED') => {
