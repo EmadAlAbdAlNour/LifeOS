@@ -249,6 +249,7 @@ export default function NoteEditorPage() {
 
       {createdAt ? <p className="text-xs opacity-60">{formatDate(createdAt, locale)}{updatedAt && updatedAt !== createdAt ? ` · ${t('notes.saved')}: ${formatDate(updatedAt, locale)}` : ''}</p> : null}
       <input
+        id="note-title-input"
         value={draft.title}
         onChange={(event) => updateDraft({ title: event.target.value })}
         placeholder={t('notes.titlePlaceholder')}
@@ -303,6 +304,7 @@ export default function NoteEditorPage() {
         </article>
       ) : (
         <textarea
+          id="note-content-editor"
           ref={textarea}
           value={draft.content}
           onChange={(event) => updateDraft({ content: event.target.value })}
