@@ -49,7 +49,7 @@ export function OfflineSyncStatus() {
     };
   }, [refresh]);
 
-  if (online && pending === 0 && failed.length === 0 && (online || !cachedAt)) return null;
+  if (online && pending === 0 && failed.length === 0) return null;
 
   return (
     <section
