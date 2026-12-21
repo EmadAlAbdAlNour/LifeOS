@@ -93,7 +93,7 @@ export async function enqueueWrite(write: Omit<QueuedWrite, 'id' | 'createdAt'>)
 export function isOfflineError(error: unknown): boolean {
   const status = (error as { status?: number } | null)?.status;
   if (typeof status === 'number') return status >= 500 || status === 0;
-  return error instanceof TypeError || (typeof navigator !== 'undefined' && !navigator.onLine);
+  return typeof navigator === 'undefined' || !navigator.onLine || error instanceof Error;
 }
 type Runner = (path: string, args: readonly unknown[]) => Promise<unknown>;
 export async function flushQueue(run: Runner): Promise<{ sent: number; failed: number }> {
