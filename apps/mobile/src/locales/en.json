@@ -505,7 +505,8 @@
     "noCategories": "No finance category found. Create one in Finances first.",
     "amountTooLarge": "That amount is too large",
     "amountPositive": "Enter an amount greater than zero",
-    "importHint": "Paste CSV data with the columns:"
+    "importHint": "Paste CSV data with the columns:",
+    "noDescription": "No description"
   },
   "notes": {
     "focusLabel": "Most recent note",

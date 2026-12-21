@@ -505,7 +505,8 @@
     "noCategories": "لا يوجد تصنيف مالي. أنشئ تصنيفاً من صفحة المالية أولاً.",
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
-    "importHint": "الصق بيانات CSV بالأعمدة:"
+    "importHint": "الصق بيانات CSV بالأعمدة:",
+    "noDescription": "بدون وصف"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",

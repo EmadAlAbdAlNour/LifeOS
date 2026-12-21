@@ -494,14 +494,13 @@ export default function FinancesScreen() {
                     <Row
                       key={tx.id}
                       first={index === 0}
-                      title={tx.description || categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))}
-                      // Without a description the category is already the
-                      // title, so the meta line is the date alone.
+                      title={tx.description || t('finances.noDescription')}
+                      // The title says what it is: a description, or the plain
+                      // fact that there is none. The category is meta either
+                      // way, so a bare «أخرى» never stands in for a name.
                       meta={[
                         formatDate(tx.date, locale),
-                        tx.description
-                          ? categoryNameFor(categoryNames, tx.categoryId, t('finances.category'))
-                          : null,
+                        categoryNameFor(categoryNames, tx.categoryId, t('finances.category')),
                       ]
                         .filter(Boolean)
                         .join(' · ')}

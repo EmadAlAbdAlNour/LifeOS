@@ -166,11 +166,11 @@ export default function DashboardLayout({
             <Flame size={19} strokeWidth={1.8} aria-hidden="true" />
             {t('nav.habits')}
           </Link>
-          {/* The item says where it goes: «المزيد» sent the reader to the
-              settings screen, which is not the same promise. */}
-          <Link href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}>
+          {/* The same hub the phone's fourth tab opens, so the bar reads the
+              same on both platforms and the label is what it says. */}
+          <Link href="/more" aria-current={pathname === '/more' ? 'page' : undefined}>
             <LayoutGrid size={19} strokeWidth={1.8} aria-hidden="true" />
-            {t('nav.settings')}
+            {t('nav.more')}
           </Link>
         </nav>
       ) : null}

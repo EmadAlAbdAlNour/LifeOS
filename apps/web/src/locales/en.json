@@ -51,7 +51,8 @@
     "notes": "Notes",
     "settings": "Settings",
     "logout": "Log Out",
-    "profile": "Profile"
+    "profile": "Profile",
+    "more": "More"
   },
   "theme": {
     "title": "Theme",
@@ -440,7 +441,8 @@
     "noCategories": "No finance category found. Create one in Finances first.",
     "amountTooLarge": "That amount is too large",
     "amountPositive": "Enter an amount greater than zero",
-    "importHint": "Paste CSV data with the columns:"
+    "importHint": "Paste CSV data with the columns:",
+    "noDescription": "No description"
   },
   "notes": {
     "focusLabel": "Most recent note",
@@ -972,5 +974,9 @@
     "darkMode": "Dark Mode",
     "smallStepsTitle": "Small steps. Big changes.",
     "smallStepsSub": "One card at a time."
+  },
+  "more": {
+    "title": "More",
+    "subtitle": "Everything else in LifeOS, one tap away."
   }
 }

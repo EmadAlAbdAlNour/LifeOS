@@ -567,7 +567,15 @@ export default function FinancesPage() {
           </Button>
         </CardHead>
         {savingsTargets.length === 0 ? (
-          <EmptyState title={t('finances.noSavings')} description={t('finances.noSavingsDesc')} />
+          <EmptyState
+            title={t('finances.noSavings')}
+            description={t('finances.noSavingsDesc')}
+            action={
+              <Button onClick={() => setIsSavingsModalOpen(true)}>
+                + {t('finances.addSavingsTarget')}
+              </Button>
+            }
+          />
         ) : (
           <List>
             {savingsTargets.map((target) => {
@@ -633,14 +641,16 @@ export default function FinancesPage() {
               const typeLabel = isExpense ? t('finances.expense') : t('finances.income');
               // A category can share the type's own word ("دخل" on an income
               // row); printing both reads as a duplicate, so it is dropped.
-              const showCategory = Boolean(tx.description && categoryName && categoryName !== typeLabel);
+              // With no description the title is a plain «no description», so
+              // the category always shows instead of hiding behind it.
+              const showCategory = Boolean(categoryName && categoryName !== typeLabel);
               return (
                 <Row
                   key={tx.id}
                   /* The same hierarchy the phone uses: what he wrote identifies
                      the transaction, the category groups it. Title is the
                      description, the category moves to the meta line. */
-                  title={<DataText>{tx.description || categoryName || '—'}</DataText>}
+                  title={<DataText>{tx.description || t('finances.noDescription')}</DataText>}
                   meta={
                     <>
                       <span>{formatDate(tx.date, locale)}</span>

@@ -51,7 +51,8 @@
     "notes": "الملاحظات",
     "settings": "الإعدادات",
     "logout": "تسجيل الخروج",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "more": "المزيد"
   },
   "theme": {
     "title": "المظهر",
@@ -440,7 +441,8 @@
     "noCategories": "لا يوجد تصنيف مالي. أنشئ تصنيفاً من صفحة المالية أولاً.",
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
-    "importHint": "الصق بيانات CSV بالأعمدة:"
+    "importHint": "الصق بيانات CSV بالأعمدة:",
+    "noDescription": "بدون وصف"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
@@ -972,5 +974,9 @@
     "darkMode": "الوضع الليلي",
     "smallStepsTitle": "خطوات صغيرة. تغيير كبير.",
     "smallStepsSub": "خطوة كل يوم."
+  },
+  "more": {
+    "title": "المزيد",
+    "subtitle": "كل ما تبقى من LifeOS على بعد لمسة."
   }
 }
