@@ -261,7 +261,9 @@ export default function TasksScreen() {
     { key: 'later', label: t('tasks.groupLater'), tone: 'teal', icon: <Clock size={17} />, items: [] },
     { key: 'done', label: t('homeDash.completed'), tone: 'success', icon: <CheckCircle2 size={17} />, items: [] },
   ];
-  for (const task of visibleTasks) {
+  // The focus card carries the next thing; the list carries what is left.
+  // Printing the same task twice makes the list look like it is double-counting.
+  for (const task of visibleTasks.filter((task) => task.id !== focusTask?.id)) {
     const due = task.dueDate ? String(task.dueDate).slice(0, 10) : null;
     const finished = task.status === 'DONE' || task.status === 'CANCELLED';
     const bucket = finished
