@@ -549,8 +549,34 @@ export default function TasksPage() {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={activeTask ? t('tasks.edit') : t('tasks.create')}
+        footer={
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeTask ? (
+              <Button
+                variant="ghost"
+                className="ui-button--danger"
+                onClick={() => {
+                  setIsModalOpen(false);
+                  setIsDeleteModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button form="task-sheet-form" type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveTask} className="ui-form">
+        <form id="task-sheet-form" onSubmit={handleSaveTask} className="ui-form">
           <Field label={t('tasks.nameLabel')} htmlFor="task-form-title">
             <TextInput
               id="task-form-title"
@@ -711,30 +737,7 @@ export default function TasksPage() {
             ) : null}
           </div>
 
-          <div className="ui-sheet-actions ui-sheet-actions--split">
-            {activeTask ? (
-              <Button
-                variant="ghost"
-                className="ui-button--danger"
-                onClick={() => {
-                  setIsModalOpen(false);
-                  setIsDeleteModalOpen(true);
-                }}
-              >
-                {t('common.delete')}
-              </Button>
-            ) : (
-              <span />
-            )}
-            <span className="ui-sheet-actions-end">
-              <Button variant="ghost" onClick={() => setIsModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {t('common.save')}
-              </Button>
-            </span>
-          </div>
+
         </form>
       </Sheet>
 

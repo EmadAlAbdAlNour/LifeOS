@@ -89,6 +89,7 @@ export function Button({
   type = 'button',
   className = '',
   href,
+  form,
   style,
 }: {
   children: React.ReactNode;
@@ -100,6 +101,9 @@ export function Button({
   type?: 'button' | 'submit';
   className?: string;
   href?: string;
+  /** The form this button submits, when it lives outside that form - a sheet
+      footer is a sibling of the scrolling body, so its Save needs the id. */
+  form?: string;
   style?: React.CSSProperties;
 }) {
   const cls = `ui-button ui-button--${variant}${tone ? ` ui-button--tone-${tone}` : ''} ${className}`.trim();
@@ -111,7 +115,7 @@ export function Button({
     );
   }
   return (
-    <button type={type} className={cls} onClick={onClick} disabled={disabled} style={style}>
+    <button type={type} className={cls} onClick={onClick} disabled={disabled} form={form} style={style}>
       {children}
     </button>
   );
