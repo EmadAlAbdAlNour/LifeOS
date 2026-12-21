@@ -426,9 +426,6 @@ export default function TasksPage() {
               {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
               {/* The card carries the same marks as the list row for the same
                   task: the pill says late, the date says how late. */}
-              {focusTask.dueDate && focusTask.dueDate.split('T')[0] < todayStr ? (
-                <Chip tone="late">{t('home.chipLate')}</Chip>
-              ) : null}
               {focusTask.dueDate ? (
                 <span
                   style={{
@@ -439,7 +436,9 @@ export default function TasksPage() {
                   {formatDate(focusTask.dueDate, locale)}
                 </span>
               ) : null}
-              {focusTask.dueDate && focusTask.dueDate.split('T')[0] < todayStr ? null : (
+              {focusTask.dueDate && focusTask.dueDate.split('T')[0] < todayStr ? (
+                <Chip tone="late">{t('home.chipLate')}</Chip>
+              ) : (
                 <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
               )}
             </>
@@ -511,9 +510,13 @@ export default function TasksPage() {
                       {/* A late row keeps the date, because how late it is
                           decides what he does about it, and the pill takes the
                           slot the priority held. */}
-                      {isOverdue ? <Chip tone="late">{t('home.chipLate')}</Chip> : null}
+                      {/* The date keeps its slot whether or not the row is
+                          late, so a column of rows can be read down; the pill
+                          takes the priority's slot rather than the date's. */}
                       {task.dueDate ? <span>{formatDate(task.dueDate, locale)}</span> : null}
-                      {isOverdue ? null : (
+                      {isOverdue ? (
+                        <Chip tone="late">{t('home.chipLate')}</Chip>
+                      ) : (
                         <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
                       )}
                       {task.recurrenceRule ? (
