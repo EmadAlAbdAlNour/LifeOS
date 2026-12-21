@@ -79,7 +79,7 @@
 /* Semantic roles */
 :root,
 :root[data-theme="light"] {
-  --color-bg-canvas: #F1F3F9;
+  --color-bg-canvas: #EEF2FC;
   --color-bg-surface: #FFFFFF;
   --color-bg-surface-elevated: #FFFFFF;
   --color-bg-surface-inset: #F4F6FB;
@@ -269,7 +269,7 @@
    ========================================================================== */
 :root,
 :root[data-theme="light"] {
-  --color-receipt-ground: #F1F3F9;
+  --color-receipt-ground: #EEF2FC;
   --color-receipt-ground-text: #0E1A33;
   --color-receipt-ground-muted: #5A6784;
   --color-receipt-paper: #FFFFFF;

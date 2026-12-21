@@ -331,6 +331,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /* A list screen reads as a column, not as a table stretched to the window:
+     at 1440 the rows were a thin line of text with an empty middle. */
+  width: 100%;
+  max-width: 1000px;
+  margin-inline: auto;
   padding-bottom: var(--space-6);
 }
 

@@ -273,7 +273,7 @@
     "milestoneTitle": "عنوان المرحلة",
     "deleteConfirmTitle": "حذف الهدف",
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا الهدف؟ لا يمكن التراجع عن هذا الإجراء.",
-    "focusLabel": "أقرب هدف للخلاص",
+    "focusLabel": "أقرب هدف للإنجاز",
     "updateProgress": "حدّث التقدّم",
     "currentExceedsTarget": "القيمة الحالية لا يمكن أن تتجاوز الهدف",
     "unitHint": "مثال: كجم، ساعات، كتب",

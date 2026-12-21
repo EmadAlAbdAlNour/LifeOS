@@ -82,7 +82,7 @@ BASE = """/* Life OS — Web CSS Design Tokens
 # role: (light, dark)
 ROLES = {
     # Ground, surfaces, depth
-    "--color-bg-canvas": ("#F1F3F9", "#0A1020"),
+    "--color-bg-canvas": ("#EEF2FC", "#0A1020"),
     "--color-bg-surface": ("#FFFFFF", "#121B2E"),
     "--color-bg-surface-elevated": ("#FFFFFF", "#18233A"),
     "--color-bg-surface-inset": ("#F4F6FB", "#0C1424"),
@@ -149,7 +149,7 @@ ROLES = {
 }
 
 RECEIPT = {
-    "--color-receipt-ground": ("#F1F3F9", "#0A1020"),
+    "--color-receipt-ground": ("#EEF2FC", "#0A1020"),
     "--color-receipt-ground-text": ("#0E1A33", "#F2F6FE"),
     "--color-receipt-ground-muted": ("#5A6784", "#A9B7D0"),
     "--color-receipt-paper": ("#FFFFFF", "#121B2E"),

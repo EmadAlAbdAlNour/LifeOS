@@ -287,9 +287,9 @@ export default function GoalsPage() {
             onChange={(event) => setStatusFilter(event.target.value)}
             options={[
               { value: 'ALL', label: t('goals.allStatuses') },
-              { value: 'ACTIVE', label: 'Active' },
-              { value: 'COMPLETED', label: 'Completed' },
-              { value: 'ARCHIVED', label: 'Archived' },
+              { value: 'ACTIVE', label: enumLabel(t, 'ACTIVE', GOAL_STATUS_KEYS) },
+              { value: 'COMPLETED', label: enumLabel(t, 'COMPLETED', GOAL_STATUS_KEYS) },
+              { value: 'ARCHIVED', label: enumLabel(t, 'ARCHIVED', GOAL_STATUS_KEYS) },
             ]}
           />
         </Field>
@@ -473,9 +473,9 @@ export default function GoalsPage() {
                 value={goalStatus}
                 onChange={(event) => setGoalStatus(event.target.value as GoalStatus)}
                 options={[
-                  { value: 'ACTIVE', label: 'Active' },
-                  { value: 'COMPLETED', label: 'Completed' },
-                  { value: 'ARCHIVED', label: 'Archived' },
+                  { value: 'ACTIVE', label: enumLabel(t, 'ACTIVE', GOAL_STATUS_KEYS) },
+                  { value: 'COMPLETED', label: enumLabel(t, 'COMPLETED', GOAL_STATUS_KEYS) },
+                  { value: 'ARCHIVED', label: enumLabel(t, 'ARCHIVED', GOAL_STATUS_KEYS) },
                 ]}
               />
             </Field>
