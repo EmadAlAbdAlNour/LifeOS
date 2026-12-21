@@ -183,3 +183,48 @@ describe('a cached copy knows when it was taken', () => {
     expect(await offline.readCacheAt('never.written:[]')).toBeNull();
   });
 });
+
+describe('a refused write can be retried or discarded', () => {
+  it('keeps it while the retry still fails, and drops it when it lands', async () => {
+    const offline = await import('../src/services/offline');
+    const write = await offline.enqueueWrite({ path: 'tasks.create', args: [{ title: 'x' }], affects: [] });
+    // A server refusal is not an offline error: it moves to the failed list.
+    // A 4xx is the request's fault, so it is refused rather than kept.
+    await offline.flushQueue(async () => {
+      throw Object.assign(new Error('422 refused'), { status: 422 });
+    });
+    const failed = await offline.failedWrites();
+    const mine = failed.find((item) => item.id === write.id);
+    expect(mine).toBeTruthy();
+    expect(mine?.reason).toContain('422');
+
+    const stillFailed = await offline.retryFailedWrite(write.id, async () => {
+      throw Object.assign(new Error('422 again'), { status: 422 });
+    });
+    expect(stillFailed).toBe(false);
+    expect((await offline.failedWrites()).some((item) => item.id === write.id)).toBe(true);
+
+    const sent = await offline.retryFailedWrite(write.id, async () => undefined);
+    expect(sent).toBe(true);
+    expect((await offline.failedWrites()).some((item) => item.id === write.id)).toBe(false);
+  });
+
+  it('shows a screen only the writes it owns', async () => {
+    const offline = await import('../src/services/offline');
+    const mine = { id: '1', path: 'finances.transactions.create', args: [], createdAt: '', affects: [], failedAt: '', reason: 'x' };
+    const theirs = { id: '2', path: 'tasks.create', args: [], createdAt: '', affects: [], failedAt: '', reason: 'x' };
+    expect(offline.failedForNamespace([mine, theirs], 'finances').map((w) => w.id)).toEqual(['1']);
+    expect(offline.failedForNamespace([mine, theirs], 'tasks').map((w) => w.id)).toEqual(['2']);
+  });
+
+  it('discards one on request', async () => {
+    const offline = await import('../src/services/offline');
+    const write = await offline.enqueueWrite({ path: 'tasks.update', args: [{ id: 'a' }], affects: [] });
+    await offline.flushQueue(async () => {
+      throw Object.assign(new Error('400 refused'), { status: 400 });
+    });
+    expect((await offline.failedWrites()).some((item) => item.id === write.id)).toBe(true);
+    await offline.discardFailedWrite(write.id);
+    expect((await offline.failedWrites()).some((item) => item.id === write.id)).toBe(false);
+  });
+});

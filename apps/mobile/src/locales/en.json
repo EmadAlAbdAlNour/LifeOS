@@ -1087,5 +1087,11 @@
   },
   "progress": {
     "complete": "{count}% complete"
+  },
+  "offline": {
+    "writeFailed": "This didn't reach the server",
+    "writeFailedBody": "It is still here. Send it again or discard it.",
+    "discard": "Discard",
+    "waitingToSend": "{count} waiting to send"
   }
 }

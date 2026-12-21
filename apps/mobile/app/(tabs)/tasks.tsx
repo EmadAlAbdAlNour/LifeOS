@@ -45,6 +45,7 @@ import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/en
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
 import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { FailedWrites } from '../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 
 
@@ -302,6 +303,7 @@ export default function TasksScreen() {
           }
         />
         <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
+        <FailedWrites namespace="tasks" />
 
         <SearchField
           value={search}

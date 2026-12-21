@@ -161,6 +161,48 @@ export async function failedWrites(): Promise<FailedWrite[]> {
   }
 }
 
+/** The refused writes a screen owns: the ones whose call path starts with its namespace. */
+export function failedForNamespace(all: readonly FailedWrite[], namespace: string): FailedWrite[] {
+  return all.filter((write) => write.path.startsWith(namespace));
+}
+
+/** Drops one refused write from the list the screen shows. */
+export async function discardFailedWrite(id: string): Promise<void> {
+  const previous = await failedWrites();
+  const next = previous.filter((write) => write.id !== id);
+  await storage.setCachedValue(FAILED_KEY, JSON.stringify(next));
+}
+
+/**
+ * Sends one refused write again. On success it leaves the list; while the
+ * network is still down it stays, with the reason it last gave.
+ */
+export async function retryFailedWrite(
+  id: string,
+  run: (path: string, args: readonly unknown[]) => Promise<unknown>
+): Promise<boolean> {
+  const previous = await failedWrites();
+  const write = previous.find((item) => item.id === id);
+  if (!write) return false;
+  try {
+    await run(write.path, write.args);
+    await discardFailedWrite(id);
+    return true;
+  } catch (error) {
+    const next = previous.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            failedAt: new Date().toISOString(),
+            reason: error instanceof Error ? error.message : String(error),
+          }
+        : item
+    );
+    await storage.setCachedValue(FAILED_KEY, JSON.stringify(next));
+    return false;
+  }
+}
+
 export async function enqueueWrite(write: Omit<QueuedWrite, 'id' | 'createdAt'>): Promise<QueuedWrite> {
   const queue = await loadQueue();
   const entry: QueuedWrite = {

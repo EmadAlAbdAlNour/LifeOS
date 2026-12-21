@@ -50,6 +50,8 @@ import {
   type TransactionDraft,
 } from '../../src/lib/edit-forms';
 import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { pendingWrites } from '../../src/services/offline';
+import { FailedWrites } from '../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 
 export default function FinancesScreen() {
@@ -76,6 +78,18 @@ export default function FinancesScreen() {
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
   const cachedAt = useCacheStamp('finances.transactions.list', transactions);
+  // How many writes are still waiting to reach the server. The figures on this
+  // screen count only what the server confirmed, and this says so beside them.
+  const [waitingToSend, setWaitingToSend] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void pendingWrites().then((queue) => {
+      if (alive) setWaitingToSend(queue.filter((write) => write.path.startsWith('finances')).length);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [transactions]);
   const [categories, setCategories] = useState<FinanceCategoryDto[]>([]);
   const [budgets, setBudgets] = useState<BudgetDto[]>([]);
   const [savingsTargets, setSavingsTargets] = useState<SavingsTargetDto[]>([]);
@@ -333,6 +347,14 @@ export default function FinancesScreen() {
           action={<Button tone="teal" label={t('finances.newTransaction')} onPress={openCreate} />}
         />
         <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
+        {/* Money is the one place a silent queue is unacceptable: a refused
+            transaction stays here until he retries it or discards it. */}
+        <FailedWrites namespace="finances" />
+        {waitingToSend > 0 ? (
+          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
+            {t('offline.waitingToSend', { count: waitingToSend })}
+          </Text>
+        ) : null}
 
         {/* Strict currency isolation (FR-FIN-003, FR-FIN-011): one wallet at a
             time, and the month's numbers always belong to the one in hand. */}
