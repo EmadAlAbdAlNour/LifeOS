@@ -424,6 +424,11 @@ export default function TasksPage() {
           meta={
             <>
               {projectNameOf(focusTask) ? <span>{projectNameOf(focusTask)}</span> : null}
+              {/* The card carries the same marks as the list row for the same
+                  task: the pill says late, the date says how late. */}
+              {focusTask.dueDate && focusTask.dueDate.split('T')[0] < todayStr ? (
+                <Chip tone="late">{t('home.chipLate')}</Chip>
+              ) : null}
               {focusTask.dueDate ? (
                 <span
                   style={{
@@ -434,7 +439,9 @@ export default function TasksPage() {
                   {formatDate(focusTask.dueDate, locale)}
                 </span>
               ) : null}
-              <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
+              {focusTask.dueDate && focusTask.dueDate.split('T')[0] < todayStr ? null : (
+                <span>{enumLabel(t, focusTask.priority, TASK_PRIORITY_KEYS)}</span>
+              )}
             </>
           }
           onOpen={() => openEditModal(focusTask)}
@@ -501,13 +508,14 @@ export default function TasksPage() {
                           the task's own sheet, and on a phone it is what pushes
                           the meta line onto a second row. */}
                       {projectName ? <span className="ui-meta-wide">{projectName}</span> : null}
-                      {/* Late says the date already: printing both puts the same
-                          fact twice on a line with room for one. */}
-                      {task.dueDate && !isOverdue ? (
-                        <span>{formatDate(task.dueDate, locale)}</span>
-                      ) : null}
+                      {/* A late row keeps the date, because how late it is
+                          decides what he does about it, and the pill takes the
+                          slot the priority held. */}
                       {isOverdue ? <Chip tone="late">{t('home.chipLate')}</Chip> : null}
-                      <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
+                      {task.dueDate ? <span>{formatDate(task.dueDate, locale)}</span> : null}
+                      {isOverdue ? null : (
+                        <span>{enumLabel(t, task.priority, TASK_PRIORITY_KEYS)}</span>
+                      )}
                       {task.recurrenceRule ? (
                         <span>{enumLabel(t, task.recurrenceRule.frequency, RECURRENCE_KEYS)}</span>
                       ) : null}
