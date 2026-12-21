@@ -324,7 +324,12 @@ export default function HabitsPage() {
               {focusHabit.schedule ? (
                 <span>{enumLabel(t, focusHabit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
               ) : null}
-              {focusHabit.trends ? (
+              {/* For an unwanted habit the seven-day consistency counts how
+                  often it was performed, which is the opposite of the goal,
+                  while the ring beside it counts how often the urge was
+                  resisted. The two numbers argued with each other on one
+                  line, so an unwanted habit shows only the resistance. */}
+              {focusHabit.trends && isPositiveHabit(focusHabit) ? (
                 <span>
                   {t('habits.span7')} {formatPercent(focusHabit.trends.consistency7Days, locale)}
                 </span>

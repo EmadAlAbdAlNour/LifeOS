@@ -23,9 +23,12 @@ describe('Habit Rolling Trends & Resilience Formulas (FR-HABIT-009, FR-HABIT-014
     };
   }
 
-  it('calculates 100% trigger resilience when zero triggers have occurred', () => {
+  // The rate is a fraction of exposures. With no exposures there is no rate,
+  // and a fabricated 100% drew a full green ring for a habit that had never
+  // been tested.
+  it('reports no trigger resilience rate when zero triggers have occurred', () => {
     const trends = computeRollingTrends([], null, refDate);
-    expect(trends.triggerResiliencePercentage).toBe(100);
+    expect(trends.triggerResiliencePercentage).toBeUndefined();
     expect(trends.consistency7Days).toBe(0);
     expect(trends.consistency30Days).toBe(0);
     expect(trends.consistency90Days).toBe(0);

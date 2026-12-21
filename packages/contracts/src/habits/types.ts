@@ -176,8 +176,11 @@ export function calculateHabitRollingTrends(
   const slipsCount = records.filter((r) => r.recordType === 'SLIP').length;
   const totalTriggerExposures = resistedCount + slipsCount;
 
+  // No exposure, no rate. Returning 100 for "never triggered" drew a full
+  // green ring on a habit that had never been tested at all, which reads as
+  // an achievement the person had not made yet.
   const triggerResiliencePercentage =
-    totalTriggerExposures > 0 ? Math.round((resistedCount / totalTriggerExposures) * 100) : 100;
+    totalTriggerExposures > 0 ? Math.round((resistedCount / totalTriggerExposures) * 100) : undefined;
 
   return {
     consistency7Days,

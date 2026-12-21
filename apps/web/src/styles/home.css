@@ -517,7 +517,7 @@
    sidebar has taken its 264px. Four tracks in that space squeezed the cards
    until the figures inside them broke one digit per line, so the tablet
    stacks in a single column and lets each card use the full width. */
-@media (min-width: 768px) and (max-width: 1099px) {
+@media (min-width: 768px) and (max-width: 899px) {
   .home-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -531,6 +531,33 @@
 
   /* The photograph is a band, not a backdrop: on a wide-but-short tablet the
      phone's 268px hero ate a third of the screen before any content. */
+  .hero {
+    min-height: 200px;
+    max-height: 220px;
+    aspect-ratio: auto;
+    padding: 24px 26px;
+  }
+
+  .hero-body {
+    max-width: min(78%, 620px);
+  }
+}
+
+/* Two columns once the content column is wide enough for two comfortable
+   cards. Stretching one card across 835px left the receipt mostly empty
+   space with its figure pinned to one edge. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-motivate,
+  .home-col-3,
+  .home-col-4,
+  .home-col-5 {
+    grid-column: auto;
+  }
+
   .hero {
     min-height: 200px;
     max-height: 220px;
