@@ -400,7 +400,8 @@ export default function ProjectsPage() {
                         </span>
                       ) : null}
                       {project.targetDate ? <span>{formatDate(project.targetDate, locale)}</span> : null}
-                      {unmeasured(project) ? null : <span>{formatPercent(progress, locale)}</span>}
+                      {/* The ring beside the row already says the rate; the
+                          meta line says what the rate is made of. */}
                       {milestones.length > 0 ? (
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
