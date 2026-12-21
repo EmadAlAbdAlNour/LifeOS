@@ -327,13 +327,14 @@ export default function HomeScreen() {
             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
           />
         ) : null}
-        <View style={{ alignItems: 'flex-end', gap: 4 }}>
+        {/* The greeting sits at the reading start, whichever that is. */}
+        <View style={{ alignItems: textAlign === 'right' ? 'flex-end' : 'flex-start', gap: 4 }}>
           <Text
             style={{
               color: '#ffffff',
               fontSize: 20,
               fontWeight: '700',
-              textAlign: 'right',
+              textAlign: textAlign,
               // The English sentence is set in a Latin face so its comma is a
               // Latin comma; the Arabic name inside it falls back to an Arabic
               // face rather than being transliterated.
@@ -345,7 +346,7 @@ export default function HomeScreen() {
           >
             {t(greetingKey, { name: data.greetingName ?? '' }).trim()}
           </Text>
-          <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: textAlign }}>{t('homeDash.sub')}</Text>
           {/* The day name lives on the receipt card, once per screen. */}
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -656,7 +657,7 @@ export default function HomeScreen() {
           </View>
         </View>
         {finance.withinBudget !== null ? (
-          <Text style={{ marginTop: 10, fontSize: 11, color: home.textSecondary, textAlign: 'right' }}>
+          <Text style={{ marginTop: 10, fontSize: 11, color: home.textSecondary, textAlign: textAlign }}>
             {finance.withinBudget ? t('homeDash.underCeiling') : t('homeDash.overCeiling')}
           </Text>
         ) : null}
@@ -859,9 +860,4 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  cardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    textAlign: 'right',
-  },
 });
