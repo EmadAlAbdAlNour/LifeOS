@@ -26,6 +26,7 @@ import {
   TextArea,
   TextInput,
 } from '@/components/design';
+import { StickyNote } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
@@ -320,7 +321,12 @@ export default function NotesPage() {
 
   return (
     <Page>
-      <PageHead title={t('notes.title')}>
+      <PageHead
+        title={t('notes.title')}
+        subtitle={t('notes.subtitle')}
+        icon={<StickyNote size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="accent"
+      >
         <Button variant="ghost" onClick={handleBatchExport}>
           {t('notes.exportBatch')}
         </Button>

@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Flame } from 'lucide-react-native';
 import type {
   HabitWithScheduleDto,
   HabitType,
@@ -270,6 +270,8 @@ export default function HabitsScreen() {
       >
         <PageHead
           title={t('habits.title')}
+          icon={<Flame size={20} />}
+          tone="success"
           subtitle={t('habits.total', { count: habits.length })}
           action={<Button label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
         />
@@ -333,7 +335,11 @@ export default function HabitsScreen() {
           <>
             {focusHabit ? (
               <Card label={t('habits.focusLabel')}>
-                <CardHead title={t('habits.focusLabel')} />
+                <CardHead
+                  title={t('habits.focusLabel')}
+                  icon={<Flame size={17} />}
+                  tone="success"
+                />
                 {/* The card's button is this record's one action; the box would be
                     the same action twice. */}
                 <Row
@@ -366,7 +372,11 @@ export default function HabitsScreen() {
               </Card>
             ) : (
               <Card>
-                <CardHead title={t('habits.rowsHeading', { count: listHabits.length })} />
+                <CardHead
+                  title={t('habits.rowsHeading', { count: listHabits.length })}
+                  icon={<Flame size={17} />}
+                  tone="success"
+                />
                 {listHabits.length === 0 ? (
                   <EmptyState title={t('habits.doneToday')} />
                 ) : (

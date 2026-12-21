@@ -12,6 +12,7 @@ import {
   Button,
   Card,
   CardHead,
+  CardTitle,
   Field,
   Page,
   PageHead,
@@ -20,7 +21,7 @@ import {
   TextInput,
 } from '@/components/design';
 import { useToast } from '@/components/ui/toast';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Database, Settings, SlidersHorizontal } from 'lucide-react';
 
 export default function SettingsPage() {
   const { t, locale, setLocale } = useTranslation();
@@ -129,12 +130,19 @@ export default function SettingsPage() {
 
   return (
     <Page>
-      <PageHead title={t('settings.title')} />
+      <PageHead
+        title={t('settings.title')}
+        subtitle={t('settings.subtitle')}
+        icon={<Settings size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="teal"
+      />
 
       <div className="ui-stack-narrow">
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('settings.preferences')}</h2>
+            <CardTitle icon={<SlidersHorizontal size={17} strokeWidth={1.9} aria-hidden="true" />} tone="teal">
+              {t('settings.preferences')}
+            </CardTitle>
           </CardHead>
 
           <form onSubmit={handleSavePreferences} className="ui-form">
@@ -213,7 +221,9 @@ export default function SettingsPage() {
 
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('settings.dataOwnership')}</h2>
+            <CardTitle icon={<Database size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">
+              {t('settings.dataOwnership')}
+            </CardTitle>
           </CardHead>
           <p className="ui-card-body">{t('settings.dataOwnershipDesc')}</p>
           <div className="ui-sheet-actions">
@@ -225,10 +235,9 @@ export default function SettingsPage() {
 
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">
-              <AlertTriangle size={17} aria-hidden="true" />
-              <span>{t('settings.dangerZone')}</span>
-            </h2>
+            <CardTitle icon={<AlertTriangle size={17} strokeWidth={1.9} aria-hidden="true" />} tone="danger">
+              {t('settings.dangerZone')}
+            </CardTitle>
           </CardHead>
           <p className="ui-card-body">{t('settings.dangerZoneDesc')}</p>
           <div className="ui-sheet-actions">

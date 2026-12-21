@@ -31,6 +31,7 @@ import {
   Loading,
   Figure,
 } from '../src/components/design';
+import { Target } from 'lucide-react-native';
 import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../src/lib/edit-forms';
 
 type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
@@ -222,6 +223,8 @@ export default function GoalsScreen() {
       >
         <PageHead
           title={t('goals.title')}
+          icon={<Target size={20} />}
+          tone="purple"
           action={<Button label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />}
         />
 
@@ -264,12 +267,17 @@ export default function GoalsScreen() {
           <>
             {focusGoal ? (
               <Card label={t('goals.focusLabel')}>
-                <CardHead title={t('goals.focusLabel')} />
+                <CardHead
+                  title={t('goals.focusLabel')}
+                  icon={<Target size={17} />}
+                  tone="purple"
+                />
                 <Row
                   first
                   title={focusGoal.title}
                   meta={metaForGoal(focusGoal)}
                   progress={progressOfGoal(focusGoal)}
+                  progressTone="purple"
                   chip={<Pill label={metricLabel(focusGoal)} />}
                   onOpen={() => openGoal(focusGoal)}
                 />
@@ -290,7 +298,11 @@ export default function GoalsScreen() {
               </Card>
             ) : listGoals.length === 0 ? null : (
               <Card>
-                <CardHead title={t('goals.rowsHeading', { count: listGoals.length })} />
+                <CardHead
+                  title={t('goals.rowsHeading', { count: listGoals.length })}
+                  icon={<Target size={17} />}
+                  tone="purple"
+                />
                 {(
                   listGoals.map((goal, index) => (
                     <Row
@@ -299,6 +311,7 @@ export default function GoalsScreen() {
                       title={goal.title}
                       meta={metaForGoal(goal)}
                       progress={progressOfGoal(goal)}
+                      progressTone="purple"
                       chip={<Pill label={metricLabel(goal)} />}
                       onOpen={() => openGoal(goal)}
                     />

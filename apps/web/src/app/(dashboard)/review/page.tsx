@@ -20,6 +20,7 @@ import {
   Button,
   Card,
   CardHead,
+  CardTitle,
   Chip,
   EmptyLine,
   List,
@@ -29,7 +30,7 @@ import {
   Row,
   RowAction,
 } from '@/components/design';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Percent, RotateCcw } from 'lucide-react';
 
 const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -130,7 +131,11 @@ export default function WeeklyReviewPage() {
 
   return (
     <Page>
-      <PageHead title={t('review.title')}>
+      <PageHead
+        title={t('review.title')}
+        icon={<CalendarRange size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="purple"
+      >
         <RowAction
           onClick={() => {
             // A deep link has no history to go back to; send it home instead of
@@ -159,7 +164,9 @@ export default function WeeklyReviewPage() {
       <div className="ui-review-top">
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('review.actual')}</h2>
+            <CardTitle icon={<CalendarCheck size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">
+              {t('review.actual')}
+            </CardTitle>
           </CardHead>
           <div className="ui-stat-row">
             <div className="ui-stat">
@@ -179,7 +186,9 @@ export default function WeeklyReviewPage() {
 
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('review.weekRate', { rate })}</h2>
+            <CardTitle icon={<Percent size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">
+              {t('review.weekRate', { rate })}
+            </CardTitle>
           </CardHead>
           <div className="ui-review-rate">
             <Ring value={rate} size={116} color="var(--home-ring-blue)">
@@ -204,7 +213,9 @@ export default function WeeklyReviewPage() {
 
       <Card>
         <CardHead>
-          <h2 className="ui-card-title">{t('review.movement')}</h2>
+          <CardTitle icon={<ArrowLeftRight size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">
+            {t('review.movement')}
+          </CardTitle>
           <span className="ui-card-hint">{t('review.movementHint')}</span>
         </CardHead>
         {review.projects.length === 0 ? (
@@ -260,7 +271,9 @@ export default function WeeklyReviewPage() {
       <div className="ui-review-split">
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('review.slipped')}</h2>
+            <CardTitle icon={<RotateCcw size={17} strokeWidth={1.9} aria-hidden="true" />} tone="warning">
+              {t('review.slipped')}
+            </CardTitle>
             <span className="ui-card-hint">{t('review.slippedCount', { count: review.slipped.length })}</span>
           </CardHead>
           {review.slipped.length === 0 ? (
@@ -287,7 +300,9 @@ export default function WeeklyReviewPage() {
 
         <Card>
           <CardHead>
-            <h2 className="ui-card-title">{t('review.nextWeek', { count: review.nextWeek.length })}</h2>
+            <CardTitle icon={<CalendarPlus size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">
+              {t('review.nextWeek', { count: review.nextWeek.length })}
+            </CardTitle>
             <span className="ui-card-hint">
               {t('review.nextWeekRange', {
                 start: formatDate(review.nextWeekStart, locale),

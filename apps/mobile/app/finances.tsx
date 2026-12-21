@@ -36,6 +36,7 @@ import {
   Loading,
   Figure,
 } from '../src/components/design';
+import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react-native';
 import {
   categoriesForType,
   categoryNameFor,
@@ -324,6 +325,8 @@ export default function FinancesScreen() {
       >
         <PageHead
           title={t('finances.title')}
+          icon={<Wallet size={20} />}
+          tone="teal"
           action={<Button label={t('finances.newTransaction')} onPress={openCreate} />}
         />
 
@@ -365,7 +368,11 @@ export default function FinancesScreen() {
           <>
             {/* The month's one number: what came in, what went out, what is left. */}
             <Card label={t('finances.netCashFlow')}>
-              <CardHead title={t('finances.netCashFlow')} />
+              <CardHead
+                  title={t('finances.netCashFlow')}
+                  icon={<Wallet size={17} />}
+                  tone="teal"
+                />
               <Text
                 style={{
                   color: home.textPrimary,
@@ -399,7 +406,11 @@ export default function FinancesScreen() {
 
             {/* Monthly category budgets (FR-FIN-005, FR-FIN-006) */}
             <Card>
-              <CardHead title={t('finances.budgets')} />
+              <CardHead
+                  title={t('finances.budgets')}
+                  icon={<PiggyBank size={17} />}
+                  tone="teal"
+                />
               {budgets.length === 0 ? (
                 <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
               ) : (
@@ -429,7 +440,11 @@ export default function FinancesScreen() {
 
             {/* Savings targets (FR-FIN-007) */}
             <Card>
-              <CardHead title={t('finances.savingsTargets')} />
+              <CardHead
+                  title={t('finances.savingsTargets')}
+                  icon={<Target size={17} />}
+                  tone="purple"
+                />
               {savingsTargets.length === 0 ? (
                 // Nothing to show is one line, not a card of air. There is no
                 // create flow for a savings target yet, so the line states the
@@ -457,7 +472,11 @@ export default function FinancesScreen() {
 
             {/* The ledger (FR-FIN-001) */}
             <Card>
-              <CardHead title={t('finances.ledgerCount', { count: transactions.length })} />
+              <CardHead
+                  title={t('finances.ledgerCount', { count: transactions.length })}
+                  icon={<ArrowLeftRight size={17} />}
+                  tone="accent"
+                />
               {transactions.length === 0 ? (
                 <>
                   <EmptyState

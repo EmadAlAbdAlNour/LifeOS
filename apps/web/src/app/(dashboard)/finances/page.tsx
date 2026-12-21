@@ -30,6 +30,7 @@ import {
   Page,
   PageHead,
   ProgressBar,
+  Ring,
   Row,
   RowAction,
   SelectInput,
@@ -37,6 +38,7 @@ import {
   TextArea,
   TextInput,
 } from '@/components/design';
+import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DataText } from '@/components/ui/data-text';
 
@@ -422,7 +424,12 @@ export default function FinancesPage() {
 
   return (
     <Page>
-      <PageHead title={t('finances.title')}>
+      <PageHead
+        title={t('finances.title')}
+        subtitle={t('finances.subtitle')}
+        icon={<Wallet size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="teal"
+      >
         <Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>
       </PageHead>
 
@@ -479,7 +486,7 @@ export default function FinancesPage() {
           ceiling is near. Rows, because they are read against each other. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.budgets')}</CardTitle>
+          <CardTitle icon={<PiggyBank size={17} strokeWidth={1.9} aria-hidden="true" />} tone="teal">{t('finances.budgets')}</CardTitle>
           <Button variant="ghost" onClick={() => setIsBudgetModalOpen(true)}>
             + {t('finances.setBudget')}
           </Button>
@@ -528,8 +535,22 @@ export default function FinancesPage() {
                       ) : null}
                     </>
                   }
-                  side={<span className="ui-row-meta">{formatNumber(percentage, locale)}%</span>}
-                  bar={<ProgressBar value={percentage} tone={isCritical ? 'danger' : isWarning ? 'warning' : 'accent'} />}
+                  side={
+                    <Ring
+                      value={percentage}
+                      size={44}
+                      stroke={5}
+                      color={
+                        isCritical
+                          ? 'var(--home-danger)'
+                          : isWarning
+                            ? 'var(--home-warning)'
+                            : 'var(--home-ring-mint)'
+                      }
+                    >
+                      <span className="ui-ring-mini">{formatNumber(percentage, locale)}%</span>
+                    </Ring>
+                  }
                 />
               );
             })}
@@ -540,7 +561,7 @@ export default function FinancesPage() {
       {/* Savings: the same shape, counting up instead of down. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <CardTitle icon={<Target size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">{t('finances.savingsTargets')}</CardTitle>
           <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
             + {t('finances.addSavingsTarget')}
           </Button>
@@ -579,7 +600,7 @@ export default function FinancesPage() {
           fight for the same line on a phone. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <CardTitle icon={<ArrowLeftRight size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">{t('finances.transactions')}</CardTitle>
           <div className="ui-card-actions">
             <Button variant="ghost" onClick={handleExportCsv}>
               CSV {t('finances.export')}
@@ -640,7 +661,7 @@ export default function FinancesPage() {
       {/* Savings: the same shape, counting up instead of down. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <CardTitle icon={<Target size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">{t('finances.savingsTargets')}</CardTitle>
           <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
             + {t('finances.addSavingsTarget')}
           </Button>
@@ -679,7 +700,7 @@ export default function FinancesPage() {
           fight for the same line on a phone. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <CardTitle icon={<ArrowLeftRight size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">{t('finances.transactions')}</CardTitle>
           <div className="ui-card-actions">
             <Button variant="ghost" onClick={handleExportCsv}>
               CSV {t('finances.export')}
@@ -740,7 +761,7 @@ export default function FinancesPage() {
       {/* Savings: the same shape, counting up instead of down. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <CardTitle icon={<Target size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">{t('finances.savingsTargets')}</CardTitle>
           <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
             + {t('finances.addSavingsTarget')}
           </Button>
@@ -779,7 +800,7 @@ export default function FinancesPage() {
           fight for the same line on a phone. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <CardTitle icon={<ArrowLeftRight size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">{t('finances.transactions')}</CardTitle>
           <div className="ui-card-actions">
             <Button variant="ghost" onClick={handleExportCsv}>
               CSV {t('finances.export')}
@@ -840,7 +861,7 @@ export default function FinancesPage() {
       {/* Savings: the same shape, counting up instead of down. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.savingsTargets')}</CardTitle>
+          <CardTitle icon={<Target size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">{t('finances.savingsTargets')}</CardTitle>
           <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
             + {t('finances.addSavingsTarget')}
           </Button>
@@ -879,7 +900,7 @@ export default function FinancesPage() {
           fight for the same line on a phone. */}
       <Card>
         <CardHead>
-          <CardTitle>{t('finances.transactions')}</CardTitle>
+          <CardTitle icon={<ArrowLeftRight size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">{t('finances.transactions')}</CardTitle>
           <div className="ui-card-actions">
             <Button variant="ghost" onClick={handleExportCsv}>
               CSV {t('finances.export')}

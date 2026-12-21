@@ -24,6 +24,7 @@ import {
   Field,
   TextField,
 } from '../src/components/design';
+import { AlertTriangle, CalendarDays, Coins, Database, Languages, Palette, Settings, ShieldCheck, User } from 'lucide-react-native';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -181,11 +182,20 @@ export default function SettingsScreen() {
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
       >
-        <PageHead title={t('settings.title')} subtitle={t('settings.subtitle')} />
+        <PageHead
+          title={t('settings.title')}
+          subtitle={t('settings.subtitle')}
+          icon={<Settings size={20} />}
+          tone="teal"
+        />
 
         {/* Who is signed in, with the way out beside it. */}
         <Card>
-          <CardHead title={t('settings.account')} />
+          <CardHead
+                  title={t('settings.account')}
+                  icon={<User size={17} />}
+                  tone="accent"
+                />
           <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1, minWidth: 0 }}>
               {user?.name ? (
@@ -205,7 +215,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('language.title')} />
+          <CardHead
+                  title={t('language.title')}
+                  icon={<Languages size={17} />}
+                  tone="accent"
+                />
           <FilterRow>
             {(['ar', 'en'] as const).map((value) => (
               <Pill
@@ -219,7 +233,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('theme.title')} />
+          <CardHead
+                  title={t('theme.title')}
+                  icon={<Palette size={17} />}
+                  tone="purple"
+                />
           <FilterRow>
             {(['LIGHT', 'DARK', 'SYSTEM'] as const).map((value) => (
               <Pill
@@ -239,7 +257,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('currency.defaultCurrency')} />
+          <CardHead
+                  title={t('currency.defaultCurrency')}
+                  icon={<Coins size={17} />}
+                  tone="teal"
+                />
           <FilterRow>
             {(['EGP', 'USD', 'SYP'] as const).map((value) => (
               <Pill
@@ -266,7 +288,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('settings.weekStartsOn')} />
+          <CardHead
+                  title={t('settings.weekStartsOn')}
+                  icon={<CalendarDays size={17} />}
+                  tone="accent"
+                />
           <FilterRow>
             {(['0', '1', '6'] as const).map((value) => (
               <Pill
@@ -286,7 +312,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('settings.deviceSecurity')} />
+          <CardHead
+                  title={t('settings.deviceSecurity')}
+                  icon={<ShieldCheck size={17} />}
+                  tone="success"
+                />
           {switchRow(
             t('settings.biometricsLabel'),
             t('settings.biometricsDesc'),
@@ -302,7 +332,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('settings.dataOwnership')} />
+          <CardHead
+                  title={t('settings.dataOwnership')}
+                  icon={<Database size={17} />}
+                  tone="accent"
+                />
           <Text style={{ color: home.textMuted, fontSize: 11.5, marginBottom: 10, textAlign }}>
             {t('settings.dataOwnershipDesc')}
           </Text>
@@ -315,7 +349,11 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('settings.dangerZone')} />
+          <CardHead
+                  title={t('settings.dangerZone')}
+                  icon={<AlertTriangle size={17} />}
+                  tone="danger"
+                />
           <Text style={{ color: home.textMuted, fontSize: 11.5, marginBottom: 10, textAlign }}>
             {t('settings.dangerZoneDesc')}
           </Text>

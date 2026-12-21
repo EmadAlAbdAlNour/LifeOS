@@ -28,6 +28,8 @@ import {
   List,
   Page,
   PageHead,
+  CardHead,
+  CardTitle,
   Row,
   SearchField,
   RowAction,
@@ -37,6 +39,7 @@ import {
   TextArea,
   TextInput,
 } from '@/components/design';
+import { ListChecks } from 'lucide-react';
 import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
 
@@ -352,7 +355,12 @@ export default function TasksPage() {
 
   return (
     <Page>
-      <PageHead title={t('tasks.title')}>
+      <PageHead
+        title={t('tasks.title')}
+        subtitle={t('tasks.subtitle')}
+        icon={<ListChecks size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="accent"
+      >
         <Button onClick={openCreateModal}>+ {t('tasks.create')}</Button>
       </PageHead>
 
@@ -420,6 +428,11 @@ export default function TasksPage() {
       ) : null}
 
       <Card>
+        <CardHead>
+          <CardTitle icon={<ListChecks size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">
+            {t('homeDash.openCount', { count: filteredTasks.filter(isOpen).length })}
+          </CardTitle>
+        </CardHead>
         {isLoading ? (
           <EmptyLine>{t('common.loading')}</EmptyLine>
         ) : error ? (

@@ -39,6 +39,7 @@ import {
   Loading,
   FilterRow,
 } from '../../src/components/design';
+import { Flag, ListChecks } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
@@ -251,6 +252,8 @@ export default function TasksScreen() {
       >
         <PageHead
           title={t('tasks.title')}
+          icon={<ListChecks size={20} />}
+          tone="accent"
           action={
             <Button label={t('tasks.create')} onPress={() => setCreateModalVisible(true)} />
           }
@@ -309,7 +312,11 @@ export default function TasksScreen() {
           <>
             {focusTask ? (
               <Card label={t('home.nextUp')}>
-                <CardHead title={t('home.nextUp')} />
+                <CardHead
+                  title={t('home.nextUp')}
+                  icon={<Flag size={17} />}
+                  tone="accent"
+                />
                 <Row
                   first
                   title={focusTask.title}
@@ -328,7 +335,11 @@ export default function TasksScreen() {
             ) : null}
 
             <Card>
-              <CardHead title={t('tasks.listTitle')} />
+              <CardHead
+                  title={t('tasks.listTitle')}
+                  icon={<ListChecks size={17} />}
+                  tone="accent"
+                />
               {visibleTasks.length === 0 ? (
                 <EmptyState title={t('tasks.emptyTitle')} description={t('tasks.emptyBody')} />
               ) : (

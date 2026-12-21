@@ -32,6 +32,7 @@ import {
   Loading,
   Figure,
 } from '../src/components/design';
+import { FolderKanban } from 'lucide-react-native';
 import { enumLabel, PROJECT_STATUS_KEYS } from '../src/lib/enums';
 import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../src/lib/edit-forms';
 
@@ -270,6 +271,8 @@ export default function ProjectsScreen() {
       >
         <PageHead
           title={t('projects.title')}
+          icon={<FolderKanban size={20} />}
+          tone="warning"
           action={<Button label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />}
         />
 
@@ -312,12 +315,17 @@ export default function ProjectsScreen() {
           <>
             {focusProject ? (
               <Card label={t('projects.focusLabel')}>
-                <CardHead title={t('projects.focusLabel')} />
+                <CardHead
+                  title={t('projects.focusLabel')}
+                  icon={<FolderKanban size={17} />}
+                  tone="warning"
+                />
                 <Row
                   first
                   title={focusProject.name}
                   meta={metaForProject(focusProject)}
                   progress={progressOfProject(focusProject)}
+                  progressTone="warning"
                   onOpen={() => openProject(focusProject)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
@@ -341,7 +349,11 @@ export default function ProjectsScreen() {
               </Card>
             ) : listProjects.length === 0 ? null : (
               <Card>
-                <CardHead title={t('projects.rowsHeading', { count: listProjects.length })} />
+                <CardHead
+                  title={t('projects.rowsHeading', { count: listProjects.length })}
+                  icon={<FolderKanban size={17} />}
+                  tone="warning"
+                />
                 {listProjects.map((project, index) => (
                   <Row
                     key={project.id}
@@ -349,6 +361,7 @@ export default function ProjectsScreen() {
                     title={project.name}
                     meta={metaForProject(project)}
                     progress={progressOfProject(project)}
+                    progressTone="warning"
                     onOpen={() => openProject(project)}
                   />
                 ))}

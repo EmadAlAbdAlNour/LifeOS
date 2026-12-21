@@ -26,6 +26,7 @@ import {
   SearchField,
   EmptyState,
 } from '../src/components/design';
+import { StickyNote } from 'lucide-react-native';
 
 export default function NotesScreen() {
   const { home } = useTheme();
@@ -101,6 +102,8 @@ export default function NotesScreen() {
       >
         <PageHead
           title={t('notes.title')}
+          icon={<StickyNote size={20} />}
+          tone="accent"
           subtitle={t('notes.total', { count: notes.length })}
           action={<Button label={t('notes.newNote')} onPress={() => openNote('new')} />}
         />

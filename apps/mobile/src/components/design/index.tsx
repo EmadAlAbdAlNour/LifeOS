@@ -21,6 +21,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useTheme } from '../../theme';
 import { useTranslation } from '../../lib/i18n';
 
@@ -31,27 +32,87 @@ export function Screen({ children, style }: { children: React.ReactNode; style?:
   return <View style={[{ flex: 1, backgroundColor: home.canvas }, style]}>{children}</View>;
 }
 
-/** A page's title row: the heading on the reading side, one action on the other. */
+export type Tone = 'accent' | 'success' | 'warning' | 'teal' | 'purple' | 'danger';
+
+/** The pale wash a glyph sits in, in the section's own colour. */
+export function IconTile({
+  tone = 'accent',
+  size = 34,
+  children,
+}: {
+  tone?: Tone;
+  size?: number;
+  children: React.ReactNode;
+}) {
+  const { home } = useTheme();
+  const pair = {
+    accent: [home.tileBlueBg, home.tileBlueFg],
+    success: [home.tileGreenBg, home.tileGreenFg],
+    warning: [home.tileAmberBg, home.tileAmberFg],
+    teal: [home.tileTealBg, home.tileTealFg],
+    purple: [home.tilePurpleBg, home.tilePurpleFg],
+    danger: [home.dangerBg, home.danger],
+  }[tone];
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.33),
+        backgroundColor: pair[0],
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {React.isValidElement(children)
+        ? React.cloneElement(children as React.ReactElement<{ color?: string }>, { color: pair[1] })
+        : children}
+    </View>
+  );
+}
+
+const RING_COLOR: Record<Tone, (home: ReturnType<typeof useTheme>['home']) => string> = {
+  accent: (home) => home.ringBlue,
+  success: (home) => home.ringGreen,
+  warning: (home) => home.tileAmberFg,
+  teal: (home) => home.ringMint,
+  purple: (home) => home.ringPurple,
+  danger: (home) => home.danger,
+};
+
+/** A page's title row: the section's tile and heading on the reading side, one action on the other. */
 export function PageHead({
   title,
   subtitle,
+  icon,
+  tone = 'accent',
   action,
 }: {
   title: string;
   subtitle?: string;
+  /** The section's own glyph, in its tinted tile, the way every Home card head carries one. */
+  icon?: React.ReactNode;
+  tone?: Tone;
   action?: React.ReactNode;
 }) {
   const { home } = useTheme();
   const { textAlign, rowDirection } = useTranslation();
   return (
     <View style={{ flexDirection: rowDirection, alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: home.textPrimary, fontSize: 22, fontWeight: '700', letterSpacing: -0.4, textAlign }}>
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text style={{ color: home.textMuted, fontSize: 12, marginTop: 2, textAlign }}>{subtitle}</Text>
+      <View style={{ flex: 1, flexDirection: rowDirection, alignItems: 'center', gap: 10 }}>
+        {icon ? (
+          <IconTile tone={tone} size={40}>
+            {icon}
+          </IconTile>
         ) : null}
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: home.textPrimary, fontSize: 22, fontWeight: '700', letterSpacing: -0.4, textAlign }}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={{ color: home.textMuted, fontSize: 12, marginTop: 2, textAlign }}>{subtitle}</Text>
+          ) : null}
+        </View>
       </View>
       {action}
     </View>
@@ -85,14 +146,70 @@ export function Card({ children, label, style }: { children: React.ReactNode; la
   );
 }
 
-/** A card's title row, with an optional mark before it. */
-export function CardHead({ title, icon }: { title: string; icon?: React.ReactNode }) {
+/** A card's title row, with the mark before it in its tinted tile. */
+export function CardHead({ title, icon, tone = 'accent' }: { title: string; icon?: React.ReactNode; tone?: Tone }) {
   const { home } = useTheme();
   const { rowDirection, textAlign } = useTranslation();
   return (
-    <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8, marginBottom: 10 }}>
-      {icon ? <View style={{ opacity: 0.9 }}>{icon}</View> : null}
-      <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700', flex: 1, textAlign }}>{title}</Text>
+    <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 9, marginBottom: 10 }}>
+      {icon ? (
+        <IconTile tone={tone} size={30}>
+          {icon}
+        </IconTile>
+      ) : null}
+      <Text style={{ color: home.textPrimary, fontSize: 15, fontWeight: '700', flex: 1, textAlign }}>{title}</Text>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------- ring */
+
+/**
+ * A proportion, drawn as a ring rather than a bar. The middle carries the figure
+ * or a glyph, the same way the Home rings do.
+ */
+export function Ring({
+  value,
+  size = 68,
+  stroke = 7,
+  color,
+  track,
+  children,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  color: string;
+  track?: string;
+  children?: React.ReactNode;
+}) {
+  const { home } = useTheme();
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const clamped = Math.min(100, Math.max(0, Number.isFinite(value) ? value : 0));
+  const dash = (clamped / 100) * circumference;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size} height={size}>
+        <Circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={track ?? home.ringTrack} strokeWidth={stroke} />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={[dash, Math.max(circumference - dash, 0)]}
+          rotation={-90}
+          origin={`${size / 2}, ${size / 2}`}
+        />
+      </Svg>
+      {children ? (
+        <View style={StyleSheet.absoluteFill}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -127,6 +244,7 @@ export function Row({
   check,
   chip,
   progress,
+  progressTone = 'accent',
   onOpen,
   trailing,
   first,
@@ -135,8 +253,9 @@ export function Row({
   meta?: string;
   check?: React.ReactNode;
   chip?: React.ReactNode;
-  /** How far along the record is, when the record has a finish line. */
+  /** How far along the record is, when the record has a finish line. Drawn as a ring. */
   progress?: number;
+  progressTone?: Tone;
   onOpen?: () => void;
   trailing?: React.ReactNode;
   first?: boolean;
@@ -160,13 +279,19 @@ export function Row({
           {meta}
         </Text>
       ) : null}
-      {progress === undefined ? null : (
-        <View style={{ marginTop: 7 }}>
-          <Progress value={progress} />
-        </View>
-      )}
     </View>
   );
+
+  // A proportion on a row is a ring at the reading end, not a bar under the
+  // text: the same rule the Home rings follow.
+  const progressRing =
+    progress === undefined ? null : (
+      <Ring value={progress} size={40} stroke={5} color={RING_COLOR[progressTone](home)}>
+        <Text style={{ color: home.textPrimary, fontSize: 10.5, fontWeight: '700' }}>
+          {Math.round(progress)}%
+        </Text>
+      </Ring>
+    );
 
   const chevron = isRTL ? (
     <ChevronLeft size={16} color={home.textMuted} />
@@ -187,6 +312,7 @@ export function Row({
     <>
       {check ? <View style={{ marginEnd: 14, marginStart: 2 }}>{check}</View> : null}
       {body}
+      {progressRing}
       {trailing}
       {onOpen ? <View style={{ opacity: 0.45 }}>{chevron}</View> : null}
     </>

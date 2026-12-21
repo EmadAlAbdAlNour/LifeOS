@@ -20,7 +20,7 @@ import {
   List,
   Page,
   PageHead,
-  ProgressBar,
+  Ring,
   Row,
   RowAction,
   SelectInput,
@@ -28,6 +28,7 @@ import {
   TextArea,
   TextInput,
 } from '@/components/design';
+import { FolderKanban } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 export default function ProjectsPage() {
@@ -255,7 +256,12 @@ export default function ProjectsPage() {
 
   return (
     <Page>
-      <PageHead title={t('projects.title')}>
+      <PageHead
+        title={t('projects.title')}
+        subtitle={t('projects.subtitle')}
+        icon={<FolderKanban size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="warning"
+      >
         <Button onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>
       </PageHead>
 
@@ -302,9 +308,15 @@ export default function ProjectsPage() {
             </>
           }
         >
-          <div className="ui-metric">
-            <ProgressBar value={progressOf(focusProject)} />
-            <span className="ui-metric-value">{formatNumber(progressOf(focusProject), locale)}%</span>
+          <div className="ui-metric ui-metric--ring">
+            <Ring
+              value={progressOf(focusProject)}
+              size={68}
+              stroke={7}
+              color="var(--home-tile-amber-fg)"
+            >
+              <span className="ui-ring-mid">{formatNumber(progressOf(focusProject), locale)}%</span>
+            </Ring>
           </div>
           {/* The focused project is not in the list below, so its milestones
               have to stay reachable here or they could not be ticked at all. */}
@@ -387,7 +399,11 @@ export default function ProjectsPage() {
                       ) : null}
                     </>
                   }
-                  side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
+                  side={
+                    <Ring value={progress} size={44} stroke={5} color="var(--home-tile-amber-fg)">
+                      <span className="ui-ring-mini">{formatNumber(progress, locale)}%</span>
+                    </Ring>
+                  }
                   onOpen={() => openEditProjectModal(project)}
                 />
               );

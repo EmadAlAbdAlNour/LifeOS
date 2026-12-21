@@ -39,10 +39,20 @@ export function CardHead({ children }: { children: React.ReactNode }) {
   return <div className="ui-card-head">{children}</div>;
 }
 
-export function CardTitle({ icon, children }: { icon?: React.ReactNode; children: React.ReactNode }) {
+export type Tone = 'accent' | 'success' | 'warning' | 'teal' | 'purple' | 'danger';
+
+export function CardTitle({
+  icon,
+  tone = 'accent',
+  children,
+}: {
+  icon?: React.ReactNode;
+  tone?: Tone;
+  children: React.ReactNode;
+}) {
   return (
     <div className="ui-card-title">
-      {icon ? <IconChip>{icon}</IconChip> : null}
+      {icon ? <IconChip tone={tone}>{icon}</IconChip> : null}
       {children}
     </div>
   );
@@ -64,13 +74,7 @@ export function CardLink({ href, children }: { href?: string; children: React.Re
   );
 }
 
-export function IconChip({
-  children,
-  tone = 'accent',
-}: {
-  children: React.ReactNode;
-  tone?: 'accent' | 'success' | 'warning' | 'teal' | 'purple' | 'danger';
-}) {
+export function IconChip({ children, tone = 'accent' }: { children: React.ReactNode; tone?: Tone }) {
   return <span className={`ui-icon-chip ui-icon-chip--${tone}`}>{children}</span>;
 }
 
@@ -189,10 +193,30 @@ export function Page({ children }: { children: React.ReactNode }) {
   return <div className="ui-page">{children}</div>;
 }
 
-export function PageHead({ title, children }: { title: string; children?: React.ReactNode }) {
+export function PageHead({
+  title,
+  subtitle,
+  icon,
+  tone = 'accent',
+  children,
+}: {
+  title: string;
+  /** The page's one-line promise, set under the title the way the hero sets its own. */
+  subtitle?: string;
+  /** The section's own glyph in its tinted tile, the way every Home card head carries one. */
+  icon?: React.ReactNode;
+  tone?: Tone;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="ui-page-head">
-      <h1 className="ui-page-title">{title}</h1>
+      <div className="ui-page-heading">
+        <h1 className="ui-page-title">
+          {icon ? <IconChip tone={tone}>{icon}</IconChip> : null}
+          <span>{title}</span>
+        </h1>
+        {subtitle ? <p className="ui-page-subtitle">{subtitle}</p> : null}
+      </div>
       {children ? <div className="ui-page-tools">{children}</div> : null}
     </div>
   );

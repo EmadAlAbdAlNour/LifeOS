@@ -342,11 +342,41 @@
   flex-wrap: wrap;
 }
 
+.ui-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ui-page-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--home-text-secondary);
+}
+
 .ui-page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--home-text-primary);
+}
+
+/* The section's tile, a size up from a card head's, so the page reads as the
+   same family as the cards under it. */
+.ui-page-title .ui-icon-chip {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+
+.ui-page-title .ui-icon-chip svg {
+  width: 20px;
+  height: 20px;
 }
 
 .ui-page-tools {
@@ -850,6 +880,27 @@
 .ui-metric .ui-bar {
   flex: 1;
   min-width: 0;
+}
+
+.ui-metric--ring {
+  gap: 16px;
+}
+
+/* The number inside a compact row ring. */
+.ui-ring-mid {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-ring-mini {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--home-text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .ui-metric-value {

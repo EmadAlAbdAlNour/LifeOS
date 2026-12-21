@@ -15,20 +15,8 @@ import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
 import { readCached, wasServedFromCache } from '../../src/services/offline';
 import { formatDate, formatRatio, formatSlipCount, weekdayKey } from '../../src/lib/receipt-format';
-import {
-  Screen,
-  PageHead,
-  Card,
-  CardHead,
-  Row,
-  Button,
-  Pill,
-  FilterRow,
-  Progress,
-  EmptyState,
-  Loading,
-  Figure,
-} from '../../src/components/design';
+import { Button, Card, CardHead, EmptyState, Figure, FilterRow, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
+import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
 
 export default function WeeklyReviewScreen() {
   const { colors, home } = useTheme();
@@ -130,6 +118,8 @@ export default function WeeklyReviewScreen() {
       >
         <PageHead
           title={t('review.title')}
+          icon={<CalendarRange size={20} />}
+          tone="purple"
           subtitle={t('review.subtitle', {
             start: formatDate(review.weekStart, locale),
             end: formatDate(review.weekEnd, locale),
@@ -173,7 +163,11 @@ export default function WeeklyReviewScreen() {
         </FilterRow>
 
         <Card>
-          <CardHead title={t('review.actual')} />
+          <CardHead
+                  title={t('review.actual')}
+                  icon={<CalendarCheck size={17} />}
+                  tone="accent"
+                />
           <View style={{ flexDirection: rowDirection, gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Figure label={t('review.planned')} value={String(review.actual.planned)} />
@@ -185,15 +179,21 @@ export default function WeeklyReviewScreen() {
               <Figure label={t('review.late')} value={String(review.actual.late)} />
             </View>
           </View>
-          <View style={{ marginTop: 12 }}>
-            <Progress value={rate} />
+          <View style={{ marginTop: 12, flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
+            <Ring value={rate} size={62} stroke={7} color={home.ringPurple}>
+              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{rate}%</Text>
+            </Ring>
           </View>
         </Card>
 
         {/* The receipt: where each project moved, and what to do about the ones
             that did not. */}
         <Card>
-          <CardHead title={t('review.movement')} />
+          <CardHead
+                  title={t('review.movement')}
+                  icon={<ArrowLeftRight size={17} />}
+                  tone="accent"
+                />
           <View
             style={{
               backgroundColor: colors.receipt.paper,
@@ -260,7 +260,11 @@ export default function WeeklyReviewScreen() {
         </Card>
 
         <Card>
-          <CardHead title={`${t('review.slipped')} · ${formatSlipCount(t, review.slipped.length)}`} />
+          <CardHead
+                  title={`${t('review.slipped')} · ${formatSlipCount(t, review.slipped.length)}`}
+                  icon={<RotateCcw size={17} />}
+                  tone="warning"
+                />
           {review.slipped.length === 0 ? (
             <EmptyState title={t('review.noSlipped')} />
           ) : (
@@ -281,7 +285,11 @@ export default function WeeklyReviewScreen() {
         </Card>
 
         <Card>
-          <CardHead title={t('review.nextWeek', { count: review.nextWeek.length })} />
+          <CardHead
+                  title={t('review.nextWeek', { count: review.nextWeek.length })}
+                  icon={<CalendarPlus size={17} />}
+                  tone="purple"
+                />
           {review.nextWeek.length === 0 ? (
             <EmptyState title={t('review.noNextWeek')} />
           ) : (

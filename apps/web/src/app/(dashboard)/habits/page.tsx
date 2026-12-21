@@ -14,10 +14,10 @@ import type {
 } from '@lifeos/contracts';
 import {
   Button,
-  Check,
   Card,
   CardHead,
   CardTitle,
+  Check,
   EmptyLine,
   EmptyState,
   Field,
@@ -26,13 +26,14 @@ import {
   List,
   Page,
   PageHead,
-  ProgressBar,
+  Ring,
   Row,
   RowAction,
   SelectInput,
   Sheet,
   TextInput,
 } from '@/components/design';
+import { Flame } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 export default function HabitsPage() {
@@ -288,7 +289,12 @@ export default function HabitsPage() {
 
   return (
     <Page>
-      <PageHead title={t('habits.title')}>
+      <PageHead
+        title={t('habits.title')}
+        subtitle={t('habits.subtitle')}
+        icon={<Flame size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="success"
+      >
         <Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>
       </PageHead>
 
@@ -350,14 +356,17 @@ export default function HabitsPage() {
               <span className="ui-row-meta">
                 {t('habits.triggerResilience')}
               </span>
-              <div className="ui-metric">
-                <ProgressBar
+              <div className="ui-metric ui-metric--ring">
+                <Ring
                   value={focusHabit.trends.triggerResiliencePercentage}
-                  tone={focusHabit.trends.triggerResiliencePercentage >= 70 ? 'success' : 'accent'}
-                />
-                <span className="ui-metric-value">
-                  {formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%
-                </span>
+                  size={68}
+                  stroke={7}
+                  color="var(--home-ring-green)"
+                >
+                  <span className="ui-ring-mid">
+                    {formatNumber(focusHabit.trends.triggerResiliencePercentage, locale)}%
+                  </span>
+                </Ring>
               </div>
             </>
           ) : null}
@@ -381,7 +390,7 @@ export default function HabitsPage() {
         ) : listHabits.length === 0 ? null : (
           <>
             <CardHead>
-              <CardTitle>{t('habits.rowsHeading', { count: listHabits.length })}</CardTitle>
+              <CardTitle icon={<Flame size={17} strokeWidth={1.9} aria-hidden="true" />} tone="success">{t('habits.rowsHeading', { count: listHabits.length })}</CardTitle>
             </CardHead>
             <List>
               {listHabits.map((habit) => {

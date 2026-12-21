@@ -19,13 +19,14 @@ import {
   List,
   Page,
   PageHead,
-  ProgressBar,
+  Ring,
   Row,
   SelectInput,
   Sheet,
   TextArea,
   TextInput,
 } from '@/components/design';
+import { Target } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 export default function GoalsPage() {
@@ -267,7 +268,12 @@ export default function GoalsPage() {
 
   return (
     <Page>
-      <PageHead title={t('goals.title')}>
+      <PageHead
+        title={t('goals.title')}
+        subtitle={t('goals.subtitle')}
+        icon={<Target size={20} strokeWidth={1.9} aria-hidden="true" />}
+        tone="purple"
+      >
         <Button onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>
       </PageHead>
 
@@ -322,9 +328,15 @@ export default function GoalsPage() {
             </>
           }
         >
-          <div className="ui-metric">
-            <ProgressBar value={progressOf(focusGoal)} />
-            <span className="ui-metric-value">{formatNumber(progressOf(focusGoal), locale)}%</span>
+          <div className="ui-metric ui-metric--ring">
+            <Ring
+              value={progressOf(focusGoal)}
+              size={68}
+              stroke={7}
+              color="var(--home-ring-goals)"
+            >
+              <span className="ui-ring-mid">{formatNumber(progressOf(focusGoal), locale)}%</span>
+            </Ring>
           </div>
         </FocusCard>
       ) : null}
@@ -381,7 +393,11 @@ export default function GoalsPage() {
                       ) : null}
                     </>
                   }
-                  side={<ProgressBar value={progress} tone={progress === 100 ? 'success' : 'accent'} />}
+                  side={
+                    <Ring value={progress} size={44} stroke={5} color="var(--home-ring-goals)">
+                      <span className="ui-ring-mini">{formatNumber(progress, locale)}%</span>
+                    </Ring>
+                  }
                   onOpen={() => openEditGoalModal(goal)}
                 />
               );
