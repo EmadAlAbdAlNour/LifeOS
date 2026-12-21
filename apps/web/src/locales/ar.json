@@ -890,7 +890,7 @@
     },
     "seeTasks": "شوف «مهام اليوم»",
     "noLate": "ما في شي متأخر اليوم.",
-    "tasks": "مهام اليوم",
+    "tasks": "المهام",
     "openCount": {
       "zero": "ولا مهمة مفتوحة",
       "one": "مهمة مفتوحة",
@@ -952,6 +952,7 @@
     "ringBalance": "الرصيد",
     "languageToggle": "English",
     "ofTotal": "{closed} من {total}",
+    "todaysPlan": "خطة اليوم",
     "nothingYet": "ما خلّصت ولا شي بعد",
     "startOne": "ابدأ بسطر واحد.",
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",

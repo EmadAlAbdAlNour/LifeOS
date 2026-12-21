@@ -61,7 +61,9 @@ export async function GET(request: Request) {
         type: 'task' as const,
         id: t.id,
         title: t.title,
-        meta: t.status === 'COMPLETED' ? 'done' : t.priority,
+        // A status code or a priority code, never prose: each client
+        // translates its own enums through the shared maps.
+        meta: t.status === 'DONE' ? 'DONE' : t.priority,
       })),
       ...notes.map((n) => ({
         type: 'note' as const,

@@ -890,7 +890,7 @@
     },
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
-    "tasks": "Today's tasks",
+    "tasks": "Tasks",
     "openCount": {
       "zero": "None open",
       "one": "{count} open",
@@ -952,6 +952,7 @@
     "ringBalance": "Balance",
     "languageToggle": "العربية",
     "ofTotal": "{closed} of {total}",
+    "todaysPlan": "Today's plan",
     "nothingYet": "Nothing closed yet",
     "startOne": "Start with one line.",
     "timeLeftHM": "{hours}h {minutes}m left today",

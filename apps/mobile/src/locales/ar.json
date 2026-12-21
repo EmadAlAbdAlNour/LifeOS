@@ -688,7 +688,8 @@
     "planning": "قيد التخطيط",
     "completed": "مكتمل",
     "onHold": "معلق",
-    "archived": "مؤرشف"
+    "archived": "مؤرشف",
+    "dropped": "مُسقَط"
   },
   "receipt": {
     "title": "دفتر اليوم",
@@ -809,6 +810,8 @@
     "movement": "حركة المشاريع",
     "movementHint": "أُنجز من المخطط",
     "doneOfPlanned": "{done} من {planned}",
+    "nothingPlanned": "لا شيء مخطّط",
+    "weekRateNone": "لا خطة لهذا الأسبوع بعد",
     "stalled": {
       "zero": "لم يتحرك",
       "one": "لم يتحرك · يوم واحد",
@@ -958,7 +961,7 @@
     },
     "seeTasks": "شوف «مهام اليوم»",
     "noLate": "ما في شي متأخر اليوم.",
-    "tasks": "مهام اليوم",
+    "tasks": "المهام",
     "openCount": {
       "zero": "ولا مهمة مفتوحة",
       "one": "مهمة مفتوحة",
@@ -1045,6 +1048,7 @@
     "ringBalance": "الرصيد",
     "languageToggle": "English",
     "ofTotal": "{closed} من {total}",
+    "todaysPlan": "خطة اليوم",
     "nothingYet": "ما خلّصت ولا شي بعد",
     "startOne": "ابدأ بسطر واحد.",
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",

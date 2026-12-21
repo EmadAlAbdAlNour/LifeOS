@@ -5,6 +5,8 @@
 // the interface. Every enum rendered to a person goes through here, so both
 // languages stay in step with the dictionary.
 
+import type { SearchResultType } from '@lifeos/contracts';
+
 export const TASK_PRIORITY_KEYS: Record<string, string> = {
   P1_URGENT: 'enums.taskPriority.P1_URGENT',
   P2_HIGH: 'enums.taskPriority.P2_HIGH',
@@ -79,4 +81,21 @@ export function enumLabel(
   if (!dictKey) return value;
   const label = t(dictKey);
   return label === dictKey ? value : label;
+}
+
+/**
+ * A search result's meta line. The route answers in codes (a task's priority,
+ * DONE once it is finished, a project's status), so the shell says them in the
+ * reader's language; a note's meta is already a date.
+ */
+export function searchMetaLabel(
+  t: TranslateFn,
+  type: SearchResultType,
+  meta: string
+): string {
+  if (type === 'note') return meta;
+  if (type === 'project') return enumLabel(t, meta, PROJECT_STATUS_KEYS);
+  return meta in TASK_STATUS_KEYS
+    ? enumLabel(t, meta, TASK_STATUS_KEYS)
+    : enumLabel(t, meta, TASK_PRIORITY_KEYS);
 }

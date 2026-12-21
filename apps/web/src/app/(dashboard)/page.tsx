@@ -260,7 +260,7 @@ export default function HomePage() {
                   total: formatNumber(total, locale),
                 })}
               </span>
-              <span className="home-receipt-figure-label">{t('homeDash.completed')}</span>
+              <span className="home-receipt-figure-label">{t('homeDash.todaysPlan')}</span>
             </div>
           </div>
 

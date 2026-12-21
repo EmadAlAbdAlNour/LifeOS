@@ -1,7 +1,7 @@
 // Life OS Mobile — Projects
 // Standards: FR-PROJ-001..007, apple-design, animate-expo
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
 import {
   calculateProjectProgress,
@@ -38,7 +38,7 @@ import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../../..
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 
 type StatusFilter = 'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED';
 
@@ -72,6 +72,23 @@ export default function ProjectsScreen() {
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [milestoneTitle, setMilestoneTitle] = useState('');
+
+  // The weekly review links to the project whose row it printed, so the
+  // project's own sheet opens rather than a list the reader must scan.
+  // The token changes on every push, so asking for the same project twice
+  // opens it twice; the id alone would leave the second tap doing nothing.
+  const { focus, open: openToken } = useLocalSearchParams<{ focus?: string; open?: string }>();
+  const focusOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || !openToken || focusOpened.current === openToken) return;
+    const target = projects.find((project) => project.id === focus);
+    if (!target) return;
+    focusOpened.current = openToken;
+    setEditingProject(target);
+    setEditDraft(projectDraftFrom(target));
+    setEditError('');
+    setMilestoneTitle('');
+  }, [focus, openToken, projects]);
 
   const loadData = useCallback(async () => {
     let failed = false;

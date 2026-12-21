@@ -11,7 +11,11 @@ export interface SearchResultDto {
   readonly type: SearchResultType;
   readonly id: string;
   readonly title: string;
-  /** A status, a priority or a date, depending on the type. */
+  /**
+   * A code, not prose: a task reports its priority, or DONE once it is
+   * finished; a project reports its status; a note reports its date. Each
+   * client translates these through its own enum maps.
+   */
   readonly meta: string;
 }
 

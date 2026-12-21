@@ -7,7 +7,7 @@
 
 import { isolateBidiRuns } from '../../../src/lib/bidi';
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
+import { View, Text, ScrollView, RefreshControl, Alert, Pressable } from 'react-native';
 import type { ProjectMovementDto, WeeklyReviewDto } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
@@ -17,7 +17,7 @@ import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../../src/lib/receipt-format';
 import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../../src/components/design';
-import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
+import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
 import { useRouter } from 'expo-router';
 
@@ -25,7 +25,19 @@ export default function WeeklyReviewScreen() {
   const router = useRouter();
   const { colors, home } = useTheme();
   const insets = useSafeAreaInsets();
-  const { t, locale, rowDirection, textAlign } = useTranslation();
+  const { t, locale, rowDirection, textAlign, isRTL } = useTranslation();
+
+  // A review opened from the receipt has somewhere to return to; a cold start
+  // on this screen does not, and leaving the app is not a way back.
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.push('/');
+  };
+
+  // A destination that names a record opens that record, and a fresh token
+  // each time so the same row opened twice is not a dead second tap.
+  const openRecord = (pathname: '/tasks' | '/more/projects', id: string) =>
+    router.push({ pathname, params: { focus: id, open: String(Date.now()) } });
 
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,7 +92,7 @@ export default function WeeklyReviewScreen() {
   if (isLoading && !review) {
     return (
       <Screen>
-      <ScreenHeader onBack={() => router.back()} />
+      <ScreenHeader onBack={goBack} />
         <Loading />
       </Screen>
     );
@@ -89,6 +101,7 @@ export default function WeeklyReviewScreen() {
   if (!review) {
     return (
       <Screen>
+        <ScreenHeader onBack={goBack} />
         <View style={{ padding: 16 }}>
           <Card>
             <EmptyState title={t('review.error')} />
@@ -108,11 +121,15 @@ export default function WeeklyReviewScreen() {
     );
   }
 
+  // Nothing planned is no rate at all: a week with no plan gets a dash, not 0%.
   const rate =
-    review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : 0;
+    review.actual.planned > 0
+      ? Math.round((review.actual.done / review.actual.planned) * 100)
+      : null;
 
   return (
     <Screen>
+      <ScreenHeader onBack={goBack} />
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 96 + insets.bottom, gap: 12 }}
         refreshControl={
@@ -188,9 +205,24 @@ export default function WeeklyReviewScreen() {
             </View>
           </View>
           <View style={{ marginTop: 12, flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
-            <Ring value={rate} size={62} stroke={7} color={home.ringPurple}>
-              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{formatPercent(rate, locale)}</Text>
-            </Ring>
+            {rate === null ? (
+              <View
+                style={{
+                  width: 62,
+                  height: 62,
+                  borderRadius: 999,
+                  backgroundColor: home.inset,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: home.textMuted, fontSize: 16, fontWeight: '700' }}>—</Text>
+              </View>
+            ) : (
+              <Ring value={rate} size={62} stroke={7} color={home.ringPurple}>
+                <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{formatPercent(rate, locale)}</Text>
+              </Ring>
+            )}
           </View>
         </Card>
 
@@ -230,17 +262,29 @@ export default function WeeklyReviewScreen() {
                   paddingHorizontal: project.isStalled ? 8 : 0,
                 }}
               >
-                <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
-                    {project.name}
-                  </Text>
-                  <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
-                    {formatRatio(t, project.done, project.planned)}
-                  </Text>
-                </View>
-                <View style={{ marginTop: 8 }}>
-                  <Progress value={project.progressPercentage} />
-                </View>
+                {/* The row opens the project it names: a review that says a
+                    project stood still is only useful if the next tap can get
+                    to the project. */}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={project.name}
+                  onPress={() => openRecord('/more/projects', project.id)}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                >
+                  <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                    <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
+                      {project.name}
+                    </Text>
+                    <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
+                      {project.planned > 0
+                        ? formatRatio(t, project.done, project.planned)
+                        : t('review.nothingPlanned')}
+                    </Text>
+                  </View>
+                  <View style={{ marginTop: 8 }}>
+                    <Progress value={project.progressPercentage} />
+                  </View>
+                </Pressable>
                 {project.isStalled ? (
                   <>
                     <Text style={{ color: colors.receipt.lateInk, fontSize: 11, marginTop: 6, textAlign }}>
@@ -285,7 +329,9 @@ export default function WeeklyReviewScreen() {
                     {t('review.noProject')}
                   </Text>
                   <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
-                    {formatRatio(t, review.unassigned.done, review.unassigned.planned)}
+                    {review.unassigned.planned > 0
+                      ? formatRatio(t, review.unassigned.done, review.unassigned.planned)
+                      : t('review.nothingPlanned')}
                   </Text>
                 </View>
                 <View style={{ marginTop: 8 }}>
@@ -315,6 +361,7 @@ export default function WeeklyReviewScreen() {
                 first={index === 0}
                 title={item.title}
                 meta={item.projectName ?? undefined}
+                onOpen={() => openRecord('/tasks', item.id)}
                 trailing={
                   <Text style={{ color: home.danger, fontSize: 12.5, fontWeight: '600' }}>
                     {formatSlipCount(t, item.slipCount)}
@@ -340,6 +387,7 @@ export default function WeeklyReviewScreen() {
                 first={index === 0}
                 title={item.title}
                 chip={<Pill label={String(item.rank)} />}
+                onOpen={() => openRecord('/tasks', item.taskId)}
                 meta={[
                   t(weekdayKey(item.dayOfWeek)),
                   item.startTime,
@@ -352,8 +400,22 @@ export default function WeeklyReviewScreen() {
           )}
         </Card>
 
+        {/* The week's rate is the last word on the screen, so it is also the
+            last chance to hand the reader the list it counts. */}
         <Card>
-          <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 14 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              rate === null ? t('review.weekRateNone') : t('review.weekRate', { rate })
+            }
+            onPress={() => router.push('/tasks')}
+            style={({ pressed }) => ({
+              flexDirection: rowDirection,
+              alignItems: 'center',
+              gap: 14,
+              opacity: pressed ? 0.7 : 1,
+            })}
+          >
             <Text
               style={{
                 color: home.textPrimary,
@@ -362,12 +424,19 @@ export default function WeeklyReviewScreen() {
                 fontVariant: ['tabular-nums'],
               }}
             >
-              {isolateBidiRuns(`${formatPercent(rate, locale)}`)}
+              {rate === null ? '—' : isolateBidiRuns(`${formatPercent(rate, locale)}`)}
             </Text>
             <Text style={{ color: home.textMuted, fontSize: 12, flex: 1, textAlign }}>
-              {t('review.weekRate', { rate })}
+              {rate === null ? t('review.weekRateNone') : t('review.weekRate', { rate })}
             </Text>
-          </View>
+            <View style={{ opacity: 0.45 }}>
+              {isRTL ? (
+                <ChevronLeft size={16} color={home.textMuted} />
+              ) : (
+                <ChevronRight size={16} color={home.textMuted} />
+              )}
+            </View>
+          </Pressable>
         </Card>
       </ScrollView>
     </Screen>
