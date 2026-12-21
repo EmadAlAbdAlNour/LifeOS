@@ -470,16 +470,19 @@
   color: var(--home-text-muted);
 }
 
-/* The dot trails its own item. Leading the next one puts a lone dot at the
-   start of a wrapped line, which reads as a missing value. */
-.ui-row-meta > span:not(:last-child)::after {
-  content: '·';
-  margin-inline-start: 8px;
+/* The separator belongs between two items, so it is drawn at the start of the
+   item that follows. Trailing it on the item before strands a dot at the end
+   of a wrapped line, where it separates nothing. */
+.ui-row-meta > span + span::before {
+  /* The non-breaking space keeps the dot glued to the item it introduces, so
+     a wrapped line cannot leave the dot behind at the end of the line above. */
+  content: '·\00a0';
+  margin-inline-end: 6px;
 }
 
-/* A chip is its own mark: the dot that separates plain items lands inside its
-   background and reads as a typo on the label. */
-.ui-row-meta > span.ui-chip::after {
+/* A chip is its own mark: a dot drawn inside its background reads as a typo on
+   the label, and the item after it already carries its own separator. */
+.ui-row-meta > span.ui-chip::before {
   content: none;
 }
 
