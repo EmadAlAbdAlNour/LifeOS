@@ -447,7 +447,13 @@
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
     "importHint": "الصق بيانات CSV بالأعمدة:",
-    "noDescription": "بدون وصف"
+    "noDescription": "بدون وصف",
+    "editBudget": "تعديل الميزانية",
+    "deleteBudget": "حذف الميزانية",
+    "budgetDeleted": "تم حذف الميزانية بنجاح",
+    "editSavingsTarget": "تعديل هدف الادخار",
+    "deleteSavingsTarget": "حذف هدف الادخار",
+    "savingsDeleted": "تم حذف هدف الادخار بنجاح"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
