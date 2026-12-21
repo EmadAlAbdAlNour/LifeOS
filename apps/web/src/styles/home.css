@@ -456,6 +456,11 @@
   color: var(--home-danger);
 }
 
+/* Counts instead of a percentage: neither praise nor alarm. */
+.home-sidebar-foot-value--neutral {
+  color: var(--home-text-secondary);
+}
+
 .home-sidebar-foot-sub {
   font-size: 11.5px;
   color: var(--home-text-muted);

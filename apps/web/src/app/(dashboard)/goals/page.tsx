@@ -255,6 +255,9 @@ export default function GoalsPage() {
 
   // One focus per screen: the goal closest to being reached, so the screen
   // answers "what is nearly done" instead of listing everything equally loud.
+  // Where a figure would be and there is nothing to measure.
+  const DASH = '—';
+
   const reachable = goals
     .filter((goal) => goal.status === 'ACTIVE')
     .filter((goal) => progressOf(goal) < 100)
@@ -338,7 +341,9 @@ export default function GoalsPage() {
               stroke={7}
               color="var(--home-ring-goals)"
             >
-              <span className="ui-ring-mid">{formatPercent(progressOf(focusGoal), locale)}</span>
+              <span className="ui-ring-mid">
+                {focusGoal.measurable === false ? DASH : formatPercent(progressOf(focusGoal), locale)}
+              </span>
             </Ring>
           </div>
         </FocusCard>
@@ -399,8 +404,15 @@ export default function GoalsPage() {
                     </>
                   }
                   side={
-                    <Ring value={progress} size={44} stroke={5} color="var(--home-ring-goals)">
-                      <span className="ui-ring-mini">{formatPercent(progress, locale)}</span>
+                    <Ring
+                      value={goal.measurable === false ? 0 : progress}
+                      size={44}
+                      stroke={5}
+                      color="var(--home-ring-goals)"
+                    >
+                      <span className="ui-ring-mini">
+                        {goal.measurable === false ? DASH : formatPercent(progress, locale)}
+                      </span>
                     </Ring>
                   }
                   onOpen={() => openEditGoalModal(goal)}

@@ -174,9 +174,16 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
             </svg>
           </span>
           <span className="home-sidebar-foot-title">
-            {behind ? t('homeDash.behindLastWeek') : t('homeDash.onTrack')}
+            {/* On a tiny sample the counts are shown and no verdict is given:
+                a green «on track» over a fall to zero is worse than the red
+                number it replaced. */}
+            {smallSample ? null : behind ? t('homeDash.behindLastWeek') : t('homeDash.onTrack')}
           </span>
-          <span className={`home-sidebar-foot-value${behind ? ' home-sidebar-foot-value--behind' : ''}`}>
+          <span
+            className={`home-sidebar-foot-value${behind ? ' home-sidebar-foot-value--behind' : ''}${
+              smallSample ? ' home-sidebar-foot-value--neutral' : ''
+            }`}
+          >
             {delta === null ? (
               '—'
             ) : smallSample ? (

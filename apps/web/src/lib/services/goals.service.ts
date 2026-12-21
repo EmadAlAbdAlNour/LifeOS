@@ -135,6 +135,14 @@ function serializeGoal(g: GoalWithRelations): GoalDto {
   const milestones: GoalMilestone[] = (g.milestones ?? []).map(serializeGoalMilestone);
   const progressPercentage = computeGoalProgress(g);
   const velocityStatus = calculateGoalVelocity(g.createdAt, g.targetDate, progressPercentage);
+  // Nothing to divide: a goal with no numeric target and no linked work has
+  // no progress to report, and 0% claims a measurement that never happened.
+  const measurable =
+    g.metricType === 'NUMERIC'
+      ? g.targetValue !== null && g.targetValue !== undefined
+      : (g.tasks ?? []).length > 0 ||
+        (g.projects ?? []).some((p) => (p.tasks ?? []).length > 0) ||
+        (g.milestones ?? []).length > 0;
 
   return {
     id: g.id,
@@ -151,6 +159,7 @@ function serializeGoal(g: GoalWithRelations): GoalDto {
     status: g.status as GoalStatus,
     milestones,
     progressPercentage,
+    measurable,
     velocityStatus,
     createdAt: g.createdAt.toISOString(),
     updatedAt: g.updatedAt.toISOString(),

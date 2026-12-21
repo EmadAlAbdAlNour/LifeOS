@@ -54,6 +54,12 @@ export interface GoalQueryFilter extends PaginationParams {
 
 export interface GoalDto extends Goal {
   readonly progressPercentage: number;
+  /**
+   * False when the goal has nothing to measure - no numeric target, no linked
+   * tasks, no milestones. The percentage is then a placeholder, not a result,
+   * and the interface shows a dash instead of a figure.
+   */
+  readonly measurable?: boolean;
   readonly velocityStatus?: GoalVelocityStatus;
 }
 
