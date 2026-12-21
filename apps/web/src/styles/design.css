@@ -687,15 +687,22 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  /* Room for the focus ring on the last field, so nothing hides under the
-     footer. */
-  padding-bottom: 2px;
+  /* Room under the last field for the pinned footer and the focus ring, so
+     every field can be scrolled fully clear of it. */
+  padding-bottom: 72px;
 }
 
-/* Every sheet in the app passes its Cancel and Save as content, so the actions
-   row is pinned from here rather than from each screen: it sticks to the
-   bottom of the scrolling body instead of scrolling out of the sheet. */
-.ui-sheet-body .ui-sheet-actions {
+/* Every sheet in the app passes its Cancel and Save as content, and a couple of
+   screens put that row before their last field. Ordering it to the end of the
+   form puts it where the eye and the tab order both expect it, so the row can
+   then be pinned without ever sitting on top of a field that comes after it. */
+.ui-sheet-body .ui-form > .ui-sheet-actions:last-child {
+  order: 1;
+}
+
+/* The actions row is pinned from here rather than from each screen: it sticks
+   to the bottom of the scrolling body instead of scrolling out of the sheet. */
+.ui-sheet-body .ui-sheet-actions:last-child {
   position: sticky;
   bottom: 0;
   background-color: var(--home-card);
@@ -706,6 +713,18 @@
      content cut off mid-field. */
   border-top: 1px solid var(--home-divider);
   margin-top: 4px;
+}
+
+/* There is more below: a short fade above the hairline rather than a hard cut. */
+.ui-sheet-body .ui-sheet-actions:last-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18px;
+  height: 18px;
+  background: linear-gradient(to top, var(--home-card), transparent);
+  pointer-events: none;
 }
 
 .ui-sheet-actions {
