@@ -715,8 +715,34 @@ export default function FinancesPage() {
         open={isTxModalOpen}
         onClose={() => setIsTxModalOpen(false)}
         title={activeTx ? t('finances.editTransaction') : t('finances.addTransaction')}
+        footer={
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeTx ? (
+              <Button
+                variant="ghost"
+                className="ui-button--danger"
+                onClick={() => {
+                  setIsTxModalOpen(false);
+                  setIsDeleteTxModalOpen(true);
+                }}
+              >
+                {t('common.delete')}
+              </Button>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button form="tx-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveTransaction} className="ui-form">
+        <form id="tx-sheet-form" onSubmit={handleSaveTransaction} className="ui-form">
           <div className="ui-form-grid">
             <Field label={t('finances.type')} htmlFor="tx-type-select">
               <SelectInput
@@ -781,30 +807,6 @@ export default function FinancesPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions ui-sheet-actions--split">
-            {activeTx ? (
-              <Button
-                variant="ghost"
-                className="ui-button--danger"
-                onClick={() => {
-                  setIsTxModalOpen(false);
-                  setIsDeleteTxModalOpen(true);
-                }}
-              >
-                {t('common.delete')}
-              </Button>
-            ) : (
-              <span />
-            )}
-            <span className="ui-sheet-actions-end">
-              <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" tone="teal" disabled={isSubmitting}>
-                {t('common.save')}
-              </Button>
-            </span>
-          </div>
         </form>
       </Sheet>
 
@@ -813,8 +815,18 @@ export default function FinancesPage() {
         open={isCategoryModalOpen}
         onClose={() => setIsCategoryModalOpen(false)}
         title={`${t('finances.addCategory')} (${t(txType === 'EXPENSE' ? 'finances.expense' : 'finances.income')})`}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="category-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleCreateCategory} className="ui-form">
+        <form id="category-sheet-form" onSubmit={handleCreateCategory} className="ui-form">
           <Field label={t('finances.categoryName')} htmlFor="new-category-name">
             <TextInput
               id="new-category-name"
@@ -824,14 +836,6 @@ export default function FinancesPage() {
               autoFocus
             />
           </Field>
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="teal" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 
@@ -840,8 +844,18 @@ export default function FinancesPage() {
         open={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
         title={`${t('finances.setBudget')} (${selectedCurrency} — ${currentMonth})`}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="budget-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleSetBudget} className="ui-form">
+        <form id="budget-sheet-form" onSubmit={handleSetBudget} className="ui-form">
           <Field label={t('finances.category')} htmlFor="budget-category-select">
             <SelectInput
               id="budget-category-select"
@@ -862,14 +876,6 @@ export default function FinancesPage() {
               required
             />
           </Field>
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="teal" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 
@@ -878,8 +884,18 @@ export default function FinancesPage() {
         open={isSavingsModalOpen}
         onClose={() => setIsSavingsModalOpen(false)}
         title={`${t('finances.addSavingsTarget')} (${selectedCurrency})`}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="savings-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveSavings} className="ui-form">
+        <form id="savings-sheet-form" onSubmit={handleSaveSavings} className="ui-form">
           <Field label={t('finances.title')} htmlFor="savings-title-input">
             <TextInput
               id="savings-title-input"
@@ -919,14 +935,6 @@ export default function FinancesPage() {
               onChange={(event) => setSavingsTargetDate(event.target.value)}
             />
           </Field>
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="teal" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 
@@ -935,8 +943,18 @@ export default function FinancesPage() {
         open={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
         title={`CSV ${t('finances.import')} (${selectedCurrency})`}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsImportModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="import-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
+              {t('finances.import')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleImportCsv} className="ui-form">
+        <form id="import-sheet-form" onSubmit={handleImportCsv} className="ui-form">
           <p className="ui-disclaimer">
             {t('finances.importHint')} <code>date,amount,currency,type,category,description</code>
           </p>
@@ -955,14 +973,6 @@ export default function FinancesPage() {
               {importSummary}
             </p>
           ) : null}
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsImportModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="teal" disabled={isSubmitting}>
-              {t('finances.import')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 
