@@ -135,7 +135,7 @@ export default function HabitsPage() {
   };
 
   // Quick positive check-in (< 30s)
-  const handlePositiveCheckIn = async (habit: HabitWithScheduleDto) => {
+  const handlePositiveCheckIn = useCallback(async (habit: HabitWithScheduleDto) => {
     try {
       await apiClient.habits.records.create({
         habitDefinitionId: habit.id,
@@ -150,7 +150,7 @@ export default function HabitsPage() {
         message: err instanceof Error ? err.message : undefined,
       });
     }
-  };
+  }, [fetchHabits, showToast, t]);
 
   // Match the mobile quick action: record the first pending positive habit,
   // never an unwanted habit (which requires an explicit resisted-trigger action).
@@ -167,7 +167,7 @@ export default function HabitsPage() {
     if (target) void handlePositiveCheckIn(target);
     url.searchParams.delete('quickCheckIn');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
-  }, [isLoading, habits]);
+  }, [isLoading, habits, handlePositiveCheckIn]);
 
   // Quick resisted trigger check-in
   const handleResistedTrigger = async (habit: HabitWithScheduleDto) => {
