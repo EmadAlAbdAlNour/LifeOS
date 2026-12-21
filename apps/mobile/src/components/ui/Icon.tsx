@@ -6,6 +6,7 @@ import type { ColorValue } from 'react-native';
 import {
   Home,
   CheckSquare,
+  LayoutGrid,
   Repeat,
   Wallet,
   FileText,
@@ -62,6 +63,7 @@ export type IconName =
   | 'finances'
   | 'notes'
   | 'settings'
+  | 'grid'
   | 'plus'
   | 'check'
   | 'calendar'
@@ -112,6 +114,7 @@ const iconMap: Record<IconName, LucideIcon> = {
   finances: Wallet,
   notes: FileText,
   settings: Settings,
+  grid: LayoutGrid,
   plus: Plus,
   check: Check,
   calendar: Calendar,

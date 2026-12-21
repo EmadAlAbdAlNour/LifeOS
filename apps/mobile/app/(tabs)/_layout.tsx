@@ -104,7 +104,7 @@ export default function TabsLayout() {
           title: t('nav.more'),
           tabBarLabel: t('nav.more'),
           tabBarIcon: ({ color, focused }) => (
-            <Icon name="settings" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+            <Icon name="grid" size={22} color={color} strokeWidth={focused ? 2.25 : 1.75} />
           ),
         }}
       />

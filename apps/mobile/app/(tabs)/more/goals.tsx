@@ -1,7 +1,7 @@
 // Life OS Mobile — Goals
 // Standards: FR-GOAL-001..007, apple-design, animate-expo
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, RefreshControl, Alert } from 'react-native';
 import {
   calculateNumericGoalProgress,
@@ -36,12 +36,14 @@ import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../../../src/lib/
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
 
 export default function GoalsScreen() {
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
@@ -88,6 +90,13 @@ export default function GoalsScreen() {
   useEffect(() => {
     loadGoals();
   }, [loadGoals]);
+
+  useEffect(() => {
+    if (quickAdd !== 'goal' || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    setCreateOpen(true);
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router]);
 
   const onRefresh = () => {
     setIsRefreshing(true);

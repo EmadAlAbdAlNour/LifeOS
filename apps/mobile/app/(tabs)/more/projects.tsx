@@ -1,7 +1,7 @@
 // Life OS Mobile — Projects
 // Standards: FR-PROJ-001..007, apple-design, animate-expo
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
 import {
   calculateProjectProgress,
@@ -38,12 +38,14 @@ import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../../..
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 type StatusFilter = 'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED';
 
 export default function ProjectsScreen() {
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
@@ -97,6 +99,13 @@ export default function ProjectsScreen() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (quickAdd !== 'project' || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    setCreateOpen(true);
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router]);
 
   const onRefresh = () => {
     setIsRefreshing(true);

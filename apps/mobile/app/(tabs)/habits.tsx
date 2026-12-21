@@ -1,9 +1,10 @@
 // Life OS Mobile — Habits
 // Standards: FR-HABIT-001..015, Non-Punitive Architecture, Medical Disclaimer
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, ScrollView, Pressable, RefreshControl, Alert } from 'react-native';
 import { ChevronDown, ChevronUp, Flame } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import type {
   HabitWithScheduleDto,
   HabitType,
@@ -37,6 +38,9 @@ import { CachedAt } from '../../src/components/ui/CachedAt';
 type TypeFilter = 'ALL' | 'POSITIVE' | 'UNWANTED';
 
 export default function HabitsScreen() {
+  const router = useRouter();
+  const { quickCheckIn } = useLocalSearchParams<{ quickCheckIn?: string }>();
+  const quickCheckInHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
@@ -93,7 +97,7 @@ export default function HabitsScreen() {
     loadHabits();
   };
 
-  const handleRecord = async (
+  const handleRecord = useCallback(async (
     habitId: string,
     recordType: HabitRecordType,
     extra?: { contextNote?: string; emotionalState?: string; recoveryAction?: string }
@@ -108,7 +112,7 @@ export default function HabitsScreen() {
     } catch {
       Alert.alert(t('common.error'), t('common.retry'));
     }
-  };
+  }, [loadHabits, t]);
 
   // The unwanted habit is the one with a slip flow, so it is the branch that
   // has to be named explicitly: an older stored value must not turn a habit
@@ -231,6 +235,15 @@ export default function HabitsScreen() {
   const listHabits = focusHabit
     ? filteredHabits.filter((habit) => habit.id !== focusHabit.id)
     : filteredHabits;
+
+  // A generic quick check-in must never imply that an unwanted trigger was resisted.
+  useEffect(() => {
+    if (quickCheckIn !== '1' || quickCheckInHandled.current || isLoading) return;
+    quickCheckInHandled.current = true;
+    const target = pendingHabits.find((habit) => habit.type === 'POSITIVE');
+    if (target) void handleRecord(target.id, 'REGULAR_COMPLETION');
+    router.setParams({ quickCheckIn: undefined });
+  }, [quickCheckIn, isLoading, pendingHabits, router, handleRecord]);
 
   const habitMeta = (habit: HabitWithScheduleDto): string =>
     [
@@ -377,17 +390,14 @@ export default function HabitsScreen() {
                   />
                 </View>
               </Card>
-            ) : (
+            ) : listHabits.length > 0 ? (
               <Card>
                 <CardHead
                   title={t('habits.rowsHeading', { count: listHabits.length })}
                   icon={<Flame size={17} />}
                   tone="success"
                 />
-                {listHabits.length === 0 ? (
-                  <EmptyState title={t('habits.doneToday')} />
-                ) : (
-                  listHabits.map((habit, index) => (
+                {listHabits.map((habit, index) => (
                     <Row
                       key={habit.id}
                       first={index === 0}
@@ -396,10 +406,9 @@ export default function HabitsScreen() {
                       check={check(habit)}
                       onOpen={() => openHabit(habit)}
                     />
-                  ))
-                )}
+                  ))}
               </Card>
-            )}
+            ) : null}
           </>
         )}
       </ScrollView>

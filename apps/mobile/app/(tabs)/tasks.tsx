@@ -1,7 +1,7 @@
 // Life OS Mobile — Tasks Screen
 // Standards: FR-TASK-001..008, NFR-A11Y-002, apple-design, animate-expo
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -18,7 +18,7 @@ import type {
   TaskStatus,
   RecurrenceFrequency,
 } from '@lifeos/contracts';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
@@ -55,6 +55,8 @@ const isPendingRow = (row: unknown): boolean =>
 
 export default function TasksScreen() {
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
@@ -105,6 +107,13 @@ export default function TasksScreen() {
   useEffect(() => {
     loadTasks();
   }, [loadTasks]);
+
+  useEffect(() => {
+    if (quickAdd !== 'task' || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    setCreateModalVisible(true);
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router]);
 
   const onRefresh = () => {
     setIsRefreshing(true);

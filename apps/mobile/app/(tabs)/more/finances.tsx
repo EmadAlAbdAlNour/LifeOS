@@ -54,10 +54,12 @@ import { pendingWrites } from '../../../src/services/offline';
 import { FailedWrites } from '../../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 export default function FinancesScreen() {
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, textAlign, rowDirection, locale } = useTranslation();
@@ -181,6 +183,21 @@ export default function FinancesScreen() {
     setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
     setCreateOpen(true);
   };
+
+  useEffect(() => {
+    if (quickAdd !== 'expense' || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    setTxType('EXPENSE');
+    setTxAmount('');
+    setTxDescription('');
+    setFormError('');
+    setIsAddingCategory(false);
+    setNewCategoryName('');
+    setCategoryFormError('');
+    setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
+    setCreateOpen(true);
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router, categories]);
 
   const handleCreateCategory = async () => {
     const name = newCategoryName.trim();

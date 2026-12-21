@@ -535,6 +535,8 @@
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
+    "newExpense": "Add Expense",
+    "checkInHabit": "Log a Habit",
     "create": "New Note",
     "unarchived": "Note Unarchived",
     "exportSuccess": "Markdown exported successfully",

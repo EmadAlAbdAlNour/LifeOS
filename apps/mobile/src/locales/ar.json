@@ -535,6 +535,8 @@
     "title": "الملاحظات",
     "subtitle": "تدوين سريع بصيغة Markdown، وتصفية بالوسوم، وربط علاقاتي، وبحث نصي فوري.",
     "newNote": "ملاحظة جديدة",
+    "newExpense": "إضافة مصروف",
+    "checkInHabit": "تسجيل عادة",
     "create": "ملاحظة جديدة",
     "unarchived": "تم إلغاء أرشفة الملاحظة",
     "exportSuccess": "تم تصدير Markdown بنجاح",

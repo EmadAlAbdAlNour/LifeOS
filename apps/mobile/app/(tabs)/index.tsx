@@ -913,10 +913,12 @@ export default function HomeScreen() {
           title={t('homeDash.quickActions')}
         />
         {[
-          { label: t('homeDash.newTask'), href: '/tasks', bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
-          { label: t('homeDash.newGoal'), href: '/more/goals', bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
-          { label: t('homeDash.newProject'), href: '/more/projects', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
-          { label: t('homeDash.newNote'), href: '/more/notes', bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+          { label: t('homeDash.newTask'), href: '/tasks?quickAdd=task', bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
+          { label: t('homeDash.checkInHabit'), href: '/habits?quickCheckIn=1', bg: home.tileGreenBg, fg: home.tileGreenFg, icon: <Flame size={14} color={home.tileGreenFg} /> },
+          { label: t('homeDash.newExpense'), href: '/more/finances?quickAdd=expense', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Wallet size={14} color={home.tileTealFg} /> },
+          { label: t('homeDash.newNote'), href: '/more/notes?quickAdd=note', bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+          { label: t('homeDash.newGoal'), href: '/more/goals?quickAdd=goal', bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
+          { label: t('homeDash.newProject'), href: '/more/projects?quickAdd=project', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
         ].map((action) => (
           <Pressable
             key={action.label}
