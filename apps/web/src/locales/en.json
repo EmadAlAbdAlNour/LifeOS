@@ -993,7 +993,9 @@
     "noResults": "Nothing matches yet.",
     "darkMode": "Dark Mode",
     "smallStepsTitle": "Small steps. Big changes.",
-    "smallStepsSub": "One card at a time."
+    "smallStepsSub": "One card at a time.",
+    "checkInHabit": "Log a Habit",
+    "newExpense": "Add Expense"
   },
   "more": {
     "title": "More",
