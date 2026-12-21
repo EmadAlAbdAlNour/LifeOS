@@ -178,14 +178,6 @@ export default function HomePage() {
   const money = (value: number | null, currency: string) =>
     value === null ? DASH : `${formatNumber(value, locale, { grouping: true })} ${currency}`;
 
-  // The fourth ring is money: how much of what came in this month is still
-  // there. With nothing coming in there is no share to draw, so the ring stays
-  // empty and the figure prints «—» rather than a made-up arc.
-  const balanceShare =
-    finance.income !== null && finance.income > 0 && finance.net !== null
-      ? Math.max(0, Math.min(100, (finance.net / finance.income) * 100))
-      : 0;
-
   const deltaUp = finance.changePercentage !== null && finance.changePercentage >= 0;
 
   const quickActions = [
@@ -351,12 +343,14 @@ export default function HomePage() {
               </span>
             </div>
 
+            {/* Balance is an amount, not a share of anything, so it carries no
+                ring: the same footprint, filled instead of tracked, so the row
+                reads as three proportions and one figure rather than four
+                proportions with one missing its arc. */}
             <div className="home-ring-cell">
-              <Ring value={balanceShare} size={92} stroke={10} color="var(--home-ring-balance)">
-                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-balance)' }}>
-                  <Wallet size={20} strokeWidth={1.9} aria-hidden="true" />
-                </span>
-              </Ring>
+              <span className="home-ring-tile" aria-hidden="true">
+                <Wallet size={22} strokeWidth={1.9} />
+              </span>
               <span className="home-ring-label">{t('homeDash.ringBalance')}</span>
               <span className="home-ring-value">
                 {overview.balance === null ? (

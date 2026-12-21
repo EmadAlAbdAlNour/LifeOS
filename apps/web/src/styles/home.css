@@ -269,6 +269,18 @@
   text-align: center;
 }
 
+/* Balance has no denominator, so it gets a filled tile in the ring's footprint
+   instead of a ring. */
+.home-ring-tile {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--home-inset);
+  color: var(--home-ring-balance);
+  display: grid;
+  place-items: center;
+}
+
 .home-ring-label {
   font-size: 12.5px;
   color: var(--home-text-secondary);
@@ -639,9 +651,14 @@
     gap: 7px;
   }
 
-  /* Four rings still fit a phone, just smaller. */
+  /* Four slots still fit a phone, just smaller. */
   .home-ring-cell .ui-ring {
     --ring-size: 72px;
+  }
+
+  .home-ring-tile {
+    width: 72px;
+    height: 72px;
   }
 
   .home-receipt-ring .ui-ring {
