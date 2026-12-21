@@ -875,7 +875,9 @@
       "other": "{count} بند اتفتح بدون تنفيذ"
     },
     "navLabel": "الكشف",
-    "noProject": "بدون مشروع"
+    "noProject": "بدون مشروع",
+    "noPlan": "لا توجد مهام مخططة",
+    "plannedCount": "المخطط: {count}"
   },
   "enums": {
     "weekday": {

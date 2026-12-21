@@ -875,7 +875,9 @@
       "other": "{count} items opened, none finished"
     },
     "navLabel": "Review",
-    "noProject": "No project"
+    "noProject": "No project",
+    "noPlan": "Nothing planned",
+    "plannedCount": "Planned: {count}"
   },
   "enums": {
     "weekday": {
