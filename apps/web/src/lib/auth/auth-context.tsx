@@ -5,6 +5,7 @@ import type { UserDto, LoginInput, RegisterInput, UpdateUserPreferencesInput } f
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
+import { isAuthRoute } from '@/lib/auth/routes';
 
 interface AuthContextValue {
   user: UserDto | null;
@@ -59,6 +60,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+
+    // The sign-in and sign-up screens are shown to visitors who, by
+    // definition, have no session yet. Asking /me there can only ever answer
+    // 401, and a 401 the app expects still lands in the browser console as a
+    // failed request on the first two pages a new visitor sees. Skip the
+    // question where the answer is known, and let sign-in set the user itself.
+    const path = typeof window === 'undefined' ? '' : window.location.pathname;
+    if (isAuthRoute(path)) {
+      setUser(null);
+      setIsLoading(false);
+      return () => {
+        active = false;
+      };
+    }
+
     apiClient.auth
       .me()
       .then((userData) => {

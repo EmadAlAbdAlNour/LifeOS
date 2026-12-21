@@ -13,7 +13,7 @@ const PROTECTED_PREFIXES = [
   '/settings',
 ];
 
-const AUTH_ROUTES = ['/login', '/register'];
+import { isAuthRoute } from './lib/auth/routes';
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -22,10 +22,10 @@ export function proxy(request: NextRequest) {
     request.cookies.has(ACCESS_COOKIE_NAME) ||
     request.cookies.has(REFRESH_COOKIE_NAME);
 
-  const isAuthRoute = AUTH_ROUTES.some((route) => pathname === route);
+  const onAuthRoute = isAuthRoute(pathname);
 
   // If user is already authenticated and visits /login or /register, redirect to dashboard
-  if (hasAuthToken && isAuthRoute) {
+  if (hasAuthToken && onAuthRoute) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
