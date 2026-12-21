@@ -1726,3 +1726,13 @@
 .ui-show-more:hover { text-decoration: underline; }
 
 .ui-show-more:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 2px; }
+
+/* A row that carries a money figure: below 430 the figure takes its own line
+   instead of printing over the date beside it. */
+@media (max-width: 430px) {
+  .ui-row-side:has(.ui-amount) {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    order: 3;
+  }
+}
