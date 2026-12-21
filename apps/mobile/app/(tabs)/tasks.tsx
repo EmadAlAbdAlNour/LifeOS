@@ -78,7 +78,10 @@ export default function TasksScreen() {
 
   const loadTasks = useCallback(async () => {
     try {
-      const res = await apiClient.tasks.list();
+      // One page holds the whole list, the way the web asks for it: the default
+      // page is twenty rows, and it is the newest twenty, so open work hid
+      // behind a screenful of finished tasks.
+      const res = await apiClient.tasks.list({ limit: 100 });
       setTasks(res);
       setLoadFailed(false);
     } catch {

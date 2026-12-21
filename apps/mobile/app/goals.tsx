@@ -68,7 +68,7 @@ export default function GoalsScreen() {
 
   const loadGoals = useCallback(async () => {
     try {
-      const res = await apiClient.goals.list();
+      const res = await apiClient.goals.list({ limit: 100 });
       setGoals(res);
       setLoadFailed(false);
     } catch {

@@ -71,7 +71,7 @@ export default function ProjectsScreen() {
     let failed = false;
     try {
       const [projRes, tasksRes] = await Promise.all([
-        apiClient.projects.list().catch(() => {
+        apiClient.projects.list({ limit: 100 }).catch(() => {
           failed = true;
           return [];
         }),

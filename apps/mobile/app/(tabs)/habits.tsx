@@ -70,7 +70,7 @@ export default function HabitsScreen() {
 
   const loadHabits = useCallback(async () => {
     try {
-      const res = await apiClient.habits.list();
+      const res = await apiClient.habits.list({ limit: 100 });
       setHabits(res);
       setLoadFailed(false);
     } catch {
