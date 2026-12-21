@@ -37,7 +37,7 @@ export default function NotesScreen() {
   const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
   const quickAddHandled = useRef(false);
 
-  const [notes, setNotes = useState<NoteDto[]>([]);
+  const [notes, setNotes] = useState<NoteDto[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);

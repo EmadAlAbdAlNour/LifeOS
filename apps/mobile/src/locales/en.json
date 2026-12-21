@@ -535,8 +535,6 @@
     "title": "Notes",
     "subtitle": "Fast Markdown notes, multi-tag filtering, relational links, and full-text search.",
     "newNote": "New Note",
-    "newExpense": "Add Expense",
-    "checkInHabit": "Log a Habit",
     "create": "New Note",
     "unarchived": "Note Unarchived",
     "exportSuccess": "Markdown exported successfully",
@@ -1052,7 +1050,9 @@
     "timeLeftHM": "{hours}h {minutes}m left today",
     "timeLeftM": "{minutes}m left today",
     "noHabits": "No habits tracked yet.",
-    "noMoney": "No money moved this month."
+    "noMoney": "No money moved this month.",
+    "newExpense": "Add Expense",
+    "checkInHabit": "Log a Habit"
   },
   "download": {
     "pageTitle": "Download LifeOS for Android",

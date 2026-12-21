@@ -535,8 +535,6 @@
     "title": "الملاحظات",
     "subtitle": "تدوين سريع بصيغة Markdown، وتصفية بالوسوم، وربط علاقاتي، وبحث نصي فوري.",
     "newNote": "ملاحظة جديدة",
-    "newExpense": "إضافة مصروف",
-    "checkInHabit": "تسجيل عادة",
     "create": "ملاحظة جديدة",
     "unarchived": "تم إلغاء أرشفة الملاحظة",
     "exportSuccess": "تم تصدير Markdown بنجاح",
@@ -1052,7 +1050,9 @@
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",
     "timeLeftM": "باقي {minutes} د اليوم",
     "noHabits": "ما في عادات متتبَّعة بعد.",
-    "noMoney": "ما في حركات مالية هذا الشهر."
+    "noMoney": "ما في حركات مالية هذا الشهر.",
+    "newExpense": "إضافة مصروف",
+    "checkInHabit": "تسجيل عادة"
   },
   "download": {
     "pageTitle": "تحميل لايف أو إس لأندرويد",
