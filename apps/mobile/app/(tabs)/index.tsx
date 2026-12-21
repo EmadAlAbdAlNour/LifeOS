@@ -39,7 +39,7 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
-import { readCached, readCacheAt, cacheKeyFor } from '../../src/services/offline';
+import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
 import { useFocusEffect } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
@@ -141,15 +141,19 @@ export default function HomeScreen() {
 
   const load = useCallback(async () => {
     try {
+      // The API layer answers from its cache when the request fails, so a
+      // resolved call is not the same thing as fresh numbers. It records which
+      // it was, and that is what this screen reports.
       const dashboard = await apiClient.home.getDashboard();
       setData(dashboard);
-      setCachedAt(null);
+      setCachedAt(
+        wasServedFromCache('home.getDashboard')
+          ? await readCacheAt(cacheKeyFor('home.getDashboard', []))
+          : null
+      );
     } catch {
-      const cached = await readCached<HomeDashboardDto>('/api/home/dashboard');
-      if (cached) {
-        setData(cached);
-        setCachedAt(await readCacheAt(cacheKeyFor('/api/home/dashboard', [])));
-      }
+      // Nothing cached to paint: the screen says the load failed rather than
+      // showing numbers it cannot vouch for.
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -343,8 +347,6 @@ export default function HomeScreen() {
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
           {/* The day name lives on the receipt card, once per screen. */}
-          {/* A cached paint says when it was taken, on the screen showing it. */}
-          <CachedAt cachedAt={cachedAt} style={{ color: 'rgba(255,255,255,0.86)', textAlign: 'right' }} />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <View style={{ backgroundColor: 'rgba(18,12,26,0.55)', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, maxWidth: 160 }}>
@@ -378,6 +380,8 @@ export default function HomeScreen() {
           title={t('receipt.title')}
         />
         <Text style={{ marginTop: 5, fontSize: 11, color: home.textMeta, textAlign: textAlign }}>{dateLabel}</Text>
+        {/* When these numbers were taken, when they came from the cache. */}
+        <CachedAt cachedAt={cachedAt} style={{ marginTop: 4, color: home.textMeta, textAlign: textAlign }} />
 
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 16, marginTop: 8 }}>
           {percent === null ? (
@@ -398,9 +402,11 @@ export default function HomeScreen() {
           )}
           <View style={{ gap: 3 }}>
             <Text style={{ fontSize: 21, fontWeight: '700', color: home.textPrimary }}>
-              {t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
+              {total === 0 ? t('homeDash.noTasksToday') : t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
             </Text>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
+            {total === 0 ? null : (
+              <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
+            )}
           </View>
         </View>
 
