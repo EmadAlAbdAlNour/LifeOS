@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - mobile/lifeos-completion
+      - 'chore/**'
     tags:
       - 'v*.*.*'
   pull_request:
@@ -172,7 +172,7 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: "https://emad-lifeos.vercel.app"
 
-      # The call breadcrumb's last step mounts the real root, and the earlier
+      # The walk diagnostic's last step mounts the real root, and the earlier
       # try/catch probe died at that same point. Two things have never been
       # tested: Metro resolves the app directory lazily through require.context,
       # so no diagnostic build has ever evaluated app/ or src/; and nothing has
@@ -291,7 +291,7 @@ jobs:
             echo "is_release_signed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Align and sign Breadcrumb-Entry APK
+      - name: Align and sign Walk-Entry diagnostic APK
         continue-on-error: true
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -380,11 +380,11 @@ jobs:
       # variable BUILD_DEBUG_APK=true when a release APK needs a control build
       # to bisect release-only failures. It doubles the job's runtime, so it
       # does not run on ordinary pushes.
-      - name: Upload Breadcrumb-Entry APK
+      - name: Upload Walk-Entry diagnostic APK
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: lifeos-app-breadcrumb
+          name: lifeos-app-walk-diagnostic
           path: apps/mobile/android/app/build/outputs/apk/diag/*.apk
           retention-days: 14
           if-no-files-found: warn
@@ -502,19 +502,19 @@ jobs:
             exit 1
           fi
 
-      - name: Download breadcrumb APK
+      - name: Download walk diagnostic APK
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          name: lifeos-app-breadcrumb
-          path: download-breadcrumb
+          name: lifeos-app-walk-diagnostic
+          path: download-walk-diagnostic
 
-      - name: Publish Breadcrumb APK to Vercel Blob
+      - name: Publish Walk diagnostic APK to Vercel Blob
         continue-on-error: true
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
         run: |
-          DIAG_APK=$(find download-breadcrumb -name "*.apk" 2>/dev/null | head -n 1)
+          DIAG_APK=$(find download-walk-diagnostic -name "*.apk" 2>/dev/null | head -n 1)
           if [ -z "$DIAG_APK" ]; then
             echo "::warning::No diagnostic APK in this run"
             exit 0
