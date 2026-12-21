@@ -328,7 +328,7 @@ export default function ProjectsScreen() {
             {focusProject ? (
               <Card label={t('projects.focusLabel')}>
                 <CardHead
-                  title={t('projects.focusLabel')}
+                  title={dated.length ? t('projects.focusLabel') : t('projects.focusLabelNoDates')}
                   icon={<FolderKanban size={17} />}
                   tone="warning"
                 />

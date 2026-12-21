@@ -218,6 +218,7 @@
     "archived": "Archived Projects",
     "filterByStatus": "Filter by status",
     "focusLabel": "Nearest deadline",
+    "focusLabelNoDates": "Furthest from done",
     "tasksDone": {
       "zero": "{done} of {total}",
       "one": "{done} of {total} task",

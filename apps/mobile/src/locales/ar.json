@@ -218,6 +218,7 @@
     "archived": "المشاريع المؤرشفة",
     "filterByStatus": "تصفية حسب الحالة",
     "focusLabel": "أقرب موعد",
+    "focusLabelNoDates": "الأبعد عن الإنجاز",
     "tasksDone": {
       "zero": "{done} من {total}",
       "one": "{done} من {total} مهمة",

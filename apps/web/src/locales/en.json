@@ -213,6 +213,7 @@
     "deleteConfirmDesc": "Are you sure you want to delete this project? Associated tasks will be preserved.",
     "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment.",
     "focusLabel": "Nearest deadline",
+    "focusLabelNoDates": "Furthest from done",
     "tasksDone": {
       "zero": "{done} of {total}",
       "one": "{done} of {total} task",

@@ -296,7 +296,9 @@ export default function ProjectsPage() {
 
       {focusProject ? (
         <FocusCard
-          label={t('projects.focusLabel')}
+          // The card sorts by nearest deadline when any project has one, and by
+          // distance from done when none does. The title says which it is doing.
+          label={dated.length ? t('projects.focusLabel') : t('projects.focusLabelNoDates')}
           title={keepWordHyphens(focusProject.name)}
           meta={
             <>

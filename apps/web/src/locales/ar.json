@@ -213,6 +213,7 @@
     "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذا المشروع؟ سيتم الاحتفاظ بالمهام المرتبطة.",
     "deleteDisassociateNotice": "ستبقى المهام المرتبطة سابقاً بهذا المشروع في نظامك دون تخصيص مشروع.",
     "focusLabel": "أقرب موعد",
+    "focusLabelNoDates": "الأبعد عن الإنجاز",
     "tasksDone": {
       "zero": "{done} من {total}",
       "one": "{done} من {total} مهمة",
