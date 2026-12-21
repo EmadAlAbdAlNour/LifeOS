@@ -120,17 +120,22 @@ test.describe('The day\'s receipt on the home screen', () => {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      await page.waitForSelector('.ui-bar', { timeout: 15000 });
+      // The receipt draws the day's fraction as a ring: the second circle is the
+      // progress stroke, and its dash against the circumference is the share.
+      await page.waitForSelector('.home-receipt-ring svg circle', { timeout: 15000 });
       const measured = await page.evaluate(() => {
-        const track = document.querySelector('.ui-bar') as HTMLElement | null;
-        const fill = document.querySelector('.ui-bar-fill') as HTMLElement | null;
-        if (!track || !fill) return null;
-        return { trackWidth: track.getBoundingClientRect().width, fillWidth: fill.getBoundingClientRect().width };
+        const ring = document.querySelector('.home-receipt-ring svg') as SVGSVGElement | null;
+        const circles = ring?.querySelectorAll('circle');
+        if (!ring || !circles || circles.length < 2) return null;
+        const progress = circles[1];
+        const radius = Number(progress.getAttribute('r'));
+        const circumference = 2 * Math.PI * radius;
+        const dash = Number((progress.getAttribute('stroke-dasharray') || '').split(/[\s,]+/)[0]);
+        return { size: ring.getBoundingClientRect().width, ratio: (dash / circumference) * 100 };
       });
-      expect(measured, 'the receipt has a progress bar').not.toBeNull();
-      const ratio = (measured!.fillWidth / measured!.trackWidth) * 100;
-      expect(measured!.trackWidth).toBeGreaterThan(80);
-      expect(Math.abs(ratio - Math.round((CLOSED / TOTAL) * 100))).toBeLessThanOrEqual(2);
+      expect(measured, 'the receipt has a ring').not.toBeNull();
+      expect(measured!.size).toBeGreaterThan(60);
+      expect(Math.abs(measured!.ratio - Math.round((CLOSED / TOTAL) * 100))).toBeLessThanOrEqual(2);
     }
   });
 

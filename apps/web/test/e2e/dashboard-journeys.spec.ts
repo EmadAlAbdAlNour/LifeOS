@@ -287,7 +287,7 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     // The day's numbers: the closed-of-total fraction and the bar that fills it.
     await expect(page.locator('.home-receipt-body').first()).toBeVisible();
     await expect(page.locator('.home-receipt-figure').first()).toBeVisible();
-    await expect(page.locator('.ui-bar').first()).toBeVisible();
+    await expect(page.locator('.home-receipt-ring svg circle').first()).toBeVisible();
 
     // The hero's one action opens the receipt, which is the review screen.
     await expect(page.getByRole('link', { name: /Open the day's receipt/i }).first()).toHaveAttribute(
