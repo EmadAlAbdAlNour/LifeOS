@@ -1001,5 +1001,11 @@
   "more": {
     "title": "More",
     "subtitle": "Everything else in LifeOS, one tap away."
+  },
+  "offline": {
+    "offlineBanner": "You're offline. New changes will wait until your connection returns.",
+    "pendingWrites": "{count} change(s) waiting to sync.",
+    "writeFailed": "A change was rejected by the server.",
+    "discard": "Discard"
   }
 }
