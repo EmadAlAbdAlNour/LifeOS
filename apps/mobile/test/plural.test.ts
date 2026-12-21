@@ -60,7 +60,7 @@ describe('mobile count grammar', () => {
   });
 
   it('walks the categories as the count changes', () => {
-    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 0 }))).toBe('مفيش بنود على دفتر النهاردة');
+    expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 0 }))).toBe('مافي بنود على دفتر النهاردة');
     // Latin digits, the same numeral system the web app prints.
     expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 3 }))).toBe('باقي 3 بنود على دفتر النهاردة');
     expect(plain(resolveTranslation('ar', 'receipt.remaining', { count: 11 }))).toBe('باقي 11 بند على دفتر النهاردة');

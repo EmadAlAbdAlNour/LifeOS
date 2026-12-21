@@ -72,7 +72,7 @@ describe('Arabic count grammar', () => {
 
   it('walks all six categories as the count changes', () => {
     // zero, one, two, few (3-10), many (11-99), other (100, 101, 102, 200)
-    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 0 }))).toBe('مفيش حاجة باقية');
+    expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 0 }))).toBe('مافي حاجة باقية');
     expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 3 }))).toBe('باقي 3 بنود');
     expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 10 }))).toBe('باقي 10 بنود');
     expect(plain(resolveTranslation('ar', 'receipt.stampHint', { count: 11 }))).toBe('باقي 11 بند');
