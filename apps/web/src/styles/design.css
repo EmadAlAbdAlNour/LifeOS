@@ -54,6 +54,11 @@
   align-items: center;
   gap: 5px;
   flex: none;
+  /* A text link in a card foot is 20px of glyphs. The padding grows the touch
+     area to a thumb's width and the equal negative margin keeps the row's
+     rhythm exactly as it was. */
+  padding-block: 10px;
+  margin-block: -10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--home-link-accent);
@@ -494,6 +499,9 @@
 }
 
 .ui-row-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   padding: 5px 10px;
   border-radius: var(--radius-full);
   font-size: 12.5px;
@@ -518,6 +526,7 @@
 /* --------------------------------------------------------------- checkbox */
 
 .ui-check {
+  position: relative;
   display: grid;
   place-items: center;
   width: 22px;
@@ -530,6 +539,15 @@
   color: transparent;
   transition: background-color var(--motion-duration-fast) var(--motion-ease-out),
     border-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+/* The circle stays 22px so the row keeps its rhythm, but the touch area is a
+   36px square behind it: a thumb that lands near the circle still toggles it. */
+.ui-check::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: var(--radius-full);
 }
 
 .ui-check[aria-checked='true'] {
@@ -731,7 +749,7 @@
      in the middle of the pill and reads as a trailing mark. Start-aligned, the
      label sits at the chip's own edge with the padding as its inset. */
   text-align: start;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-full);
   background-color: var(--home-card);
@@ -1068,6 +1086,7 @@
 .ui-search input {
   flex: 1;
   min-width: 0;
+  align-self: stretch;
   border: 0;
   background: transparent;
   color: var(--home-text-primary);
@@ -1221,8 +1240,12 @@
   gap: 8px;
   flex: 1;
   min-width: 0;
-  margin: -4px -6px;
-  padding: 4px 6px;
+  /* The row's whole width is the button, so it needs height as well as
+     width: the negative margin keeps the row's rhythm while the padding
+     lifts the target to a thumb's height. */
+  min-height: 36px;
+  margin: -7px -6px;
+  padding: 7px 6px;
   border: 0;
   border-radius: 12px;
   background: none;
@@ -1710,8 +1733,9 @@
 .ui-show-more {
   display: block;
   width: 100%;
+  min-height: 36px;
   margin: 2px 0 0;
-  padding: 10px 8px 2px;
+  padding: 11px 8px 4px;
   border: 0;
   background: none;
   font: inherit;
