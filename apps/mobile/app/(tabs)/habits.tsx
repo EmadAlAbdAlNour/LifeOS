@@ -13,7 +13,7 @@ import type {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
-import {  formatNumber, formatPercent } from '../../src/lib/receipt-format';
+import { formatNumber, formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import {
   Screen,

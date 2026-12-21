@@ -12,5 +12,3 @@ export * from './review';
 export * from './user';
 export * from './auth';
 
-// Backwards-compatibility export for Phase 1 scaffold placeholders
-export const VALIDATION_SCAFFOLD = true;

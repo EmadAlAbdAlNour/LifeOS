@@ -1,3 +1,20 @@
+## 2026-12-21: Repository Cleanup — Dead Scaffold Exports and Import Hygiene
+
+### Audit
+- Rechecked the tracked test inventory against all three test runners: root Vitest includes the unit/route suites, the dedicated integration config includes PostgreSQL and receipt/review integration suites, and Playwright targets the web E2E directory. No orphan test files were confirmed.
+- Confirmed the CONTRACTS_SCAFFOLD and VALIDATION_SCAFFOLD compatibility flags had no repository consumers. Both packages are private workspace packages and their real exports are the domain modules re-exported from their entry points.
+
+### Changes
+- Removed the two unused Phase 1 scaffold compatibility flags while preserving all actual package exports.
+- Normalized inconsistent double spacing in named imports in the mobile finance, habits, notes, and weekly review screens. No runtime logic changed.
+
+### Verification
+- The preceding cleanup CI run completed successfully, including the standalone Android release APK build and signing. This follow-up commit requires its own CI run.
+- No test files were removed; test runner coverage was verified from the repository configurations.
+- No local build is claimed from this environment.
+
+---
+
 ## 2026-12-21: Repository Cleanup — Generated Exports and Obsolete Diagnostics
 
 ### Scope
