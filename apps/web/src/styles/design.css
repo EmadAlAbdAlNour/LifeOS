@@ -28,6 +28,9 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 34px;
+  /* A long heading and a button share this row. Without wrapping, a narrow
+     screen slid the button back over the tail of the title. */
+  flex-wrap: wrap;
 }
 
 .ui-card-title {

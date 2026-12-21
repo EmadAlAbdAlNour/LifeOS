@@ -598,6 +598,8 @@ export function Ring({
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(100, Math.max(0, value));
   const dash = (clamped / 100) * circumference;
+  // At zero the arc is a zero-length dash, and a round cap still paints it as a
+  // dot at the top of the ring. An empty ring should look empty.
 
   return (
     <span className="ui-ring" style={{ '--ring-size': `${size}px` } as React.CSSProperties}>
@@ -618,7 +620,7 @@ export function Ring({
           fill="none"
           stroke={gradient ? `url(#${gradientId})` : color}
           strokeWidth={stroke}
-          strokeLinecap="round"
+          strokeLinecap={dash === 0 ? 'butt' : 'round'}
           strokeDasharray={`${dash} ${circumference - dash}`}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
