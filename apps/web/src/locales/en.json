@@ -41,7 +41,8 @@
     "unexpectedError": "Something went wrong loading this screen. Your data is untouched.",
     "offline": "You're offline",
     "offlineBody": "This screen needs a connection. It will load again as soon as you're back online.",
-    "loadingRegion": "Loading this screen"
+    "loadingRegion": "Loading this screen",
+    "deleteWarning": "This action cannot be undone."
   },
   "nav": {
     "home": "Home",
