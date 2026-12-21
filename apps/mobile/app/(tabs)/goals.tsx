@@ -33,6 +33,8 @@ import {
 } from '../../src/components/design';
 import { Target } from 'lucide-react-native';
 import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../../src/lib/edit-forms';
+import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 
 type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
 
@@ -42,6 +44,7 @@ export default function GoalsScreen() {
   const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [goals, setGoals] = useState<GoalDto[]>([]);
+  const cachedAt = useCacheStamp('goals.list', goals);
   const [metricFilter, setMetricFilter] = useState<MetricFilter>('ALL');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -227,6 +230,7 @@ export default function GoalsScreen() {
           tone="purple"
           action={<Button tone="purple" label={t('goals.newGoal')} onPress={() => setCreateOpen(true)} />}
         />
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         <FilterRow>
           {(['ALL', 'NUMERIC', 'TASK_AGGREGATE', 'HABIT_CONSISTENCY'] as const).map((value) => (

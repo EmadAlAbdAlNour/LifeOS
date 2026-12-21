@@ -35,6 +35,8 @@ import {
 import { FolderKanban } from 'lucide-react-native';
 import { enumLabel, PROJECT_STATUS_KEYS } from '../../src/lib/enums';
 import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../../src/lib/edit-forms';
+import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 
 type StatusFilter = 'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED';
 
@@ -44,6 +46,7 @@ export default function ProjectsScreen() {
   const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [projects, setProjects] = useState<ProjectDto[]>([]);
+  const cachedAt = useCacheStamp('projects.list', projects);
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [isLoading, setIsLoading] = useState(true);
@@ -287,6 +290,7 @@ export default function ProjectsScreen() {
           tone="warning"
           action={<Button tone="warning" label={t('projects.newProject')} onPress={() => setCreateOpen(true)} />}
         />
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         <FilterRow>
           {(['ALL', 'ACTIVE', 'PLANNING', 'COMPLETED'] as const).map((value) => (

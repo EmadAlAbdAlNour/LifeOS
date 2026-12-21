@@ -31,6 +31,8 @@ import {
   Figure,
 } from '../../src/components/design';
 import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../../src/lib/edit-forms';
+import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 
 type TypeFilter = 'ALL' | 'POSITIVE' | 'UNWANTED';
 
@@ -40,6 +42,7 @@ export default function HabitsScreen() {
   const { t, locale, textAlign, rowDirection } = useTranslation();
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
+  const cachedAt = useCacheStamp('habits.list', habits);
   const [filterType, setFilterType] = useState<TypeFilter>('ALL');
   // The disclaimer is a legal note, not the first thing to read every visit.
   const [noteOpen, setNoteOpen] = useState(false);
@@ -278,6 +281,7 @@ export default function HabitsScreen() {
           subtitle={t('habits.total', { count: habits.length })}
           action={<Button tone="success" label={t('habits.newHabit')} onPress={() => setCreateOpen(true)} />}
         />
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         {/* Permanent medical disclaimer (FR-HABIT-015): still on the screen every
             time, as one quiet line that opens for the full wording. */}

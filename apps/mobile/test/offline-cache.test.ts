@@ -165,3 +165,21 @@ describe('a failed read', () => {
     expect(await offline.pendingWrites()).toEqual([]);
   });
 });
+
+describe('a cached copy knows when it was taken', () => {
+  it('stamps the write and hands the time back', async () => {
+    const offline = await import('../src/services/offline');
+    await offline.writeCache('home.getDashboard:[]', { any: 'value' });
+    const at = await offline.readCacheAt('home.getDashboard:[]');
+    expect(at).toBeTruthy();
+    const when = new Date(String(at)).getTime();
+    expect(Number.isNaN(when)).toBe(false);
+    // Within a minute of now: the stamp is the write, not a constant.
+    expect(Math.abs(Date.now() - when)).toBeLessThan(60_000);
+  });
+
+  it('has no time for a key that was never written', async () => {
+    const offline = await import('../src/services/offline');
+    expect(await offline.readCacheAt('never.written:[]')).toBeNull();
+  });
+});

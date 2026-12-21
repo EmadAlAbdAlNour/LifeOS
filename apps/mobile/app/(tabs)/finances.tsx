@@ -49,6 +49,8 @@ import {
   transactionUpdateFrom,
   type TransactionDraft,
 } from '../../src/lib/edit-forms';
+import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 
 export default function FinancesScreen() {
   const { home } = useTheme();
@@ -73,6 +75,7 @@ export default function FinancesScreen() {
 
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const cachedAt = useCacheStamp('finances.transactions.list', transactions);
   const [categories, setCategories] = useState<FinanceCategoryDto[]>([]);
   const [budgets, setBudgets] = useState<BudgetDto[]>([]);
   const [savingsTargets, setSavingsTargets] = useState<SavingsTargetDto[]>([]);
@@ -329,6 +332,7 @@ export default function FinancesScreen() {
           tone="teal"
           action={<Button tone="teal" label={t('finances.newTransaction')} onPress={openCreate} />}
         />
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         {/* Strict currency isolation (FR-FIN-003, FR-FIN-011): one wallet at a
             time, and the month's numbers always belong to the one in hand. */}

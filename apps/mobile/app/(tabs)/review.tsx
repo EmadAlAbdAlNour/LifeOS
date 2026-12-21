@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { apiClient } from '../../src/services/api';
-import { readCached, wasServedFromCache } from '../../src/services/offline';
+import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../src/lib/receipt-format';
 import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../src/components/design';
 import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, RotateCcw } from 'lucide-react-native';
@@ -26,13 +27,17 @@ export default function WeeklyReviewScreen() {
   const [review, setReview] = useState<WeeklyReviewDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isStale, setIsStale] = useState(false);
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       setReview(await apiClient.review.getWeekly());
-      setIsStale(wasServedFromCache('review.getWeekly'));
+      setCachedAt(
+        wasServedFromCache('review.getWeekly')
+          ? await readCacheAt(cacheKeyFor('review.getWeekly', []))
+          : null
+      );
     } catch {
       // Keep the last review on screen when offline. With nothing to keep, the
       // screen below says the load failed instead of printing an empty week.
@@ -45,10 +50,10 @@ export default function WeeklyReviewScreen() {
   useEffect(() => {
     let alive = true;
     // The last review paints first; the refresh replaces it when it lands.
-    void readCached<WeeklyReviewDto>('review.getWeekly').then((cached) => {
+    void readCached<WeeklyReviewDto>('review.getWeekly').then(async (cached) => {
       if (!alive || !cached) return;
       setReview((current) => current ?? cached);
-      setIsStale(true);
+      setCachedAt(await readCacheAt(cacheKeyFor('review.getWeekly', [])));
       setIsLoading(false);
     });
     void load();
@@ -128,11 +133,7 @@ export default function WeeklyReviewScreen() {
           })}
         />
 
-        {isStale ? (
-          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
-            {t('common.showingSaved')}
-          </Text>
-        ) : null}
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         {/* The week at a glance: one box a day, the count in it. Seven days
             are the whole week, so the boxes share the width instead of

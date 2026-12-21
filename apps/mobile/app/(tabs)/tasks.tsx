@@ -44,6 +44,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
+import { useCacheStamp } from '../../src/lib/use-cache-stamp';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 
 
 /** A row that exists only in the write queue, not on the server yet. */
@@ -58,6 +60,7 @@ export default function TasksScreen() {
   const [search, setSearch] = useState('');
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
+  const cachedAt = useCacheStamp('tasks.list', tasks);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'TODO' | 'IN_PROGRESS' | 'DONE'>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'P1' | 'P2' | 'P3' | 'P4'>('ALL');
   const [isLoading, setIsLoading] = useState(true);
@@ -298,6 +301,7 @@ export default function TasksScreen() {
             <Button label={t('tasks.create')} onPress={() => setCreateModalVisible(true)} />
           }
         />
+        <CachedAt cachedAt={cachedAt} style={{ color: home.textMuted, textAlign }} />
 
         <SearchField
           value={search}
