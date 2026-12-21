@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { GoalDto, HabitWithScheduleDto, NoteDto, ProjectDto, TaskDto } from '@lifeos/contracts';
+import type { GoalDto, HabitWithScheduleDto, ProjectDto, TaskDto } from '@lifeos/contracts';
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
