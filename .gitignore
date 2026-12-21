@@ -63,3 +63,6 @@ Thumbs.db
 .vercel
 
 test-results/
+
+# Phone web export (built, never committed)
+apps/mobile/dist-web*/
