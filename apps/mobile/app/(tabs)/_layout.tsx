@@ -115,6 +115,30 @@ export default function TabsLayout() {
         name="review"
         options={{ title: t('nav.weeklyReview'), tabBarItemStyle: { display: 'none' } }}
       />
+      {/* The five screens behind More are screens of this navigator too. As
+          root-stack routes they had no bar at all and no back control, so a
+          reader who opened one could only leave with the system gesture.
+          Here they keep their routes and their bar, without taking a slot. */}
+      <Tabs.Screen
+        name="goals"
+        options={{ title: t('nav.goals'), tabBarItemStyle: { display: 'none' } }}
+      />
+      <Tabs.Screen
+        name="projects"
+        options={{ title: t('nav.projects'), tabBarItemStyle: { display: 'none' } }}
+      />
+      <Tabs.Screen
+        name="finances"
+        options={{ title: t('nav.finances'), tabBarItemStyle: { display: 'none' } }}
+      />
+      <Tabs.Screen
+        name="notes"
+        options={{ title: t('nav.notes'), tabBarItemStyle: { display: 'none' } }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{ title: t('nav.settings'), tabBarItemStyle: { display: 'none' } }}
+      />
       {/* The bar follows the sidebar's order: home, then the work of the day
           (tasks, then habits), then everything else behind More. Review and
           settings are pushed from More, so they stay one tap away without

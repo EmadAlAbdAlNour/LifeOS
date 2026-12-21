@@ -14,11 +14,11 @@ import {
   type TransactionType,
 } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../src/theme';
-import { useTranslation } from '../src/lib/i18n';
-import { apiClient } from '../src/services/api';
-import {  formatDate, formatNumber, formatPercent } from '../src/lib/receipt-format';
-import { useAuth } from '../src/context/auth-context';
+import { useTheme } from '../../src/theme';
+import { useTranslation } from '../../src/lib/i18n';
+import { apiClient } from '../../src/services/api';
+import {  formatDate, formatNumber, formatPercent } from '../../src/lib/receipt-format';
+import { useAuth } from '../../src/context/auth-context';
 import {
   Screen,
   PageHead,
@@ -35,7 +35,7 @@ import {
   EmptyState,
   Loading,
   Figure,
-} from '../src/components/design';
+} from '../../src/components/design';
 import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react-native';
 import {
   categoriesForType,
@@ -43,12 +43,12 @@ import {
   localizedCategoryName,
   categoryNameMap,
   nextSelectedCategoryId,
-} from '../src/lib/finances';
+} from '../../src/lib/finances';
 import {
   transactionDraftFrom,
   transactionUpdateFrom,
   type TransactionDraft,
-} from '../src/lib/edit-forms';
+} from '../../src/lib/edit-forms';
 
 export default function FinancesScreen() {
   const { home } = useTheme();

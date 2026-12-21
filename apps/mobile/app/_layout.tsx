@@ -67,15 +67,12 @@ function NavigationStack() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
-          {/* Pushed from More. Root-stack routes, so back returns to More. */}
+          {/* Pushed from More. Root-stack routes, so back returns to More.
+              Goals, projects, finances, notes and settings moved into the tab
+              group so they keep the bar; habits stays here. */}
           <Stack.Screen name="habits" options={{ headerShown: false }} />
-          <Stack.Screen name="finances" options={{ headerShown: false }} />
-          <Stack.Screen name="notes" options={{ headerShown: false }} />
           {/* A note opens on its own page, pushed over the list it came from. */}
           <Stack.Screen name="note/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="settings" options={{ headerShown: false }} />
-          <Stack.Screen name="projects" options={{ headerShown: false }} />
-          <Stack.Screen name="goals" options={{ headerShown: false }} />
         </Stack>
         </SessionGate>
         {/* The lock covers the app, not the session: whatever page the user left

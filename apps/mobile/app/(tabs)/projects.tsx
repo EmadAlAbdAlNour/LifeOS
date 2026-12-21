@@ -11,10 +11,10 @@ import {
   type TaskDto,
 } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '../src/theme';
-import { useTranslation } from '../src/lib/i18n';
-import { apiClient } from '../src/services/api';
-import { formatDate } from '../src/lib/receipt-format';
+import { useTheme } from '../../src/theme';
+import { useTranslation } from '../../src/lib/i18n';
+import { apiClient } from '../../src/services/api';
+import { formatDate } from '../../src/lib/receipt-format';
 import {
   Screen,
   PageHead,
@@ -31,10 +31,10 @@ import {
   EmptyState,
   Loading,
   Figure,
-} from '../src/components/design';
+} from '../../src/components/design';
 import { FolderKanban } from 'lucide-react-native';
-import { enumLabel, PROJECT_STATUS_KEYS } from '../src/lib/enums';
-import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../src/lib/edit-forms';
+import { enumLabel, PROJECT_STATUS_KEYS } from '../../src/lib/enums';
+import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../../src/lib/edit-forms';
 
 type StatusFilter = 'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED';
 
