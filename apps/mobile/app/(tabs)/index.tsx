@@ -602,8 +602,12 @@ export default function HomeScreen() {
 
       {/* finance */}
       <View style={card}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.finance')}</Text>
+        <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}>
+          <Head
+            tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
+            icon={<Wallet size={15} color={home.tileTealFg} />}
+            title={t('homeDash.finance')}
+          />
           <Text style={{ color: home.textMuted, fontSize: 11 }}>{t('homeDash.thisMonth')}</Text>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
@@ -660,22 +664,28 @@ export default function HomeScreen() {
 
       {/* projects */}
       <View style={card}>
-        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.projects')}</Text>
+        <Head
+          tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
+          icon={<Folder size={15} color={home.tileTealFg} />}
+          title={t('homeDash.projects')}
+        />
         {projects.map((project, index) => (
           <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {/* The name reads at the start, the figure trails: the same order
+                as every other row on this screen, in both directions. */}
+            <View style={{ flexDirection: rowDirection, justifyContent: 'space-between' }}>
+              <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
               <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>
                 {project.progressPercentage === null ? '—' : formatPercent(project.progressPercentage, locale)}
               </Text>
-              <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
             </View>
+            {project.progressPercentage === null ? null : (
             <View style={{ height: 7, borderRadius: 999, backgroundColor: home.ringTrack }}>
               {/* One rule on both platforms: the first project blue, the second
                   purple, the third teal, and round again after that. */}
               <View
                 style={{
-                  width: project.progressPercentage === null ? '0%' : `${formatPercent(project.progressPercentage, locale)}`,
-                  opacity: project.progressPercentage === null ? 0 : 1,
+                  width: `${formatPercent(project.progressPercentage, locale)}`,
                   height: 7,
                   borderRadius: 999,
                   backgroundColor:
@@ -683,13 +693,18 @@ export default function HomeScreen() {
                 }}
               />
             </View>
+            )}
           </View>
         ))}
       </View>
 
       {/* upcoming */}
       <View style={card}>
-        <Text style={[styles.cardTitle, { color: home.textPrimary }]}>{t('homeDash.upcoming')}</Text>
+        <Head
+          tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
+          icon={<CalendarDays size={15} color={home.tileAmberFg} />}
+          title={t('homeDash.upcoming')}
+        />
         {upcoming.map((item) => (
           <View
             key={`${item.kind}-${item.id}`}
