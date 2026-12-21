@@ -714,6 +714,10 @@
 }
 
 .ui-filter-chip {
+  /* A button centres its text by default, which leaves a leading "#" floating
+     in the middle of the pill and reads as a trailing mark. Start-aligned, the
+     label sits at the chip's own edge with the padding as its inset. */
+  text-align: start;
   padding: 7px 14px;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-full);
