@@ -171,7 +171,9 @@
     "focusOnly": "One task on screen, and it is the focus above.",
     "toDo": "To do",
     "blocked": "Blocked",
-    "searchPlaceholder": "Search tasks..."
+    "searchPlaceholder": "Search tasks...",
+    "groupToday": "Today",
+    "groupLater": "Later"
   },
   "projects": {
     "title": "Projects",

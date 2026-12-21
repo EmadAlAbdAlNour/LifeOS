@@ -16,30 +16,8 @@ import type {
   ProjectDto,
   GoalDto,
 } from '@lifeos/contracts';
-import {
-  Button,
-  Card,
-  Check,
-  Chip,
-  EmptyLine,
-  EmptyState,
-  Field,
-  FocusCard,
-  List,
-  Page,
-  PageHead,
-  CardHead,
-  CardTitle,
-  Row,
-  SearchField,
-  RowAction,
-  SelectPill,
-  SelectInput,
-  Sheet,
-  TextArea,
-  TextInput,
-} from '@/components/design';
-import { ListChecks } from 'lucide-react';
+import { Button, Card, CardHead, CardTitle, Check, Chip, EmptyLine, EmptyState, Field, FocusCard, List, Page, PageHead, Row, RowAction, SearchField, SelectInput, SelectPill, Sheet, TextArea, TextInput, Tone } from '@/components/design';
+import { AlertCircle, CalendarDays, CalendarRange, CheckCircle2, Clock, ListChecks } from 'lucide-react';
 import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
 
@@ -353,6 +331,36 @@ export default function TasksPage() {
   const projectNameOf = (task: TaskDto): string | null =>
     projects.find((project) => project.id === task.projectId)?.name ?? null;
 
+  // The list is read by when the work falls due, not as one column of
+  // everything: overdue first, then today, then the rest of the week, then
+  // later, and what is already done last.
+  const weekAhead = new Date();
+  weekAhead.setDate(weekAhead.getDate() + 7);
+  const weekAheadStr = getLocalDateString(userTimezone, weekAhead);
+  const groups: { key: string; label: string; tone: Tone; icon: React.ReactNode; items: TaskDto[] }[] = [
+    { key: 'overdue', label: t('homeDash.overdue'), tone: 'danger', icon: <AlertCircle size={17} strokeWidth={1.9} aria-hidden="true" />, items: [] },
+    { key: 'today', label: t('tasks.groupToday'), tone: 'accent', icon: <CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />, items: [] },
+    { key: 'week', label: t('homeDash.thisWeek'), tone: 'purple', icon: <CalendarRange size={17} strokeWidth={1.9} aria-hidden="true" />, items: [] },
+    { key: 'later', label: t('tasks.groupLater'), tone: 'teal', icon: <Clock size={17} strokeWidth={1.9} aria-hidden="true" />, items: [] },
+    { key: 'done', label: t('homeDash.completed'), tone: 'success', icon: <CheckCircle2 size={17} strokeWidth={1.9} aria-hidden="true" />, items: [] },
+  ];
+  for (const task of listTasks) {
+    const dueOn = task.dueDate ? task.dueDate.split('T')[0] : null;
+    const finished = task.status === 'DONE' || task.status === 'CANCELLED';
+    const bucket = finished
+      ? 'done'
+      : !dueOn
+        ? 'later'
+        : dueOn < todayStr
+          ? 'overdue'
+          : dueOn === todayStr
+            ? 'today'
+            : dueOn <= weekAheadStr
+              ? 'week'
+              : 'later';
+    groups.find((group) => group.key === bucket)!.items.push(task);
+  }
+
   return (
     <Page>
       <PageHead
@@ -427,12 +435,8 @@ export default function TasksPage() {
         />
       ) : null}
 
-      <Card>
-        <CardHead>
-          <CardTitle icon={<ListChecks size={17} strokeWidth={1.9} aria-hidden="true" />} tone="accent">
-            {t('homeDash.openCount', { count: filteredTasks.filter(isOpen).length })}
-          </CardTitle>
-        </CardHead>
+      {isLoading || error || filteredTasks.length === 0 ? (
+        <Card>
         {isLoading ? (
           <EmptyLine>{t('common.loading')}</EmptyLine>
         ) : error ? (
@@ -441,17 +445,30 @@ export default function TasksPage() {
             description={error}
             action={<Button onClick={fetchTasks}>{t('common.retry')}</Button>}
           />
-        ) : filteredTasks.length === 0 ? (
+        ) : (
           <EmptyState
             title={t('tasks.emptyTitle')}
             description={t('tasks.emptyDescription')}
             action={<Button onClick={openCreateModal}>+ {t('tasks.create')}</Button>}
           />
-        ) : listTasks.length === 0 ? (
+        )}
+        </Card>
+      ) : listTasks.length === 0 ? (
+        <Card>
           <EmptyLine>{t('tasks.focusOnly')}</EmptyLine>
-        ) : (
-          <List>
-            {listTasks.map((task) => {
+        </Card>
+      ) : (
+        groups
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
+            <Card key={group.key}>
+              <CardHead>
+                <CardTitle icon={group.icon} tone={group.tone}>
+                  {group.label} · {group.items.length}
+                </CardTitle>
+              </CardHead>
+              <List>
+            {group.items.map((task) => {
               const isDone = task.status === 'DONE';
               const dueOn = task.dueDate ? task.dueDate.split('T')[0] : null;
               const isOverdue = Boolean(dueOn && dueOn < todayStr && !isDone && task.status !== 'CANCELLED');
@@ -502,9 +519,10 @@ export default function TasksPage() {
                 />
               );
             })}
-          </List>
-        )}
-      </Card>
+              </List>
+            </Card>
+          ))
+      )}
 
       <Sheet
         open={isModalOpen}

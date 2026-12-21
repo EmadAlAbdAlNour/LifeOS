@@ -171,7 +171,9 @@
     "focusOnly": "مهمة واحدة فقط على الشاشة، وهي المفتاح أعلاه.",
     "toDo": "للتنفيذ",
     "blocked": "معلّقة",
-    "searchPlaceholder": "ابحث في المهام..."
+    "searchPlaceholder": "ابحث في المهام...",
+    "groupToday": "اليوم",
+    "groupLater": "لاحقاً"
   },
   "projects": {
     "title": "المشاريع",
