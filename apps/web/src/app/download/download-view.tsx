@@ -77,10 +77,12 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
         style={{
           borderBottom: '1px solid var(--color-border-subtle)',
           backgroundColor: 'var(--color-bg-surface)',
-          padding: 'var(--space-3) var(--space-6)',
+          padding: 'var(--space-3) clamp(var(--space-3), 4vw, var(--space-6))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 'var(--space-3)',
         }}
       >
         <Link
@@ -115,7 +117,16 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
         </Link>
 
         {/* Header Actions: Language Switch & Theme Toggle */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            flexWrap: 'wrap',
+            gap: 'var(--space-2)',
+            minWidth: 0,
+          }}
+        >
           <button
             type="button"
             onClick={toggleLocale}
