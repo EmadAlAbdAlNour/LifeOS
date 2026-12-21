@@ -479,7 +479,10 @@ export function Sheet({
         {/* The body scrolls; the actions do not. A sheet whose Cancel and Save
             scroll away is a sheet with no way out at phone height. */}
         <div className="ui-sheet-body">{children}</div>
-        {footer ? <div className="ui-sheet-actions">{footer}</div> : null}
+        {/* The caller's own action row is the row: wrapping it in a second
+            flex row kept it from wrapping at phone width, and pushed the
+            first action off the sheet. */}
+        {footer ? <div className="ui-sheet-footer">{footer}</div> : null}
       </div>
     </div>
   );

@@ -440,8 +440,45 @@ export default function ProjectsPage() {
         open={isProjectModalOpen}
         onClose={() => setIsProjectModalOpen(false)}
         title={activeProject ? t('projects.edit') : t('projects.create')}
+        footer={
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeProject ? (
+              <span className="ui-sheet-actions-start">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setIsProjectModalOpen(false);
+                    openAddMilestoneModal(activeProject);
+                  }}
+                >
+                  + {t('projects.addMilestone')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsProjectModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button form="project-sheet-form" type="submit" tone="warning" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveProject} className="ui-form">
+        <form id="project-sheet-form" onSubmit={handleSaveProject} className="ui-form">
           <Field label={t('projects.name')} htmlFor="project-name-input">
             <TextInput
               id="project-name-input"
@@ -496,41 +533,6 @@ export default function ProjectsPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions ui-sheet-actions--split">
-            {activeProject ? (
-              <span className="ui-sheet-actions-start">
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setIsProjectModalOpen(false);
-                    openAddMilestoneModal(activeProject);
-                  }}
-                >
-                  + {t('projects.addMilestone')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="ui-button--danger"
-                  onClick={() => {
-                    setIsProjectModalOpen(false);
-                    setIsDeleteModalOpen(true);
-                  }}
-                >
-                  {t('common.delete')}
-                </Button>
-              </span>
-            ) : (
-              <span />
-            )}
-            <span className="ui-sheet-actions-end">
-              <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" tone="warning" disabled={isSubmitting}>
-                {t('common.save')}
-              </Button>
-            </span>
-          </div>
         </form>
       </Sheet>
 
@@ -539,8 +541,18 @@ export default function ProjectsPage() {
         open={isMilestoneModalOpen}
         onClose={() => setIsMilestoneModalOpen(false)}
         title={t('projects.addMilestone')}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="project-milestone-form" type="submit" tone="warning" disabled={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleAddMilestone} className="ui-form">
+        <form id="project-milestone-form" onSubmit={handleAddMilestone} className="ui-form">
           <Field label={t('projects.milestoneTitle')} htmlFor="milestone-title-input">
             <TextInput
               id="milestone-title-input"
@@ -560,14 +572,6 @@ export default function ProjectsPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="warning" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 

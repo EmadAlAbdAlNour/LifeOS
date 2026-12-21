@@ -692,9 +692,14 @@
 
 /* The sheet's own footer: a sibling of the scrolling body, so it is pinned by
    layout rather than by sticky, and nothing can slide underneath it. */
-.ui-sheet-actions {
+.ui-sheet-footer {
   flex: 0 0 auto;
+  min-width: 0;
+}
+
+.ui-sheet-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
@@ -1322,13 +1327,19 @@
 }
 
 /* A sheet's footer with a destructive action at the far end of the row. */
+/* A sheet with secondary actions on the left and Cancel/Save on the right:
+   at phone width the row is wider than the sheet, so it wraps instead of
+   pushing the first action off the edge. */
 .ui-sheet-actions--split {
   justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 .ui-sheet-actions--split > .ui-sheet-actions-end {
   display: flex;
   gap: 10px;
+  margin-inline-start: auto;
 }
 
 .ui-button--danger {
@@ -1415,7 +1426,9 @@
 
 .ui-sheet-actions-start {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
 }
 
 /* A settings page is one column of cards, narrower than a list screen. */
