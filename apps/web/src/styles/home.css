@@ -547,6 +547,13 @@
     margin-top: -58px;
   }
 
+  /* One column means one column: a card pinned to the desktop's fourth track
+     would otherwise create three implicit tracks and squeeze the receipt to
+     its own padding. */
+  .home-motivate {
+    grid-column: auto;
+  }
+
   .home-col-3,
   .home-col-4,
   .home-col-5 {
