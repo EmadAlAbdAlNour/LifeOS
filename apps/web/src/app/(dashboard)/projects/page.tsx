@@ -273,7 +273,7 @@ export default function ProjectsPage() {
         icon={<FolderKanban size={20} strokeWidth={1.9} aria-hidden="true" />}
         tone="warning"
       >
-        <Button onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>
+        <Button tone="warning" onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>
       </PageHead>
 
       {/* The filter sizes to its control. */}

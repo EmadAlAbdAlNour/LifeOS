@@ -274,7 +274,7 @@ export default function GoalsPage() {
         icon={<Target size={20} strokeWidth={1.9} aria-hidden="true" />}
         tone="purple"
       >
-        <Button onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>
+        <Button tone="purple" onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>
       </PageHead>
 
       {/* Filters size to their controls: a full-width rule around two selects

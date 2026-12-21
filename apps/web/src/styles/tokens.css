@@ -404,6 +404,15 @@
   --home-tile-red-fg: #E5484D;
   --home-tile-teal-bg: #E4F6F8;
   --home-tile-teal-fg: #1B8FA3;
+
+  /* A filled action carries its section's colour, darkened until white type on
+     it clears 4.5:1 (green 5.43, amber 5.28, teal 6.05; blue and purple already
+     pass at 5.17 and 5.03). */
+  --home-action-blue: #2563EB;
+  --home-action-green: #14785A;
+  --home-action-amber: #96600B;
+  --home-action-purple: #7C4DF0;
+  --home-action-teal: #146C7D;
   --home-quote-bg: rgba(12, 24, 48, 0.55);
   --home-quote-border: rgba(255, 255, 255, 0.16);
 }

@@ -295,7 +295,7 @@ export default function HabitsPage() {
         icon={<Flame size={20} strokeWidth={1.9} aria-hidden="true" />}
         tone="success"
       >
-        <Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>
+        <Button tone="success" onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>
       </PageHead>
 
       {/* The type filter is three chips; the counts live in the heading above

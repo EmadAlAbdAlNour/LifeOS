@@ -430,7 +430,7 @@ export default function FinancesPage() {
         icon={<Wallet size={20} strokeWidth={1.9} aria-hidden="true" />}
         tone="teal"
       >
-        <Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>
+        <Button tone="teal" onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>
       </PageHead>
 
       {/* The currency is a hard partition (FR-FIN-003/011), so it is a filter

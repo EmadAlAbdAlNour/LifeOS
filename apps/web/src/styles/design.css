@@ -149,6 +149,19 @@
   background-color: var(--color-action-primary-hover);
 }
 
+/* The primary action wears the section it belongs to. */
+.ui-button--tone-accent { background-color: var(--home-action-blue); }
+.ui-button--tone-success { background-color: var(--home-action-green); }
+.ui-button--tone-warning { background-color: var(--home-action-amber); }
+.ui-button--tone-purple { background-color: var(--home-action-purple); }
+.ui-button--tone-teal { background-color: var(--home-action-teal); }
+
+.ui-button--tone-accent:hover:not(:disabled),
+.ui-button--tone-success:hover:not(:disabled),
+.ui-button--tone-warning:hover:not(:disabled),
+.ui-button--tone-purple:hover:not(:disabled),
+.ui-button--tone-teal:hover:not(:disabled) { filter: brightness(1.08); }
+
 /* Sits on the hero photograph: white pill, blue word. */
 .ui-button--onImage {
   background-color: #FFFFFF;

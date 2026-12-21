@@ -83,6 +83,7 @@ export function IconChip({ children, tone = 'accent' }: { children: React.ReactN
 export function Button({
   children,
   variant = 'primary',
+  tone,
   onClick,
   disabled,
   type = 'button',
@@ -92,6 +93,8 @@ export function Button({
 }: {
   children: React.ReactNode;
   variant?: 'primary' | 'onImage' | 'ghost';
+  /** A filled primary in its section's colour instead of the app blue. */
+  tone?: 'accent' | 'success' | 'warning' | 'purple' | 'teal';
   onClick?: () => void;
   disabled?: boolean;
   type?: 'button' | 'submit';
@@ -99,7 +102,7 @@ export function Button({
   href?: string;
   style?: React.CSSProperties;
 }) {
-  const cls = `ui-button ui-button--${variant} ${className}`.trim();
+  const cls = `ui-button ui-button--${variant}${tone ? ` ui-button--tone-${tone}` : ''} ${className}`.trim();
   if (href) {
     return (
       <Link href={href} className={cls} style={style}>
