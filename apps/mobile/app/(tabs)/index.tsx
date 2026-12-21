@@ -214,7 +214,8 @@ export default function HomeScreen() {
   const { receipt, overview, finance, projects, upcoming, week, notes, streak } = data;
   const total = receipt.totalCount;
   const closed = receipt.closedCount;
-  const percent = total > 0 ? Math.round((closed / total) * 100) : 0;
+  // A share of nothing is not zero percent: no tasks today means no rate.
+  const percent = total > 0 ? Math.round((closed / total) * 100) : null;
   const remaining = receipt.lines.filter((line) => !line.isDone).reduce((sum, line) => sum + line.durationMinutes, 0);
   const remainingLabel = t('homeDash.durationShort', {
     hours: Math.floor(remaining / 60),
@@ -330,7 +331,7 @@ export default function HomeScreen() {
             {t(greetingKey, { name: data.greetingName ?? '' }).trim()}
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, textAlign: 'right' }}>{dateLabel}</Text>
+          {/* The day name lives on the receipt card, once per screen. */}
           {/* A cached paint says when it was taken, on the screen showing it. */}
           <CachedAt cachedAt={cachedAt} style={{ color: 'rgba(255,255,255,0.86)', textAlign: 'right' }} />
         </View>
@@ -368,16 +369,22 @@ export default function HomeScreen() {
         <Text style={{ marginTop: 5, fontSize: 11, color: home.textMeta, textAlign: textAlign }}>{dateLabel}</Text>
 
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 16, marginTop: 8 }}>
-          <Ring
-            value={percent}
-            size={104}
-            stroke={10}
-            color={home.ringReceipt}
-            gradient={[home.ringReceiptFrom, home.ringReceiptTo]}
-            track={home.ringTrack}
-            label={formatPercent(percent, locale)}
-            labelColor={home.textPrimary}
-          />
+          {percent === null ? (
+            <View style={{ width: 104, height: 104, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 21, fontWeight: '700', color: home.textSecondary }}>—</Text>
+            </View>
+          ) : (
+            <Ring
+              value={percent}
+              size={104}
+              stroke={10}
+              color={home.ringReceipt}
+              gradient={[home.ringReceiptFrom, home.ringReceiptTo]}
+              track={home.ringTrack}
+              label={formatPercent(percent, locale)}
+              labelColor={home.textPrimary}
+            />
+          )}
           <View style={{ gap: 3 }}>
             <Text style={{ fontSize: 21, fontWeight: '700', color: home.textPrimary }}>
               {t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
@@ -386,9 +393,11 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 14 }}>
-          <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
-        </View>
+        {percent === null ? null : (
+          <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 14 }}>
+            <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
+          </View>
+        )}
 
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, marginTop: 12 }}>
           <Tile tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }} size={26}>
@@ -410,7 +419,11 @@ export default function HomeScreen() {
                 textAlign: textAlign,
               }}
             >
-              {data.overdueCount > 0 ? t('homeDash.seeTasks') : t('homeDash.remaining', { time: remainingLabel })}
+              {data.overdueCount > 0
+                ? t('homeDash.seeTasks')
+                : closed === 0
+                  ? t('homeDash.startOne')
+                  : t('homeDash.remaining', { time: remainingLabel })}
             </Text>
           </View>
         </View>
@@ -492,11 +505,19 @@ export default function HomeScreen() {
 
         <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', marginTop: 14 }}>
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
-            <Ring value={percent} size={68} stroke={8} color={home.ringBlue} track={home.ringTrack}>
-              <Check size={18} color={home.ringBlue} />
-            </Ring>
+            {percent === null ? (
+              <View style={{ width: 68, height: 68, borderRadius: 999, backgroundColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
+                <Check size={18} color={home.ringBlue} />
+              </View>
+            ) : (
+              <Ring value={percent} size={68} stroke={8} color={home.ringBlue} track={home.ringTrack}>
+                <Check size={18} color={home.ringBlue} />
+              </Ring>
+            )}
             <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringTasks')}</Text>
-            <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>{percent}%</Text>
+            <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
+              {percent === null ? dash : formatPercent(percent, locale)}
+            </Text>
           </View>
 
           <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
@@ -587,7 +608,10 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 24, fontWeight: '700', color: home.textPrimary }}>
               {finance.net === null ? dash : finance.net.toLocaleString('en-US')}
             </Text>
-            <Text style={{ fontSize: 11, color: home.textMuted }}>{finance.currency}</Text>
+            {/* A dash is not an amount, so it carries no currency. */}
+            {finance.net === null ? null : (
+              <Text style={{ fontSize: 11, color: home.textMuted }}>{finance.currency}</Text>
+            )}
           </View>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
