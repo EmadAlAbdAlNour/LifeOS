@@ -371,10 +371,10 @@ export default function WeeklyReviewScreen() {
                 fontVariant: ['tabular-nums'],
               }}
             >
-              {isolateBidiRuns(`${formatPercent(rate, locale)}`)}
+              {rate === null ? '—' : formatPercent(rate, locale)}
             </Text>
             <Text style={{ color: home.textMuted, fontSize: 12, flex: 1, textAlign }}>
-              {t('review.weekRate', { rate })}
+              {rate === null ? t('review.noPlan') : t('review.weekRate', { rate: String(rate) })}
             </Text>
           </View>
         </Card>
