@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatPercent } from '@/lib/i18n/format-duration';
 import { keepWordHyphens } from '@/lib/text';
@@ -41,6 +41,7 @@ export default function HabitsPage() {
   const { showToast } = useToast();
 
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
+  const quickCheckInHandled = useRef(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -150,6 +151,23 @@ export default function HabitsPage() {
       });
     }
   };
+
+  // Match the mobile quick action: record the first pending positive habit,
+  // never an unwanted habit (which requires an explicit resisted-trigger action).
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickCheckIn') !== '1') {
+      quickCheckInHandled.current = false;
+      return;
+    }
+    if (isLoading || quickCheckInHandled.current) return;
+    quickCheckInHandled.current = true;
+    const target = habits.find((habit) => !habit.todayRecord && habit.type === 'POSITIVE');
+    if (target) void handlePositiveCheckIn(target);
+    url.searchParams.delete('quickCheckIn');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, habits]);
 
   // Quick resisted trigger check-in
   const handleResistedTrigger = async (habit: HabitWithScheduleDto) => {
