@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import type { UserDto, LoginInput, RegisterInput, UpdateUserPreferencesInput } from '@lifeos/contracts';
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
@@ -58,22 +59,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [syncPreferencesToUi]);
 
-  useEffect(() => {
-    let active = true;
+  // The sign-in and sign-up screens are shown to visitors who, by definition,
+  // have no session yet. Asking /me there can only ever answer 401, and a 401
+  // the app expects still lands in the browser console as a failed request on
+  // the first two pages a new visitor sees. Skip the question where the answer
+  // is known, and let sign-in set the user itself.
+  //
+  // The answer is known from the route, so it is derived here during render
+  // rather than written into state from an effect: a visitor on a sign-in
+  // screen is not waiting for an answer, whatever happened before this render.
+  // `user` itself stays as it is, because sign-in sets it and the sign-in
+  // screen navigates when it appears.
+  const pathname = usePathname();
+  const onAuthRoute = isAuthRoute(pathname ?? '');
 
-    // The sign-in and sign-up screens are shown to visitors who, by
-    // definition, have no session yet. Asking /me there can only ever answer
-    // 401, and a 401 the app expects still lands in the browser console as a
-    // failed request on the first two pages a new visitor sees. Skip the
-    // question where the answer is known, and let sign-in set the user itself.
-    const path = typeof window === 'undefined' ? '' : window.location.pathname;
-    if (isAuthRoute(path)) {
-      setUser(null);
-      setIsLoading(false);
-      return () => {
-        active = false;
-      };
+  useEffect(() => {
+    if (onAuthRoute) {
+      return;
     }
+
+    let active = true;
 
     apiClient.auth
       .me()
@@ -100,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [syncPreferencesToUi]);
+  }, [onAuthRoute, syncPreferencesToUi]);
 
   const login = useCallback(
     async (credentials: LoginInput): Promise<UserDto> => {
@@ -151,7 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         user,
-        isLoading,
+        isLoading: onAuthRoute ? false : isLoading,
         sessionError,
         login,
         register,
