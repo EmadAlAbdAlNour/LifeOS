@@ -509,7 +509,13 @@
     "amountTooLarge": "That amount is too large",
     "amountPositive": "Enter an amount greater than zero",
     "importHint": "Paste CSV data with the columns:",
-    "noDescription": "No description"
+    "noDescription": "No description",
+    "editBudget": "Edit Budget",
+    "deleteBudget": "Delete Budget",
+    "editSavingsTarget": "Edit Savings Target",
+    "deleteSavingsTarget": "Delete Savings Target",
+    "targetTitle": "Savings goal name",
+    "invalidDate": "Enter a valid date in YYYY-MM-DD format"
   },
   "notes": {
     "focusLabel": "Most recent note",
@@ -591,7 +597,8 @@
     "tags": "Tags",
     "pinToTop": "Pin to top",
     "deleteConfirmTitle": "Delete Note",
-    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone."
+    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone.",
+    "saveBeforePin": "Save the note first, then pin it."
   },
   "settings": {
     "exportSuccess": "Data export package generated successfully",
@@ -868,7 +875,9 @@
       "other": "{count} items opened, none finished"
     },
     "navLabel": "Review",
-    "noProject": "No project"
+    "noProject": "No project",
+    "noPlan": "Nothing planned",
+    "plannedCount": "Planned: {count}"
   },
   "enums": {
     "weekday": {
@@ -1050,7 +1059,9 @@
     "timeLeftHM": "{hours}h {minutes}m left today",
     "timeLeftM": "{minutes}m left today",
     "noHabits": "No habits tracked yet.",
-    "noMoney": "No money moved this month."
+    "noMoney": "No money moved this month.",
+    "newExpense": "Add Expense",
+    "checkInHabit": "Log a Habit"
   },
   "download": {
     "pageTitle": "Download LifeOS for Android",

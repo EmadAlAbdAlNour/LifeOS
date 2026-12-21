@@ -12,6 +12,8 @@ import {
   formatSlipCount,
   formatStampHint,
   millisecondsUntil,
+  localMonthString,
+  localTodayString,
   splitMinutes,
   weekdayKey,
 } from '../src/lib/receipt-format';
@@ -82,6 +84,12 @@ describe('calendar helpers', () => {
   it('reads the weekday from the date string', () => {
     expect(dayOfWeekOf('2026-12-14')).toBe(1);
     expect(dayOfWeekOf('2026-12-20')).toBe(0);
+  });
+
+  it('uses local calendar date and month without converting through UTC', () => {
+    const local = new Date(2026, 11, 21, 0, 15, 0);
+    expect(localTodayString(local)).toBe('2026-12-21');
+    expect(localMonthString(local)).toBe('2026-12');
   });
 
   it('adds days without drifting over a month end', () => {

@@ -60,6 +60,7 @@ export default function NoteScreen() {
   const [blocks, setBlocks] = useState<NoteBlock[]>(() => ensureBlocks([]));
   const [tags, setTags] = useState<readonly string[]>([]);
   const [isArchived, setIsArchived] = useState(false);
+  const [isPinned, setIsPinned] = useState(false);
   const [createdAt, setCreatedAt] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!isNew);
@@ -164,6 +165,7 @@ export default function NoteScreen() {
         setBlocks(ensureBlocks(parseNoteBody(note.content)));
         setTags(note.tags ?? []);
         setIsArchived(note.isArchived);
+        setIsPinned(note.isPinned);
         setCreatedAt(note.createdAt);
         setUpdatedAt(note.updatedAt);
         latest.current = { title: note.title, content: note.content, tags: note.tags ?? [] };
@@ -279,13 +281,35 @@ export default function NoteScreen() {
     ]);
   };
 
+  const handleTogglePin = async () => {
+    // Pinning is an update to a persisted note; don't race the first autosave.
+    const targetId = noteIdRef.current;
+    if (!targetId) {
+      Alert.alert(t('notes.pin'), t('notes.saveBeforePin'));
+      return;
+    }
+    try {
+      const updated = await apiClient.notes.update(targetId, { isPinned: !isPinned });
+      setIsPinned(updated.isPinned);
+      setUpdatedAt(updated.updatedAt);
+      setSheetVisible(false);
+    } catch {
+      setSaveState('error');
+    }
+  };
+
   const sheetActions: readonly SheetAction[] = [
+    { key: 'pin', label: isPinned ? t('notes.unpin') : t('notes.pin'), icon: 'pin' },
     { key: 'tags', label: t('common.tags'), icon: 'edit' },
     { key: 'archive', label: isArchived ? t('notes.unarchive') : t('notes.archive'), icon: 'archive' },
     { key: 'delete', label: t('notes.deleteNote'), icon: 'trash', destructive: true },
   ];
 
   const handleSheetAction = (key: string) => {
+    if (key === 'pin') {
+      void handleTogglePin();
+      return;
+    }
     if (key === 'tags') {
       setSheetVisible(false);
       setTagsDraft(tags.join(', '));

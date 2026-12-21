@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
 import { useTranslation } from '../../../src/lib/i18n';
 import { apiClient } from '../../../src/services/api';
-import {  formatDate, formatNumber, formatPercent } from '../../../src/lib/receipt-format';
+import {  formatDate, formatNumber, formatPercent, localTodayString } from '../../../src/lib/receipt-format';
 import { useAuth } from '../../../src/context/auth-context';
 import {
   Screen,
@@ -54,10 +54,14 @@ import { pendingWrites } from '../../../src/services/offline';
 import { FailedWrites } from '../../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { centsToDecimal, decimalToCents, isValidIsoDate, normalizeMoney } from '../../../src/lib/finance-money';
+
 
 export default function FinancesScreen() {
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, textAlign, rowDirection, locale } = useTranslation();
@@ -80,6 +84,7 @@ export default function FinancesScreen() {
 
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [monthlyTransactions, setMonthlyTransactions] = useState<TransactionDto[]>([]);
   const cachedAt = useCacheStamp('finances.transactions.list', transactions);
   // How many writes are still waiting to reach the server. The figures on this
   // screen count only what the server confirmed, and this says so beside them.
@@ -101,6 +106,24 @@ export default function FinancesScreen() {
   // One failed section is enough to stop the screen claiming there is nothing.
   const [loadFailed, setLoadFailed] = useState(false);
 
+  // Monthly budget editor (upsert by category + currency + month).
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [editingBudget, setEditingBudget] = useState<BudgetDto | null>(null);
+  const [budgetCategoryId, setBudgetCategoryId] = useState('');
+  const [budgetAmount, setBudgetAmount] = useState('');
+  const [budgetError, setBudgetError] = useState('');
+  const [isSavingBudget, setIsSavingBudget] = useState(false);
+
+  // Savings target create/edit lifecycle.
+  const [targetOpen, setTargetOpen] = useState(false);
+  const [editingTarget, setEditingTarget] = useState<SavingsTargetDto | null>(null);
+  const [targetTitle, setTargetTitle] = useState('');
+  const [targetAmount, setTargetAmount] = useState('');
+  const [targetCurrentAmount, setTargetCurrentAmount] = useState('0');
+  const [targetDate, setTargetDate] = useState('');
+  const [targetError, setTargetError] = useState('');
+  const [isSavingTarget, setIsSavingTarget] = useState(false);
+
   // New transaction
   const [createOpen, setCreateOpen] = useState(false);
   const [txType, setTxType] = useState<TransactionType>('EXPENSE');
@@ -121,7 +144,31 @@ export default function FinancesScreen() {
   const [categoryFormError, setCategoryFormError] = useState('');
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
 
-  const currentMonthStr = new Date().toISOString().slice(0, 7); // YYYY-MM
+  // A finance period follows the user's local calendar, not the UTC date at midnight.
+  const currentMonthStr = localTodayString().slice(0, 7); // YYYY-MM
+  const [monthYear, monthNumber] = currentMonthStr.split('-').map(Number);
+  const monthStartDate = `${currentMonthStr}-01`;
+  const monthEndDate = `${currentMonthStr}-${String(new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate()).padStart(2, '0')}`;
+
+  // Pull every transaction in the current month for accurate budget usage. The
+  // main ledger remains separately paged and keeps its normal recent-history view.
+  const loadMonthlyTransactions = useCallback(async () => {
+    const all: TransactionDto[] = [];
+    let page = 1;
+    while (true) {
+      const batch = await apiClient.finances.transactions.list({
+        currency: activeCurrency,
+        startDate: monthStartDate,
+        endDate: monthEndDate,
+        page,
+        limit: 100,
+      });
+      all.push(...batch);
+      if (batch.length < 100) break;
+      page += 1;
+    }
+    return all;
+  }, [activeCurrency, monthStartDate, monthEndDate]);
 
   const loadFinancialData = useCallback(async () => {
     let failed = false;
@@ -132,9 +179,10 @@ export default function FinancesScreen() {
       });
 
     try {
-      const [cfRes, txRes, bRes, stRes, catRes] = await Promise.all([
+      const [cfRes, txRes, monthTxRes, bRes, stRes, catRes] = await Promise.all([
         guard(apiClient.finances.cashFlow.getMonthlySummary(currentMonthStr, activeCurrency), null),
         guard(apiClient.finances.transactions.list({ currency: activeCurrency }), []),
+        guard(loadMonthlyTransactions(), []),
         guard(apiClient.finances.budgets.list(currentMonthStr, activeCurrency), []),
         guard(apiClient.finances.savingsTargets.list(activeCurrency), []),
         guard(apiClient.finances.categories.list(), []),
@@ -142,6 +190,7 @@ export default function FinancesScreen() {
 
       setCashFlow(cfRes);
       setTransactions(txRes);
+      setMonthlyTransactions(monthTxRes);
       setBudgets(bRes);
       setSavingsTargets(stRes);
       setCategories(catRes);
@@ -152,7 +201,7 @@ export default function FinancesScreen() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [activeCurrency, currentMonthStr]);
+  }, [activeCurrency, currentMonthStr, loadMonthlyTransactions]);
 
   useEffect(() => {
     loadFinancialData();
@@ -179,6 +228,160 @@ export default function FinancesScreen() {
     setCategoryFormError('');
     setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
     setCreateOpen(true);
+  };
+
+  useEffect(() => {
+    if (quickAdd !== 'expense') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    setTxType('EXPENSE');
+    setTxAmount('');
+    setTxDescription('');
+    setFormError('');
+    setIsAddingCategory(false);
+    setNewCategoryName('');
+    setCategoryFormError('');
+    setTxCategoryId(categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
+    setCreateOpen(true);
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router, categories]);
+
+  const openBudget = (budget?: BudgetDto) => {
+    setEditingBudget(budget ?? null);
+    setBudgetCategoryId(budget?.categoryId ?? categoriesForType(categories, 'EXPENSE')[0]?.id ?? '');
+    setBudgetAmount(budget?.amount ?? '');
+    setBudgetError('');
+    setBudgetOpen(true);
+  };
+
+  const handleSaveBudget = async () => {
+    const amount = normalizeMoney(budgetAmount);
+    if (!budgetCategoryId) {
+      setBudgetError(t('finances.selectCategory'));
+      return;
+    }
+    if (!amount) {
+      setBudgetError(t('finances.invalidAmount'));
+      return;
+    }
+    setBudgetError('');
+    setIsSavingBudget(true);
+    try {
+      await apiClient.finances.budgets.set({
+        categoryId: budgetCategoryId,
+        currency: activeCurrency,
+        month: currentMonthStr,
+        amount,
+        warningThreshold: 80,
+        criticalThreshold: 100,
+      });
+      setBudgetOpen(false);
+      setEditingBudget(null);
+      await loadFinancialData();
+    } catch (err: unknown) {
+      setBudgetError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingBudget(false);
+    }
+  };
+
+  const deleteBudget = async () => {
+    if (!editingBudget) return;
+    try {
+      await apiClient.finances.budgets.delete(editingBudget.id);
+      setBudgetOpen(false);
+      setEditingBudget(null);
+      await loadFinancialData();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteBudget = () => {
+    if (!editingBudget) return;
+    Alert.alert(t('finances.deleteBudget'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteBudget() },
+    ]);
+  };
+
+  const openSavingsTarget = (target?: SavingsTargetDto) => {
+    setEditingTarget(target ?? null);
+    setTargetTitle(target?.title ?? '');
+    setTargetAmount(target?.targetAmount ?? '');
+    setTargetCurrentAmount(target?.currentAmount ?? '0');
+    setTargetDate(target?.targetDate ?? '');
+    setTargetError('');
+    setTargetOpen(true);
+  };
+
+  const handleSaveSavingsTarget = async () => {
+    const title = targetTitle.trim();
+    const amount = normalizeMoney(targetAmount);
+    const current = normalizeMoney(targetCurrentAmount, true);
+    const date = targetDate.trim();
+    if (!title) {
+      setTargetError(t('common.required'));
+      return;
+    }
+    if (!amount || !current) {
+      setTargetError(t('finances.invalidAmount'));
+      return;
+    }
+    if (date && !isValidIsoDate(date)) {
+      setTargetError(t('finances.invalidDate'));
+      return;
+    }
+    setTargetError('');
+    setIsSavingTarget(true);
+    try {
+      if (editingTarget) {
+        await apiClient.finances.savingsTargets.update(editingTarget.id, {
+          title,
+          targetAmount: amount,
+          currentAmount: current,
+          targetDate: date || null,
+        });
+      } else {
+        await apiClient.finances.savingsTargets.create({
+          title,
+          currency: activeCurrency,
+          targetAmount: amount,
+          currentAmount: current,
+          targetDate: date || undefined,
+        });
+      }
+      setTargetOpen(false);
+      setEditingTarget(null);
+      await loadFinancialData();
+    } catch (err: unknown) {
+      setTargetError(err instanceof Error ? err.message : t('common.error'));
+    } finally {
+      setIsSavingTarget(false);
+    }
+  };
+
+  const deleteSavingsTarget = async () => {
+    if (!editingTarget) return;
+    try {
+      await apiClient.finances.savingsTargets.delete(editingTarget.id);
+      setTargetOpen(false);
+      setEditingTarget(null);
+      await loadFinancialData();
+    } catch {
+      Alert.alert(t('common.error'), t('common.retry'));
+    }
+  };
+
+  const confirmDeleteSavingsTarget = () => {
+    if (!editingTarget) return;
+    Alert.alert(t('finances.deleteSavingsTarget'), t('common.deleteWarning'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => void deleteSavingsTarget() },
+    ]);
   };
 
   const handleCreateCategory = async () => {
@@ -225,7 +428,7 @@ export default function FinancesScreen() {
         type: txType,
         categoryId: txCategoryId,
         description: txDescription.trim() || undefined,
-        date: new Date().toISOString().slice(0, 10),
+        date: localTodayString(),
       });
       setTxAmount('');
       setTxDescription('');
@@ -303,10 +506,16 @@ export default function FinancesScreen() {
   const formatMoney = (amount: string | number) =>
     formatMoneyDisplay({ amount: String(amount), currency: activeCurrency }, locale);
 
-  const spentIn = (categoryId: string): number =>
-    transactions
-      .filter((tx) => tx.categoryId === categoryId && tx.type === 'EXPENSE')
-      .reduce((sum, tx) => sum + parseFloat(tx.amount || '0'), 0);
+  // Budget usage is restricted to this month and accumulated in integer cents.
+  const spentIn = (categoryId: string): string => {
+    let cents = 0n;
+    for (const tx of monthlyTransactions) {
+      if (tx.categoryId !== categoryId || tx.type !== 'EXPENSE' || !tx.date.startsWith(currentMonthStr)) continue;
+      const amount = decimalToCents(tx.amount);
+      if (amount !== null) cents += amount;
+    }
+    return centsToDecimal(cents);
+  };
 
   const categoriesOf = (type: TransactionType) => categoriesForType(categories, type);
 
@@ -354,6 +563,9 @@ export default function FinancesScreen() {
         {/* Money is the one place a silent queue is unacceptable: a refused
             transaction stays here until he retries it or discards it. */}
         <FailedWrites namespace="finances" />
+        {loadFailed ? (
+          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>{t('common.loadFailedBody')}</Text>
+        ) : null}
         {waitingToSend > 0 ? (
           <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
             {t('offline.waitingToSend', { count: waitingToSend })}
@@ -434,66 +646,71 @@ export default function FinancesScreen() {
               </View>
             </Card>
 
-            {/* Monthly category budgets (FR-FIN-005, FR-FIN-006) */}
+            {/* Monthly budgets are editable and scoped to the selected currency and month. */}
             <Card>
-              <CardHead
-                  title={t('finances.budgets')}
-                  icon={<PiggyBank size={17} />}
-                  tone="teal"
-                />
+              <View style={{ flexDirection: rowDirection, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <CardHead title={t('finances.budgets')} icon={<PiggyBank size={17} />} tone="teal" />
+                </View>
+                <Button tone="teal" variant="secondary" label={t('finances.setBudget')} onPress={() => openBudget()} />
+              </View>
               {budgets.length === 0 ? (
                 <EmptyState title={t('finances.noBudgets')} description={t('finances.noBudgetsDesc')} />
               ) : (
                 budgets.map((budget, index) => {
                   const spent = spentIn(budget.categoryId);
-                  const limit = parseFloat(budget.amount || '1');
-                  const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+                  const spentCents = decimalToCents(spent) ?? 0n;
+                  const limitCents = decimalToCents(budget.amount) ?? 0n;
+                  const rawPct = limitCents > 0n ? (spentCents * 100n) / limitCents : 0n;
+                  const pct = Number(rawPct > 100n ? 100n : rawPct);
                   const over = pct >= (budget.criticalThreshold || 100);
                   const near = !over && pct >= (budget.warningThreshold || 80);
+                  const remaining = centsToDecimal(limitCents - spentCents);
                   return (
                     <Row
                       key={budget.id}
                       first={index === 0}
                       title={categoryNameFor(categoryNames, budget.categoryId, t('finances.category'))}
-                      meta={`${formatMoney(spent.toFixed(2))} ${t('finances.of')} ${formatMoney(budget.amount)}`}
+                      meta={`${formatMoney(spent)} ${t('finances.budgetSpent')} · ${formatMoney(remaining)} ${t('finances.budgetRemaining')}`}
                       progress={pct}
-                      chip={
-                        over || near ? (
-                          <Pill label={over ? t('finances.budgetAlert100') : t('finances.budgetAlert80')} />
-                        ) : undefined
-                      }
+                      chip={over || near ? <Pill label={over ? t('finances.budgetAlert100') : t('finances.budgetAlert80')} /> : undefined}
+                      onOpen={() => openBudget(budget)}
                     />
                   );
                 })
               )}
             </Card>
 
-            {/* Savings targets (FR-FIN-007) */}
+            {/* Savings targets support create, update and delete in this currency only. */}
             <Card>
-              <CardHead
-                  title={t('finances.savingsTargets')}
-                  icon={<Target size={17} />}
-                  tone="purple"
-                />
+              <View style={{ flexDirection: rowDirection, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <View style={{ flex: 1 }}>
+                  <CardHead title={t('finances.savingsTargets')} icon={<Target size={17} />} tone="purple" />
+                </View>
+                <Button tone="purple" variant="secondary" label={t('finances.addSavingsTarget')} onPress={() => openSavingsTarget()} />
+              </View>
               {savingsTargets.length === 0 ? (
-                // Nothing to show is one line, not a card of air. There is no
-                // create flow for a savings target yet, so the line states the
-                // fact alone: no button and no instruction the app cannot follow.
                 <Text style={{ color: home.textMuted, fontSize: 12, paddingVertical: 6, textAlign }}>
                   {t('finances.noSavingsTargets')}
                 </Text>
               ) : (
                 savingsTargets.map((target, index) => {
-                  const saved = parseFloat(target.currentAmount || '0');
-                  const goal = parseFloat(target.targetAmount || '1');
-                  const pct = Math.min(100, Math.round((saved / goal) * 100));
+                  const currentCents = decimalToCents(target.currentAmount) ?? 0n;
+                  const targetCents = decimalToCents(target.targetAmount) ?? 0n;
+                  const pct = targetCents > 0n ? Math.min(100, Number((currentCents * 100n) / targetCents)) : 0;
+                  const dateLabel = target.targetDate ? formatDate(target.targetDate, locale) : null;
                   return (
                     <Row
                       key={target.id}
                       first={index === 0}
                       title={target.title}
-                      meta={`${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatPercent(pct, locale)}`}
+                      meta={[
+                        `${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatPercent(pct, locale)}`,
+                        dateLabel,
+                      ].filter(Boolean).join(' · ')}
                       progress={pct}
+                      progressTone="purple"
+                      onOpen={() => openSavingsTarget(target)}
                     />
                   );
                 })
@@ -707,7 +924,7 @@ export default function FinancesScreen() {
               <TextField
                 value={editDraft.date}
                 onChangeText={(next) => setEditDraft({ ...editDraft, date: next })}
-                placeholder={t('common.datePlaceholder')}
+                placeholder="YYYY-MM-DD"
               />
             </Field>
             <Field label={t('finances.category')}>
@@ -720,6 +937,82 @@ export default function FinancesScreen() {
           </>
         ) : null}
       </Sheet>
+
+      {/* monthly budget editor */}
+      <Sheet
+        open={budgetOpen}
+        onClose={() => { setBudgetOpen(false); setEditingBudget(null); }}
+        title={editingBudget ? t('finances.editBudget') : t('finances.setBudget')}
+        footer={
+          <>
+            {editingBudget ? (
+              <View style={{ flex: 1 }}>
+                <Button label={t('finances.deleteBudget')} variant="danger" onPress={confirmDeleteBudget} />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => { setBudgetOpen(false); setEditingBudget(null); }} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button tone="teal" label={t('common.save')} disabled={isSavingBudget || !budgetCategoryId} onPress={() => void handleSaveBudget()} />
+            </View>
+          </>
+        }
+      >
+        <Field label={t('finances.category')}>
+          {editingBudget ? (
+            <Text style={{ color: home.textPrimary, fontSize: 13, textAlign }}>
+              {categoryNameFor(categoryNames, editingBudget.categoryId, t('finances.category'))}
+            </Text>
+          ) : (
+            categoryPicker('EXPENSE', budgetCategoryId, setBudgetCategoryId)
+          )}
+        </Field>
+        <Field label={`${t('finances.budgetAmount')} (${activeCurrency})`}>
+          <TextField value={budgetAmount} onChangeText={setBudgetAmount} placeholder="0.00" keyboardType="decimal-pad" />
+        </Field>
+        <Text style={{ color: home.textMuted, fontSize: 11, textAlign }}>
+          {t('finances.selectMonth')}: {currentMonthStr}
+        </Text>
+        {budgetError ? <Text style={{ color: home.danger, fontSize: 12 }}>{budgetError}</Text> : null}
+      </Sheet>
+
+      {/* savings target editor */}
+      <Sheet
+        open={targetOpen}
+        onClose={() => { setTargetOpen(false); setEditingTarget(null); }}
+        title={editingTarget ? t('finances.editSavingsTarget') : t('finances.newSavingsTarget')}
+        footer={
+          <>
+            {editingTarget ? (
+              <View style={{ flex: 1 }}>
+                <Button label={t('finances.deleteSavingsTarget')} variant="danger" onPress={confirmDeleteSavingsTarget} />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Button label={t('common.cancel')} variant="secondary" onPress={() => { setTargetOpen(false); setEditingTarget(null); }} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button tone="purple" label={t('common.save')} disabled={isSavingTarget} onPress={() => void handleSaveSavingsTarget()} />
+            </View>
+          </>
+        }
+      >
+        <Field label={t('finances.targetTitle')}>
+          <TextField value={targetTitle} onChangeText={setTargetTitle} placeholder={t('finances.newSavingsTarget')} />
+        </Field>
+        <Field label={`${t('finances.targetAmount')} (${activeCurrency})`}>
+          <TextField value={targetAmount} onChangeText={setTargetAmount} placeholder="0.00" keyboardType="decimal-pad" />
+        </Field>
+        <Field label={`${t('finances.currentAmount')} (${activeCurrency})`}>
+          <TextField value={targetCurrentAmount} onChangeText={setTargetCurrentAmount} placeholder="0.00" keyboardType="decimal-pad" />
+        </Field>
+        <Field label={t('finances.targetDate')}>
+          <TextField value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
+        </Field>
+        {targetError ? <Text style={{ color: home.danger, fontSize: 12 }}>{targetError}</Text> : null}
+      </Sheet>
+
     </Screen>
   );
 }

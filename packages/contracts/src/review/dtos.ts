@@ -20,6 +20,9 @@ export interface WeeklyDayDto {
   readonly date: ISODateString;
   /** 0 = Sunday ... 6 = Saturday, in the user's timezone. */
   readonly dayOfWeek: number;
+  /** Non-cancelled tasks whose due date falls on this calendar day. */
+  readonly plannedCount: number;
+  /** Tasks completed on this calendar day, regardless of their due date. */
   readonly completedCount: number;
 }
 

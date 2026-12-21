@@ -6,7 +6,7 @@
 // and what is coming. Everything printed comes from GET /api/home/dashboard,
 // and a figure the model cannot supply prints «—».
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
+  Alert,
   Pressable,
   ImageBackground,
   Platform,
@@ -43,6 +44,7 @@ import { apiClient } from '../../src/services/api';
 import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
+import { LoadError } from '../../src/components/ui/LoadError';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
 
 function Ring({
@@ -154,8 +156,7 @@ export default function HomeScreen() {
           : null
       );
     } catch {
-      // Nothing cached to paint: the screen says the load failed rather than
-      // showing numbers it cannot vouch for.
+      // The error state below is deliberately distinct from an empty dashboard.
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -172,15 +173,11 @@ export default function HomeScreen() {
         await apiClient.tasks.update(task.id, { status: nextStatus });
         await load();
       } catch {
-        // The row keeps its state; the next load shows what the server has.
+        Alert.alert(t('common.error'), t('common.retry'));
       }
     },
     [load]
   );
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   // Coming back to this tab asks again: the numbers on it are the ones a person
   // acts on, and a screen that keeps yesterday's figures while it has focus is
@@ -236,10 +233,18 @@ export default function HomeScreen() {
     </View>
   );
 
-  if (isLoading || !data) {
+  if (isLoading && !data) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: home.canvas }}>
         <ActivityIndicator color={home.accent} />
+      </View>
+    );
+  }
+
+  if (!data) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: home.canvas, padding: 16 }}>
+        <LoadError onRetry={() => { setIsLoading(true); void load(); }} />
       </View>
     );
   }
@@ -512,10 +517,8 @@ export default function HomeScreen() {
           </Text>
         ) : null}
         {data.openTasks.slice(0, 4).map((task) => (
-          <Pressable
+          <View
             key={task.id}
-            accessibilityRole="button"
-            onPress={() => router.push('/tasks')}
             style={{
               flexDirection: rowDirection,
               alignItems: 'center',
@@ -534,7 +537,12 @@ export default function HomeScreen() {
               onPress={() => void toggleTask(task)}
               style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
             />
-            <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={task.title}
+              onPress={() => router.push('/tasks')}
+              style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}
+            >
               {/* The badge sits on the title's own line, so it lands in the same
                   place in both directions instead of drifting to the meta line. */}
               <View
@@ -560,8 +568,8 @@ export default function HomeScreen() {
               <Text style={{ color: home.textMeta, fontSize: 11 }}>
                 {[task.projectName, task.dueTime].filter(Boolean).join(' · ')}
               </Text>
-            </View>
-          </Pressable>
+            </Pressable>
+          </View>
         ))}
       </View>
 
@@ -905,10 +913,12 @@ export default function HomeScreen() {
           title={t('homeDash.quickActions')}
         />
         {[
-          { label: t('homeDash.newTask'), href: '/tasks', bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
-          { label: t('homeDash.newGoal'), href: '/more/goals', bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
-          { label: t('homeDash.newProject'), href: '/more/projects', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
-          { label: t('homeDash.newNote'), href: '/more/notes', bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+          { label: t('homeDash.newTask'), href: '/tasks?quickAdd=task', bg: home.tileBlueBg, fg: home.tileBlueFg, icon: <Check size={14} color={home.tileBlueFg} /> },
+          { label: t('homeDash.checkInHabit'), href: '/habits?quickCheckIn=1', bg: home.tileGreenBg, fg: home.tileGreenFg, icon: <Flame size={14} color={home.tileGreenFg} /> },
+          { label: t('homeDash.newExpense'), href: '/more/finances?quickAdd=expense', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Wallet size={14} color={home.tileTealFg} /> },
+          { label: t('homeDash.newNote'), href: '/more/notes?quickAdd=note', bg: home.tileAmberBg, fg: home.tileAmberFg, icon: <StickyNote size={14} color={home.tileAmberFg} /> },
+          { label: t('homeDash.newGoal'), href: '/more/goals?quickAdd=goal', bg: home.tilePurpleBg, fg: home.tilePurpleFg, icon: <Text style={{ fontSize: 13, color: home.tilePurpleFg }}>◎</Text> },
+          { label: t('homeDash.newProject'), href: '/more/projects?quickAdd=project', bg: home.tileTealBg, fg: home.tileTealFg, icon: <Folder size={14} color={home.tileTealFg} /> },
         ].map((action) => (
           <Pressable
             key={action.label}

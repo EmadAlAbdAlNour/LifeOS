@@ -509,7 +509,13 @@
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
     "importHint": "الصق بيانات CSV بالأعمدة:",
-    "noDescription": "بدون وصف"
+    "noDescription": "بدون وصف",
+    "editBudget": "تعديل الميزانية",
+    "deleteBudget": "حذف الميزانية",
+    "editSavingsTarget": "تعديل هدف الادخار",
+    "deleteSavingsTarget": "حذف هدف الادخار",
+    "targetTitle": "اسم هدف الادخار",
+    "invalidDate": "أدخل تاريخاً صحيحاً بصيغة YYYY-MM-DD"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
@@ -591,7 +597,8 @@
     "tags": "الوسوم",
     "pinToTop": "تثبيت في الأعلى",
     "deleteConfirmTitle": "حذف الملاحظة",
-    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء."
+    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+    "saveBeforePin": "احفظ الملاحظة أولاً، ثم ثبّتها."
   },
   "settings": {
     "exportSuccess": "تم إنشاء حزمة تصدير البيانات بنجاح",
@@ -868,7 +875,9 @@
       "other": "{count} بند اتفتح بدون تنفيذ"
     },
     "navLabel": "الكشف",
-    "noProject": "بدون مشروع"
+    "noProject": "بدون مشروع",
+    "noPlan": "لا توجد مهام مخططة",
+    "plannedCount": "المخطط: {count}"
   },
   "enums": {
     "weekday": {
@@ -1050,7 +1059,9 @@
     "timeLeftHM": "باقي {hours} س {minutes} د اليوم",
     "timeLeftM": "باقي {minutes} د اليوم",
     "noHabits": "ما في عادات متتبَّعة بعد.",
-    "noMoney": "ما في حركات مالية هذا الشهر."
+    "noMoney": "ما في حركات مالية هذا الشهر.",
+    "newExpense": "إضافة مصروف",
+    "checkInHabit": "تسجيل عادة"
   },
   "download": {
     "pageTitle": "تحميل لايف أو إس لأندرويد",

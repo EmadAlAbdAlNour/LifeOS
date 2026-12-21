@@ -74,9 +74,9 @@ export function dayOfWeekOf(dateStr: string): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-/** First day of the week containing `dateStr`, honouring the user's week start (0 or 1). */
+/** First day of the week containing `dateStr`, honouring Sunday (0), Monday (1), or Saturday (6). */
 export function weekStartFor(dateStr: string, weekStartsOn: number): string {
-  const startsOn = weekStartsOn === 0 ? 0 : 1;
+  const startsOn = weekStartsOn === 0 || weekStartsOn === 6 ? weekStartsOn : 1;
   const current = dayOfWeekOf(dateStr);
   const delta = (current - startsOn + 7) % 7;
   return addCalendarDays(dateStr, -delta);
@@ -149,21 +149,29 @@ export function computeDays(
   window: ReviewWindow,
   timeZone: string
 ): WeeklyDayDto[] {
-  const counts = new Map<string, number>();
+  const completedByDay = new Map<string, number>();
+  const plannedByDay = new Map<string, number>();
   for (const day of daysBetween(window.start, window.end)) {
-    counts.set(day, 0);
+    completedByDay.set(day, 0);
+    plannedByDay.set(day, 0);
   }
   for (const task of tasks) {
+    // A task is planned on its due date, even when it was completed later.
+    // Cancelled tasks were not part of the plan and must not inflate the count.
+    if (task.status !== 'CANCELLED' && task.dueDate && plannedByDay.has(task.dueDate)) {
+      plannedByDay.set(task.dueDate, (plannedByDay.get(task.dueDate) ?? 0) + 1);
+    }
     if (task.status !== 'DONE' || !task.completedAt) continue;
-    const day = getLocalDateString(timeZone, new Date(task.completedAt));
-    if (counts.has(day)) {
-      counts.set(day, (counts.get(day) ?? 0) + 1);
+    const completedDay = getLocalDateString(timeZone, new Date(task.completedAt));
+    if (completedByDay.has(completedDay)) {
+      completedByDay.set(completedDay, (completedByDay.get(completedDay) ?? 0) + 1);
     }
   }
   return daysBetween(window.start, window.end).map((date) => ({
     date,
     dayOfWeek: dayOfWeekOf(date),
-    completedCount: counts.get(date) ?? 0,
+    plannedCount: plannedByDay.get(date) ?? 0,
+    completedCount: completedByDay.get(date) ?? 0,
   }));
 }
 

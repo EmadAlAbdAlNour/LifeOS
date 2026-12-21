@@ -6,9 +6,9 @@
 // featured note at the top: the note you touched last is already the first row,
 // which is where it belongs.
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, RefreshControl } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { NoteDto } from '@lifeos/contracts';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
@@ -34,6 +34,8 @@ export default function NotesScreen() {
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign } = useTranslation();
   const router = useRouter();
+  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const quickAddHandled = useRef(false);
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -73,9 +75,20 @@ export default function NotesScreen() {
     void loadNotes();
   };
 
-  const openNote = (id: string) => {
+  const openNote = useCallback((id: string) => {
     router.push(`/note/${id}`);
-  };
+  }, [router]);
+
+  useEffect(() => {
+    if (quickAdd !== 'note') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openNote('new');
+    router.setParams({ quickAdd: undefined });
+  }, [quickAdd, router, openNote]);
 
   const allTags = Array.from(new Set(notes.flatMap((note) => note.tags || [])));
 
@@ -90,9 +103,10 @@ export default function NotesScreen() {
     return true;
   });
 
-  // Newest first, every note the same weight.
+  // Pinned notes lead; recency orders notes within each group.
   const sortedNotes = [...filteredNotes].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    (a, b) => Number(b.isPinned) - Number(a.isPinned)
+      || new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
   );
 
   return (
@@ -191,6 +205,7 @@ export default function NotesScreen() {
                 key={note.id}
                 first={index === 0}
                 title={note.title}
+                chip={note.isPinned ? <Pill label={t('notes.isPinned')} active /> : undefined}
                 meta={[
                   formatDate(note.updatedAt, locale),
                   note.tags && note.tags.length > 0
