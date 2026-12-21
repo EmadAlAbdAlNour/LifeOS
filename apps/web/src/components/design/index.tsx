@@ -51,10 +51,10 @@ export function CardTitle({
   children: React.ReactNode;
 }) {
   return (
-    <div className="ui-card-title">
+    <h2 className="ui-card-title">
       {icon ? <IconChip tone={tone}>{icon}</IconChip> : null}
       {children}
-    </div>
+    </h2>
   );
 }
 

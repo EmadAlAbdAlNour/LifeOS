@@ -79,7 +79,9 @@ test.describe('The day\'s receipt on the home screen', () => {
     await expect(page.getByText(`${percent}%`).first()).toBeVisible();
 
     // What is late is named once, in words, with the way to fix it.
-    await expect(page.getByText(/متأخرة بدها تنفيذ هلق|ما خلّصت شي بعد|ماشي منيح/).first()).toBeVisible();
+    // Whatever the count, the late line names it in words on the receipt's own
+    // line; the exact plural is the locale's business, not the test's.
+    await expect(page.locator('.home-receipt-foot-text')).toContainText(/متأخر|ولا مهمة/);
     const seeTasks = page.getByRole('link', { name: /مهام اليوم/ }).first();
     await expect(seeTasks).toHaveAttribute('href', '/tasks');
 
