@@ -383,6 +383,9 @@ export default function HomeScreen() {
         {/* When these numbers were taken, when they came from the cache. */}
         <CachedAt cachedAt={cachedAt} style={{ marginTop: 4, color: home.textMeta, textAlign: textAlign }} />
 
+        {/* An empty day has no figure at all, so it reserves no space for one:
+            the card is the day, the stamp and the sentence. */}
+        {total === 0 ? null : (
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 16, marginTop: 8 }}>
           {percent === null ? (
             <View style={{ width: 104, height: 104, alignItems: 'center', justifyContent: 'center' }}>
@@ -412,6 +415,7 @@ export default function HomeScreen() {
           )}
         </View>
 
+        )}
         {percent === null ? null : (
           <View style={{ height: 6, borderRadius: 999, backgroundColor: home.ringTrack, marginTop: 14 }}>
             <View style={{ width: `${percent}%`, height: 6, borderRadius: 999, backgroundColor: home.accent }} />
