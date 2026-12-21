@@ -36,6 +36,10 @@ export function GlobalSearch() {
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
+      // Clearing the list when the query is too short is this effect's own
+      // bookkeeping, not a render-time cascade: one reset per keystroke that
+      // empties the field, then the effect stops.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
       setResults([]);
       setIsLoading(false);
       return;
