@@ -216,7 +216,11 @@ export default function WeeklyReviewScreen() {
                   paddingVertical: 10,
                   borderTopWidth: 1,
                   borderTopColor: 'rgba(0,0,0,0.06)',
-                  backgroundColor: project.isStalled ? colors.receipt.stalledBg : 'transparent',
+                  // The row is not marked red for standing still: not moving is
+                  // the fact, and archiving is an option, not a demand. The
+                  // fill appears only while the row is being acted on.
+                  backgroundColor:
+                    busyProjectId === project.id ? colors.receipt.stalledBg : 'transparent',
                   borderRadius: project.isStalled ? 8 : 0,
                   paddingHorizontal: project.isStalled ? 8 : 0,
                 }}

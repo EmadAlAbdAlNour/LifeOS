@@ -166,9 +166,11 @@ export default function DashboardLayout({
             <Flame size={19} strokeWidth={1.8} aria-hidden="true" />
             {t('nav.habits')}
           </Link>
+          {/* The item says where it goes: «المزيد» sent the reader to the
+              settings screen, which is not the same promise. */}
           <Link href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}>
             <LayoutGrid size={19} strokeWidth={1.8} aria-hidden="true" />
-            {t('homeDash.more')}
+            {t('nav.settings')}
           </Link>
         </nav>
       ) : null}
