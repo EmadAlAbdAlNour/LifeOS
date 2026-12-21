@@ -106,18 +106,22 @@ describe('what actually happened', () => {
   it('builds one column per day with the completions that landed on it', () => {
     const days = computeDays(
       [
-        task({ id: 'a', status: 'DONE', completedAt: '2026-12-14T09:00:00.000Z' }),
-        task({ id: 'b', status: 'DONE', completedAt: '2026-12-14T18:00:00.000Z' }),
-        task({ id: 'c', status: 'DONE', completedAt: '2026-12-17T09:00:00.000Z' }),
+        task({ id: 'a', dueDate: '2026-12-14', status: 'DONE', completedAt: '2026-12-14T09:00:00.000Z' }),
+        task({ id: 'b', dueDate: '2026-12-15', status: 'DONE', completedAt: '2026-12-14T18:00:00.000Z' }),
+        task({ id: 'c', dueDate: '2026-12-17', status: 'DONE', completedAt: '2026-12-17T09:00:00.000Z' }),
+        task({ id: 'd', dueDate: '2026-12-17', status: 'TODO' }),
+        task({ id: 'cancelled', dueDate: '2026-12-17', status: 'CANCELLED' }),
       ],
       WINDOW,
       TZ
     );
 
     expect(days).toHaveLength(7);
-    expect(days[0]).toMatchObject({ date: '2026-12-14', completedCount: 2 });
-    expect(days[3]).toMatchObject({ date: '2026-12-17', completedCount: 1 });
-    expect(days[6].completedCount).toBe(0);
+    expect(days[0]).toMatchObject({ date: '2026-12-14', plannedCount: 1, completedCount: 2 });
+    // A task completed on Monday but due Tuesday is counted on each relevant axis.
+    expect(days[1]).toMatchObject({ date: '2026-12-15', plannedCount: 1, completedCount: 0 });
+    expect(days[3]).toMatchObject({ date: '2026-12-17', plannedCount: 2, completedCount: 1 });
+    expect(days[6]).toMatchObject({ plannedCount: 0, completedCount: 0 });
   });
 });
 

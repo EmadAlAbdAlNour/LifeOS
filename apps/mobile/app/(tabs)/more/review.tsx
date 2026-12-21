@@ -109,7 +109,9 @@ export default function WeeklyReviewScreen() {
   }
 
   const rate =
-    review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : 0;
+    review.actual.planned > 0
+      ? Math.min(100, Math.round((review.actual.done / review.actual.planned) * 100))
+      : null;
 
   return (
     <Screen>
@@ -158,7 +160,6 @@ export default function WeeklyReviewScreen() {
               <Text style={{ color: home.textMuted, fontSize: 10 }}>{t(weekdayKey(day.dayOfWeek))}</Text>
               <Text
                 style={{
-                  // A zero on a day is neutral: it may simply mean nothing was planned.
                   color: day.completedCount === 0 ? home.textMuted : home.textPrimary,
                   fontWeight: '700',
                   fontSize: 15,
@@ -166,6 +167,11 @@ export default function WeeklyReviewScreen() {
                 }}
               >
                 {day.completedCount}
+              </Text>
+              <Text numberOfLines={1} style={{ color: home.textMeta, fontSize: 8.5, marginTop: 2 }}>
+                {day.plannedCount === 0
+                  ? t('review.noPlan')
+                  : t('review.plannedCount', { count: day.plannedCount })}
               </Text>
             </View>
           ))}
@@ -189,8 +195,10 @@ export default function WeeklyReviewScreen() {
             </View>
           </View>
           <View style={{ marginTop: 12, flexDirection: rowDirection, alignItems: 'center', gap: 12 }}>
-            <Ring value={rate} size={62} stroke={7} color={home.ringPurple}>
-              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>{formatPercent(rate, locale)}</Text>
+            <Ring value={rate ?? 0} size={62} stroke={7} color={home.ringPurple}>
+              <Text style={{ color: home.textPrimary, fontSize: 14, fontWeight: '700' }}>
+                {rate === null ? '—' : formatPercent(rate, locale)}
+              </Text>
             </Ring>
           </View>
         </Card>

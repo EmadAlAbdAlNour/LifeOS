@@ -99,9 +99,10 @@ export default function NotesScreen() {
     return true;
   });
 
-  // Newest first, every note the same weight.
+  // Pinned notes lead; recency orders notes within each group.
   const sortedNotes = [...filteredNotes].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    (a, b) => Number(b.isPinned) - Number(a.isPinned)
+      || new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
   );
 
   return (
@@ -200,6 +201,7 @@ export default function NotesScreen() {
                 key={note.id}
                 first={index === 0}
                 title={note.title}
+                chip={note.isPinned ? <Pill label={t('notes.isPinned')} active /> : undefined}
                 meta={[
                   formatDate(note.updatedAt, locale),
                   note.tags && note.tags.length > 0
