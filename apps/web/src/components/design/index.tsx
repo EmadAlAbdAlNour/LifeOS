@@ -530,12 +530,14 @@ export function FocusCard({
   children?: React.ReactNode;
 }) {
   const main = (
-    <>
+    <span className="ui-focus-text">
       <span className="ui-focus-label">{label}</span>
-      <span className="ui-focus-title">{title}</span>
-      {meta ? <span className="ui-row-meta">{meta}</span> : null}
+      <span className="ui-focus-record">
+        <span className="ui-focus-title">{title}</span>
+        {meta ? <span className="ui-row-meta">{meta}</span> : null}
+      </span>
       {children}
-    </>
+    </span>
   );
 
   return (

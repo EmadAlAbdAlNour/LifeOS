@@ -746,7 +746,19 @@
 
 .ui-focus-main {
   display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* The label, title and meta are one text column, whatever the control around
+   them is. Kept separate from .ui-focus-main so a row-direction button cannot
+   lay them out side by side and squeeze the title. */
+.ui-focus-text {
+  display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
   min-width: 0;
   flex: 1;
@@ -758,6 +770,15 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--home-text-muted);
+}
+
+.ui-focus-record {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ui-focus-title {
