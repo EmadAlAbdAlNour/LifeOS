@@ -192,6 +192,8 @@ export default function HomePage() {
 
   const quickActions = [
     { href: '/tasks', label: t('homeDash.newTask'), tone: 'blue', icon: <Check size={17} strokeWidth={2.2} /> },
+    { href: '/habits?quickCheckIn=1', label: t('homeDash.checkInHabit'), tone: 'green', icon: <Flame size={17} strokeWidth={1.9} /> },
+    { href: '/finances?quickAdd=expense', label: t('homeDash.newExpense'), tone: 'teal', icon: <Wallet size={17} strokeWidth={1.9} /> },
     { href: '/goals', label: t('homeDash.newGoal'), tone: 'purple', icon: <Target20 /> },
     { href: '/projects', label: t('homeDash.newProject'), tone: 'teal', icon: <Folder size={17} strokeWidth={1.9} /> },
     { href: '/notes', label: t('homeDash.newNote'), tone: 'amber', icon: <StickyNote size={17} strokeWidth={1.9} /> },
