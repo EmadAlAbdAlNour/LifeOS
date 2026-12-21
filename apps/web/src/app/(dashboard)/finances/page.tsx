@@ -629,17 +629,23 @@ export default function FinancesPage() {
           <List>
             {transactions.map((tx) => {
               const isExpense = tx.type === 'EXPENSE';
+              const categoryName = categoryMap.get(tx.categoryId);
+              const typeLabel = isExpense ? t('finances.expense') : t('finances.income');
+              // A category can share the type's own word ("دخل" on an income
+              // row); printing both reads as a duplicate, so it is dropped.
+              const showCategory = Boolean(tx.description && categoryName && categoryName !== typeLabel);
               return (
                 <Row
                   key={tx.id}
-                  title={<DataText>{categoryMap.get(tx.categoryId) || tx.description || '—'}</DataText>}
+                  /* The same hierarchy the phone uses: what he wrote identifies
+                     the transaction, the category groups it. Title is the
+                     description, the category moves to the meta line. */
+                  title={<DataText>{tx.description || categoryName || '—'}</DataText>}
                   meta={
                     <>
                       <span>{formatDate(tx.date, locale)}</span>
-                      <Chip tone={isExpense ? 'late' : 'done'}>
-                        {isExpense ? t('finances.expense') : t('finances.income')}
-                      </Chip>
-                      {tx.description && categoryMap.get(tx.categoryId) ? <span>{tx.description}</span> : null}
+                      <Chip tone={isExpense ? 'late' : 'done'}>{typeLabel}</Chip>
+                      {showCategory ? <span>{categoryName}</span> : null}
                     </>
                   }
                   side={
