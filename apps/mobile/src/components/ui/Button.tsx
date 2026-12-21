@@ -68,6 +68,15 @@ export function Button({
         break;
     }
 
+    // A disabled control says "off", it does not say "faded": the fill and the
+    // border go to the palette's disabled pair instead of the whole button
+    // dropping to half opacity, which read as a loading state rather than a
+    // state that cannot be pressed.
+    if (disabled) {
+      backgroundColor = variant === 'ghost' || variant === 'outline' ? 'transparent' : colors.interactive.disabled;
+      borderColor = variant === 'outline' ? colors.interactive.disabled : borderColor;
+    }
+
     const paddingVertical = size === 'sm' ? spacing[2] : size === 'lg' ? spacing[4] : spacing[3];
     const paddingHorizontal = size === 'sm' ? spacing[3] : size === 'lg' ? spacing[6] : spacing[4];
     // 44 is the smallest comfortable target on a phone; the small size used to
@@ -86,12 +95,13 @@ export function Button({
       alignItems: 'center',
       justifyContent: 'center',
       flexDirection: 'row',
-      opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
+      opacity: pressed && !disabled ? 0.9 : 1,
       transform: [{ scale: pressed && !disabled ? 0.97 : 1 }], // Physical press feedback
     };
   };
 
   const getTextColor = (): string => {
+    if (disabled) return colors.interactive.disabledText;
     switch (variant) {
       case 'primary':
         return colors.text.inverse;

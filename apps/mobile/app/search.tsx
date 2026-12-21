@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import type { SearchResultDto } from '@lifeos/contracts';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
+import { enumLabel, TASK_PRIORITY_KEYS } from '../src/lib/enums';
 import { ScreenHeader } from '../src/components/ui/ScreenHeader';
 import { Input } from '../src/components/ui/Input';
 import { EmptyState } from '../src/components/ui/EmptyState';
@@ -60,6 +61,13 @@ export default function SearchScreen() {
     else if (result.type === 'project') router.push('/(tabs)/projects');
     else router.push('/(tabs)/tasks');
   };
+
+  // The route hands back the priority code for a task; the app translates its
+  // own enums rather than printing them, the same as every other list.
+  const metaFor = (result: SearchResultDto) =>
+    result.type === 'task' && result.meta !== 'done'
+      ? enumLabel(t, result.meta, TASK_PRIORITY_KEYS)
+      : result.meta;
 
   const labelFor = (type: SearchResultDto['type']) =>
     type === 'note' ? t('search.notes') : type === 'project' ? t('search.projects') : t('search.tasks');
@@ -113,7 +121,7 @@ export default function SearchScreen() {
                   {item.title}
                 </Text>
                 <Text numberOfLines={1} style={{ color: colors.text.secondary, fontSize: typography.xs.fontSize, textAlign, marginTop: 2 }}>
-                  {labelFor(item.type)} · {item.meta}
+                  {labelFor(item.type)} · {metaFor(item)}
                 </Text>
               </View>
             </Pressable>

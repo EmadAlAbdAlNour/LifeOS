@@ -67,7 +67,8 @@ export async function GET(request: Request) {
         type: 'note' as const,
         id: n.id,
         title: n.title,
-        meta: n.updatedAt.toISOString().slice(0, 10),
+        // The product writes dates as year/month/day everywhere else.
+        meta: n.updatedAt.toISOString().slice(0, 10).replace(/-/g, '/'),
       })),
       ...projects.map((p) => ({
         type: 'project' as const,
