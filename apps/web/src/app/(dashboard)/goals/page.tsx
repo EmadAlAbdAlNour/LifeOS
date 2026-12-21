@@ -21,6 +21,7 @@ import {
   PageHead,
   Ring,
   Row,
+  FilterChip,
   SelectInput,
   Sheet,
   TextArea,
@@ -283,35 +284,33 @@ export default function GoalsPage() {
         <Button tone="purple" onClick={openCreateGoalModal}>+ {t('goals.create')}</Button>
       </PageHead>
 
-      {/* Filters size to their controls: a full-width rule around two selects
-          is a box with nothing in it. */}
+      {/* One filter pattern on every list: a row of chips, the same control the
+          tasks and habits screens use. */}
       <div className="ui-page-tools">
-        <Field label={t('goals.filterByStatus') || 'Status'} htmlFor="goals-status-filter">
-          <SelectInput
-            id="goals-status-filter"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            options={[
-              { value: 'ALL', label: t('goals.allStatuses') },
-              { value: 'ACTIVE', label: enumLabel(t, 'ACTIVE', GOAL_STATUS_KEYS) },
-              { value: 'COMPLETED', label: enumLabel(t, 'COMPLETED', GOAL_STATUS_KEYS) },
-              { value: 'ARCHIVED', label: enumLabel(t, 'ARCHIVED', GOAL_STATUS_KEYS) },
-            ]}
-          />
-        </Field>
-        <Field label={t('goals.filterByMetricType') || 'Metric'} htmlFor="goals-metric-filter">
-          <SelectInput
-            id="goals-metric-filter"
-            value={metricFilter}
-            onChange={(event) => setMetricFilter(event.target.value)}
-            options={[
-              { value: 'ALL', label: t('goals.allMetricTypes') },
-              { value: 'NUMERIC', label: t('goals.numeric') },
-              { value: 'TASK_AGGREGATE', label: t('goals.taskAggregate') },
-              { value: 'HABIT_CONSISTENCY', label: t('goals.habitConsistency') },
-            ]}
-          />
-        </Field>
+        {(
+          [
+            ['ALL', t('goals.allStatuses')],
+            ['ACTIVE', enumLabel(t, 'ACTIVE', GOAL_STATUS_KEYS)],
+            ['COMPLETED', enumLabel(t, 'COMPLETED', GOAL_STATUS_KEYS)],
+            ['ARCHIVED', enumLabel(t, 'ARCHIVED', GOAL_STATUS_KEYS)],
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={statusFilter === value} onClick={() => setStatusFilter(value)}>
+            {label}
+          </FilterChip>
+        ))}
+        {(
+          [
+            ['ALL', t('goals.allMetricTypes')],
+            ['NUMERIC', t('goals.numeric')],
+            ['TASK_AGGREGATE', t('goals.taskAggregate')],
+            ['HABIT_CONSISTENCY', t('goals.habitConsistency')],
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={metricFilter === value} onClick={() => setMetricFilter(value)}>
+            {label}
+          </FilterChip>
+        ))}
       </div>
 
       {focusGoal ? (

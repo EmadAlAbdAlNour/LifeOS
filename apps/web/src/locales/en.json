@@ -755,7 +755,8 @@
     "error": "Could not load the review.",
     "retry": "Try again",
     "doneOfPlanned": "{done} of {planned}",
-    "weekRateNone": "No plan yet this week"
+    "weekRateNone": "No plan yet this week",
+    "nothingPlanned": "Nothing planned"
   },
   "receipt": {
     "title": "The day's receipt",

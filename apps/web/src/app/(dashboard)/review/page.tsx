@@ -236,7 +236,9 @@ export default function WeeklyReviewPage() {
                     <Chip tone="late">{t('review.stalled', { days: project.stallDays })}</Chip>
                   ) : null}
                   <span className="ui-meter-ratio">
-                    {t('review.doneOfPlanned', { done: project.done, planned: project.planned })}
+                    {project.planned > 0
+                      ? t('review.doneOfPlanned', { done: project.done, planned: project.planned })
+                      : t('review.nothingPlanned')}
                   </span>
                 </div>
                 <div
@@ -275,10 +277,12 @@ export default function WeeklyReviewPage() {
                 <div className="ui-meter-head">
                   <span className="ui-meter-name">{t('review.noProject')}</span>
                   <span className="ui-meter-ratio">
-                    {t('review.doneOfPlanned', {
-                      done: review.unassigned.done,
-                      planned: review.unassigned.planned,
-                    })}
+                    {review.unassigned.planned > 0
+                      ? t('review.doneOfPlanned', {
+                          done: review.unassigned.done,
+                          planned: review.unassigned.planned,
+                        })
+                      : t('review.nothingPlanned')}
                   </span>
                 </div>
               </div>

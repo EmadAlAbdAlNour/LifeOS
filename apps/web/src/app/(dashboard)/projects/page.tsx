@@ -23,6 +23,7 @@ import {
   Ring,
   Row,
   RowAction,
+  FilterChip,
   SelectInput,
   Sheet,
   TextArea,
@@ -276,22 +277,20 @@ export default function ProjectsPage() {
         <Button tone="warning" onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>
       </PageHead>
 
-      {/* The filter sizes to its control. */}
+      {/* One filter pattern on every list: a row of chips. */}
       <div className="ui-page-tools">
-        <Field label={t('projects.filterByStatus') || 'Status'} htmlFor="projects-status-filter">
-          <SelectInput
-            id="projects-status-filter"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            options={[
-              { value: 'ALL', label: t('projects.allStatuses') },
-              ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map((value) => ({
-                value,
-                label: enumLabel(t, value, PROJECT_STATUS_KEYS),
-              })),
-            ]}
-          />
-        </Field>
+        {(
+          [
+            ['ALL', t('projects.allStatuses')],
+            ...(['PLANNING', 'ACTIVE', 'ON_HOLD', 'COMPLETED', 'ARCHIVED'] as const).map(
+              (value) => [value, enumLabel(t, value, PROJECT_STATUS_KEYS)] as const
+            ),
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={statusFilter === value} onClick={() => setStatusFilter(value)}>
+            {label}
+          </FilterChip>
+        ))}
       </div>
 
       {focusProject ? (
