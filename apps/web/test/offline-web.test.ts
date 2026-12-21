@@ -7,6 +7,10 @@ import {
   failedWrites,
   flushQueue,
   isReadCall,
+  isOfflineError,
+  getLastCachedAt,
+  markServedFromCache,
+  resolvePendingId,
   pendingWrites,
   readCache,
   readCacheAt,
@@ -50,6 +54,33 @@ describe('web offline persistence', () => {
     await writeCache(key, [{ id: 't1' }]);
     expect(await readCache(key)).toEqual([{ id: 't1' }]);
     expect(new Date(String(await readCacheAt(key))).getTime()).not.toBeNaN();
+  });
+
+  it('exposes a cache timestamp when cached data is served', async () => {
+    const key = cacheKeyFor('home.getDashboard', []);
+    await writeCache(key, { greeting: 'hello' });
+    const timestamp = await readCacheAt(key);
+    markServedFromCache('home.getDashboard', true, timestamp);
+    expect(getLastCachedAt()).toBe(timestamp);
+    markServedFromCache('home.getDashboard', false);
+    expect(getLastCachedAt()).toBeNull();
+  });
+
+  it('does not mistake server HTTP errors for offline network failures', () => {
+    expect(isOfflineError(Object.assign(new Error('server error'), { status: 503 }))).toBe(false);
+    expect(isOfflineError(Object.assign(new Error('validation'), { status: 422 }))).toBe(false);
+    expect(isOfflineError(new TypeError('Failed to fetch'))).toBe(true);
+  });
+
+  it('does not report a write as queued when browser storage cannot persist it', async () => {
+    vi.spyOn(fakeWindow.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    await expect(enqueueWrite({
+      path: 'tasks.create',
+      args: [{ title: 'not saved' }],
+      affects: [],
+    })).rejects.toThrow(/not queued/i);
   });
 
   it('replays queued writes in order and retains the remainder on a network failure', async () => {
