@@ -494,6 +494,7 @@ export default function HomePage() {
                   </span>
                   <div className="home-project-main">
                     <span className="home-project-name">{displayText(project.name)}</span>
+                    {project.progressPercentage === null ? null : (
                     <ProgressBar
                       value={project.progressPercentage}
                       color={
@@ -504,9 +505,12 @@ export default function HomePage() {
                             : 'var(--home-accent)'
                       }
                     />
+                    )}
                   </div>
                   <span className="home-project-pct">
-                    {formatPercent(project.progressPercentage, locale)}
+                    {project.progressPercentage === null
+                      ? DASH
+                      : formatPercent(project.progressPercentage, locale)}
                   </span>
                 </div>
               ))}

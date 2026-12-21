@@ -1188,3 +1188,18 @@
   font-weight: 600;
   color: var(--color-text-secondary);
 }
+
+/* The review week's rate has no arc when nothing was planned: the figure keeps
+   the ring's footprint and reads as a deliberate dash. */
+.ui-review-rate-tile {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-subtle, var(--color-bg-canvas));
+}

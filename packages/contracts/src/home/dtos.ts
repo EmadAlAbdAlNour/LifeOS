@@ -156,8 +156,12 @@ export interface HomeTaskItemDto {
 export interface HomeProjectItemDto {
   readonly id: string;
   readonly name: string;
-  /** 0..100, computed exactly as the projects screen computes it. */
-  readonly progressPercentage: number;
+  /**
+   * 0..100, computed exactly as the projects screen computes it, or null when
+   * the project has nothing to count. Zero is not the same as none done, so an
+   * unmeasured project prints «—» and draws no bar.
+   */
+  readonly progressPercentage: number | null;
 }
 
 /** One upcoming deadline row. */

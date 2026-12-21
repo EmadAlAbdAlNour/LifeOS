@@ -754,7 +754,8 @@
     "navLabel": "الكشف",
     "error": "تعذر تحميل الكشف.",
     "retry": "حاول تاني",
-    "doneOfPlanned": "{done} من {planned}"
+    "doneOfPlanned": "{done} من {planned}",
+    "weekRateNone": "لا خطة لهذا الأسبوع بعد"
   },
   "receipt": {
     "title": "دفتر اليوم",

@@ -126,7 +126,9 @@ export default function WeeklyReviewPage() {
   }
 
   const stalledProjects = review.projects.filter((project) => project.isStalled);
-  const rate = review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : 0;
+  // Nothing planned is no rate at all: the week's figure is a dash, not 0%.
+  const rate =
+    review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : null;
   const currentDay = review.days.find((day) => day.date === new Date().toISOString().slice(0, 10));
 
   return (
@@ -187,13 +189,17 @@ export default function WeeklyReviewPage() {
         <Card>
           <CardHead>
             <CardTitle icon={<Percent size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">
-              {t('review.weekRate', { rate })}
+              {rate === null ? t('review.weekRateNone') : t('review.weekRate', { rate })}
             </CardTitle>
           </CardHead>
           <div className="ui-review-rate">
-            <Ring value={rate} size={116} color="var(--home-ring-blue)">
-              <span className="ui-ring-value">{formatPercent(rate, locale)}</span>
-            </Ring>
+            {rate === null ? (
+              <span className="ui-review-rate-tile">—</span>
+            ) : (
+              <Ring value={rate} size={116} color="var(--home-ring-blue)">
+                <span className="ui-ring-value">{formatPercent(rate, locale)}</span>
+              </Ring>
+            )}
             <ol className="ui-week" aria-label={t('review.title')}>
               {review.days.map((day) => (
                 <li
@@ -345,7 +351,11 @@ export default function WeeklyReviewPage() {
         </Card>
       </div>
 
-      {stalledProjects.length === 0 ? <p className="ui-page-sub">{t('review.noStalled')}</p> : null}
+      {/* A week with no projects moved nothing and stopped nothing; saying
+          every project moved would be a claim about a set that is empty. */}
+      {stalledProjects.length === 0 && review.projects.length > 0 ? (
+        <p className="ui-page-sub">{t('review.noStalled')}</p>
+      ) : null}
     </Page>
   );
 }

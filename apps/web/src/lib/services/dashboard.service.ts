@@ -172,16 +172,22 @@ export class HomeDashboardService {
 
     // ---- Projects ----------------------------------------------------------
     const projects: HomeProjectItemDto[] = projectRows
-      .map((project) => ({
-        id: project.id,
-        name: project.name,
-        progressPercentage: calculateProjectProgress(
-          project.tasks.filter((task) => task.status === 'DONE').length,
-          project.tasks.length,
-          project.milestones
-        ),
-      }))
-      .sort((a, b) => b.progressPercentage - a.progressPercentage)
+      .map((project) => {
+        const total = project.tasks.length;
+        const measured = total > 0 || project.milestones.length > 0;
+        return {
+          id: project.id,
+          name: project.name,
+          progressPercentage: measured
+            ? calculateProjectProgress(
+                project.tasks.filter((task) => task.status === 'DONE').length,
+                total,
+                project.milestones
+              )
+            : null,
+        };
+      })
+      .sort((a, b) => (b.progressPercentage ?? -1) - (a.progressPercentage ?? -1))
       .slice(0, 3);
 
     // ---- Upcoming ----------------------------------------------------------

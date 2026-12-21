@@ -112,7 +112,8 @@ export default function FinancesPage() {
       setSavingsTargets(savingsData);
       setCashFlow(flowData);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      // The server's own words are not a sentence for the person reading it:
+      setError(t('common.unexpectedError'));
     }
   }, [selectedCurrency, currentMonth, t]);
 
@@ -135,9 +136,10 @@ export default function FinancesPage() {
         setCashFlow(flowData);
         setIsLoading(false);
       })
-      .catch((err: unknown) => {
+      .catch(() => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : t('common.error'));
+        // The server's own words are not a sentence for the person reading it:
+      setError(t('common.unexpectedError'));
         setIsLoading(false);
       });
 
@@ -422,6 +424,13 @@ export default function FinancesPage() {
     return { value, label };
   });
 
+  // A figure needs something behind it: any transaction in this month and
+  // currency, or a cash flow that actually moved.
+  const moneyMeasured =
+    transactions.length > 0 ||
+    (cashFlow !== null &&
+      (Number(cashFlow.totalIncome) !== 0 || Number(cashFlow.totalExpenses) !== 0));
+
   return (
     <Page>
       <PageHead
@@ -460,20 +469,34 @@ export default function FinancesPage() {
 
       {/* The month's one number: what came in, what went out, what is left. */}
       {cashFlow ? (
+        // Nothing recorded is not zero spent: with no transaction in the month
+        // the card prints a dash, and a dash carries no currency.
         <FocusCard
-          label={`${t('finances.netCashFlow')} · ${t(`currency.${selectedCurrency.toLowerCase()}`)}`}
-          title={<bdi>{formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}</bdi>}
+          label={
+            moneyMeasured
+              ? `${t('finances.netCashFlow')} · ${t(`currency.${selectedCurrency.toLowerCase()}`)}`
+              : t('finances.netCashFlow')
+          }
+          title={
+            moneyMeasured ? (
+              <bdi>{formatMoneyDisplay({ amount: cashFlow.netCashFlow, currency: selectedCurrency }, locale)}</bdi>
+            ) : (
+              '—'
+            )
+          }
           meta={
-            <>
-              <span>
-                {t('finances.totalIncome')}{' '}
-                <bdi>{formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}</bdi>
-              </span>
-              <span>
-                {t('finances.totalExpenses')}{' '}
-                <bdi>{formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}</bdi>
-              </span>
-            </>
+            moneyMeasured ? (
+              <>
+                <span>
+                  {t('finances.totalIncome')}{' '}
+                  <bdi>{formatMoneyDisplay({ amount: cashFlow.totalIncome, currency: selectedCurrency }, locale)}</bdi>
+                </span>
+                <span>
+                  {t('finances.totalExpenses')}{' '}
+                  <bdi>{formatMoneyDisplay({ amount: cashFlow.totalExpenses, currency: selectedCurrency }, locale)}</bdi>
+                </span>
+              </>
+            ) : null
           }
         />
       ) : (
