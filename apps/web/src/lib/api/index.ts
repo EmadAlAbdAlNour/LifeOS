@@ -64,9 +64,18 @@ const lastListKey = new Map<string, string>();
 let flushing = false;
 
 export async function runRawApiCall(path: string, args: readonly unknown[]): Promise<unknown> {
-  const [namespace, method] = path.split('.');
-  const group = (rawClient as unknown as Record<string, Record<string, (...values: unknown[]) => Promise<unknown>>>)[namespace];
-  if (!group || typeof group[method] !== 'function') throw new Error(`Unknown queued API method: ${path}`);
+  const segments = path.split('.');
+  const method = segments.pop();
+  let group: unknown = rawClient;
+  for (const segment of segments) {
+    group = group && typeof group === 'object'
+      ? (group as Record<string, unknown>)[segment]
+      : undefined;
+  }
+  if (!method || !group || typeof group !== 'object' || typeof (group as Record<string, unknown>)[method] !== 'function') {
+    throw new Error(`Unknown queued API method: ${path}`);
+  }
+  const invoke = (group as Record<string, (...values: unknown[]) => Promise<unknown>>)[method].bind(group);
   const resolveArgument = async (value: unknown): Promise<unknown> => {
     if (typeof value === 'string') return (await resolvePendingId(value)) ?? value;
     if (Array.isArray(value)) return Promise.all(value.map(resolveArgument));
@@ -77,7 +86,7 @@ export async function runRawApiCall(path: string, args: readonly unknown[]): Pro
     return value;
   };
   const replayArgs = await Promise.all(args.map(resolveArgument));
-  return group[method](...replayArgs);
+  return invoke(...replayArgs);
 }
 
 async function runQueued(path: string, args: readonly unknown[]): Promise<unknown> {
@@ -175,7 +184,7 @@ function withOfflineSupport(client: LifeOsApiClient): LifeOsApiClient {
             ? [cacheKeyFor(`${namespace}.get`, [effectiveArgs[0]])]
             : []),
         ];
-        if (method === 'create') {
+        if (method === 'create' || method === 'set') {
           const optimistic = optimisticCreate(namespace, input);
           await addToCachedList(listKey(namespace), optimistic);
           const recent = lastListKey.get(namespace);
@@ -189,18 +198,27 @@ function withOfflineSupport(client: LifeOsApiClient): LifeOsApiClient {
     };
   };
 
+  const wrapGroup = (namespace: string, group: Record<string, unknown>): Record<string, unknown> => {
+    const wrappedGroup: Record<string, unknown> = {};
+    for (const key of Object.keys(group)) {
+      const value = group[key];
+      if (typeof value === 'function') {
+        wrappedGroup[key] = wrap(namespace, key, (value as (...values: unknown[]) => Promise<unknown>).bind(group));
+      } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+        wrappedGroup[key] = wrapGroup(`${namespace}.${key}`, value as Record<string, unknown>);
+      } else {
+        wrappedGroup[key] = value;
+      }
+    }
+    return wrappedGroup;
+  };
+
   const wrapped = Object.create(Object.getPrototypeOf(client)) as Record<string, unknown>;
   for (const namespace of Object.keys(client)) {
     const group = (client as unknown as Record<string, unknown>)[namespace];
-    if (!group || typeof group !== 'object') { wrapped[namespace] = group; continue; }
-    const methods: Record<string, unknown> = {};
-    for (const method of Object.keys(group)) {
-      const value = (group as Record<string, unknown>)[method];
-      methods[method] = typeof value === 'function'
-        ? wrap(namespace, method, (value as (...values: unknown[]) => Promise<unknown>).bind(group))
-        : value;
-    }
-    wrapped[namespace] = methods;
+    wrapped[namespace] = group && typeof group === 'object' && !Array.isArray(group)
+      ? wrapGroup(namespace, group as Record<string, unknown>)
+      : group;
   }
   return wrapped as unknown as LifeOsApiClient;
 }

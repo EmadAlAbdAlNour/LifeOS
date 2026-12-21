@@ -38,7 +38,10 @@ describe('web offline persistence', () => {
   it('classifies reads separately from writes', () => {
     expect(isReadCall('tasks.list')).toBe(true);
     expect(isReadCall('home.getReceipt')).toBe(true);
+    expect(isReadCall('finances.transactions.list')).toBe(true);
+    expect(isReadCall('finances.cashFlow.getMonthlySummary')).toBe(true);
     expect(isReadCall('finances.transactions.create')).toBe(false);
+    expect(isReadCall('finances.budgets.set')).toBe(false);
     expect(isReadCall('home.closeDay')).toBe(false);
   });
 
