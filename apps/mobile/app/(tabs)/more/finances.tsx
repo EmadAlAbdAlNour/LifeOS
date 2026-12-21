@@ -45,7 +45,6 @@ import {
   nextSelectedCategoryId,
 } from '../../../src/lib/finances';
 import {
-  formatAmount,
   transactionDraftFrom,
   transactionUpdateFrom,
   type TransactionDraft,
@@ -56,42 +55,8 @@ import { FailedWrites } from '../../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { centsToDecimal, decimalToCents, isValidIsoDate, normalizeMoney } from '../../../src/lib/finance-money';
 
-
-/** Parse stored decimal money to integer cents without floating-point arithmetic. */
-function decimalToCents(value: string): bigint {
-  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value).trim());
-  if (!match) return 0n;
-  const cents = BigInt(match[2]) * 100n + BigInt((match[3] ?? '').padEnd(2, '0'));
-  return match[1] === '-' ? -cents : cents;
-}
-
-function centsToDecimal(value: bigint): string {
-  const negative = value < 0n;
-  const absolute = negative ? -value : value;
-  return `${negative ? '-' : ''}${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}`;
-}
-
-/** Normalize user-entered money to NUMERIC(14,2) text. */
-function normalizeMoney(value: string, allowZero = false): string | null {
-  const raw = value.trim();
-  if (!/^\d+(?:\.\d*)?$/.test(raw)) return null;
-  const normalized = formatAmount(raw);
-  const [whole] = normalized.split('.');
-  const cents = decimalToCents(normalized);
-  if ((!allowZero && cents <= 0n) || (allowZero && cents < 0n) || BigInt(whole) > 999999999999n) return null;
-  return normalized;
-}
-
-function isValidIsoDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
 
 export default function FinancesScreen() {
   const router = useRouter();
@@ -542,7 +507,8 @@ export default function FinancesScreen() {
     let cents = 0n;
     for (const tx of monthlyTransactions) {
       if (tx.categoryId !== categoryId || tx.type !== 'EXPENSE' || !tx.date.startsWith(currentMonthStr)) continue;
-      cents += decimalToCents(tx.amount);
+      const amount = decimalToCents(tx.amount);
+      if (amount !== null) cents += amount;
     }
     return centsToDecimal(cents);
   };
@@ -689,8 +655,8 @@ export default function FinancesScreen() {
               ) : (
                 budgets.map((budget, index) => {
                   const spent = spentIn(budget.categoryId);
-                  const spentCents = decimalToCents(spent);
-                  const limitCents = decimalToCents(budget.amount);
+                  const spentCents = decimalToCents(spent) ?? 0n;
+                  const limitCents = decimalToCents(budget.amount) ?? 0n;
                   const rawPct = limitCents > 0n ? (spentCents * 100n) / limitCents : 0n;
                   const pct = Number(rawPct > 100n ? 100n : rawPct);
                   const over = pct >= (budget.criticalThreshold || 100);
@@ -725,8 +691,8 @@ export default function FinancesScreen() {
                 </Text>
               ) : (
                 savingsTargets.map((target, index) => {
-                  const currentCents = decimalToCents(target.currentAmount);
-                  const targetCents = decimalToCents(target.targetAmount);
+                  const currentCents = decimalToCents(target.currentAmount) ?? 0n;
+                  const targetCents = decimalToCents(target.targetAmount) ?? 0n;
                   const pct = targetCents > 0n ? Math.min(100, Number((currentCents * 100n) / targetCents)) : 0;
                   const dateLabel = target.targetDate ? formatDate(target.targetDate, locale) : null;
                   return (
