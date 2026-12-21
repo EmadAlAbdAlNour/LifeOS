@@ -227,7 +227,8 @@
       "other": "{done} of {total} milestones"
     },
     "targetDatePast": "The target date cannot be in the past",
-    "focusOnly": "One project on screen, and it is the focus above."
+    "focusOnly": "One project on screen, and it is the focus above.",
+    "noTasksYet": "No tasks yet"
   },
   "goals": {
     "title": "Goals",

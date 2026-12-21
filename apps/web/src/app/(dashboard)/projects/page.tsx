@@ -244,6 +244,17 @@ export default function ProjectsPage() {
       project.milestones
     );
 
+  // A project with nothing to count has no progress to report: zero is not the
+  // same as none done, so it shows a dash rather than «0%».
+  const unmeasured = (project: (typeof projects)[number]): boolean =>
+    (project.taskCounts?.total ?? 0) === 0 && (project.milestones ?? []).length === 0;
+
+  // A finished project is finished whatever its stored status still says.
+  const shownStatus = (project: (typeof projects)[number]): string =>
+    project.status === 'ACTIVE' && !unmeasured(project) && progressOf(project) === 100
+      ? 'COMPLETED'
+      : project.status;
+
   // One focus per screen: the active project whose target date is nearest, and
   // failing a date, the one furthest from done. The list below is the rest.
   const activeProjects = projects.filter((project) => project.status === 'ACTIVE');
@@ -289,12 +300,14 @@ export default function ProjectsPage() {
           title={keepWordHyphens(focusProject.name)}
           meta={
             <>
-              <span>{enumLabel(t, focusProject.status, PROJECT_STATUS_KEYS)}</span>
+              <span>{enumLabel(t, shownStatus(focusProject), PROJECT_STATUS_KEYS)}</span>
               <span>
-                {t('projects.tasksDone', {
-                  done: focusProject.taskCounts?.completed ?? 0,
-                  total: focusProject.taskCounts?.total ?? 0,
-                })}
+                {unmeasured(focusProject)
+                  ? t('projects.noTasksYet')
+                  : t('projects.tasksDone', {
+                      done: focusProject.taskCounts?.completed ?? 0,
+                      total: focusProject.taskCounts?.total ?? 0,
+                    })}
               </span>
               {focusProject.targetDate ? <span>{formatDate(focusProject.targetDate, locale)}</span> : null}
             </>
@@ -315,7 +328,9 @@ export default function ProjectsPage() {
               stroke={7}
               color="var(--home-tile-amber-fg)"
             >
-              <span className="ui-ring-mid">{formatPercent(progressOf(focusProject), locale)}</span>
+              <span className={unmeasured(focusProject) ? 'ui-ring-mid ui-ring-empty' : 'ui-ring-mid'}>
+                {unmeasured(focusProject) ? '—' : formatPercent(progressOf(focusProject), locale)}
+              </span>
             </Ring>
           </div>
           {/* The focused project is not in the list below, so its milestones
@@ -372,15 +387,19 @@ export default function ProjectsPage() {
                   title={keepWordHyphens(project.name)}
                   meta={
                     <>
-                      <span>{enumLabel(t, project.status, PROJECT_STATUS_KEYS)}</span>
-                      <span>{t('projects.tasksDone', { done: completedTasks, total: totalTasks })}</span>
+                      <span>{enumLabel(t, shownStatus(project), PROJECT_STATUS_KEYS)}</span>
+                      <span>
+                        {unmeasured(project)
+                          ? t('projects.noTasksYet')
+                          : t('projects.tasksDone', { done: completedTasks, total: totalTasks })}
+                      </span>
                       {milestones.length > 0 ? (
                         <span>
                           {t('projects.milestonesDone', { done: milestonesDone, total: milestones.length })}
                         </span>
                       ) : null}
                       {project.targetDate ? <span>{formatDate(project.targetDate, locale)}</span> : null}
-                      <span>{formatPercent(progress, locale)}</span>
+                      {unmeasured(project) ? null : <span>{formatPercent(progress, locale)}</span>}
                       {milestones.length > 0 ? (
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
@@ -401,7 +420,9 @@ export default function ProjectsPage() {
                   }
                   side={
                     <Ring value={progress} size={44} stroke={5} color="var(--home-tile-amber-fg)">
-                      <span className="ui-ring-mini">{formatPercent(progress, locale)}</span>
+                      <span className={unmeasured(project) ? 'ui-ring-mini ui-ring-empty' : 'ui-ring-mini'}>
+                        {unmeasured(project) ? '—' : formatPercent(progress, locale)}
+                      </span>
                     </Ring>
                   }
                   onOpen={() => openEditProjectModal(project)}

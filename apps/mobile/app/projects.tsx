@@ -218,30 +218,42 @@ export default function ProjectsScreen() {
     ]);
   };
 
-  const progressOfProject = (project: ProjectDto): number => {
-    const linked = tasks.filter((task) => task.projectId === project.id);
-    return calculateProjectProgress(
-      linked.filter((task) => task.status === 'DONE').length,
-      linked.length,
-      project.milestones
-    );
-  };
-
+  // The server already counts the project's tasks; the task list this screen
+  // holds is only the page it loaded, so counting from it reported a project
+  // as finished when most of its tasks were never in hand.
   const taskCountsOf = (project: ProjectDto): { done: number; total: number } => {
+    if (project.taskCounts) {
+      return { done: project.taskCounts.completed, total: project.taskCounts.total };
+    }
     const linked = tasks.filter((task) => task.projectId === project.id);
     return { done: linked.filter((task) => task.status === 'DONE').length, total: linked.length };
+  };
+
+  const progressOfProject = (project: ProjectDto): number => {
+    const { done, total } = taskCountsOf(project);
+    return calculateProjectProgress(done, total, project.milestones);
   };
 
   const metaForProject = (project: ProjectDto): string => {
     const { done, total } = taskCountsOf(project);
     return [
-      enumLabel(t, project.status, PROJECT_STATUS_KEYS),
-      t('projects.tasksDone', { done, total }),
+      enumLabel(t, shownStatus(project), PROJECT_STATUS_KEYS),
+      unmeasured(project) ? t('projects.noTasksYet') : t('projects.tasksDone', { done, total }),
       project.targetDate ? formatDate(project.targetDate, locale) : null,
     ]
       .filter(Boolean)
       .join(' · ');
   };
+
+  // A project with nothing to count has no progress to report, and a finished
+  // project is finished whatever its stored status still says.
+  const unmeasured = (project: ProjectDto): boolean =>
+    taskCountsOf(project).total === 0 && (project.milestones ?? []).length === 0;
+
+  const shownStatus = (project: ProjectDto): string =>
+    project.status === 'ACTIVE' && !unmeasured(project) && progressOfProject(project) === 100
+      ? 'COMPLETED'
+      : project.status;
 
   const filteredProjects = projects.filter((project) =>
     statusFilter === 'ALL' ? project.status !== 'ARCHIVED' : project.status === statusFilter
@@ -324,7 +336,7 @@ export default function ProjectsScreen() {
                   first
                   title={focusProject.name}
                   meta={metaForProject(focusProject)}
-                  progress={progressOfProject(focusProject)}
+                  progress={unmeasured(focusProject) ? undefined : progressOfProject(focusProject)}
                   progressTone="warning"
                   onOpen={() => openProject(focusProject)}
                 />
@@ -360,7 +372,7 @@ export default function ProjectsScreen() {
                     first={index === 0}
                     title={project.name}
                     meta={metaForProject(project)}
-                    progress={progressOfProject(project)}
+                    progress={unmeasured(project) ? undefined : progressOfProject(project)}
                     progressTone="warning"
                     onOpen={() => openProject(project)}
                   />
@@ -449,13 +461,20 @@ export default function ProjectsScreen() {
         {editingProject ? (
           <>
             <View style={{ flexDirection: rowDirection, gap: 24 }}>
-              <Figure label={t('projects.progress')} value={`${Math.round(progressOfProject(editingProject))}%`} />
+              <Figure
+                label={t('projects.progress')}
+                value={
+                  unmeasured(editingProject)
+                    ? '—'
+                    : `${Math.round(progressOfProject(editingProject))}%`
+                }
+              />
               <Figure
                 label={t('projects.linkedTasks')}
                 value={`${taskCountsOf(editingProject).done} / ${taskCountsOf(editingProject).total}`}
               />
             </View>
-            <Progress value={progressOfProject(editingProject)} />
+            {unmeasured(editingProject) ? null : <Progress value={progressOfProject(editingProject)} />}
 
             <View style={{ gap: 2 }}>
               <Text style={{ color: home.textSecondary, fontSize: 12, fontWeight: '600', textAlign }}>

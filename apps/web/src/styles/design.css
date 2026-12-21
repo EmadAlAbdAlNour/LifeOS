@@ -757,7 +757,9 @@
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
-  flex: 1;
+  /* A basis wide enough that the actions drop below the text instead of
+     squeezing the title and meta into a one-word column on a narrow screen. */
+  flex: 1 1 220px;
 }
 
 /* The label, title and meta are one text column, whatever the control around
@@ -936,6 +938,12 @@
   letter-spacing: -0.02em;
   color: var(--home-text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+/* A ring with nothing to measure yet: the dash sits where a figure would. */
+.ui-ring-empty {
+  color: var(--home-text-muted);
+  font-variant-numeric: normal;
 }
 
 .ui-metric-value {
