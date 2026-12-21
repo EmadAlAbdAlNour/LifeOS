@@ -7,6 +7,7 @@ import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { useTheme } from '@/lib/theme';
 import { NavItem } from '@/components/design';
+import { BrandMark } from '@/components/design/BrandMark';
 import {
   Home,
   CheckSquare,
@@ -17,7 +18,6 @@ import {
   FileText,
   BarChart3,
   Settings,
-  Check,
   LogOut,
   Languages,
   Moon,
@@ -60,7 +60,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
   const pathname = usePathname();
   const { t, locale, setLocale } = useTranslation();
   const { logout, updatePreferences } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
 
   const [week, setWeek] = useState<{
     days: WeekDay[];
@@ -119,7 +119,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
       >
         <Link href="/" className="app-sidebar-brand" onClick={onClose}>
           <span className="home-brand-mark">
-            <Check size={19} strokeWidth={3} aria-hidden="true" />
+            <BrandMark size={36} dark={resolvedTheme === 'DARK'} />
           </span>
           <span className="home-brand-name">LifeOS</span>
         </Link>

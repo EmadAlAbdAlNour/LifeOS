@@ -35,12 +35,13 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
+import { BrandMark } from '../../src/components/ui/BrandMark';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
 
@@ -119,7 +120,8 @@ function Ring({
 }
 
 export default function HomeScreen() {
-  const { colors, home, radii } = useTheme();
+  const router = useRouter();
+  const { colors, home, radii, isDark } = useTheme();
   const { t, locale, textAlign, rowDirection, isRTL } = useTranslation();
   // One hero slot, two frames: the wide frame on a tablet or desktop window,
   // the narrow one on a phone. The gradient underneath shows until a frame is
@@ -159,6 +161,22 @@ export default function HomeScreen() {
       setIsRefreshing(false);
     }
   }, []);
+
+  // The checkbox on a home row is a real action, not a picture of one: the task
+  // is marked done here and the screen re-reads the numbers that follow from it.
+  const toggleTask = useCallback(
+    async (task: HomeDashboardDto['openTasks'][number]) => {
+      // Every row here is an open task, so the checkbox's action is to close it.
+      const nextStatus = 'DONE';
+      try {
+        await apiClient.tasks.update(task.id, { status: nextStatus });
+        await load();
+      } catch {
+        // The row keeps its state; the next load shows what the server has.
+      }
+    },
+    [load]
+  );
 
   useEffect(() => {
     void load();
@@ -260,26 +278,14 @@ export default function HomeScreen() {
       {/* top bar: the same controls as the web bar, in the same order */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: home.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Check size={12} color="#ffffff" />
-          </View>
+          <BrandMark size={22} dark={isDark} />
           <Text style={{ fontSize: 14, fontWeight: '700', color: home.textPrimary }}>LifeOS</Text>
         </View>
-        <View
-          style={{
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            backgroundColor: home.card,
-            borderRadius: 999,
-            paddingVertical: 8,
-            paddingHorizontal: 12,
-          }}
-        >
-          <Search size={14} color={home.textMuted} />
+        {/* No search surface exists on the phone yet, so this is a label, not
+            a field: a pill that opens nothing reads as a broken control. */}
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4 }}>
           <Text numberOfLines={1} style={{ flex: 1, fontSize: 11.5, color: home.textMeta }}>
-            {t('homeDash.search')}
+            {t('homeDash.sub')}
           </Text>
         </View>
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: home.card, borderWidth: 1, borderColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
@@ -321,10 +327,13 @@ export default function HomeScreen() {
           <Image
             source={heroImage}
             resizeMode="cover"
-            // An explicit box rather than an absolute fill: the frame has to
-            // cover the hero the same way on the device as it does on the web.
+            // Insets only, never width/height percentages: the hero's height
+            // comes from its content plus a minimum, so a percentage height has
+            // no definite box to resolve against and the frame stopped short of
+            // the card's right and bottom edges. Insets stretch to the padding
+            // box in both directions, which also keeps RTL anchored correctly.
             {...({ fadeDuration: 0 } as object)}
-            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+            style={StyleSheet.absoluteFill}
           />
         ) : null}
         {/* The greeting sits at the reading start, whichever that is. */}
@@ -367,14 +376,18 @@ export default function HomeScreen() {
             </Text>
             <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 11, textAlign: 'center' }}>{t('homeDash.quote')}</Text>
           </View>
-          <View style={{ backgroundColor: '#ffffff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/review')}
+            style={{ backgroundColor: '#ffffff', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
+          >
             <Text style={{ color: '#14213d', fontSize: 12, fontWeight: '600' }}>{t('homeDash.openReceipt')}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
 
       {/* receipt */}
-      <View style={card}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/review')}>
         <Head
           tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }}
           icon={<CalendarDays size={15} color={home.tileBlueFg} />}
@@ -423,7 +436,11 @@ export default function HomeScreen() {
           </View>
         )}
 
-        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, marginTop: 12 }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/tasks')}
+          style={{ flexDirection: rowDirection, alignItems: 'center', gap: 10, marginTop: 12 }}
+        >
           <Tile tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }} size={26}>
             <Trophy size={14} color={home.tileAmberFg} />
           </Tile>
@@ -450,8 +467,8 @@ export default function HomeScreen() {
                   : t('homeDash.remaining', { time: remainingLabel })}
             </Text>
           </View>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
 
       {/* tasks */}
       <View style={card}>
@@ -471,8 +488,10 @@ export default function HomeScreen() {
           </Text>
         ) : null}
         {data.openTasks.slice(0, 4).map((task) => (
-          <View
+          <Pressable
             key={task.id}
+            accessibilityRole="button"
+            onPress={() => router.push('/tasks')}
             style={{
               flexDirection: rowDirection,
               alignItems: 'center',
@@ -486,6 +505,9 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="checkbox"
               accessibilityLabel={t('home.markDone')}
+              accessibilityState={{ checked: false }}
+              hitSlop={10}
+              onPress={() => void toggleTask(task)}
               style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: home.textMeta }}
             />
             <View style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}>
@@ -515,7 +537,7 @@ export default function HomeScreen() {
                 {[task.projectName, task.dueTime].filter(Boolean).join(' · ')}
               </Text>
             </View>
-          </View>
+          </Pressable>
         ))}
       </View>
 
@@ -528,7 +550,11 @@ export default function HomeScreen() {
         />
 
         <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', marginTop: 14 }}>
-          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/tasks')}
+            style={{ alignItems: 'center', gap: 6, flex: 1 }}
+          >
             {percent === null ? (
               <View style={{ width: 68, height: 68, borderRadius: 999, backgroundColor: home.ringTrack, alignItems: 'center', justifyContent: 'center' }}>
                 <Check size={18} color={home.ringBlue} />
@@ -542,9 +568,13 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
               {percent === null ? dash : formatPercent(percent, locale)}
             </Text>
-          </View>
+          </Pressable>
 
-          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/habits')}
+            style={{ alignItems: 'center', gap: 6, flex: 1 }}
+          >
             <Ring
               value={overview.habitsAdherence ?? 0}
               size={68}
@@ -558,9 +588,13 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
               {overview.habitsAdherence === null ? dash : formatPercent(overview.habitsAdherence, locale)}
             </Text>
-          </View>
+          </Pressable>
 
-          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/goals')}
+            style={{ alignItems: 'center', gap: 6, flex: 1 }}
+          >
             <Ring
               value={overview.goalsProgress ?? 0}
               size={68}
@@ -574,13 +608,17 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 13.5, fontWeight: '700', color: home.textPrimary }}>
               {overview.goalsProgress === null ? dash : formatPercent(overview.goalsProgress, locale)}
             </Text>
-          </View>
+          </Pressable>
 
           {/* Balance is a figure, not a share of anything, so it gets a tile
               instead of a ring: the same 68px footprint, filled rather than
               tracked, so the row reads as three proportions and one amount
               rather than four proportions and a missing ring. */}
-          <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/finances')}
+            style={{ alignItems: 'center', gap: 6, flex: 1 }}
+          >
             <View
               style={{
                 width: 68,
@@ -597,12 +635,12 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
               {overview.balance === null ? dash : overview.balance.toLocaleString('en-US')}
             </Text>
-          </View>
+          </Pressable>
         </View>
       </View>
 
       {/* finance */}
-      <View style={card}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/finances')}>
         <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}>
           <Head
             tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
@@ -661,10 +699,10 @@ export default function HomeScreen() {
             {finance.withinBudget ? t('homeDash.underCeiling') : t('homeDash.overCeiling')}
           </Text>
         ) : null}
-      </View>
+      </Pressable>
 
       {/* projects */}
-      <View style={card}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/projects')}>
         <Head
           tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
           icon={<Folder size={15} color={home.tileTealFg} />}
@@ -697,10 +735,10 @@ export default function HomeScreen() {
             )}
           </View>
         ))}
-      </View>
+      </Pressable>
 
       {/* upcoming */}
-      <View style={card}>
+      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/tasks')}>
         <Head
           tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
           icon={<CalendarDays size={15} color={home.tileAmberFg} />}
@@ -732,7 +770,7 @@ export default function HomeScreen() {
         <Text style={{ marginTop: 10, fontSize: 10.5, color: home.textMeta }}>
           {t('homeDash.thisWeek')} · {week.doneThisWeek}
         </Text>
-      </View>
+      </Pressable>
 
       {/* streak */}
       <LinearGradient

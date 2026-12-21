@@ -46,9 +46,8 @@
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: linear-gradient(160deg, #3B7BFB, #2563EB);
-  color: #FFFFFF;
-  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+  /* The mark carries its own colour: no tile behind it. */
+  background: none;
 }
 
 .home-brand-name {
