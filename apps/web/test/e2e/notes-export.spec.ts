@@ -11,16 +11,21 @@ test('full-page note editor autosaves and exports an Arabic-titled note', async 
   await page.getByRole('button', { name: /\+/ }).first().click();
   await expect(page).toHaveURL(/\/notes\/new$/);
 
-  await page.fill('#note-title-input', 'ملاحظة اختبار');
-  await page.fill('#note-content-editor', '# عنوان\n\n- واحد\n- اثنان');
-
   const createResponse = page.waitForResponse((response) =>
     response.url().endsWith('/api/notes') &&
     response.request().method() === 'POST' &&
     response.status() === 201
   );
+
+  await page.fill('#note-title-input', 'ملاحظة اختبار');
+  await page.fill('#note-content-editor', '# عنوان\n\n- واحد\n- اثنان');
+
   // The editor waits 700 ms after the last change before it creates the note.
-  await createResponse;
+  const created = await createResponse;
+  expect(created.request().postDataJSON()).toMatchObject({
+    title: 'ملاحظة اختبار',
+    content: '# عنوان\n\n- واحد\n- اثنان',
+  });
   await expect(page.getByText(/saved/i)).toBeVisible({ timeout: 10000 });
 
   const downloadPromise = page.waitForEvent('download', { timeout: 10000 });
