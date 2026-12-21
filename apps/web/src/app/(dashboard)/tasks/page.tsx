@@ -7,6 +7,7 @@ import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '@/lib/i18n/enums
 import { apiClient } from '@/lib/api';
 import { getLocalDateString } from '@/lib/timezone';
 import { browserTimeZone } from '@/lib/device-timezone';
+import { useBrowserValue } from '@/lib/browser-store';
 import type {
   TaskDto,
   TaskPriority,
@@ -26,17 +27,10 @@ export default function TasksPage() {
   const { showToast } = useToast();
   // Due times are wall-clock in the device's own timezone, so the task carries
   // that zone alongside the time instead of dropping it. The browser is the only
-  // place that knows it: during server rendering there is no zone to read, and
-  // the page uses UTC until the client takes over.
-  const [userTimezone, setUserTimezone] = useState(() => browserTimeZone() ?? 'UTC');
-  useEffect(() => {
-    const zone = browserTimeZone();
-    // The zone only exists in the browser, so the first render cannot know it and
-    // the server's render must not guess it. One correction after mount is the
-    // point here, not a cascade of renders.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (zone) setUserTimezone(zone);
-  }, []);
+  // place that knows it, so it is read through the browser store: the server
+  // renders UTC, and the device's zone takes over after the first render.
+  const readTimeZone = useCallback(() => browserTimeZone() ?? 'UTC', []);
+  const userTimezone = useBrowserValue(readTimeZone, 'UTC');
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   // A group opens at four rows and expands on request: a screen that printed

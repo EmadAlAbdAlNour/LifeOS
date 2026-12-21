@@ -1,8 +1,14 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, ReactNode } from 'react';
 import enDict from '../../locales/en.json';
 import { resolveTranslation, type SupportedLocale } from './plural';
+import { useStoredString, writeStoredString } from '@/lib/browser-store';
+
+// Stable identities for the store hook: a new array on every render would be a
+// new snapshot function on every render.
+const SUPPORTED_LOCALES = ['en', 'ar'] as const;
+const LOCALE_STORAGE_KEY = 'lifeos_locale';
 
 // The resolver, the dictionaries and the count grammar live in ./plural so the
 // plural selection can be tested without mounting a component.
@@ -25,15 +31,14 @@ interface TranslationProviderProps {
 }
 
 export function TranslationProvider({ children, initialLocale = 'en' }: TranslationProviderProps) {
-  const [locale, setLocaleState] = useState<SupportedLocale>(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('lifeos_locale') as SupportedLocale | null;
-      if (stored === 'en' || stored === 'ar') {
-        return stored;
-      }
-    }
-    return initialLocale;
-  });
+  // The stored locale is browser-only state: the server renders the provider's
+  // initial locale and the client adopts the reader's choice after the first
+  // render, through the one store that knows how to do that without a mismatch.
+  const locale = useStoredString(
+    LOCALE_STORAGE_KEY,
+    SUPPORTED_LOCALES,
+    initialLocale
+  ) as SupportedLocale;
 
   const isRtl = locale === 'ar';
 
@@ -41,11 +46,6 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('lang', locale);
       document.documentElement.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
-      try {
-        localStorage.setItem('lifeos_locale', locale);
-      } catch {
-        // storage disabled or unavailable
-      }
     }
   }, [locale, isRtl]);
 
@@ -53,7 +53,7 @@ export function TranslationProvider({ children, initialLocale = 'en' }: Translat
   // new function on every render made those effects re-run and undo the
   // header's language switch.
   const setLocale = useCallback((newLocale: SupportedLocale) => {
-    setLocaleState(newLocale);
+    writeStoredString(LOCALE_STORAGE_KEY, newLocale);
   }, []);
 
   const t = useMemo(() => {

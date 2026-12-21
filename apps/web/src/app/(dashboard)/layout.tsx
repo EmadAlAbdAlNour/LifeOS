@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, CheckSquare, Flame, LayoutGrid } from 'lucide-react';
 import { Sidebar } from '@/components/shell/sidebar';
+import { useOnlineStatus } from '@/lib/browser-store';
 import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -37,24 +38,13 @@ export default function DashboardLayout({
   // The browser is the only thing that knows the connection is down, and it
   // says so on an event: the offline state retries itself when it comes back
   // rather than waiting for a tap.
-  const [isOnline, setIsOnline] = useState(true);
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     // The flag exists to keep the first paint identical on both sides: the tab
     // bar's labels come from the stored locale, which the server cannot know.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one mount flag, not a render loop
     setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const sync = () => setIsOnline(navigator.onLine);
-    sync();
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    return () => {
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
-    };
   }, []);
 
   useEffect(() => {

@@ -10,6 +10,7 @@
 import React from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { Button, Card, EmptyState } from '@/components/design';
+import { useOnlineStatus } from '@/lib/browser-store';
 
 export default function DashboardError({
   error,
@@ -20,20 +21,8 @@ export default function DashboardError({
 }) {
   const { t } = useTranslation();
   // A dropped connection is not a failed load: the words say which one it is.
-  const [offline, setOffline] = React.useState(
-    typeof navigator === 'undefined' ? false : !navigator.onLine
-  );
-
-  React.useEffect(() => {
-    const sync = () => setOffline(!navigator.onLine);
-    sync();
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    return () => {
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
-    };
-  }, []);
+  // Read through the browser store so the server's render is not contradicted.
+  const offline = !useOnlineStatus();
 
   return (
     <div className="ui-page" role="alert">
