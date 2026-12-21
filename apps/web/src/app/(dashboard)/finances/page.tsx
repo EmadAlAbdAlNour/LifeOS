@@ -594,7 +594,7 @@ export default function FinancesPage() {
             title={t('finances.noSavings')}
             description={t('finances.noSavingsDesc')}
             action={
-              <Button onClick={() => setIsSavingsModalOpen(true)}>
+              <Button tone="teal" onClick={() => setIsSavingsModalOpen(true)}>
                 + {t('finances.addSavingsTarget')}
               </Button>
             }
@@ -654,7 +654,7 @@ export default function FinancesPage() {
           <EmptyState
             title={t('finances.noTransactions')}
             description={t('finances.noTransactionsDesc')}
-            action={<Button onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>}
+            action={<Button tone="teal" onClick={openCreateTxModal}>+ {t('finances.addTransaction')}</Button>}
           />
         ) : (
           <List>

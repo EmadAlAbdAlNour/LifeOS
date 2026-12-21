@@ -392,7 +392,7 @@ export default function HabitsPage() {
         ) : filteredHabits.length === 0 ? (
           <EmptyState
             title={t('habits.noHabits')}
-            action={<Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>}
+            action={<Button tone="success" onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>}
           />
         ) : (
           <>

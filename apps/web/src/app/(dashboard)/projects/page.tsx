@@ -371,7 +371,7 @@ export default function ProjectsPage() {
           <EmptyState
             title={t('projects.emptyTitle')}
             description={t('projects.emptyDescription')}
-            action={<Button onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>}
+            action={<Button tone="warning" onClick={openCreateProjectModal}>+ {t('projects.create')}</Button>}
           />
         ) : (
           <List>
