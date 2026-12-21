@@ -113,6 +113,31 @@ describe('Goals API Routes & Progress Engine', () => {
       expect(json.data[0].velocityStatus).toBeDefined();
     });
 
+    it('reports no measurement for a goal with no target and no linked work', async () => {
+      // The same rule the screen prints as «—»: no figure, and no verdict about
+      // progress, because nothing was ever measured.
+      vi.mocked(db.goal.findMany).mockResolvedValueOnce([
+        {
+          ...mockDbNumericGoal,
+          targetValue: null,
+          initialValue: null,
+          currentValue: null,
+          tasks: [],
+          projects: [],
+          milestones: [],
+        } as any,
+      ]);
+      vi.mocked(db.goal.count).mockResolvedValueOnce(1);
+
+      const req = await createAuthenticatedRequest('http://localhost:3000/api/goals', USER_A);
+      const res = await getGoals(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.data[0].measurable).toBe(false);
+      expect(json.data[0].velocityStatus).toBeUndefined();
+    });
+
     it('deduplicates tasks in TASK_AGGREGATE goal: 1 done / 2 unique = 50%', async () => {
       vi.mocked(db.goal.findFirst).mockResolvedValueOnce(mockDbTaskAggregateGoal as any);
 

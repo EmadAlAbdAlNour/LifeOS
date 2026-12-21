@@ -134,6 +134,9 @@ export function computeGoalProgress(g: GoalProgressInput): number {
 function serializeGoal(g: GoalWithRelations): GoalDto {
   const milestones: GoalMilestone[] = (g.milestones ?? []).map(serializeGoalMilestone);
   const progressPercentage = computeGoalProgress(g);
+  // «On track» is a judgement about progress, so it needs a progress figure to
+  // stand on. With nothing to measure, the status word would be the same
+  // fabricated verdict as a 0% ring, one layer up.
   const velocityStatus = calculateGoalVelocity(g.createdAt, g.targetDate, progressPercentage);
   // Nothing to divide: a goal with no numeric target and no linked work has
   // no progress to report, and 0% claims a measurement that never happened.
@@ -160,7 +163,7 @@ function serializeGoal(g: GoalWithRelations): GoalDto {
     milestones,
     progressPercentage,
     measurable,
-    velocityStatus,
+    velocityStatus: measurable ? velocityStatus : undefined,
     createdAt: g.createdAt.toISOString(),
     updatedAt: g.updatedAt.toISOString(),
   };
