@@ -593,6 +593,9 @@ export default function FinancesScreen() {
         {/* Money is the one place a silent queue is unacceptable: a refused
             transaction stays here until he retries it or discards it. */}
         <FailedWrites namespace="finances" />
+        {loadFailed ? (
+          <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>{t('common.loadFailedBody')}</Text>
+        ) : null}
         {waitingToSend > 0 ? (
           <Text style={{ color: home.textMuted, fontSize: 11.5, textAlign }}>
             {t('offline.waitingToSend', { count: waitingToSend })}
@@ -688,7 +691,8 @@ export default function FinancesScreen() {
                   const spent = spentIn(budget.categoryId);
                   const spentCents = decimalToCents(spent);
                   const limitCents = decimalToCents(budget.amount);
-                  const pct = limitCents > 0n ? Number((spentCents * 100n) / limitCents) : 0;
+                  const rawPct = limitCents > 0n ? (spentCents * 100n) / limitCents : 0n;
+                  const pct = Number(rawPct > 100n ? 100n : rawPct);
                   const over = pct >= (budget.criticalThreshold || 100);
                   const near = !over && pct >= (budget.warningThreshold || 80);
                   const remaining = centsToDecimal(limitCents - spentCents);
