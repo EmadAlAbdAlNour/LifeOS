@@ -455,7 +455,7 @@
     "isPinned": "مثبتة",
     "pin": "تثبيت",
     "unpin": "إلغاء التثبيت",
-    "exportOne": "تصدير \u2066.md\u2069",
+    "exportOne": "تصدير ⁦.md⁩",
     "onlyOne": "لا توجد ملاحظة أخرى هنا.",
     "otherNotes": {
       "zero": "لا ملاحظات أخرى",
@@ -508,7 +508,14 @@
     "tags": "الوسوم",
     "pinToTop": "تثبيت في الأعلى",
     "deleteConfirmTitle": "حذف الملاحظة",
-    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء."
+    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+    "formattingToolbar": "تنسيق الملاحظة",
+    "formatBold": "عريض",
+    "formatItalic": "مائل",
+    "formatHeading": "عنوان",
+    "formatBullet": "قائمة نقطية",
+    "formatNumbered": "قائمة مرقمة",
+    "formatChecklist": "قائمة تحقق"
   },
   "settings": {
     "title": "الإعدادات",

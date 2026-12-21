@@ -508,7 +508,14 @@
     "tags": "Tags",
     "pinToTop": "Pin to top",
     "deleteConfirmTitle": "Delete Note",
-    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone."
+    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone.",
+    "formattingToolbar": "Note formatting",
+    "formatBold": "Bold",
+    "formatItalic": "Italic",
+    "formatHeading": "Heading",
+    "formatBullet": "Bulleted list",
+    "formatNumbered": "Numbered list",
+    "formatChecklist": "Checklist"
   },
   "settings": {
     "title": "Settings",

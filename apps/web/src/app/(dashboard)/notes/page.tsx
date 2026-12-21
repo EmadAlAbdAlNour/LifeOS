@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { formatHashtag } from '@/lib/i18n/format-duration';
@@ -32,6 +32,7 @@ import { useToast } from '@/components/ui/toast';
 import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
 import { DataText } from '@/components/ui/data-text';
+import { formatNoteSelection, type NoteFormatAction } from '@/lib/markdown/editor-format';
 
 export default function NotesPage() {
   const { t, locale } = useTranslation();
@@ -66,6 +67,18 @@ export default function NotesPage() {
   const [editorHabitId, setEditorHabitId] = useState('');
   const [editorIsPinned, setEditorIsPinned] = useState(false);
   const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write');
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+
+  const applyEditorFormat = (action: NoteFormatAction) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const result = formatNoteSelection(editorContent, editor.selectionStart, editor.selectionEnd, action);
+    setEditorContent(result.value);
+    requestAnimationFrame(() => {
+      editor.focus();
+      editor.setSelectionRange(result.selectionStart, result.selectionEnd);
+    });
+  };
 
   const fetchNotes = useCallback(async () => {
     try {
@@ -511,14 +524,38 @@ export default function NotesPage() {
           </div>
 
           {editorTab === 'write' ? (
-            <TextArea
-              id="note-content-editor"
-              className="ui-textarea--code"
-              rows={10}
-              placeholder="Write in Markdown... (# Heading, **bold**, - list item)"
-              value={editorContent}
-              onChange={(e) => setEditorContent(e.target.value)}
-            />
+            <>
+              <div className="ui-chip-strip" role="toolbar" aria-label={t('notes.formattingToolbar')}>
+                {([
+                  ['bold', 'B', 'notes.formatBold'],
+                  ['italic', 'I', 'notes.formatItalic'],
+                  ['heading', 'H', 'notes.formatHeading'],
+                  ['bullet', '•', 'notes.formatBullet'],
+                  ['numbered', '1.', 'notes.formatNumbered'],
+                  ['checklist', '☐', 'notes.formatChecklist'],
+                ] as const).map(([action, mark, label]) => (
+                  <button
+                    key={action}
+                    type="button"
+                    className="ui-row-action"
+                    aria-label={t(label)}
+                    title={t(label)}
+                    onClick={() => applyEditorFormat(action)}
+                  >
+                    {mark}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                ref={editorRef}
+                id="note-content-editor"
+                className="ui-textarea ui-textarea--code"
+                rows={10}
+                placeholder="Write in Markdown... (# Heading, **bold**, - list item)"
+                value={editorContent}
+                onChange={(e) => setEditorContent(e.target.value)}
+              />
+            </>
           ) : (
             <div className="ui-note-preview">
               <SafeMarkdown content={editorContent || '*No content to preview*'} />
