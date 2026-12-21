@@ -316,7 +316,7 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     const recurrenceCheckbox = page.getByRole('checkbox', { name: /recurring task/i });
     await expect(recurrenceCheckbox).toBeVisible();
 
-    const cancelBtn = page.getByRole('button', { name: /cancel/i });
+    const cancelBtn = page.getByRole('button', { name: 'Cancel', exact: true });
     await cancelBtn.click();
   });
 
@@ -405,7 +405,7 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
 
     // Verify the tag renders on the note. Tags are text in the meta line now,
     // not badges, so this asserts the tag itself.
-    const tag = page.locator('text=#architecture').first();
+    const tag = page.getByText(/#\s?architecture/).first();
     await expect(tag).toBeVisible();
 
     // Open create note modal
@@ -418,7 +418,7 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     await expect(writeTab).toBeVisible();
     await expect(previewTab).toBeVisible();
 
-    const cancelBtn = page.getByRole('button', { name: /cancel/i });
+    const cancelBtn = page.getByRole('button', { name: 'Cancel', exact: true });
     await cancelBtn.click();
   });
 

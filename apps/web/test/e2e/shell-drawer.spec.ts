@@ -89,6 +89,9 @@ for (const locale of ['ar', 'en'] as const) {
       await page.goto('/');
 
       const main = page.locator('main');
+      // The shell paints before the page inside it does, so measure the shell
+      // it actually has rather than racing the first paint.
+      await expect(main).toBeVisible();
       const closedWidth = (await main.boundingBox())!.width;
 
       await page.getByRole('button', { name: /Main Navigation|التنقل الرئيسي/i }).click();

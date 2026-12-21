@@ -11,7 +11,7 @@ test('per-note markdown export downloads a file for an Arabic-titled note', asyn
   await page.getByRole('button', { name: /\+/ }).first().click();
   await page.fill('#note-title-input', 'ملاحظة اختبار');
   await page.fill('#note-content-editor', '# عنوان\n\n- واحد\n- اثنان');
-  await page.locator('form button[type="submit"]').click();
+  await page.locator('button[type="submit"][form="note-sheet-form"]').click();
   await expect(page.getByText('ملاحظة اختبار')).toBeVisible({ timeout: 10000 });
 
   const downloadPromise = page.waitForEvent('download', { timeout: 10000 });

@@ -80,7 +80,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
       .then((response) => response.json())
       .then((body) => {
         if (!active || !body?.success) return;
-        setWeek(body.data.week);
+        setWeek(body.data.week ?? null);
       })
       .catch(() => {
         // The column keeps its navigation when the week cannot be read.
