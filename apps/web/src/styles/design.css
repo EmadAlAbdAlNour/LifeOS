@@ -477,6 +477,12 @@
   margin-inline-start: 8px;
 }
 
+/* A chip is its own mark: the dot that separates plain items lands inside its
+   background and reads as a typo on the label. */
+.ui-row-meta > span.ui-chip::after {
+  content: none;
+}
+
 .ui-row-side {
   display: flex;
   align-items: center;

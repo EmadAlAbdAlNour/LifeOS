@@ -237,9 +237,9 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 2px;
     padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--home-card) 95%, transparent);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    /* Solid, not frosted: a translucent bar lets the list scroll through it,
+       and the row underneath shows as text inside the tab labels. */
+    background: var(--home-card);
     border-top: 1px solid var(--home-sidebar-border);
   }
 
