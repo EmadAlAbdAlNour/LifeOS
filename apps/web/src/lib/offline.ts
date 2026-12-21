@@ -57,6 +57,8 @@ export async function dropCache(key: string): Promise<void> {
   remove(CACHE_PREFIX + key + ':at');
 }
 const servedFromCache = new Set<string>();
+let lastCachedAt: string | null = null;
+export function getLastCachedAt(): string | null { return lastCachedAt; }
 export function markServedFromCache(path: string, cached: boolean): void {
   if (cached) servedFromCache.add(path);
   else servedFromCache.delete(path);
