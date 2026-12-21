@@ -24,7 +24,6 @@ import {
   SearchField,
   SelectInput,
   Sheet,
-  TextArea,
   TextInput,
 } from '@/components/design';
 import { StickyNote } from 'lucide-react';

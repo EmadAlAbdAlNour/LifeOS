@@ -1,3 +1,21 @@
+## 2026-12-21: Web / Mobile Parity — Note Formatting
+
+### Audit
+- Added `docs/verification/CLIENT-PARITY-AUDIT.md` with verified client-side capability gaps and platform constraints.
+- Confirmed the native note editor exposes bold, italic, heading, bullet, numbered-list, and checklist formatting; the web editor previously had Markdown write/preview but no matching formatting controls.
+
+### Changes
+- Added the six formatting actions to the web note editor, using the same Markdown representation as the native editor.
+- Added a pure selection-formatting helper and unit coverage for inline formatting, placeholders, multi-line checklist formatting, and toggling list markers.
+- Added English and Arabic labels for the web toolbar.
+- Updated CI push filters so feature and maintenance branches run the same verification workflow.
+
+### Verification
+- CI is triggered for this feature branch; results will be recorded after the run completes.
+- No API, database, dependency, or persisted Markdown format changes were made.
+
+---
+
 # Life OS — Development Log (docs/DEVELOPMENT_LOG.md)
 
 This log records the chronological history of milestones, architectural decisions, and verification activities conducted on **Life OS**.

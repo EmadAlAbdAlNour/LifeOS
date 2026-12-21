@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-      - mobile/lifeos-completion
+      - 'feat/**'
+      - 'chore/**'
     tags:
       - 'v*.*.*'
   pull_request:
