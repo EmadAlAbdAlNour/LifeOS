@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatPercent } from '@/lib/i18n/format-duration';
 import { formatDate } from '@/lib/i18n/format-date';
@@ -77,6 +77,7 @@ export default function FinancesPage() {
   const [isDeleteTxModalOpen, setIsDeleteTxModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [activeTx, setActiveTx] = useState<TransactionDto | null>(null);
+  const quickAddHandled = useRef(false);
   const [editingBudget, setEditingBudget] = useState<BudgetDto | null>(null);
   const [editingSavingsTarget, setEditingSavingsTarget] = useState<SavingsTargetDto | null>(null);
   const [budgetToDelete, setBudgetToDelete] = useState<BudgetDto | null>(null);
@@ -168,6 +169,22 @@ export default function FinancesPage() {
     setTxDescription('');
     setIsTxModalOpen(true);
   };
+
+  // Match the mobile dashboard shortcut and wait until categories are loaded
+  // so the expense form opens with a valid category selected.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickAdd') !== 'expense') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (isLoading || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openCreateTxModal();
+    url.searchParams.delete('quickAdd');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, categories]);
 
   const openEditTxModal = (tx: TransactionDto) => {
     setActiveTx(tx);
