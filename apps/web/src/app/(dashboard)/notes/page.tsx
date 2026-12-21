@@ -458,8 +458,39 @@ export default function NotesPage() {
         open={isNoteModalOpen}
         onClose={() => setIsNoteModalOpen(false)}
         title={activeNote ? t('notes.edit') : t('notes.create')}
+        footer={
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeNote ? (
+              <span className="ui-sheet-actions-start">
+                <Button variant="ghost" onClick={() => handleToggleArchive(activeNote)}>
+                  {activeNote.isArchived ? t('notes.unarchive') : t('notes.archive')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsNoteModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsNoteModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button form="note-sheet-form" type="submit" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveNote} className="ui-form">
+        <form id="note-sheet-form" onSubmit={handleSaveNote} className="ui-form">
           <Field label={t('notes.name')} htmlFor="note-title-input">
             <TextInput
               id="note-title-input"
@@ -562,35 +593,6 @@ export default function NotesPage() {
             <span>{t('notes.pinToTop')}</span>
           </label>
 
-          <div className="ui-sheet-actions ui-sheet-actions--split">
-            {activeNote ? (
-              <span className="ui-sheet-actions-start">
-                <Button variant="ghost" onClick={() => handleToggleArchive(activeNote)}>
-                  {activeNote.isArchived ? t('notes.unarchive') : t('notes.archive')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="ui-button--danger"
-                  onClick={() => {
-                    setIsNoteModalOpen(false);
-                    setIsDeleteModalOpen(true);
-                  }}
-                >
-                  {t('common.delete')}
-                </Button>
-              </span>
-            ) : (
-              <span />
-            )}
-            <span className="ui-sheet-actions-end">
-              <Button variant="ghost" onClick={() => setIsNoteModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {t('common.save')}
-              </Button>
-            </span>
-          </div>
         </form>
       </Sheet>
 
