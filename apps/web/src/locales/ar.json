@@ -993,7 +993,9 @@
     "noResults": "ما في نتائج بعد.",
     "darkMode": "الوضع الليلي",
     "smallStepsTitle": "خطوات صغيرة. تغيير كبير.",
-    "smallStepsSub": "خطوة كل يوم."
+    "smallStepsSub": "خطوة كل يوم.",
+    "checkInHabit": "تسجيل عادة",
+    "newExpense": "إضافة مصروف"
   },
   "more": {
     "title": "المزيد",
