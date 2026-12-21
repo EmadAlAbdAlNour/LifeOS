@@ -19,14 +19,24 @@
 // that a control which announces itself as one is wired to something, which is
 // exactly what shipped broken.
 
-import { readFileSync } from 'node:fs';
-import { globSync } from 'node:fs';
+/// <reference types="node" />
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(__dirname, '..');
-const FILES = globSync(['app/**/*.tsx', 'src/**/*.tsx'], { cwd: ROOT }).sort();
+
+function collect(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(path.join(ROOT, dir))) {
+    const rel = path.posix.join(dir, entry);
+    if (statSync(path.join(ROOT, rel)).isDirectory()) collect(rel, out);
+    else if (rel.endsWith('.tsx')) out.push(rel);
+  }
+  return out;
+}
+
+const FILES = [...collect('app'), ...collect('src')].sort();
 
 const PRESSABLES = new Set([
   'Pressable',
@@ -100,7 +110,7 @@ function inspect(file: string): Violation[] {
 describe('every control on a mobile screen is wired to something', () => {
   it('finds no pressable or control-role element without a handler', () => {
     const violations = FILES.flatMap(inspect);
-    const report = violations.map((v) => `${v.file}:${v.line} <${v.tag}> ${v.reason}`).join('\n');
+    const report = violations.map((v: Violation) => `${v.file}:${v.line} <${v.tag}> ${v.reason}`).join('\n');
     expect(violations, `dead controls:\n${report}`).toEqual([]);
   });
 });
