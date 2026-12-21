@@ -39,7 +39,7 @@ import {
   Loading,
   FilterRow,
 } from '../../src/components/design';
-import { Flag, ListChecks } from 'lucide-react-native';
+import { AlertCircle, CalendarDays, CalendarRange, CheckCircle2, Clock, Flag, ListChecks } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
@@ -244,6 +244,37 @@ export default function TasksScreen() {
   const isLate = (task: TaskDto) =>
     !!task.dueDate && String(task.dueDate).slice(0, 10) < todayStr && isOpen(task);
 
+  // The list is read by when the work falls due, the way the web reads it:
+  // overdue, today, the rest of the week, later, and what is already done.
+  const weekAheadStr = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.toISOString().slice(0, 10);
+  })();
+  const taskGroups: { key: string; label: string; tone: 'danger' | 'accent' | 'purple' | 'teal' | 'success'; icon: React.ReactNode; items: TaskDto[] }[] = [
+    { key: 'overdue', label: t('homeDash.overdue'), tone: 'danger', icon: <AlertCircle size={17} />, items: [] },
+    { key: 'today', label: t('tasks.groupToday'), tone: 'accent', icon: <CalendarDays size={17} />, items: [] },
+    { key: 'week', label: t('homeDash.thisWeek'), tone: 'purple', icon: <CalendarRange size={17} />, items: [] },
+    { key: 'later', label: t('tasks.groupLater'), tone: 'teal', icon: <Clock size={17} />, items: [] },
+    { key: 'done', label: t('homeDash.completed'), tone: 'success', icon: <CheckCircle2 size={17} />, items: [] },
+  ];
+  for (const task of visibleTasks) {
+    const due = task.dueDate ? String(task.dueDate).slice(0, 10) : null;
+    const finished = task.status === 'DONE' || task.status === 'CANCELLED';
+    const bucket = finished
+      ? 'done'
+      : !due
+        ? 'later'
+        : due < todayStr
+          ? 'overdue'
+          : due === todayStr
+            ? 'today'
+            : due <= weekAheadStr
+              ? 'week'
+              : 'later';
+    taskGroups.find((group) => group.key === bucket)!.items.push(task);
+  }
+
   return (
     <Screen>
       <ScrollView
@@ -334,16 +365,21 @@ export default function TasksScreen() {
               </Card>
             ) : null}
 
-            <Card>
-              <CardHead
-                  title={t('tasks.listTitle')}
-                  icon={<ListChecks size={17} />}
-                  tone="accent"
-                />
-              {visibleTasks.length === 0 ? (
+            {visibleTasks.length === 0 ? (
+              <Card>
                 <EmptyState title={t('tasks.emptyTitle')} description={t('tasks.emptyBody')} />
-              ) : (
-                visibleTasks.map((task, index) => (
+              </Card>
+            ) : (
+              taskGroups
+                .filter((group) => group.items.length > 0)
+                .map((group) => (
+                  <Card key={group.key} label={group.label}>
+                    <CardHead
+                      title={`${group.label} · ${group.items.length}`}
+                      icon={group.icon}
+                      tone={group.tone}
+                    />
+                    {group.items.map((task, index) => (
                   <Row
                     key={task.id}
                     first={index === 0}
@@ -373,11 +409,12 @@ export default function TasksScreen() {
                         {task.status === 'DONE' ? <Text style={{ color: home.accentText, fontSize: 11 }}>✓</Text> : null}
                       </Pressable>
                     }
-                    onOpen={() => openTaskEdit(task)}
-                  />
+                        onOpen={() => openTaskEdit(task)}
+                      />
+                    ))}
+                  </Card>
                 ))
-              )}
-            </Card>
+            )}
           </>
         )}
       </ScrollView>

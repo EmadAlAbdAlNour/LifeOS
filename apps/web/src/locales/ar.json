@@ -354,7 +354,15 @@
     "slipRecoveryHint": "مثال: تنفّس عميق 5 دقائق، خروج قصير، كوب ماء",
     "desiredOutcomeHint": "مثال: تركيز أعلى، نوم أفضل، صفاء ذهني",
     "cuesHint": "مثال: خمول بعد الظهر، إشعارات، ملل",
-    "consequencesHint": "مثال: ضباب ذهني، وقت ضائع"
+    "consequencesHint": "مثال: ضباب ذهني، وقت ضائع",
+    "freqDaily": "يومي",
+    "freqSpecificDays": "أيام محددة",
+    "freqTargetCount": "عدد مرات أسبوعياً",
+    "timeAnyTime": "أي وقت",
+    "timeMorning": "صباحاً",
+    "timeAfternoon": "بعد الظهر",
+    "timeEvening": "مساءً",
+    "timeNight": "ليلاً"
   },
   "finances": {
     "title": "المالية الشخصية",

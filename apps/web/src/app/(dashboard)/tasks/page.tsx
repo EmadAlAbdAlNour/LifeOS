@@ -670,10 +670,10 @@ export default function TasksPage() {
                     value={recurrenceFrequency}
                     onChange={(event) => setRecurrenceFrequency(event.target.value as RecurrenceFrequency)}
                     options={[
-                      { value: 'DAILY', label: 'Daily' },
-                      { value: 'WEEKLY', label: 'Weekly' },
-                      { value: 'MONTHLY', label: 'Monthly' },
-                      { value: 'YEARLY', label: 'Yearly' },
+                      { value: 'DAILY', label: t('tasks.recurrenceDaily') },
+                      { value: 'WEEKLY', label: t('tasks.recurrenceWeekly') },
+                      { value: 'MONTHLY', label: t('tasks.recurrenceMonthly') },
+                      { value: 'YEARLY', label: t('tasks.recurrenceYearly') },
                     ]}
                   />
                 </Field>

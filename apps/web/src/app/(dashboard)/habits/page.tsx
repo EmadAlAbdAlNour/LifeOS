@@ -539,9 +539,9 @@ export default function HabitsPage() {
                 value={formFrequency}
                 onChange={(event) => setFormFrequency(event.target.value as HabitFrequency)}
                 options={[
-                  { value: 'DAILY', label: 'Daily' },
-                  { value: 'SPECIFIC_DAYS', label: 'Specific Days' },
-                  { value: 'TARGET_COUNT_PER_WEEK', label: 'Target Count/Week' },
+                  { value: 'DAILY', label: t('habits.freqDaily') },
+                  { value: 'SPECIFIC_DAYS', label: t('habits.freqSpecificDays') },
+                  { value: 'TARGET_COUNT_PER_WEEK', label: t('habits.freqTargetCount') },
                 ]}
               />
             </Field>
@@ -553,11 +553,11 @@ export default function HabitsPage() {
               value={formTimeOfDay}
               onChange={(event) => setFormTimeOfDay(event.target.value as TimeOfDay)}
               options={[
-                { value: 'ANY_TIME', label: 'Any time' },
-                { value: 'MORNING', label: 'Morning' },
-                { value: 'AFTERNOON', label: 'Afternoon' },
-                { value: 'EVENING', label: 'Evening' },
-                { value: 'NIGHT', label: 'Night' },
+                { value: 'ANY_TIME', label: t('habits.timeAnyTime') },
+                { value: 'MORNING', label: t('habits.timeMorning') },
+                { value: 'AFTERNOON', label: t('habits.timeAfternoon') },
+                { value: 'EVENING', label: t('habits.timeEvening') },
+                { value: 'NIGHT', label: t('habits.timeNight') },
               ]}
             />
           </Field>

@@ -189,7 +189,9 @@
     "dueTime": "Due time",
     "focusOnly": "One task on screen, and it is the focus above.",
     "toDo": "To do",
-    "blocked": "Blocked"
+    "blocked": "Blocked",
+    "groupToday": "Today",
+    "groupLater": "Later"
   },
   "projects": {
     "title": "Projects",

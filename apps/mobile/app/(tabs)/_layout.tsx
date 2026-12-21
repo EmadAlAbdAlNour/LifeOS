@@ -108,6 +108,13 @@ export default function TabsLayout() {
           ),
         }}
       />
+      {/* Review lives behind More, but it is still a screen of this navigator:
+          without this entry the route resolved to the first tab, which is why
+          the door in More landed back on Home. */}
+      <Tabs.Screen
+        name="review"
+        options={{ title: t('nav.weeklyReview'), tabBarItemStyle: { display: 'none' } }}
+      />
       {/* The bar follows the sidebar's order: home, then the work of the day
           (tasks, then habits), then everything else behind More. Review and
           settings are pushed from More, so they stay one tap away without

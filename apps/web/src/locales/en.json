@@ -354,7 +354,15 @@
     "slipRecoveryHint": "e.g. five minutes of breathing, a short walk, a glass of water",
     "desiredOutcomeHint": "e.g. more focus, better sleep, a clearer head",
     "cuesHint": "e.g. the afternoon slump, notifications, boredom",
-    "consequencesHint": "e.g. brain fog, lost productive time"
+    "consequencesHint": "e.g. brain fog, lost productive time",
+    "freqDaily": "Daily",
+    "freqSpecificDays": "Specific days",
+    "freqTargetCount": "Times per week",
+    "timeAnyTime": "Any time",
+    "timeMorning": "Morning",
+    "timeAfternoon": "Afternoon",
+    "timeEvening": "Evening",
+    "timeNight": "Night"
   },
   "finances": {
     "title": "Finances",
