@@ -335,6 +335,7 @@ export default function HabitsPage() {
           actions={
             <>
               <Button
+                tone="success"
                 onClick={() =>
                   isPositiveHabit(focusHabit)
                     ? handlePositiveCheckIn(focusHabit)
@@ -495,7 +496,7 @@ export default function HabitsPage() {
             <Button variant="ghost" onClick={() => setIsSlipModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="success" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
@@ -635,7 +636,7 @@ export default function HabitsPage() {
               <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" tone="success" disabled={isSubmitting}>
                 {t('common.save')}
               </Button>
             </span>

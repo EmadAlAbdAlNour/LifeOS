@@ -327,7 +327,7 @@ export default function GoalsPage() {
           }
           actions={
             <>
-              <Button onClick={() => openEditGoalModal(focusGoal)}>{t('goals.updateProgress')}</Button>
+              <Button tone="purple" onClick={() => openEditGoalModal(focusGoal)}>{t('goals.updateProgress')}</Button>
             </>
           }
         >
@@ -555,7 +555,7 @@ export default function GoalsPage() {
               <Button variant="ghost" onClick={() => setIsGoalModalOpen(false)}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" tone="purple" disabled={isSubmitting}>
                 {t('common.save')}
               </Button>
             </span>
@@ -604,7 +604,7 @@ export default function GoalsPage() {
             <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="purple" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>

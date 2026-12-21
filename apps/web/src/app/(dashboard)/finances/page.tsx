@@ -777,7 +777,7 @@ export default function FinancesPage() {
               <Button variant="ghost" onClick={() => setIsTxModalOpen(false)}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" tone="teal" disabled={isSubmitting}>
                 {t('common.save')}
               </Button>
             </span>
@@ -805,7 +805,7 @@ export default function FinancesPage() {
             <Button variant="ghost" onClick={() => setIsCategoryModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="teal" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
@@ -843,7 +843,7 @@ export default function FinancesPage() {
             <Button variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="teal" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
@@ -900,7 +900,7 @@ export default function FinancesPage() {
             <Button variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="teal" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>
@@ -936,7 +936,7 @@ export default function FinancesPage() {
             <Button variant="ghost" onClick={() => setIsImportModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="teal" disabled={isSubmitting}>
               {t('finances.import')}
             </Button>
           </div>

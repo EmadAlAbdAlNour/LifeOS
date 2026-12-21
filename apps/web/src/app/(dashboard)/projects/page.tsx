@@ -314,7 +314,7 @@ export default function ProjectsPage() {
           }
           actions={
             <>
-              <Button onClick={() => openAddMilestoneModal(focusProject)}>
+              <Button tone="warning" onClick={() => openAddMilestoneModal(focusProject)}>
                 + {t('projects.addMilestone')}
               </Button>
               <RowAction onClick={() => openEditProjectModal(focusProject)}>{t('common.edit')}</RowAction>
@@ -525,7 +525,7 @@ export default function ProjectsPage() {
               <Button variant="ghost" onClick={() => setIsProjectModalOpen(false)}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" tone="warning" disabled={isSubmitting}>
                 {t('common.save')}
               </Button>
             </span>
@@ -563,7 +563,7 @@ export default function ProjectsPage() {
             <Button variant="ghost" onClick={() => setIsMilestoneModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" tone="warning" disabled={isSubmitting}>
               {t('common.save')}
             </Button>
           </div>

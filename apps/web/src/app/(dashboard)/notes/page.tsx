@@ -387,7 +387,7 @@ export default function NotesPage() {
           }
           actions={
             <>
-              <Button onClick={() => openEditNoteModal(focusNote)}>{t('notes.open')}</Button>
+              <Button tone="accent" onClick={() => openEditNoteModal(focusNote)}>{t('notes.open')}</Button>
               <RowAction onClick={() => handleSingleExport(focusNote)}>
                 {t('notes.exportOne')}
               </RowAction>
