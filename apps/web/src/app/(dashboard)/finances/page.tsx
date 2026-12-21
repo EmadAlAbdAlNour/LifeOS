@@ -42,6 +42,13 @@ import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DataText } from '@/components/ui/data-text';
 
+function localDateInputValue(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default function FinancesPage() {
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
@@ -80,7 +87,7 @@ export default function FinancesPage() {
   const [txType, setTxType] = useState<TransactionType>('EXPENSE');
   const [txAmount, setTxAmount] = useState('');
   const [txCategoryId, setTxCategoryId] = useState('');
-  const [txDate, setTxDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [txDate, setTxDate] = useState(() => localDateInputValue());
   const [txDescription, setTxDescription] = useState('');
 
   // Category Creation Form State
@@ -157,7 +164,7 @@ export default function FinancesPage() {
     setTxType('EXPENSE');
     setTxAmount('');
     setTxCategoryId(categories.find((c) => c.type === 'EXPENSE')?.id || '');
-    setTxDate(new Date().toISOString().split('T')[0]);
+    setTxDate(localDateInputValue());
     setTxDescription('');
     setIsTxModalOpen(true);
   };
