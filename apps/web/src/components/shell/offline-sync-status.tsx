@@ -6,6 +6,7 @@ import { useTranslation } from '@/lib/i18n';
 import { useOnlineStatus } from '@/lib/browser-store';
 import {
   failedWrites,
+  getLastCachedAt,
   pendingWrites,
   retryFailedWrite,
   discardFailedWrite,
@@ -25,12 +26,14 @@ export function OfflineSyncStatus() {
   const online = useOnlineStatus();
   const [pending, setPending] = useState(0);
   const [failed, setFailed] = useState<FailedWrite[]>([]);
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [queue, rejected] = await Promise.all([pendingWrites(), failedWrites()]);
     setPending(queue.length);
     setFailed(rejected);
+    setCachedAt(getLastCachedAt());
   }, []);
 
   useEffect(() => {
@@ -46,13 +49,18 @@ export function OfflineSyncStatus() {
     };
   }, [refresh]);
 
-  if (online && pending === 0 && failed.length === 0) return null;
+  if (online && pending === 0 && failed.length === 0 && !cachedAt) return null;
 
   return (
     <section
       aria-live="polite"
       className="mx-auto mb-4 w-full max-w-6xl space-y-2 px-4 sm:px-6"
     >
+      {cachedAt ? (
+        <div className="rounded-xl border border-slate-500/20 bg-slate-500/5 px-3 py-2 text-xs opacity-80">
+          {t('offline.cachedData', { time: new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(cachedAt)) })}
+        </div>
+      ) : null}
       {!online ? (
         <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
           <CloudOff size={16} aria-hidden="true" />
