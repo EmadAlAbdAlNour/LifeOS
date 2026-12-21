@@ -119,6 +119,7 @@ export default function FinancesScreen() {
 
   const [cashFlow, setCashFlow] = useState<MonthlyCashFlowSummaryDto | null>(null);
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [monthlyTransactions, setMonthlyTransactions] = useState<TransactionDto[]>([]);
   const cachedAt = useCacheStamp('finances.transactions.list', transactions);
   // How many writes are still waiting to reach the server. The figures on this
   // screen count only what the server confirmed, and this says so beside them.
@@ -180,6 +181,29 @@ export default function FinancesScreen() {
 
   // A finance period follows the user's local calendar, not the UTC date at midnight.
   const currentMonthStr = localTodayString().slice(0, 7); // YYYY-MM
+  const [monthYear, monthNumber] = currentMonthStr.split('-').map(Number);
+  const monthStartDate = `${currentMonthStr}-01`;
+  const monthEndDate = `${currentMonthStr}-${String(new Date(Date.UTC(monthYear, monthNumber, 0)).getUTCDate()).padStart(2, '0')}`;
+
+  // Pull every transaction in the current month for accurate budget usage. The
+  // main ledger remains separately paged and keeps its normal recent-history view.
+  const loadMonthlyTransactions = useCallback(async () => {
+    const all: TransactionDto[] = [];
+    let page = 1;
+    while (true) {
+      const batch = await apiClient.finances.transactions.list({
+        currency: activeCurrency,
+        startDate: monthStartDate,
+        endDate: monthEndDate,
+        page,
+        limit: 100,
+      });
+      all.push(...batch);
+      if (batch.length < 100) break;
+      page += 1;
+    }
+    return all;
+  }, [activeCurrency, monthStartDate, monthEndDate]);
 
   const loadFinancialData = useCallback(async () => {
     let failed = false;
@@ -190,9 +214,10 @@ export default function FinancesScreen() {
       });
 
     try {
-      const [cfRes, txRes, bRes, stRes, catRes] = await Promise.all([
+      const [cfRes, txRes, monthTxRes, bRes, stRes, catRes] = await Promise.all([
         guard(apiClient.finances.cashFlow.getMonthlySummary(currentMonthStr, activeCurrency), null),
         guard(apiClient.finances.transactions.list({ currency: activeCurrency }), []),
+        guard(loadMonthlyTransactions(), []),
         guard(apiClient.finances.budgets.list(currentMonthStr, activeCurrency), []),
         guard(apiClient.finances.savingsTargets.list(activeCurrency), []),
         guard(apiClient.finances.categories.list(), []),
@@ -200,6 +225,7 @@ export default function FinancesScreen() {
 
       setCashFlow(cfRes);
       setTransactions(txRes);
+      setMonthlyTransactions(monthTxRes);
       setBudgets(bRes);
       setSavingsTargets(stRes);
       setCategories(catRes);
@@ -210,7 +236,7 @@ export default function FinancesScreen() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [activeCurrency, currentMonthStr]);
+  }, [activeCurrency, currentMonthStr, loadMonthlyTransactions]);
 
   useEffect(() => {
     loadFinancialData();
@@ -514,7 +540,7 @@ export default function FinancesScreen() {
   // Budget usage is restricted to this month and accumulated in integer cents.
   const spentIn = (categoryId: string): string => {
     let cents = 0n;
-    for (const tx of transactions) {
+    for (const tx of monthlyTransactions) {
       if (tx.categoryId !== categoryId || tx.type !== 'EXPENSE' || !tx.date.startsWith(currentMonthStr)) continue;
       cents += decimalToCents(tx.amount);
     }
@@ -1008,7 +1034,7 @@ export default function FinancesScreen() {
           <TextField value={targetCurrentAmount} onChangeText={setTargetCurrentAmount} placeholder="0.00" keyboardType="decimal-pad" />
         </Field>
         <Field label={t('finances.targetDate')}>
-          <TextField value={targetDate} onChangeText={setTargetDate} placeholder={t('common.datePlaceholder')} />
+          <TextField value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
         </Field>
         {targetError ? <Text style={{ color: home.danger, fontSize: 12 }}>{targetError}</Text> : null}
       </Sheet>
