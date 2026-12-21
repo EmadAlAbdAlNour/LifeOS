@@ -19,13 +19,28 @@ export default function DashboardError({
   reset: () => void;
 }) {
   const { t } = useTranslation();
+  // A dropped connection is not a failed load: the words say which one it is.
+  const [offline, setOffline] = React.useState(
+    typeof navigator === 'undefined' ? false : !navigator.onLine
+  );
+
+  React.useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
 
   return (
     <div className="ui-page" role="alert">
       <Card>
         <EmptyState
-          title={t('common.error')}
-          description={t('common.unexpectedError')}
+          title={offline ? t('common.offline') : t('common.error')}
+          description={offline ? t('common.offlineBody') : t('common.unexpectedError')}
           action={<Button onClick={reset}>{t('common.retry')}</Button>}
         />
         {error?.digest ? <p className="ui-page-sub">{error.digest}</p> : null}

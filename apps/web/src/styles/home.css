@@ -1155,3 +1155,36 @@
     max-width: var(--ring-size, 92px);
   }
 }
+
+/* A screen that is still loading keeps the shell and fills only its own
+   region, so a slow call never takes the nav away from the person waiting. */
+.app-region-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 40vh;
+  color: var(--color-text-secondary);
+}
+
+.app-region-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--color-border-subtle);
+  border-top-color: var(--color-action-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* The receipt ring's footprint, kept when there is no rate to draw. */
+.home-receipt-tile-lg {
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}

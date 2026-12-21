@@ -16,7 +16,7 @@ import type {
   ProjectDto,
   GoalDto,
 } from '@lifeos/contracts';
-import { Button, Card, CardHead, CardTitle, Check, Chip, EmptyLine, EmptyState, Field, FocusCard, List, Page, PageHead, Row, RowAction, SearchField, SelectInput, SelectPill, Sheet, TextArea, TextInput, Tone } from '@/components/design';
+import { Button, Card, CardHead, CardTitle, Check, Chip, EmptyLine, FilterChip, EmptyState, Field, FocusCard, List, Page, PageHead, Row, RowAction, SearchField, SelectInput, Sheet, TextArea, TextInput, Tone } from '@/components/design';
 import { AlertCircle, CalendarDays, CalendarRange, CheckCircle2, Clock, ListChecks } from 'lucide-react';
 import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
@@ -385,32 +385,36 @@ export default function TasksPage() {
           />
         </div>
 
-        <SelectPill
-          aria-label={t('tasks.filterByStatus') || 'Status'}
-          value={statusFilter}
-          onChange={(event) => setStatusFilter(event.target.value)}
-          options={[
-            { value: 'ALL', label: t('tasks.allStatuses') },
-            { value: 'TODO', label: t('tasks.toDo') },
-            { value: 'IN_PROGRESS', label: t('tasks.inProgress') },
-            { value: 'BLOCKED', label: t('tasks.blocked') },
-            { value: 'DONE', label: t('tasks.completed') },
-            { value: 'CANCELLED', label: t('tasks.cancelled') },
-          ]}
-        />
-
-        <SelectPill
-          aria-label={t('tasks.filterByPriority') || 'Priority'}
-          value={priorityFilter}
-          onChange={(event) => setPriorityFilter(event.target.value)}
-          options={[
-            { value: 'ALL', label: t('tasks.allPriorities') },
-            ...(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map((value) => ({
-              value,
-              label: enumLabel(t, value, TASK_PRIORITY_KEYS),
-            })),
-          ]}
-        />
+        {/* One filter pattern on both screens and on both platforms: a row of
+            chips. At phone width two closed dropdowns hide which filter is on
+            and cost a tap to find out, and the phone already filters with
+            chips, so web follows it. */}
+        {(
+          [
+            ['ALL', t('tasks.allStatuses')],
+            ['TODO', t('tasks.toDo')],
+            ['IN_PROGRESS', t('tasks.inProgress')],
+            ['BLOCKED', t('tasks.blocked')],
+            ['DONE', t('tasks.completed')],
+            ['CANCELLED', t('tasks.cancelled')],
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={statusFilter === value} onClick={() => setStatusFilter(value)}>
+            {label}
+          </FilterChip>
+        ))}
+        {(
+          [
+            ['ALL', t('tasks.allPriorities')],
+            ...(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW'] as const).map(
+              (value) => [value, enumLabel(t, value, TASK_PRIORITY_KEYS)] as const
+            ),
+          ] as const
+        ).map(([value, label]) => (
+          <FilterChip key={value} active={priorityFilter === value} onClick={() => setPriorityFilter(value)}>
+            {label}
+          </FilterChip>
+        ))}
       </div>
 
       {focusTask ? (

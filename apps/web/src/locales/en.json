@@ -38,7 +38,10 @@
     "navigation": "Main Navigation",
     "skipToContent": "Skip to main content",
     "add": "Add",
-    "unexpectedError": "Something went wrong loading this screen. Your data is untouched."
+    "unexpectedError": "Something went wrong loading this screen. Your data is untouched.",
+    "offline": "You're offline",
+    "offlineBody": "This screen needs a connection. It will load again as soon as you're back online.",
+    "loadingRegion": "Loading this screen"
   },
   "nav": {
     "home": "Home",

@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/shell/sidebar';
 import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
+import { Button, Card, EmptyState } from '@/components/design';
 
 /** Screens whose list carries its own search field. */
 const SCOPED_SEARCH_ROUTES = ['/tasks', '/notes'];
@@ -20,7 +21,7 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { t } = useTranslation();
-  const { user, isLoading, sessionError } = useAuth();
+  const { user, isLoading, sessionError, refreshUser } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -33,6 +34,10 @@ export default function DashboardLayout({
   // know; drawing it only after mount keeps the first paint identical on both
   // sides instead of regenerating the tree.
   const [isMounted, setIsMounted] = useState(false);
+  // The browser is the only thing that knows the connection is down, and it
+  // says so on an event: the offline state retries itself when it comes back
+  // rather than waiting for a tap.
+  const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
     // The flag exists to keep the first paint identical on both sides: the tab
@@ -40,6 +45,23 @@ export default function DashboardLayout({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one mount flag, not a render loop
     setIsMounted(true);
   }, []);
+
+  useEffect(() => {
+    const sync = () => setIsOnline(navigator.onLine);
+    sync();
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Back online: ask again instead of leaving a stale failure on screen.
+    if (!isOnline || sessionError !== 'unreachable') return;
+    void refreshUser();
+  }, [isOnline, sessionError, refreshUser]);
 
   useEffect(() => {
     if (!isLoading) return;
@@ -56,77 +78,40 @@ export default function DashboardLayout({
   useEffect(() => {
     // Only a server that answered "no" sends the user to sign in; an
     // unreachable server leaves the screen on its error state instead.
-    if (!isLoading && !user && sessionError !== 'unreachable') {
+    if (!isLoading && !user && sessionError === 'unauthorized') {
       router.replace('/login');
     }
   }, [isLoading, user, sessionError, router]);
 
-  // A server that cannot be reached is not a signed-out user. Without this
-  // distinction the gate and the sign-in screen bounce off each other for as
-  // long as the network is down, and the user sees a spinner the whole time.
-  if (sessionError === 'unreachable' || (isLoading && gateTimedOut)) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          minHeight: '100vh',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--color-bg-canvas)',
-          color: 'var(--color-text-secondary)',
-        }}
-      >
-        <div style={{ textAlign: 'center', maxWidth: '320px' }} role="alert">
-          <p style={{ margin: '0 0 var(--space-2)', fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)' }}>
-            {t('common.error')}
-          </p>
-          <p style={{ margin: '0 0 var(--space-4)', fontSize: 'var(--font-size-sm)' }}>
-            {t('common.unexpectedError')}
-          </p>
-          <button
-            type="button"
-            className="lifeos-btn"
-            onClick={() => window.location.reload()}
-          >
-            {t('common.retry')}
-          </button>
-        </div>
+  // A failed load is a fact about the request, not about the person's data.
+  // The shell renders either way: losing the nav to one failed call turns a
+  // retryable screen into a dead end. Only the region reports the failure, and
+  // the retry lives in that region.
+  const offline = !isOnline;
+  const region: React.ReactNode =
+    sessionError === 'unreachable' || (isLoading && gateTimedOut) ? (
+      <Card role="alert">
+        <EmptyState
+          title={offline ? t('common.offline') : t('common.error')}
+          description={offline ? t('common.offlineBody') : t('common.unexpectedError')}
+          action={
+            <Button
+              variant="primary"
+              onClick={() => {
+                void refreshUser();
+              }}
+            >
+              {t('common.retry')}
+            </Button>
+          }
+        />
+      </Card>
+    ) : isLoading || !user ? (
+      <div className="app-region-loading" role="status" aria-live="polite">
+        <div className="app-region-spinner" aria-hidden="true" />
+        <span className="sr-only">{t('common.loadingRegion')}</span>
       </div>
-    );
-  }
-
-  if (isLoading || !user) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          minHeight: '100vh',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--color-bg-canvas)',
-          color: 'var(--color-text-secondary)',
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              margin: '0 auto var(--space-4)',
-              border: '3px solid var(--color-border-subtle)',
-              borderTopColor: 'var(--color-action-primary)',
-              borderRadius: '50%',
-              animation: 'spin 1s linear infinite',
-            }}
-          />
-          {/* No translated text here: the server cannot know the stored
-              locale, and a label that differs between server and client is a
-              hydration mismatch, not a loading state. */}
-          <span className="sr-only">LifeOS</span>
-        </div>
-      </div>
-    );
-  }
+    ) : null;
 
   return (
     <div className="app-shell">
@@ -146,7 +131,7 @@ export default function DashboardLayout({
         />
 
         <main id="main-content" tabIndex={-1} className="app-content">
-          <div className="app-content-inner">{children}</div>
+          <div className="app-content-inner">{region ?? children}</div>
         </main>
       </div>
 

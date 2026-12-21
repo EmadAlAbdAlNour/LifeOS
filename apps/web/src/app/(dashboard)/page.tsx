@@ -137,6 +137,13 @@ export default function HomePage() {
   }
 
   const { receipt, overview, finance, projects, openTasks, notes, streak } = dashboard;
+  // Something has to have happened for a verdict to be about anything: a
+  // streak day, a closed task, a measured habit rate, or a goal that moved.
+  const hasAnythingToShow =
+    streak.days > 0 ||
+    receipt.closedCount > 0 ||
+    overview.habitsAdherence !== null ||
+    overview.goalsProgress !== null;
   const hour = Number(
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
@@ -169,7 +176,9 @@ export default function HomePage() {
 
   const closed = receipt.closedCount;
   const total = receipt.totalCount;
-  const percent = total > 0 ? Math.round((closed / total) * 100) : 0;
+  // A share of nothing is not zero percent: with no tasks in the day there is
+  // no rate to print, so the figure is a dash and nothing draws an arc.
+  const percent = total > 0 ? Math.round((closed / total) * 100) : null;
   const remainingMinutes = receipt.lines
     .filter((line) => !line.isDone)
     .reduce((sum, line) => sum + line.durationMinutes, 0);
@@ -228,14 +237,20 @@ export default function HomePage() {
 
           <div className="home-receipt-body">
             <div className="home-receipt-ring">
-              <Ring
-                value={percent}
-                size={112}
-                stroke={11}
-                color="var(--home-ring-receipt)"
-                gradient={{ from: 'var(--home-ring-receipt-from)', to: 'var(--home-ring-receipt-to)' }}
-                label={`${formatPercent(percent, locale)}`}
-              />
+              {percent === null ? (
+                <span className="home-receipt-tile home-receipt-tile-lg" aria-hidden="true">
+                  {DASH}
+                </span>
+              ) : (
+                <Ring
+                  value={percent}
+                  size={112}
+                  stroke={11}
+                  color="var(--home-ring-receipt)"
+                  gradient={{ from: 'var(--home-ring-receipt-from)', to: 'var(--home-ring-receipt-to)' }}
+                  label={`${formatPercent(percent, locale)}`}
+                />
+              )}
             </div>
             <div className="home-receipt-count">
               <span className="home-receipt-figure">
@@ -248,7 +263,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <ProgressBar value={percent} />
+          {percent === null ? null : <ProgressBar value={percent} />}
 
           <div className="home-receipt-foot">
             <span className="ui-tile ui-tile--amber home-receipt-tile" aria-hidden="true">
@@ -296,26 +311,40 @@ export default function HomePage() {
 
           <div className="home-rings">
             <div className="home-ring-cell">
-              <Ring value={percent} size={92} stroke={10} color="var(--home-ring-blue)">
-                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-blue)' }}>
-                  <Check size={20} strokeWidth={2.6} aria-hidden="true" />
+              {percent === null ? (
+                <span className="home-ring-tile" aria-hidden="true">
+                  <Check size={22} strokeWidth={1.9} />
                 </span>
-              </Ring>
+              ) : (
+                <Ring value={percent} size={92} stroke={10} color="var(--home-ring-blue)">
+                  <span className="ui-ring-icon" style={{ color: 'var(--home-ring-blue)' }}>
+                    <Check size={20} strokeWidth={2.6} aria-hidden="true" />
+                  </span>
+                </Ring>
+              )}
               <span className="home-ring-label">{t('homeDash.ringTasks')}</span>
-              <span className="home-ring-value">{formatPercent(percent, locale)}</span>
+              <span className="home-ring-value">
+                {percent === null ? DASH : formatPercent(percent, locale)}
+              </span>
             </div>
 
             <div className="home-ring-cell">
-              <Ring
-                value={overview.habitsAdherence ?? 0}
-                size={92}
-                stroke={10}
-                color="var(--home-ring-green)"
-              >
-                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-green)' }}>
-                  <Flame size={20} strokeWidth={1.9} aria-hidden="true" />
+              {overview.habitsAdherence === null ? (
+                <span className="home-ring-tile" aria-hidden="true">
+                  <Flame size={22} strokeWidth={1.9} />
                 </span>
-              </Ring>
+              ) : (
+                <Ring
+                  value={overview.habitsAdherence}
+                  size={92}
+                  stroke={10}
+                  color="var(--home-ring-green)"
+                >
+                  <span className="ui-ring-icon" style={{ color: 'var(--home-ring-green)' }}>
+                    <Flame size={20} strokeWidth={1.9} aria-hidden="true" />
+                  </span>
+                </Ring>
+              )}
               <span className="home-ring-label">{t('homeDash.ringHabits')}</span>
               <span className="home-ring-value">
                 {overview.habitsAdherence === null
@@ -325,16 +354,22 @@ export default function HomePage() {
             </div>
 
             <div className="home-ring-cell">
-              <Ring
-                value={overview.goalsProgress ?? 0}
-                size={92}
-                stroke={10}
-                color="var(--home-ring-purple)"
-              >
-                <span className="ui-ring-icon" style={{ color: 'var(--home-ring-purple)' }}>
+              {overview.goalsProgress === null ? (
+                <span className="home-ring-tile" aria-hidden="true">
                   <Target20 />
                 </span>
-              </Ring>
+              ) : (
+                <Ring
+                  value={overview.goalsProgress}
+                  size={92}
+                  stroke={10}
+                  color="var(--home-ring-purple)"
+                >
+                  <span className="ui-ring-icon" style={{ color: 'var(--home-ring-purple)' }}>
+                    <Target20 />
+                  </span>
+                </Ring>
+              )}
               <span className="home-ring-label">{t('homeDash.ringGoals')}</span>
               <span className="home-ring-value">
                 {overview.goalsProgress === null
@@ -490,7 +525,10 @@ export default function HomePage() {
               <span className="ui-figure">
                 {finance.net === null ? DASH : formatNumber(finance.net, locale, { grouping: true })}
               </span>
-              <span className="ui-figure-unit"> {finance.currency}</span>
+              {/* A dash is not an amount, so it carries no currency. */}
+              {finance.net === null ? null : (
+                <span className="ui-figure-unit"> {finance.currency}</span>
+              )}
             </div>
             {finance.changePercentage !== null ? (
               <span className={`ui-delta ui-delta--${deltaUp ? 'up' : 'down'}`}>
@@ -592,7 +630,12 @@ export default function HomePage() {
           </ul>
         </Card>
 
-        {/* --------------------------------------------------- motivation */}
+        {/* --------------------------------------------------- motivation
+            A verdict needs something behind it. With nothing done, no habit
+            measured and no goal moving, "you're doing great" is the first
+            thing a new account would read, and it would be describing
+            nothing, so the card waits until there is something to describe. */}
+        {hasAnythingToShow ? (
         <section className="home-motivate" aria-label={t('homeDash.motivateTitle')}>
           <HeroMedia desktop="/home/hero-desktop.png" mobile="/home/hero-mobile.png" />
           <div className="home-motivate-body">
@@ -600,6 +643,7 @@ export default function HomePage() {
             <p className="home-motivate-sub">{t('homeDash.motivateSub')}</p>
           </div>
         </section>
+        ) : null}
       </div>
     </div>
   );
