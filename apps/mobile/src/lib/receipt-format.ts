@@ -22,6 +22,12 @@ export function formatPercent(value: number, locale: 'en' | 'ar'): string {
   return isolateBidiRuns(`${formatNumber(value, locale)}%`);
 }
 
+/** "# فكرة" — the same tag form the web uses: a thin space gives the hash
+ *  enough presence at chip size to read as a prefix rather than a trailing mark. */
+export function formatHashtag(tag: string): string {
+  return `#\u2009${tag}`;
+}
+
 export type TranslateFn = (path: string, params?: Record<string, string | number>) => string;
 
 export interface MinuteParts {

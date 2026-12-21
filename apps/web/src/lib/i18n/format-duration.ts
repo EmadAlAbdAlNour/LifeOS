@@ -35,7 +35,10 @@ export function formatPercent(
  *  hash on the right of an Arabic word; this keeps that true if a screen ever
  *  renders a tag without the bidi-isolating wrapper. */
 export function formatHashtag(tag: string): string {
-  return `#${tag}`;
+  // A thin space after the hash. At chip size the hash is a mark at the far
+  // edge of the text, and readers take it for a trailing character; the gap
+  // gives it enough presence to read as the prefix it is.
+  return `#\u2009${tag}`;
 }
 
 /** "9:21 م" / "9:21 pm" — the clock in the receipt header. */

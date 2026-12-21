@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../src/theme';
 import { useTranslation } from '../src/lib/i18n';
 import { apiClient } from '../src/services/api';
-import { formatDate } from '../src/lib/receipt-format';
+import {  formatDate, formatHashtag } from '../src/lib/receipt-format';
 import {
   Screen,
   PageHead,
@@ -138,7 +138,7 @@ export default function NotesScreen() {
                   key={tag}
                   // The hash is neutral, so without a right-to-left mark the pill
                   // paints it at the wrong end of the word.
-                  label={`\u200F#${tag}`}
+                  label={formatHashtag(tag)}
                   active={selectedTag === tag}
                   onPress={() => setSelectedTag(selectedTag === tag ? null : tag)}
                 />
@@ -192,7 +192,7 @@ export default function NotesScreen() {
                 meta={[
                   formatDate(note.updatedAt, locale),
                   note.tags && note.tags.length > 0
-                    ? note.tags.map((tag) => `#${tag}`).join('  ')
+                    ? note.tags.map((tag) => formatHashtag(tag)).join('  ')
                     : null,
                 ]
                   .filter(Boolean)
