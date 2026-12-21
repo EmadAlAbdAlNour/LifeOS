@@ -509,7 +509,13 @@
     "amountTooLarge": "That amount is too large",
     "amountPositive": "Enter an amount greater than zero",
     "importHint": "Paste CSV data with the columns:",
-    "noDescription": "No description"
+    "noDescription": "No description",
+    "editBudget": "Edit Budget",
+    "deleteBudget": "Delete Budget",
+    "editSavingsTarget": "Edit Savings Target",
+    "deleteSavingsTarget": "Delete Savings Target",
+    "targetTitle": "Savings goal name",
+    "invalidDate": "Enter a valid date in YYYY-MM-DD format"
   },
   "notes": {
     "focusLabel": "Most recent note",

@@ -509,7 +509,13 @@
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
     "importHint": "الصق بيانات CSV بالأعمدة:",
-    "noDescription": "بدون وصف"
+    "noDescription": "بدون وصف",
+    "editBudget": "تعديل الميزانية",
+    "deleteBudget": "حذف الميزانية",
+    "editSavingsTarget": "تعديل هدف الادخار",
+    "deleteSavingsTarget": "حذف هدف الادخار",
+    "targetTitle": "اسم هدف الادخار",
+    "invalidDate": "أدخل تاريخاً صحيحاً بصيغة YYYY-MM-DD"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
