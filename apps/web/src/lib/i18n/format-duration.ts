@@ -12,10 +12,11 @@ const LOCALE_TAGS: Record<SupportedLocale, string> = {
 export function formatNumber(
   value: number,
   locale: SupportedLocale,
-  options: { grouping?: boolean } = {}
+  options: { grouping?: boolean; maximumFractionDigits?: number } = {}
 ): string {
   return new Intl.NumberFormat(LOCALE_TAGS[locale] ?? 'en-GB', {
     useGrouping: options.grouping ?? false,
+    maximumFractionDigits: options.maximumFractionDigits ?? 3,
     numberingSystem: 'latn',
   }).format(value);
 }
@@ -28,7 +29,9 @@ export function formatPercent(
   locale: SupportedLocale,
   options: { grouping?: boolean } = {}
 ): string {
-  return `\u2066${formatNumber(value, locale, options)}%\u2069`;
+  // One rule for a proportion on both platforms: at most one decimal, and a
+  // whole number prints without one (62%, 43.5%).
+  return `\u2066${formatNumber(value, locale, { ...options, maximumFractionDigits: 1 })}%\u2069`;
 }
 
 /** "#فكرة" — one place for the tag form. The browser already puts the neutral

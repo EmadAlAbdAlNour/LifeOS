@@ -19,7 +19,13 @@ export function formatNumber(value: number, locale: 'en' | 'ar'): string {
 /** "86%" — the number and its sign are one token, so the percent never
  *  crosses to the other side of the number in a right-to-left line. */
 export function formatPercent(value: number, locale: 'en' | 'ar'): string {
-  return isolateBidiRuns(`${formatNumber(value, locale)}%`);
+  // One rule for a proportion on both platforms: at most one decimal, and a
+  // whole number prints without one (62%, 43.5%). A count stays a count.
+  const text = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    maximumFractionDigits: 1,
+    numberingSystem: 'latn',
+  }).format(value);
+  return isolateBidiRuns(`${text}%`);
 }
 
 /** "# فكرة" — the same tag form the web uses: a thin space gives the hash

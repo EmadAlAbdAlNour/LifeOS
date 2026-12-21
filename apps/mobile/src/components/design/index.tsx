@@ -288,7 +288,7 @@ export function Row({
     progress === undefined ? null : (
       <Ring value={progress} size={40} stroke={5} color={RING_COLOR[progressTone](home)}>
         <Text style={{ color: home.textPrimary, fontSize: 10.5, fontWeight: '700' }}>
-          {formatPercent(Math.round(progress), locale)}
+          {formatPercent(progress, locale)}
         </Text>
       </Ring>
     );

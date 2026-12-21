@@ -212,7 +212,7 @@
     "deleteConfirmTitle": "Delete Project",
     "deleteConfirmDesc": "Are you sure you want to delete this project? Associated tasks will be preserved.",
     "deleteDisassociateNotice": "Tasks previously attached to this project will remain in your system without a project assignment.",
-    "focusLabel": "Nearest project",
+    "focusLabel": "Nearest deadline",
     "tasksDone": {
       "zero": "{done} of {total}",
       "one": "{done} of {total} task",
@@ -279,7 +279,7 @@
     "milestoneTitle": "Milestone Title",
     "deleteConfirmTitle": "Delete Goal",
     "deleteConfirmDesc": "Are you sure you want to delete this goal? This action cannot be undone.",
-    "focusLabel": "Closest goal",
+    "focusLabel": "Closest to done",
     "updateProgress": "Update progress",
     "currentExceedsTarget": "The current value cannot be greater than the target",
     "unitHint": "e.g. kg, hours, books",

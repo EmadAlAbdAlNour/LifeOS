@@ -236,7 +236,7 @@ export default function HabitsScreen() {
       // performed, which is the opposite of the goal. The web app drops the
       // figure for that type; the phone printed it and argued with the habit.
       habit.trends && !isUnwanted(habit)
-        ? `${t('habits.span7')} ${formatPercent(Math.round(habit.trends.consistency7Days), locale)}`
+        ? `${t('habits.span7')} ${formatPercent(habit.trends.consistency7Days, locale)}`
         : null,
       doneToday(habit) ? t('habits.doneToday') : null,
     ]
@@ -494,11 +494,11 @@ export default function HabitsScreen() {
             <View style={{ flexDirection: rowDirection, gap: 20 }}>
               <Figure
                 label={t('habits.consistency7d')}
-                value={formatPercent(Math.round(editingHabit.trends?.consistency7Days ?? 0), locale)}
+                value={formatPercent(editingHabit.trends?.consistency7Days ?? 0, locale)}
               />
               <Figure
                 label={t('habits.consistency30d')}
-                value={formatPercent(Math.round(editingHabit.trends?.consistency30Days ?? 0), locale)}
+                value={formatPercent(editingHabit.trends?.consistency30Days ?? 0, locale)}
               />
             </View>
 

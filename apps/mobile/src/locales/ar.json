@@ -217,7 +217,7 @@
     "confirmDelete": "هل أنت متأكد؟ سيتم فك ارتباط المهام التابعة دون حذفها.",
     "archived": "المشاريع المؤرشفة",
     "filterByStatus": "تصفية حسب الحالة",
-    "focusLabel": "أقرب مشروع",
+    "focusLabel": "أقرب موعد",
     "tasksDone": {
       "zero": "{done} من {total}",
       "one": "{done} من {total} مهمة",
@@ -291,7 +291,7 @@
     "emptyTitle": "لم يتم العثور على أهداف",
     "emptyDescription": "حدد أهدافاً شخصية أو مهنية طويلة الأجل لمتابعة مراحل تقدمك واستمراريتك.",
     "filterByMetricType": "تصفية حسب نوع القياس",
-    "focusLabel": "الأقرب للإنجاز",
+    "focusLabel": "أقرب هدف للإنجاز",
     "updateProgress": "حدّث التقدّم",
     "placeholderTitle": "مثال: اقرأ 24 كتاب في السنة",
     "placeholderCategory": "مثال: تطوير شخصي",

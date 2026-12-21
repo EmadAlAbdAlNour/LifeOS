@@ -189,7 +189,7 @@ export default function GoalsScreen() {
   const metaForGoal = (goal: GoalDto): string => {
     const fraction = fractionOfGoal(goal);
     return [
-      fraction ?? formatPercent(Math.round(progressOfGoal(goal)), locale),
+      fraction ?? formatPercent(progressOfGoal(goal), locale),
       goal.targetDate ? formatDate(goal.targetDate, locale) : null,
     ]
       .filter(Boolean)

@@ -217,7 +217,7 @@
     "confirmDelete": "Are you sure? Associated tasks will be detached, not deleted.",
     "archived": "Archived Projects",
     "filterByStatus": "Filter by status",
-    "focusLabel": "Nearest project",
+    "focusLabel": "Nearest deadline",
     "tasksDone": {
       "zero": "{done} of {total}",
       "one": "{done} of {total} task",
