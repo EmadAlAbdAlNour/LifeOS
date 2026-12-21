@@ -263,7 +263,10 @@ export default function GoalsPage() {
   const listGoals = goals.filter((goal) => goal.id !== focusGoal?.id);
   const fractionOf = (goal: GoalDto): string | null =>
     goal.metricType === 'NUMERIC' && goal.targetValue !== null && goal.targetValue !== undefined
-      ? `${formatNumber(goal.currentValue ?? 0, locale, { grouping: true })} / ${formatNumber(goal.targetValue, locale, { grouping: true })} ${goal.unit || ''}`.trim()
+      // Isolated as one left-to-right run: without it the «%» that belongs to
+      // the target jumps to the start of the line in Arabic and the fraction
+      // reads backwards.
+      ? `\u2066${formatNumber(goal.currentValue ?? 0, locale, { grouping: true })} / ${formatNumber(goal.targetValue, locale, { grouping: true })}${goal.unit ? ` ${goal.unit}` : ''}\u2069`.trim()
       : null;
 
   return (
