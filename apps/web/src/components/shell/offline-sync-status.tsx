@@ -49,14 +49,14 @@ export function OfflineSyncStatus() {
     };
   }, [refresh]);
 
-  if (online && pending === 0 && failed.length === 0 && !cachedAt) return null;
+  if (online && pending === 0 && failed.length === 0 && (online || !cachedAt)) return null;
 
   return (
     <section
       aria-live="polite"
       className="mx-auto mb-4 w-full max-w-6xl space-y-2 px-4 sm:px-6"
     >
-      {cachedAt ? (
+      {!online && cachedAt ? (
         <div className="rounded-xl border border-slate-500/20 bg-slate-500/5 px-3 py-2 text-xs opacity-80">
           {t('offline.cachedData', { time: new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(cachedAt)) })}
         </div>
