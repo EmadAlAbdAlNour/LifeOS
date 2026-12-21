@@ -76,7 +76,10 @@ describe('Mobile enum labels', () => {
     const t = (path: string) => String(lookup(en, path) ?? path);
     const tAr = (path: string) => String(lookup(ar, path) ?? path);
 
-    expect(enumLabel(t, 'P1_URGENT', TASK_PRIORITY_KEYS)).toBe('P1 Urgent');
+    // The word alone: the row already says which field this is, and a label
+    // that carried the Latin code printed the priority twice ("P2 · مرتفعة").
+    expect(enumLabel(t, 'P1_URGENT', TASK_PRIORITY_KEYS)).toBe('Urgent');
+    expect(enumLabel(tAr, 'P2_HIGH', TASK_PRIORITY_KEYS)).toBe('مرتفعة');
     expect(enumLabel(t, 'ON_HOLD', PROJECT_STATUS_KEYS)).toBe('On Hold');
     expect(enumLabel(t, 'ARCHIVED', PROJECT_STATUS_KEYS)).toBe('Archived');
     expect(enumLabel(tAr, 'DAILY', RECURRENCE_KEYS)).not.toBe('DAILY');
