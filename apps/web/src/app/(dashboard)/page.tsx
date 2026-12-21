@@ -139,6 +139,7 @@ export default function HomePage() {
   const { receipt, overview, finance, projects, openTasks, notes, streak } = dashboard;
   // Something has to have happened for a verdict to be about anything: a
   // streak day, a closed task, a measured habit rate, or a goal that moved.
+  const hasStreakOrHabits = streak.days > 0 || (overview.habitsCheckIns ?? 0) > 0;
   const hasAnythingToShow =
     streak.days > 0 ||
     receipt.closedCount > 0 ||
@@ -442,7 +443,11 @@ export default function HomePage() {
           )}
         </Card>
 
-        {/* ------------------------------------------------------- streak */}
+        {/* ------------------------------------------------------- streak
+            A streak of nothing is not a streak, and a Check In button with no
+            habits to check into is a call to action with nothing behind it. */}
+        {hasStreakOrHabits ? (
+
         <section className="home-streak" aria-label={t('homeDash.streakTitle', { count: streak.days })}>
           <div className="home-streak-head">
             <Flame size={18} strokeWidth={2} aria-hidden="true" />
@@ -463,6 +468,7 @@ export default function HomePage() {
             {t('homeDash.streakCheckIn')}
           </Link>
         </section>
+        ) : null}
 
         {/* ----------------------------------------------------- projects */}
         <Card label={t('homeDash.projects')}>
