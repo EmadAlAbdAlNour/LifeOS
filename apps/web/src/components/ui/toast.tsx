@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-atomic="false"
         style={{
           position: 'fixed',
-          bottom: 'var(--space-6)',
+          bottom: 'calc(var(--space-6) + var(--bottom-nav-clearance, 0px))',
           right: 'var(--space-6)',
           zIndex: 'var(--z-toast, 9999)',
           display: 'flex',

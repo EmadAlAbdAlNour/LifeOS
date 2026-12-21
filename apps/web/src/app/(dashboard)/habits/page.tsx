@@ -379,6 +379,7 @@ export default function HabitsPage() {
         </FocusCard>
       ) : null}
 
+      {!isLoading && !error && filteredHabits.length > 0 && listHabits.length === 0 ? null : (
       <Card>
         {isLoading ? (
           <EmptyLine>{t('common.loading')}</EmptyLine>
@@ -393,7 +394,7 @@ export default function HabitsPage() {
             title={t('habits.noHabits')}
             action={<Button onClick={openCreateHabitModal}>+ {t('habits.create')}</Button>}
           />
-        ) : listHabits.length === 0 ? null : (
+        ) : (
           <>
             <CardHead>
               <CardTitle icon={<Flame size={17} strokeWidth={1.9} aria-hidden="true" />} tone="success">{t('habits.rowsHeading', { count: listHabits.length })}</CardTitle>
@@ -449,6 +450,7 @@ export default function HabitsPage() {
           </>
         )}
       </Card>
+      )}
 
       {/* Permanent Medical Disclaimer (FR-HABIT-015). Fine print belongs at the
           foot of the page: it has to be present, it does not have to be the
@@ -462,8 +464,18 @@ export default function HabitsPage() {
         open={isSlipModalOpen}
         onClose={() => setIsSlipModalOpen(false)}
         title={t('habits.slipTitle')}
+        footer={
+          <div className="ui-sheet-actions">
+            <Button variant="ghost" onClick={() => setIsSlipModalOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button form="slip-sheet-form" type="submit" tone="success" disabled={isSubmitting}>
+              {t('common.save')}
+            </Button>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveSlip} className="ui-form">
+        <form id="slip-sheet-form" onSubmit={handleSaveSlip} className="ui-form">
           <p className="ui-empty-desc" style={{ textAlign: 'start' }}>
             {t('habits.slipIntro')}
           </p>
@@ -497,14 +509,6 @@ export default function HabitsPage() {
             />
           </Field>
 
-          <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsSlipModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" tone="success" disabled={isSubmitting}>
-              {t('common.save')}
-            </Button>
-          </div>
         </form>
       </Sheet>
 
@@ -513,8 +517,47 @@ export default function HabitsPage() {
         open={isHabitModalOpen}
         onClose={() => setIsHabitModalOpen(false)}
         title={activeHabit ? t('habits.edit') : t('habits.create')}
+        footer={
+          <div className="ui-sheet-actions ui-sheet-actions--split">
+            {activeHabit ? (
+              <span className="ui-sheet-actions-start">
+                {!isPositiveHabit(activeHabit) ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setIsHabitModalOpen(false);
+                      openSlipModal(activeHabit);
+                    }}
+                  >
+                    {t('habits.logSlip')}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  className="ui-button--danger"
+                  onClick={() => {
+                    setIsHabitModalOpen(false);
+                    setIsDeleteModalOpen(true);
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="ui-sheet-actions-end">
+              <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
+                {t('common.cancel')}
+              </Button>
+              <Button form="habit-sheet-form" type="submit" tone="success" disabled={isSubmitting}>
+                {t('common.save')}
+              </Button>
+            </span>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveHabit} className="ui-form">
+        <form id="habit-sheet-form" onSubmit={handleSaveHabit} className="ui-form">
           <Field label={t('habits.name')} htmlFor="habit-title-input">
             <TextInput
               id="habit-title-input"
@@ -609,43 +652,6 @@ export default function HabitsPage() {
             </>
           )}
 
-          <div className="ui-sheet-actions ui-sheet-actions--split">
-            {activeHabit ? (
-              <span className="ui-sheet-actions-start">
-                {!isPositiveHabit(activeHabit) ? (
-                  <Button
-                    variant="ghost"
-                    onClick={() => {
-                      setIsHabitModalOpen(false);
-                      openSlipModal(activeHabit);
-                    }}
-                  >
-                    {t('habits.logSlip')}
-                  </Button>
-                ) : null}
-                <Button
-                  variant="ghost"
-                  className="ui-button--danger"
-                  onClick={() => {
-                    setIsHabitModalOpen(false);
-                    setIsDeleteModalOpen(true);
-                  }}
-                >
-                  {t('common.delete')}
-                </Button>
-              </span>
-            ) : (
-              <span />
-            )}
-            <span className="ui-sheet-actions-end">
-              <Button variant="ghost" onClick={() => setIsHabitModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" tone="success" disabled={isSubmitting}>
-                {t('common.save')}
-              </Button>
-            </span>
-          </div>
         </form>
       </Sheet>
 

@@ -221,6 +221,12 @@
     box-shadow: 0 0 0 2px rgba(12, 22, 44, 0.55);
   }
 
+  /* Anything pinned to the bottom of the viewport - a toast, a floating
+     action - clears the bar instead of sitting on the labels. */
+  :root {
+    --bottom-nav-clearance: 68px;
+  }
+
   /* Four sections at the thumb, with the page's own primary action above. */
   .home-bottom-nav {
     position: fixed;
