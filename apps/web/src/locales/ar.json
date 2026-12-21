@@ -173,7 +173,9 @@
     "blocked": "معلّقة",
     "searchPlaceholder": "ابحث في المهام...",
     "groupToday": "اليوم",
-    "groupLater": "لاحقاً"
+    "groupLater": "لاحقاً",
+    "showMore": "عرض المزيد · {count}",
+    "showLess": "عرض أقل"
   },
   "projects": {
     "title": "المشاريع",

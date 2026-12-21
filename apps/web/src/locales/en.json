@@ -173,7 +173,9 @@
     "blocked": "Blocked",
     "searchPlaceholder": "Search tasks...",
     "groupToday": "Today",
-    "groupLater": "Later"
+    "groupLater": "Later",
+    "showMore": "Show more · {count}",
+    "showLess": "Show less"
   },
   "projects": {
     "title": "Projects",

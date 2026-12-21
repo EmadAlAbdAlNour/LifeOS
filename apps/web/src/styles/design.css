@@ -1691,3 +1691,25 @@
 .ui-note-preview {
   unicode-bidi: plaintext;
 }
+
+/* The row that opens the rest of a group: a quiet line under the list, not a
+   button competing with the work above it. */
+.ui-show-more {
+  display: block;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 10px 8px 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--home-accent);
+  text-align: start;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.ui-show-more:hover { text-decoration: underline; }
+
+.ui-show-more:focus-visible { outline: 2px solid var(--home-accent); outline-offset: 2px; }

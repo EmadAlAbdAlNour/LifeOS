@@ -39,6 +39,9 @@ export default function TasksPage() {
   }, []);
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
+  // A group opens at four rows and expands on request: a screen that printed
+  // every task at once was a wall, and the four other screens stop at four.
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [projects, setProjects] = useState<ProjectDto[]>([]);
   const [goals, setGoals] = useState<GoalDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -468,7 +471,7 @@ export default function TasksPage() {
                 </CardTitle>
               </CardHead>
               <List>
-            {group.items.map((task) => {
+            {(expandedGroups[group.key] ? group.items : group.items.slice(0, 4)).map((task) => {
               const isDone = task.status === 'DONE';
               const dueOn = task.dueDate ? task.dueDate.split('T')[0] : null;
               const isOverdue = Boolean(dueOn && dueOn < todayStr && !isDone && task.status !== 'CANCELLED');
@@ -520,6 +523,20 @@ export default function TasksPage() {
               );
             })}
               </List>
+              {group.items.length > 4 ? (
+                <button
+                  type="button"
+                  className="ui-show-more"
+                  aria-expanded={Boolean(expandedGroups[group.key])}
+                  onClick={() =>
+                    setExpandedGroups((prev) => ({ ...prev, [group.key]: !prev[group.key] }))
+                  }
+                >
+                  {expandedGroups[group.key]
+                    ? t('tasks.showLess')
+                    : t('tasks.showMore', { count: group.items.length - 4 })}
+                </button>
+              ) : null}
             </Card>
           ))
       )}
