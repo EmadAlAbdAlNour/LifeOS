@@ -12,14 +12,7 @@ import {
   discardFailedWrite,
   type FailedWrite,
 } from '@/lib/offline';
-import { apiClient } from '@/lib/api';
-
-async function run(path: string, args: readonly unknown[]): Promise<unknown> {
-  const [namespace, method] = path.split('.');
-  const group = (apiClient as unknown as Record<string, Record<string, (...values: unknown[]) => Promise<unknown>>>)[namespace];
-  if (!group || typeof group[method] !== 'function') throw new Error(`Unknown queued API method: ${path}`);
-  return group[method](...args);
-}
+import { runRawApiCall } from '@/lib/api';
 
 export function OfflineSyncStatus() {
   const { t } = useTranslation();
@@ -40,10 +33,12 @@ export function OfflineSyncStatus() {
     void refresh();
     const update = () => { void refresh(); };
     window.addEventListener('lifeos:offline-queue-change', update);
+    window.addEventListener('lifeos:offline-cache-change', update);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
     return () => {
       window.removeEventListener('lifeos:offline-queue-change', update);
+      window.removeEventListener('lifeos:offline-cache-change', update);
       window.removeEventListener('online', update);
       window.removeEventListener('offline', update);
     };
@@ -88,7 +83,7 @@ export function OfflineSyncStatus() {
               disabled={!online || busyId === write.id}
               onClick={() => {
                 setBusyId(write.id);
-                void retryFailedWrite(write.id, run).finally(() => {
+                void retryFailedWrite(write.id, runRawApiCall).finally(() => {
                   setBusyId(null);
                   void refresh();
                 });

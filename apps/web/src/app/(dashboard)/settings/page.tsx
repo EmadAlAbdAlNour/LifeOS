@@ -34,7 +34,7 @@ export default function SettingsPage() {
   const [prefLocale, setPrefLocale] = useState<Locale>(user?.preferences?.locale ?? locale);
   const [prefTheme, setPrefTheme] = useState<ThemeMode>(user?.preferences?.theme ?? theme);
   const [prefCurrency, setPrefCurrency] = useState<SupportedCurrency>(user?.preferences?.defaultCurrency ?? 'USD');
-  const [prefWeekStart, setPrefWeekStart] = useState<WeekStartsOn>(user?.preferences?.weekStartsOn ?? 0);
+  const [prefWeekStart, setPrefWeekStart] = useState<WeekStartsOn>(user?.preferences?.weekStartsOn ?? 6);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
 
   // Data Export State

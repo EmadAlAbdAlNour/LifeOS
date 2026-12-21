@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '@/lib/i18n/enums';
@@ -23,6 +23,7 @@ import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
 
 export default function TasksPage() {
+  const quickAddHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
   // Due times are wall-clock in the device's own timezone, so the task carries
@@ -119,7 +120,7 @@ export default function TasksPage() {
     };
   }, [statusFilter, priorityFilter, t]);
 
-  const openCreateModal = () => {
+  const openCreateModal = useCallback(() => {
     setActiveTask(null);
     setFormTitle('');
     setFormDescription('');
@@ -134,7 +135,20 @@ export default function TasksPage() {
     setRecurrenceFrequency('WEEKLY');
     setRecurrenceInterval('1');
     setIsModalOpen(true);
-  };
+  }, []);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickAdd') !== 'task') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openCreateModal();
+    url.searchParams.delete('quickAdd');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [openCreateModal]);
 
   const openEditModal = (task: TaskDto) => {
     setActiveTask(task);

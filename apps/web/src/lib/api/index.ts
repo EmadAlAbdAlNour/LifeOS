@@ -10,9 +10,9 @@ import {
   isOfflineError,
   isReadCall,
   markServedFromCache,
-  pendingWrites,
   readCache,
   readCacheAt,
+  resolvePendingId,
   writeCache,
 } from '../offline';
 
@@ -63,11 +63,25 @@ const listKey = (namespace: string) => `${namespace}.list`;
 const lastListKey = new Map<string, string>();
 let flushing = false;
 
-async function runQueued(path: string, args: readonly unknown[]): Promise<unknown> {
+export async function runRawApiCall(path: string, args: readonly unknown[]): Promise<unknown> {
   const [namespace, method] = path.split('.');
   const group = (rawClient as unknown as Record<string, Record<string, (...values: unknown[]) => Promise<unknown>>>)[namespace];
   if (!group || typeof group[method] !== 'function') throw new Error(`Unknown queued API method: ${path}`);
-  return group[method](...args);
+  const resolveArgument = async (value: unknown): Promise<unknown> => {
+    if (typeof value === 'string') return (await resolvePendingId(value)) ?? value;
+    if (Array.isArray(value)) return Promise.all(value.map(resolveArgument));
+    if (value && typeof value === 'object') {
+      const entries = await Promise.all(Object.entries(value).map(async ([key, nested]) => [key, await resolveArgument(nested)] as const));
+      return Object.fromEntries(entries);
+    }
+    return value;
+  };
+  const replayArgs = await Promise.all(args.map(resolveArgument));
+  return group[method](...replayArgs);
+}
+
+async function runQueued(path: string, args: readonly unknown[]): Promise<unknown> {
+  return runRawApiCall(path, args);
 }
 
 async function flushPendingWrites(): Promise<void> {
@@ -89,7 +103,18 @@ function optimisticCreate(namespace: string, input: Record<string, unknown>) {
   };
   switch (namespace) {
     case 'tasks': return { ...base, title: String(input.title ?? ''), description: input.description ?? null, status: input.status ?? 'TODO', priority: input.priority ?? 'P3_MEDIUM', dueDate: input.dueDate ?? null };
-    case 'notes': return { ...base, title: String(input.title ?? ''), content: String(input.content ?? ''), tags: input.tags ?? [], isPinned: false, isArchived: false };
+    case 'notes': return {
+      ...base,
+      title: String(input.title ?? ''),
+      content: String(input.content ?? ''),
+      tags: input.tags ?? [],
+      projectId: input.projectId ?? null,
+      goalId: input.goalId ?? null,
+      taskId: input.taskId ?? null,
+      habitDefinitionId: input.habitDefinitionId ?? null,
+      isPinned: Boolean(input.isPinned),
+      isArchived: false,
+    };
     case 'projects': return { ...base, name: String(input.name ?? ''), description: input.description ?? null, status: input.status ?? 'PLANNING', milestones: [], progressPercentage: 0 };
     case 'goals': return { ...base, title: String(input.title ?? ''), description: input.description ?? null, status: 'ACTIVE', currentValue: 0, targetValue: input.targetValue ?? 0, progressPercentage: 0 };
     case 'habits': return { ...base, title: String(input.title ?? ''), type: input.type ?? 'POSITIVE', isActive: true };
@@ -102,10 +127,14 @@ function withOfflineSupport(client: LifeOsApiClient): LifeOsApiClient {
     const path = `${namespace}.${method}`;
     const read = isReadCall(path);
     return async (...args: unknown[]): Promise<unknown> => {
-      const key = cacheKeyFor(path, args);
+      const resolvedId = !read && typeof args[0] === 'string'
+        ? await resolvePendingId(args[0])
+        : null;
+      const effectiveArgs = resolvedId ? [resolvedId, ...args.slice(1)] : args;
+      const key = cacheKeyFor(path, effectiveArgs);
       if (read) {
         try {
-          const result = await call(...args);
+          const result = await call(...effectiveArgs);
           await writeCache(key, result);
           if (method === 'list') {
             lastListKey.set(namespace, key);
@@ -115,31 +144,46 @@ function withOfflineSupport(client: LifeOsApiClient): LifeOsApiClient {
           void flushPendingWrites();
           return result;
         } catch (error) {
-          const cached = (await readCache(key)) ?? (method === 'list' ? await readCache(listKey(namespace)) : null);
+          let cached: unknown = (await readCache(key)) ?? (method === 'list' ? await readCache(listKey(namespace)) : null);
+          if (cached === null && method === 'get' && typeof effectiveArgs[0] === 'string') {
+            const cachedRows = await readCache<unknown[]>(listKey(namespace));
+            cached = Array.isArray(cachedRows)
+              ? cachedRows.find((row) => (row as { id?: string } | null)?.id === effectiveArgs[0]) ?? null
+              : null;
+          }
           if (cached !== null) {
-            markServedFromCache(path, true);
+            const cachedAt = (await readCacheAt(key)) ?? (await readCacheAt(listKey(namespace)));
+            markServedFromCache(path, true, cachedAt);
             return cached;
           }
           throw error;
         }
       }
       try {
-        const result = await call(...args);
+        const result = await call(...effectiveArgs);
         void flushPendingWrites();
         return result;
       } catch (error) {
         if (!isOfflineError(error)) throw error;
-        const input = (args[0] ?? {}) as Record<string, unknown>;
-        const affects = [listKey(namespace)];
+        const input = effectiveArgs[0] && typeof effectiveArgs[0] === 'object'
+          ? effectiveArgs[0] as Record<string, unknown>
+          : {};
+        const affects = [
+          listKey(namespace),
+          ...(lastListKey.has(namespace) ? [lastListKey.get(namespace)!] : []),
+          ...(typeof effectiveArgs[0] === 'string'
+            ? [cacheKeyFor(`${namespace}.get`, [effectiveArgs[0]])]
+            : []),
+        ];
         if (method === 'create') {
           const optimistic = optimisticCreate(namespace, input);
           await addToCachedList(listKey(namespace), optimistic);
           const recent = lastListKey.get(namespace);
           if (recent) await addToCachedList(recent, optimistic);
-          await enqueueWrite({ path, args, affects, optimisticId: String(optimistic.id) });
+          await enqueueWrite({ path, args: effectiveArgs, affects, optimisticId: String(optimistic.id) });
           return optimistic;
         }
-        await enqueueWrite({ path, args, affects });
+        await enqueueWrite({ path, args: effectiveArgs, affects });
         return { ...input, __pending: true };
       }
     };

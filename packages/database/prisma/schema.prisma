@@ -42,7 +42,7 @@ model UserPreferences {
   locale          String   @default("en")
   theme           String   @default("SYSTEM")
   defaultCurrency String   @default("USD") @map("default_currency")
-  weekStartsOn    Int      @default(1) @map("week_starts_on")
+  weekStartsOn    Int      @default(6) @map("week_starts_on")
   timezone        String   @default("UTC")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

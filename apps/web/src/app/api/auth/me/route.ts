@@ -86,7 +86,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         locale: preferencesData.locale ?? 'en',
         theme: preferencesData.theme ?? 'SYSTEM',
         defaultCurrency: preferencesData.defaultCurrency ?? 'USD',
-        weekStartsOn: preferencesData.weekStartsOn ?? 0,
+        weekStartsOn: preferencesData.weekStartsOn ?? 6,
       },
       update: preferencesData,
     });

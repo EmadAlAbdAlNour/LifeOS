@@ -491,10 +491,10 @@
     "archived": "Archived Notes",
     "searchPlaceholder": "Search notes...",
     "linkedEntity": "Link to Entity",
-    "linkTask": "Link to Task",
-    "linkProject": "Link to Project",
-    "linkGoal": "Link to Goal",
-    "linkHabit": "Link to Habit",
+    "linkTask": "Task",
+    "linkProject": "Project",
+    "linkGoal": "Goal",
+    "linkHabit": "Habit",
     "detachedNotice": "Formerly associated with:",
     "exportMarkdown": "Export Markdown",
     "exportBatch": "Export All Notes",
@@ -522,7 +522,19 @@
     "formatHeading": "Heading",
     "formatBullet": "Bulleted list",
     "formatNumbered": "Numbered list",
-    "formatChecklist": "Checklist"
+    "formatChecklist": "Checklist",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved — tap to retry",
+    "saveHint": "Saves automatically after you pause typing",
+    "back": "Back to notes",
+    "titlePlaceholder": "Note title",
+    "tagsPlaceholder": "Separate tags with commas",
+    "projectNone": "No project",
+    "goalNone": "No goal",
+    "taskNone": "No task",
+    "habitNone": "No habit",
+    "deleteConfirm": "Delete this note permanently?"
   },
   "settings": {
     "title": "Settings",
@@ -1008,5 +1020,14 @@
     "writeFailed": "A change was rejected by the server.",
     "discard": "Discard",
     "cachedData": "Showing saved data from {time}."
+  },
+  "quickCapture": {
+    "title": "Quick capture",
+    "task": "New task",
+    "habit": "Check in a habit",
+    "expense": "Add expense",
+    "note": "New note",
+    "project": "New project",
+    "goal": "New goal"
   }
 }

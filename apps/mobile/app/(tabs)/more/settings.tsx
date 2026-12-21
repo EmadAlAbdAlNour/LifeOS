@@ -37,7 +37,7 @@ export default function SettingsScreen() {
     (user?.preferences?.defaultCurrency as SupportedCurrency) || 'USD'
   );
   const [weekStartsOn, setWeekStartsOn] = useState<'0' | '1' | '6'>(
-    String(user?.preferences?.weekStartsOn ?? 0) as '0' | '1' | '6'
+    String(user?.preferences?.weekStartsOn ?? 6) as '0' | '1' | '6'
   );
   const [biometricsEnabled, setBiometricsEnabled] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);

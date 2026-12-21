@@ -40,6 +40,7 @@ describe('week window', () => {
     expect(weekStartFor('2026-12-16', 1)).toBe('2026-12-14');
     expect(weekStartFor('2026-12-16', 0)).toBe('2026-12-13');
     expect(weekStartFor('2026-12-16', 6)).toBe('2026-12-12');
+    // Saturday remains the product default while explicitly saved Sunday/Monday preferences are preserved.
     expect(weekWindowFor('2026-12-16', 1)).toEqual({ start: '2026-12-14', end: '2026-12-20' });
     expect(weekWindowFor('2026-12-16', 6)).toEqual({ start: '2026-12-12', end: '2026-12-18' });
   });

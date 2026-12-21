@@ -101,3 +101,35 @@ This section explicitly includes the latest mobile work merged before the web pa
 4. Implement in small, reviewable commits with focused tests. Run the full CI after each meaningful stage.
 5. Do not change API contracts, database schema, dependencies, or shared business rules unless code inspection proves the change is required.
 6. Do not merge this branch into `main` until the user explicitly approves.
+
+---
+
+## Final implementation pass — 2026-12-22
+
+This section records the outcome of the parity work against the official mobile baseline `7615a3b269af8ab2a157f725c681b8b9642cc04b`. A capability is not counted as a mobile parity gap merely because it is absent from web: the mobile client must actually provide it.
+
+| Area | Verified classification | Current action / outcome |
+|---|---|---|
+| Home / Daily Focus | Existing product capability | The mobile Home screen contains the daily receipt, task focus, progress rings, upcoming items and quick actions. Web already renders its own dashboard and receipt; the web request now uses the offline-aware API and guards duplicate in-flight loads. |
+| Quick Capture | Confirmed parity improvement | Added a shared topbar capture menu. Task, habit check-in, expense, note, project and goal actions open their actual create/check-in flows, with URL parameters consumed once. |
+| Tasks | Core operations already present | Web has create/update/delete, status completion, checklist operations, due date/time, timezone, project/goal relations and recurrence. Added the missing mobile-equivalent `quickAdd=task` entry flow. |
+| Habits | Core operations already present | Web supports positive/unwanted definitions, schedule, replacement, resisted-trigger entries, slip reflection and surfaced request errors. Existing quick check-in targets a pending positive habit only. |
+| Weekly Review | Corrected default and retained preference support | New or unconfigured profiles now default to Saturday (6). Explicitly stored Sunday (0) or Monday (1) preferences remain respected. Review, receipt and dashboard calculations use the same default. |
+| Finances | CRUD already implemented in earlier parity commits | Transaction, budget and savings-target flows exist; local-calendar date inputs and CSV capabilities are retained. Final CI remains the acceptance gate. |
+| Notes | Confirmed gap addressed | Notes list now opens a full-page editor route. The editor uses a 700 ms autosave, retryable save status, Markdown toolbar and preview, a single valid parent relationship, pin/archive/delete, and single-note Markdown export. Batch export and existing relationship metadata stay available. |
+| Offline | Confirmed gap addressed | Browser read cache, ordered durable write queue, queue status, failed-write retry/discard and cache-age reporting are integrated. Retry uses the raw API client to avoid re-queuing a failed retry. HTTP responses are not mislabeled as offline network failures. |
+| App Lock | Platform-specific capability; not a simple UI parity toggle | Native mobile authentication is device-authenticator based. WebAuthn can request user verification, but requires server challenge/credential verification and a re-authentication gate. See `WEB-PLATFORM-CAPABILITIES.md`. |
+| Notifications | Platform-specific capability; backend work required | Native local reminders are scheduled by the mobile OS. Web Push can deliver while the page is not loaded, but requires a service worker, stored subscriptions, VAPID sender credentials and a server-side scheduler. See `WEB-PLATFORM-CAPABILITIES.md`. |
+| Projects & Goals | Core operations already present | Web supports create/update/delete, statuses, milestone creation/progress and relationships. The global capture menu now opens the corresponding creation sheets. |
+| UX | Cross-cutting verification item | Web retains its responsive shell, RTL localization and system/light/dark themes. Empty states are present on the main domain screens; final automated checks and manual viewport review remain part of QA. |
+| Activity Timeline | Not present in mobile baseline | Not a parity defect. Keep as a separately scoped future enhancement if desired; do not insert an invented timeline into the parity scope. |
+| Dashboard Personalization | Not present as a user-controlled mobile feature | Not a parity defect. Treat custom dashboard layout/widgets as a future enhancement, not a blocker for parity. |
+
+### Completion criteria for this branch
+
+- Typecheck, lint, unit/integration tests and build must all pass in CI.
+- Offline queue replay must not recursively enqueue its own failed retry.
+- A saved week-start preference must never be silently overwritten by the Saturday default.
+- Web-only notes relationships, Markdown preview/export, task time/timezone/recurrence and finance CSV tools must remain intact.
+- WebAuthn and Web Push must not be represented by non-functional toggles. Their server-side prerequisites are recorded separately.
+

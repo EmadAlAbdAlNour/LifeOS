@@ -103,7 +103,7 @@ export class HomeDashboardService {
       HomeDashboardService.getFinance(userId, today),
     ]);
 
-    const weekStartsOn = preferences?.weekStartsOn ?? 1;
+    const weekStartsOn = preferences?.weekStartsOn ?? 6;
 
     const noteRows = await db.note.findMany({
       where: { userId },

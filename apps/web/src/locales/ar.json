@@ -491,10 +491,10 @@
     "archived": "الملاحظات المؤرشفة",
     "searchPlaceholder": "ابحث في الملاحظات...",
     "linkedEntity": "الربط بعنصر",
-    "linkTask": "ربط بمهمة",
-    "linkProject": "ربط بمشروع",
-    "linkGoal": "ربط بهدف",
-    "linkHabit": "ربط بعادة",
+    "linkTask": "المهمة",
+    "linkProject": "المشروع",
+    "linkGoal": "الهدف",
+    "linkHabit": "العادة",
     "detachedNotice": "كانت مرتبطة سابقاً بـ:",
     "exportMarkdown": "تصدير بصيغة Markdown",
     "exportBatch": "تصدير كافة الملاحظات",
@@ -522,7 +522,19 @@
     "formatHeading": "عنوان",
     "formatBullet": "قائمة نقطية",
     "formatNumbered": "قائمة مرقمة",
-    "formatChecklist": "قائمة تحقق"
+    "formatChecklist": "قائمة تحقق",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "notSaved": "لم يتم الحفظ — اضغط لإعادة المحاولة",
+    "saveHint": "يُحفظ تلقائياً بعد توقفك عن الكتابة",
+    "back": "العودة إلى الملاحظات",
+    "titlePlaceholder": "عنوان الملاحظة",
+    "tagsPlaceholder": "افصل الوسوم بفواصل",
+    "projectNone": "بدون مشروع",
+    "goalNone": "بدون هدف",
+    "taskNone": "بدون مهمة",
+    "habitNone": "بدون عادة",
+    "deleteConfirm": "هل تريد حذف هذه الملاحظة نهائياً؟"
   },
   "settings": {
     "title": "الإعدادات",
@@ -1008,5 +1020,14 @@
     "writeFailed": "رفض الخادم إحدى العمليات.",
     "discard": "حذف العملية",
     "cachedData": "يتم عرض بيانات محفوظة من {time}."
+  },
+  "quickCapture": {
+    "title": "إضافة سريعة",
+    "task": "مهمة جديدة",
+    "habit": "تسجيل عادة",
+    "expense": "إضافة مصروف",
+    "note": "ملاحظة جديدة",
+    "project": "مشروع جديد",
+    "goal": "هدف جديد"
   }
 }

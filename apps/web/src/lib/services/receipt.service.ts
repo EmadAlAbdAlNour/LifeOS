@@ -64,7 +64,7 @@ async function loadWeekStartsOn(userId: string): Promise<number> {
     where: { userId },
     select: { weekStartsOn: true },
   });
-  return preferences?.weekStartsOn ?? 1;
+  return preferences?.weekStartsOn ?? 6;
 }
 
 export class ReceiptService {

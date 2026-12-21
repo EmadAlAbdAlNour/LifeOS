@@ -63,6 +63,35 @@ describe('web offline persistence', () => {
     expect((await pendingWrites()).map((write) => (write.args[0] as { title: string }).title)).toEqual(['second']);
   });
 
+  it('invalidates cached list and detail data after a queued update succeeds', async () => {
+    const listKey = cacheKeyFor('tasks.list', []);
+    const detailKey = cacheKeyFor('tasks.get', ['task-1']);
+    await writeCache(listKey, [{ id: 'task-1', title: 'Before' }]);
+    await writeCache(detailKey, { id: 'task-1', title: 'Before' });
+    await enqueueWrite({
+      path: 'tasks.update',
+      args: ['task-1', { title: 'After' }],
+      affects: ['tasks.list', listKey, detailKey],
+    });
+    await flushQueue(async () => ({ id: 'task-1', title: 'After' }));
+    expect(await readCache(listKey)).toBeNull();
+    expect(await readCache(detailKey)).toBeNull();
+  });
+
+  it('maps optimistic IDs to server IDs after a queued create syncs', async () => {
+    const write = await enqueueWrite({
+      path: 'notes.create',
+      args: [{ title: 'Offline note' }],
+      affects: ['notes.list'],
+      optimisticId: 'pending-note-1',
+    });
+    await writeCache('notes.list', [{ id: 'pending-note-1', title: 'Offline note', __pending: true }]);
+    await flushQueue(async () => ({ id: 'server-note-1', title: 'Offline note' }));
+    expect(await resolvePendingId('pending-note-1')).toBe('server-note-1');
+    expect(await readCache('notes.list')).toEqual([{ id: 'server-note-1', title: 'Offline note' }]);
+    expect((await pendingWrites()).some((item) => item.id === write.id)).toBe(false);
+  });
+
   it('moves a server-rejected write to the failed list and supports retry/discard', async () => {
     const write = await enqueueWrite({ path: 'tasks.create', args: [{ title: 'rejected' }], affects: [] });
     const result = await flushQueue(async () => {

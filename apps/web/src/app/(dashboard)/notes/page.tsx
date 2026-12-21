@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { formatHashtag } from '@/lib/i18n/format-duration';
@@ -36,6 +37,7 @@ import { formatNoteSelection, type NoteFormatAction } from '@/lib/markdown/edito
 export default function NotesPage() {
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
+  const router = useRouter();
 
   const [notes, setNotes] = useState<NoteDto[]>([]);
   const [projects, setProjects] = useState<ProjectDto[]>([]);
@@ -141,31 +143,11 @@ export default function NotesPage() {
   }, [searchQuery, selectedTag, showArchived, t]);
 
   const openCreateNoteModal = () => {
-    setActiveNote(null);
-    setEditorTitle('');
-    setEditorContent('');
-    setEditorTags('');
-    setEditorProjectId('');
-    setEditorGoalId('');
-    setEditorTaskId('');
-    setEditorHabitId('');
-    setEditorIsPinned(false);
-    setEditorTab('write');
-    setIsNoteModalOpen(true);
+    router.push('/notes/new');
   };
 
   const openEditNoteModal = (note: NoteDto) => {
-    setActiveNote(note);
-    setEditorTitle(note.title);
-    setEditorContent(note.content);
-    setEditorTags(note.tags ? note.tags.join(', ') : '');
-    setEditorProjectId(note.projectId || '');
-    setEditorGoalId(note.goalId || '');
-    setEditorTaskId(note.taskId || '');
-    setEditorHabitId(note.habitDefinitionId || '');
-    setEditorIsPinned(note.isPinned);
-    setEditorTab('write');
-    setIsNoteModalOpen(true);
+    router.push(`/notes/${note.id}`);
   };
 
   const handleSaveNote = async (e: React.FormEvent) => {
