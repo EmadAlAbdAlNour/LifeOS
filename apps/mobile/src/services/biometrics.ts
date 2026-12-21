@@ -108,7 +108,7 @@ class BiometricService {
 
     try {
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: promptMessage || 'Authenticate to unlock Life OS',
+        promptMessage: promptMessage || 'Authenticate to unlock LifeOS',
         cancelLabel: 'Cancel',
         disableDeviceFallback: false,
       });
@@ -142,7 +142,7 @@ class BiometricService {
 
     try {
       const result = await LocalAuthentication.authenticateAsync({
-        promptMessage: promptMessage || 'Authenticate to unlock Life OS',
+        promptMessage: promptMessage || 'Authenticate to unlock LifeOS',
         cancelLabel: 'Cancel',
         disableDeviceFallback: false,
       });

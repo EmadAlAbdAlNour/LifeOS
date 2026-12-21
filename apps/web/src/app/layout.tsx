@@ -5,11 +5,11 @@ import { Providers } from '@/components/providers';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Life OS',
-    template: '%s — Life OS',
+    default: 'LifeOS',
+    template: '%s — LifeOS',
   },
   description: 'Private, unified personal life-management operating system',
-  applicationName: 'Life OS',
+  applicationName: 'LifeOS',
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },

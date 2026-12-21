@@ -19,7 +19,6 @@ import {
   CardHead,
   Button,
   Pill,
-  FilterRow,
   Sheet,
   Field,
   TextField,
@@ -220,7 +219,7 @@ export default function SettingsScreen() {
                   icon={<Languages size={17} />}
                   tone="accent"
                 />
-          <FilterRow>
+          <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
             {(['ar', 'en'] as const).map((value) => (
               <Pill
                 key={value}
@@ -229,7 +228,7 @@ export default function SettingsScreen() {
                 onPress={() => setLocale(value as SupportedLocale)}
               />
             ))}
-          </FilterRow>
+          </View>
         </Card>
 
         <Card>
@@ -238,7 +237,7 @@ export default function SettingsScreen() {
                   icon={<Palette size={17} />}
                   tone="purple"
                 />
-          <FilterRow>
+          <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
             {(['LIGHT', 'DARK', 'SYSTEM'] as const).map((value) => (
               <Pill
                 key={value}
@@ -253,7 +252,7 @@ export default function SettingsScreen() {
                 onPress={() => setMode(value as ThemeMode)}
               />
             ))}
-          </FilterRow>
+          </View>
         </Card>
 
         <Card>
@@ -262,7 +261,7 @@ export default function SettingsScreen() {
                   icon={<Coins size={17} />}
                   tone="teal"
                 />
-          <FilterRow>
+          <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
             {(['EGP', 'USD', 'SYP'] as const).map((value) => (
               <Pill
                 key={value}
@@ -277,7 +276,7 @@ export default function SettingsScreen() {
                 onPress={() => void handleCurrencyChange(value)}
               />
             ))}
-          </FilterRow>
+          </View>
           {/* The note is about the amounts the app shows, so it belongs with the
               currency it describes, not under a row where USD is the active pick. */}
           {defaultCurrency === 'SYP' ? (
@@ -293,7 +292,7 @@ export default function SettingsScreen() {
                   icon={<CalendarDays size={17} />}
                   tone="accent"
                 />
-          <FilterRow>
+          <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 8 }}>
             {(['0', '1', '6'] as const).map((value) => (
               <Pill
                 key={value}
@@ -308,7 +307,7 @@ export default function SettingsScreen() {
                 onPress={() => void handleWeekStartChange(value)}
               />
             ))}
-          </FilterRow>
+          </View>
         </Card>
 
         <Card>

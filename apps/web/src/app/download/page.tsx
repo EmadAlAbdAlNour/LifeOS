@@ -9,11 +9,11 @@ import { DownloadView } from './download-view';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Download Life OS for Android',
-  description: 'Download the official native Android APK for Life OS. Zero telemetry, deterministic, and self-hosted personal management.',
+  title: 'Download LifeOS for Android',
+  description: 'Download the official native Android APK for LifeOS. Zero telemetry, deterministic, and self-hosted personal management.',
   openGraph: {
-    title: 'Download Life OS for Android',
-    description: 'Download the official native Android APK for Life OS. Zero telemetry, deterministic, and self-hosted personal management.',
+    title: 'Download LifeOS for Android',
+    description: 'Download the official native Android APK for LifeOS. Zero telemetry, deterministic, and self-hosted personal management.',
     type: 'website',
   },
 };

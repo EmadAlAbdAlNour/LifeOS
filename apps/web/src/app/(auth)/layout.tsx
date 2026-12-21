@@ -63,7 +63,7 @@ export default function AuthLayout({
         >
           <Image
             src="/icon.svg"
-            alt="Life OS"
+            alt="LifeOS"
             width={28}
             height={28}
             style={{
@@ -79,7 +79,7 @@ export default function AuthLayout({
               color: 'var(--color-text-primary)',
             }}
           >
-            Life OS
+            LifeOS
           </span>
         </Link>
 

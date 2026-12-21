@@ -7,7 +7,7 @@ const PDI = '\u2069';
 
 describe('bidi isolation for Arabic strings', () => {
   it('keeps a Latin product name in one left-to-right run', () => {
-    expect(isolateBidiRuns('لـ Life OS')).toBe(`لـ ${LRI}Life OS${PDI}`);
+    expect(isolateBidiRuns('لـ LifeOS')).toBe(`لـ ${LRI}LifeOS${PDI}`);
   });
 
   it('keeps a number and its percent sign together', () => {
@@ -19,7 +19,7 @@ describe('bidi isolation for Arabic strings', () => {
   });
 
   it('leaves a sentence-final full stop outside the run', () => {
-    expect(isolateBidiRuns('حمّل Life OS.')).toBe(`حمّل ${LRI}Life OS${PDI}.`);
+    expect(isolateBidiRuns('حمّل LifeOS.')).toBe(`حمّل ${LRI}LifeOS${PDI}.`);
   });
 
   it('leaves Arabic-only strings untouched', () => {
@@ -29,7 +29,7 @@ describe('bidi isolation for Arabic strings', () => {
 
   it('applies to every Arabic translation, not one string at a time', () => {
     const notice = resolveTranslation('ar', 'download.upgradeNotice');
-    expect(notice).toContain(`${LRI}Life OS${PDI}`);
+    expect(notice).toContain(`${LRI}LifeOS${PDI}`);
     expect(resolveTranslation('en', 'download.upgradeNotice')).not.toContain(LRI);
   });
 });

@@ -73,7 +73,7 @@ export function CrashScreen({ report }: { report: CrashReport }) {
     >
       <ScrollView>
         <Text style={{ color: '#F9FAFB', fontSize: 18, fontWeight: '700', marginBottom: 12 }}>
-          Life OS stopped at startup
+          LifeOS stopped at startup
         </Text>
         <Text selectable style={{ color: '#FCA5A5', fontSize: 14, marginBottom: 16 }}>
           {report.message}

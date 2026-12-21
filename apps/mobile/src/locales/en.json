@@ -384,7 +384,7 @@
     "consistency30d": "30-Day Consistency",
     "consistency90d": "90-Day Consistency",
     "triggerResilience": "Trigger Resilience",
-    "medicalDisclaimer": "Life OS is a personal habit and productivity tool. It does not provide medical advice, diagnosis, or clinical treatment for substance dependence or psychological disorders.",
+    "medicalDisclaimer": "LifeOS is a personal habit and productivity tool. It does not provide medical advice, diagnosis, or clinical treatment for substance dependence or psychological disorders.",
     "noHabits": "No habits configured yet.",
     "type": "Habit Type",
     "emptyTitle": "No habits found",
@@ -411,7 +411,7 @@
     "deleteConfirmTitle": "Delete Habit",
     "deleteConfirmDesc": "Are you sure you want to delete this habit? All recorded check-in history will be preserved in logs.",
     "recordsLocked": "Habit records cannot be unchecked",
-    "slipIntro": "A slip is a learning event, not a reset. Life OS never sends your streak back to Day 0. Record what happened to build resilience.",
+    "slipIntro": "A slip is a learning event, not a reset. LifeOS never sends your streak back to Day 0. Record what happened to build resilience.",
     "slipTriggerHint": "e.g. late deadline, fatigue, an environmental cue",
     "slipEmotionHint": "e.g. stressed, bored, anxious, overwhelmed",
     "slipRecoveryHint": "e.g. five minutes of breathing, a short walk, a glass of water",
@@ -593,7 +593,7 @@
     "exportSuccess": "Data export package generated successfully",
     "deviceSecurity": "Device Security & Alerts",
     "biometricsLabel": "Biometric app lock",
-    "biometricsDesc": "Ask for fingerprint or face when Life OS opens",
+    "biometricsDesc": "Ask for fingerprint or face when LifeOS opens",
     "notificationsLabel": "Daily reminders",
     "notificationsDesc": "A morning planning reminder and an evening habit check-in",
     "wipeConfirmMismatch": "Type DELETE_ACCOUNT exactly to confirm",
@@ -626,12 +626,12 @@
     "account": "Account",
     "biometricsUnavailable": "This device has no fingerprint or face unlock set up, so the app lock cannot be switched on.",
     "biometricsConfirm": "Unlock once to switch the app lock on.",
-    "biometricsPrompt": "Unlock Life OS",
+    "biometricsPrompt": "Unlock LifeOS",
     "biometricsFailed": "Not recognised. The app lock is still off.",
-    "appLocked": "Life OS is locked",
+    "appLocked": "LifeOS is locked",
     "appLockedDesc": "Unlock to get back to your day.",
     "unlock": "Unlock",
-    "notificationsDenied": "Android has not allowed notifications, so reminders stay off. Allow notifications for Life OS in system settings, then try again.",
+    "notificationsDenied": "Android has not allowed notifications, so reminders stay off. Allow notifications for LifeOS in system settings, then try again.",
     "saveSuccess": "Preferences saved successfully",
     "accountWiped": "Your account data has been completely wiped from the database"
   },
@@ -640,7 +640,7 @@
     "loginTitle": "Welcome Back",
     "loginSubtitle": "Welcome back to your private personal management system.",
     "register": "Create an account",
-    "registerTitle": "Create Your Life OS",
+    "registerTitle": "Create Your LifeOS",
     "registerSubtitle": "Set up your zero-recurring-cost private life dashboard.",
     "email": "Email Address",
     "emailPlaceholder": "name@example.com",
@@ -924,7 +924,7 @@
   },
   "more": {
     "title": "More",
-    "subtitle": "Everything else in Life OS, one tap away."
+    "subtitle": "Everything else in LifeOS, one tap away."
   },
   "homeDash": {
     "greetingLabel": "Today's greeting",
@@ -1049,7 +1049,7 @@
     "noMoney": "No money moved this month."
   },
   "download": {
-    "pageTitle": "Download Life OS for Android",
+    "pageTitle": "Download LifeOS for Android",
     "pageSubtitle": "The private, deterministic personal management operating system for your mobile device.",
     "badge": "Native Android APK",
     "downloadApk": "Download APK",
@@ -1077,7 +1077,7 @@
     "noReleasesDesc": "A new release has not been published to the distribution channel yet. Please check back shortly or run the build workflow.",
     "backHome": "Back to Home",
     "privacyGuaranteed": "Zero telemetry. Zero tracking. 100% private.",
-    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent Life OS release key, Android requires uninstalling any previously installed debug build before installing this update.",
+    "upgradeNotice": "Notice for users of Build 23 or earlier: Because production releases starting with Build 24 are signed with the permanent LifeOS release key, Android requires uninstalling any previously installed debug build before installing this update.",
     "copy": "Copy",
     "copied": "Copied"
   },

@@ -122,7 +122,7 @@ export default function DashboardLayout({
           {/* No translated text here: the server cannot know the stored
               locale, and a label that differs between server and client is a
               hydration mismatch, not a loading state. */}
-          <span className="sr-only">Life OS</span>
+          <span className="sr-only">LifeOS</span>
         </div>
       </div>
     );

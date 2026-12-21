@@ -111,7 +111,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
           >
             LO
           </span>
-          <span>Life OS</span>
+          <span>LifeOS</span>
         </Link>
 
         {/* Header Actions: Language Switch & Theme Toggle */}
@@ -252,7 +252,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
               >
                 <div>
                   <h2 className="ui-card-title">
-                    Life OS v{latestRelease.version}
+                    LifeOS v{latestRelease.version}
                   </h2>
                   <p className="ui-card-body">
                     {t('download.build')} #{latestRelease.buildNumber} • {t('download.releaseDate')}: {formatDateTime(latestRelease.uploadedAt, locale)}
@@ -668,7 +668,7 @@ export function DownloadView({ latestRelease, allReleases }: DownloadViewProps) 
         }}
       >
         <p style={{ margin: 0 }}>
-          Life OS • Deterministic, Zero-Recurring-Cost, Zero-Telemetry Personal Management System
+          LifeOS • Deterministic, Zero-Recurring-Cost, Zero-Telemetry Personal Management System
         </p>
       </footer>
     </div>

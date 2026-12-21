@@ -73,9 +73,9 @@ export default function LoginScreen() {
           <Image
             source={require('../../assets/icon.png')}
             style={styles.brandLogo}
-            accessibilityLabel="Life OS Logo"
+            accessibilityLabel="LifeOS Logo"
           />
-          <Text style={[styles.brandName, { color: colors.text.primary }]}>Life OS</Text>
+          <Text style={[styles.brandName, { color: colors.text.primary }]}>LifeOS</Text>
         </View>
 
         {/* Title & Subtitle */}
