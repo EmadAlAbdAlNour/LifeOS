@@ -45,7 +45,8 @@
     "navigation": "التنقل الرئيسي",
     "skipToContent": "الانتقال إلى المحتوى الرئيسي",
     "unexpectedError": "حدث خطأ أثناء تحميل الشاشة. بياناتك كما هي.",
-    "lastUpdated": "آخر تحديث {time}"
+    "lastUpdated": "آخر تحديث {time}",
+    "notSentYet": "لم يُرسل بعد"
   },
   "nav": {
     "home": "الرئيسية",

@@ -45,6 +45,11 @@ import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/en
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
 import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
 
+
+/** A row that exists only in the write queue, not on the server yet. */
+const isPendingRow = (row: unknown): boolean =>
+  (row as { __pending?: boolean } | null)?.__pending === true;
+
 export default function TasksScreen() {
   const router = useRouter();
   const { home } = useTheme();
@@ -357,7 +362,9 @@ export default function TasksScreen() {
                   title={focusTask.title}
                   meta={focusMeta ?? undefined}
                   chip={
-                    isLate(focusTask) ? (
+                    isPendingRow(focusTask) ? (
+                      <Pill label={t('common.notSentYet')} />
+                    ) : isLate(focusTask) ? (
                       <Pill label={t('home.chipLate')} />
                     ) : undefined
                   }
@@ -391,7 +398,13 @@ export default function TasksScreen() {
                     meta={[task.dueDate ? formatDate(task.dueDate, locale) : null, enumLabel(t, task.priority, TASK_PRIORITY_KEYS)]
                       .filter(Boolean)
                       .join(' · ')}
-                    chip={isLate(task) ? <Pill label={t('home.chipLate')} /> : undefined}
+                    chip={
+                      isPendingRow(task) ? (
+                        <Pill label={t('common.notSentYet')} />
+                      ) : isLate(task) ? (
+                        <Pill label={t('home.chipLate')} />
+                      ) : undefined
+                    }
                     check={
                       <Pressable
                         accessibilityRole="checkbox"
