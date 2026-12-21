@@ -23,6 +23,7 @@
 import { storage } from './storage';
 
 const CACHE_PREFIX = 'lifeos_cache:';
+const AT_SUFFIX = ':at';
 const QUEUE_KEY = 'lifeos_write_queue';
 const FAILED_KEY = 'lifeos_failed_writes';
 
@@ -97,6 +98,15 @@ export function wasServedFromCache(path: string): boolean {
   return servedFromCachePaths.has(path);
 }
 
+/** When the cached copy for this key was written, or null if there is none. */
+export async function readCacheAt(key: string): Promise<string | null> {
+  try {
+    return await storage.getCachedValue(CACHE_PREFIX + key + AT_SUFFIX);
+  } catch {
+    return null;
+  }
+}
+
 export async function readCache<T>(key: string): Promise<T | null> {
   try {
     const raw = await storage.getCachedValue(CACHE_PREFIX + key);
@@ -109,6 +119,9 @@ export async function readCache<T>(key: string): Promise<T | null> {
 export async function writeCache(key: string, value: unknown): Promise<void> {
   try {
     await storage.setCachedValue(CACHE_PREFIX + key, JSON.stringify(value));
+    // When this copy was taken. A cached screen that cannot say how old it is
+    // is showing yesterday's numbers as today's.
+    await storage.setCachedValue(CACHE_PREFIX + key + AT_SUFFIX, new Date().toISOString());
   } catch {
     // A cache that cannot be written is not a reason to fail the request.
   }

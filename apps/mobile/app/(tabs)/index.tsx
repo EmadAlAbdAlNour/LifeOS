@@ -39,7 +39,8 @@ import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
-import { readCached } from '../../src/services/offline';
+import { readCached, readCacheAt, cacheKeyFor } from '../../src/services/offline';
+import { CachedAt } from '../../src/components/ui/CachedAt';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
 
 function Ring({
@@ -134,14 +135,20 @@ export default function HomeScreen() {
   const [data, setData] = useState<HomeDashboardDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  // When the numbers on this screen were taken. Null while they are current.
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const dashboard = await apiClient.home.getDashboard();
       setData(dashboard);
+      setCachedAt(null);
     } catch {
       const cached = await readCached<HomeDashboardDto>('/api/home/dashboard');
-      if (cached) setData(cached);
+      if (cached) {
+        setData(cached);
+        setCachedAt(await readCacheAt(cacheKeyFor('/api/home/dashboard', [])));
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -324,6 +331,8 @@ export default function HomeScreen() {
           </Text>
           <Text style={{ color: 'rgba(255,255,255,0.86)', fontSize: 12, textAlign: 'right' }}>{t('homeDash.sub')}</Text>
           <Text style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11, textAlign: 'right' }}>{dateLabel}</Text>
+          {/* A cached paint says when it was taken, on the screen showing it. */}
+          <CachedAt cachedAt={cachedAt} style={{ color: 'rgba(255,255,255,0.86)', textAlign: 'right' }} />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <View style={{ backgroundColor: 'rgba(18,12,26,0.55)', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 10, maxWidth: 160 }}>
@@ -608,7 +617,9 @@ export default function HomeScreen() {
         {projects.map((project, index) => (
           <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>{formatPercent(project.progressPercentage, locale)}</Text>
+              <Text style={{ fontSize: 12, fontWeight: '600', color: home.textPrimary }}>
+                {project.progressPercentage === null ? '—' : formatPercent(project.progressPercentage, locale)}
+              </Text>
               <Text style={{ fontSize: 12, color: home.textSecondary }}>{project.name}</Text>
             </View>
             <View style={{ height: 7, borderRadius: 999, backgroundColor: home.ringTrack }}>
@@ -616,7 +627,8 @@ export default function HomeScreen() {
                   purple, the third teal, and round again after that. */}
               <View
                 style={{
-                  width: `${formatPercent(project.progressPercentage, locale)}`,
+                  width: project.progressPercentage === null ? '0%' : `${formatPercent(project.progressPercentage, locale)}`,
+                  opacity: project.progressPercentage === null ? 0 : 1,
                   height: 7,
                   borderRadius: 999,
                   backgroundColor:

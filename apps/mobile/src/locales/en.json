@@ -44,7 +44,8 @@
     "tryAgain": "Try again",
     "navigation": "Main Navigation",
     "skipToContent": "Skip to main content",
-    "unexpectedError": "Something went wrong loading this screen. Your data is untouched."
+    "unexpectedError": "Something went wrong loading this screen. Your data is untouched.",
+    "lastUpdated": "Last updated {time}"
   },
   "nav": {
     "home": "Home",
