@@ -30,14 +30,14 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   let kind:SmartCaptureKind='task';
   let habitType:SmartCaptureDraft['habitType']=null;
   const rules:Array<[SmartCaptureKind,RegExp]> = ar ? [
-    ['expense',/(?:دفعت|اشتريت|صرف(?:ت)?|مصروف|دفعة|فاتورة)/iu],
+    ['expense',/(?:دفعت|اشتريت|صرف(?:ت)?|مصروف|دفعة)/iu],
     ['income',/(?:قبضت|استلمت|دخل|راتب|ربح)/iu],
     ['habit',/(?:عادة|التزم|أريد أتعلم|بدي اتعلم|أوقف|أبطل|اترك)/iu],
     ['goal',/(?:هدفي|هدف(?:ي)?|أريد أن أصل|بدي أوصل|خلال السنة)/iu],
     ['project',/(?:مشروع|ابدأ مشروع|إطلاق)/iu],
     ['note',/(?:ملاحظة|سجل ملاحظة|دوّن|تذكر أن|لا تنسى أن)/iu],
   ] : [
-    ['expense',/\b(?:spent|paid|bought|expense|purchase|bill)\b/i],
+    ['expense',/\b(?:spent|paid|bought|expense|purchase)\b/i],
     ['income',/\b(?:earned|received|income|salary|got paid)\b/i],
     ['habit',/\b(?:habit|start practicing|stop smoking|quit|build a routine)\b/i],
     ['goal',/\b(?:my goal|goal is|want to achieve|aim to)\b/i],
