@@ -23,6 +23,7 @@ export const captureInterpretRequestSchema = z.object({
   locale: z.enum(['ar', 'en']),
   timezone: z.string().trim().min(1).max(80).optional(),
   referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  context: z.string().max(1600).optional(),
 });
 
 export const captureInterpretationSchema = z.object({
