@@ -10,6 +10,7 @@ import {
   TASK_PRIORITY_KEYS,
   TASK_STATUS_KEYS,
   enumLabel,
+  searchMetaLabel,
 } from '../src/lib/enums';
 
 const DICTIONARIES = { en, ar } as Record<string, Record<string, unknown>>;
@@ -67,6 +68,7 @@ describe('Mobile enum labels', () => {
       'ACTIVE',
       'ARCHIVED',
       'COMPLETED',
+      'DROPPED',
       'ON_HOLD',
       'PLANNING',
     ]);
@@ -91,3 +93,24 @@ describe('Mobile enum labels', () => {
     expect(enumLabel(t, undefined, TASK_STATUS_KEYS)).toBe('');
   });
 });
+
+describe('Mobile search result meta', () => {
+  const t = (path: string) => String(lookup(en, path) ?? path);
+  const tAr = (path: string) => String(lookup(ar, path) ?? path);
+
+  it('says a task\'s priority, or that it is done, in the reader\'s language', () => {
+    expect(searchMetaLabel(t, 'task', 'P1_URGENT')).toBe('Urgent');
+    expect(searchMetaLabel(t, 'task', 'DONE')).toBe('Done');
+    expect(searchMetaLabel(tAr, 'task', 'P2_HIGH')).toBe('مرتفعة');
+  });
+
+  it('says a project\'s status in the reader\'s language', () => {
+    expect(searchMetaLabel(t, 'project', 'DROPPED')).toBe('Dropped');
+    expect(searchMetaLabel(tAr, 'project', 'ACTIVE')).toBe('نشط');
+  });
+
+  it('leaves a note\'s date alone', () => {
+    expect(searchMetaLabel(t, 'note', '2026/12/21')).toBe('2026/12/21');
+  });
+});
+
