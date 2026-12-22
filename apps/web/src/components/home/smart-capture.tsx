@@ -1,58 +1,97 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, CornerDownLeft, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, CornerDownLeft, Sparkles, WandSparkles, X } from 'lucide-react';
 import { parseSmartCapture } from '@lifeos/api-client';
+import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
+
+type EditableAction = CaptureAction & { amount: string | null; currency: 'USD' | 'EGP' | 'SYP' | null };
 
 export function SmartCapture() {
   const { t, locale } = useTranslation();
   const [text, setText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [interpreting, setInterpreting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const draft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
-  const needsFinanceDetails = draft?.kind === 'expense' || draft?.kind === 'income';
-  const canSave = Boolean(draft && (!needsFinanceDetails || (draft.amount && draft.currency)));
+  const [aiResult, setAiResult] = useState<CaptureInterpretation | null>(null);
+  const [actions, setActions] = useState<EditableAction[]>([]);
+  const [clarification, setClarification] = useState<string | null>(null);
+  const localDraft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
 
-  const save = async () => {
-    if (!draft || !canSave || saving) return;
-    setSaving(true); setError(null); setSaved(false);
+  const interpret = async () => {
+    if (!text.trim() || interpreting) return;
+    setInterpreting(true); setError(null); setSaved(false);
     try {
-      if (draft.kind === 'task') {
-        await apiClient.tasks.create({ title:draft.title, priority:draft.priority, dueDate:draft.dueDate, dueTime:draft.dueTime, timezone:Intl.DateTimeFormat().resolvedOptions().timeZone });
-      } else if (draft.kind === 'note') {
-        await apiClient.notes.create({ title:draft.title.slice(0,100), content:draft.description ?? draft.title });
-      } else if (draft.kind === 'habit') {
-        await apiClient.habits.create({ title:draft.title, type:draft.habitType ?? 'POSITIVE' });
-      } else if (draft.kind === 'goal') {
-        await apiClient.goals.create({ title:draft.title, metricType:'NUMERIC' });
-      } else if (draft.kind === 'project') {
-        await apiClient.projects.create({ name:draft.title });
-      } else if (draft.kind === 'expense' || draft.kind === 'income') {
-        if (!draft.amount || !draft.currency) throw new Error(t('smartCapture.financeDetailsRequired'));
-        const type = draft.kind === 'income' ? 'INCOME' : 'EXPENSE';
-        const categories = await apiClient.finances.categories.list();
-        const category = categories.find(c => c.type === type && /^(other|أخرى)$/i.test(c.name))
-          ?? categories.find(c => c.type === type);
-        if (!category) throw new Error(t('smartCapture.categoryMissing'));
-        await apiClient.finances.transactions.create({
-          date: new Date().toLocaleDateString('en-CA'),
-          amount: draft.amount,
-          currency: draft.currency,
-          type,
-          categoryId: category.id,
-          description: draft.title,
-        });
-      }
-      setText(''); setSaved(true);
+      const result = await apiClient.post<CaptureInterpretation>('/api/capture/interpret', {
+        text: text.trim(),
+        locale: locale === 'ar' ? 'ar' : 'en',
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        referenceDate: new Intl.DateTimeFormat('en-CA', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),
+      });
+      setAiResult(result);
+      setActions(result.actions.map(action => ({ ...action })));
+      setClarification(result.clarification);
     } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : t('smartCapture.saveError'));
+      setError(cause instanceof Error ? cause.message : t('smartCapture.aiUnavailable'));
+    } finally { setInterpreting(false); }
+  };
+
+  const updateAction = (index: number, patch: Partial<EditableAction>) => {
+    setActions(current => current.map((action, i) => i === index ? { ...action, ...patch } : action));
+  };
+
+  const saveActions = async () => {
+    if (!actions.length || saving) return;
+    const invalidFinance = actions.some(action =>
+      (action.kind === 'expense' || action.kind === 'income') &&
+      (!action.amount || !action.currency || !/^\\d+(\\.\\d{1,2})?$/.test(action.amount))
+    );
+    if (invalidFinance) { setError(t('smartCapture.financeDetailsRequired')); return; }
+    setSaving(true); setError(null);
+    let savedCount = 0;
+    try {
+      for (const action of actions) {
+        if (action.kind === 'task') {
+          await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        } else if (action.kind === 'note') {
+          await apiClient.notes.create({ title: action.title.slice(0, 100), content: action.description ?? action.title });
+        } else if (action.kind === 'habit') {
+          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE' });
+        } else if (action.kind === 'goal') {
+          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC' });
+        } else if (action.kind === 'project') {
+          await apiClient.projects.create({ name: action.title });
+        } else if (action.kind === 'expense' || action.kind === 'income') {
+          const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
+          const categories = await apiClient.finances.categories.list();
+          const category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name))
+            ?? categories.find(item => item.type === type);
+          if (!category) throw new Error(t('smartCapture.categoryMissing'));
+          await apiClient.finances.transactions.create({
+            date: new Date().toLocaleDateString('en-CA'),
+            amount: action.amount!,
+            currency: action.currency!,
+            type,
+            categoryId: category.id,
+            description: action.title,
+          });
+        }
+        savedCount += 1;
+      }
+      setText(''); setActions([]); setAiResult(null); setClarification(null); setSaved(true);
+    } catch (cause) {
+      setError(savedCount > 0
+        ? t('smartCapture.partialSave', { saved: savedCount, total: actions.length })
+        : cause instanceof Error ? cause.message : t('smartCapture.saveError'));
     } finally { setSaving(false); }
   };
 
-  const kindLabel = draft ? t(`smartCapture.kind.${draft.kind}`) : '';
+  const kindLabel = (kind: string) => t(`smartCapture.kind.${kind}`);
+  const reset = () => { setAiResult(null); setActions([]); setClarification(null); setError(null); };
+
   return (
     <section className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4 shadow-sm" aria-label={t('smartCapture.title')}>
       <div className="mb-3 flex items-center gap-2">
@@ -60,25 +99,37 @@ export function SmartCapture() {
         <div className="min-w-0 flex-1"><h2 className="text-sm font-semibold text-[var(--color-text-primary)]">{t('smartCapture.title')}</h2><p className="text-xs text-[var(--color-text-secondary)]">{t('smartCapture.subtitle')}</p></div>
         <span className="rounded-full border border-[var(--color-border-subtle)] px-2 py-1 text-[10px] text-[var(--color-text-secondary)]">{t('smartCapture.local')}</span>
       </div>
-      <form onSubmit={event => { event.preventDefault(); void save(); }}>
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 focus-within:border-[var(--color-accent)]">
-          <input value={text} onChange={event => { setText(event.target.value); setSaved(false); setError(null); }} placeholder={t('smartCapture.placeholder')} aria-label={t('smartCapture.placeholder')} className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]" maxLength={240} />
-          <button type="submit" disabled={!canSave || saving} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent)] text-white disabled:cursor-not-allowed disabled:opacity-40" aria-label={t('smartCapture.review')}><ArrowUpRight size={17} /></button>
-        </div>
-      </form>
-      {draft ? <div className="mt-3 rounded-xl border border-[var(--color-border-subtle)] p-3">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.preview')}</div>
-        <p className="text-sm font-medium text-[var(--color-text-primary)]">{draft.title}</p>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--color-text-secondary)]">
-          <span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1">{kindLabel}</span>
-          {draft.dueDate ? <span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1">{draft.dueDate}</span> : null}
-          {draft.dueTime ? <span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1">{draft.dueTime}</span> : null}
-          {draft.amount ? <span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1">{draft.amount} {draft.currency ?? ''}</span> : null}
-          {draft.kind==='task' ? <span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1">{t(`smartCapture.priority.${draft.priority}`)}</span> : null}
-        </div>
-        {needsFinanceDetails && !canSave ? <p className="mt-2 text-xs text-[var(--color-status-danger)]">{t('smartCapture.financeDetailsRequired')}</p> : null}
-        <button type="button" onClick={() => void save()} disabled={!canSave || saving} className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"><CornerDownLeft size={14} />{saving ? t('smartCapture.saving') : t('smartCapture.create')}</button>
-      </div> : text.trim() ? <p className="mt-2 text-xs text-[var(--color-text-secondary)]">{t('smartCapture.noMatch')}</p> : null}
+      <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 focus-within:border-[var(--color-accent)]">
+        <input value={text} onChange={event => { setText(event.target.value); setSaved(false); setError(null); reset(); }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void interpret(); } }} placeholder={t('smartCapture.placeholder')} aria-label={t('smartCapture.placeholder')} className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]" maxLength={1200} />
+        <button type="button" onClick={() => void interpret()} disabled={!text.trim() || interpreting} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3 text-white disabled:cursor-not-allowed disabled:opacity-40" aria-label={t('smartCapture.aiReview')}><WandSparkles size={15} /><span className="text-xs">{interpreting ? t('smartCapture.analyzing') : t('smartCapture.aiReview')}</span></button>
+      </div>
+
+      {!aiResult && localDraft ? <div className="mt-3 rounded-xl border border-[var(--color-border-subtle)] p-3">
+        <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.localPreview')}</div>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">{localDraft.title}</p>
+        <p className="mt-1 text-xs text-[var(--color-text-secondary)]">{kindLabel(localDraft.kind)} · {t('smartCapture.aiForComplex')}</p>
+      </div> : null}
+
+      {aiResult ? <div className="mt-3 space-y-3 rounded-xl border border-[var(--color-border-subtle)] p-3">
+        <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.reviewActions', { count: actions.length })}</div><button type="button" onClick={reset} className="rounded-md p-1 text-[var(--color-text-secondary)]" aria-label={t('common.cancel')}><X size={16}/></button></div>
+        {clarification ? <p className="rounded-lg bg-[var(--color-bg-elevated)] p-2 text-xs text-[var(--color-text-secondary)]">{clarification}</p> : null}
+        {actions.map((action, index) => <div key={index} className="rounded-lg border border-[var(--color-border-subtle)] p-3">
+          <div className="mb-2 flex items-center justify-between gap-2"><span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1 text-xs">{kindLabel(action.kind)}</span><span className="text-[10px] text-[var(--color-text-muted)]">{Math.round(action.confidence * 100)}%</span></div>
+          <input value={action.title} onChange={event => updateAction(index, { title: event.target.value })} className="w-full rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]" aria-label={t('smartCapture.actionTitle')} />
+          {action.kind === 'expense' || action.kind === 'income' ? <div className="mt-2 grid grid-cols-2 gap-2">
+            <input value={action.amount ?? ''} onChange={event => updateAction(index, { amount: event.target.value || null })} placeholder={t('smartCapture.amount')} inputMode="decimal" className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm" />
+            <select value={action.currency ?? ''} onChange={event => updateAction(index, { currency: (event.target.value || null) as EditableAction['currency'] })} className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]">
+              <option value="">{t('smartCapture.chooseCurrency')}</option><option value="EGP">EGP</option><option value="USD">USD</option><option value="SYP">SYP</option>
+            </select>
+          </div> : null}
+          {action.kind === 'task' ? <div className="mt-2 flex gap-2">
+            <input type="date" value={action.dueDate ?? ''} onChange={event => updateAction(index, { dueDate: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
+            <input type="time" value={action.dueTime ?? ''} onChange={event => updateAction(index, { dueTime: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
+          </div> : null}
+          <p className="mt-2 text-[10px] text-[var(--color-text-muted)]">{action.description ?? ''}</p>
+        </div>)}
+        <button type="button" onClick={() => void saveActions()} disabled={!actions.length || saving || actions.some(a => !a.title.trim())} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"><CornerDownLeft size={14}/>{saving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</button>
+      </div> : null}
       {saved ? <p role="status" className="mt-2 text-xs text-[var(--color-status-success)]">{t('smartCapture.saved')}</p> : null}
       {error ? <p role="alert" className="mt-2 text-xs text-[var(--color-status-danger)]">{error}</p> : null}
     </section>
