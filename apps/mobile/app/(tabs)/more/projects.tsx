@@ -83,7 +83,10 @@ export default function ProjectsScreen() {
     const target = projects.find((project) => project.id === focus);
     if (!target) return;
     focusOpened.current = openToken;
-    openProject(target);
+    setEditingProject(target);
+    setEditDraft(projectDraftFrom(target));
+    setEditError('');
+    setMilestoneTitle('');
   }, [focus, openToken, projects]);
 
   const loadData = useCallback(async () => {
