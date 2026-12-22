@@ -226,7 +226,7 @@ export default function HomeScreen() {
           const categories = await apiClient.finances.categories.list();
           const category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name)) ?? categories.find(item => item.type === type);
           if (!category) throw new Error(t('smartCapture.categoryMissing'));
-          await apiClient.finances.transactions.create({ date: new Intl.DateTimeFormat('en-CA').format(new Date()), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
+          await apiClient.finances.transactions.create({ date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
       }
@@ -1008,7 +1008,7 @@ export default function HomeScreen() {
           </View>)}
           <Pressable disabled={!captureActions.length || captureSaving || captureActions.some(action => !action.title.trim())} onPress={() => { void saveCapture(); }} style={{ backgroundColor: home.accent, borderRadius: 9, padding: 11, alignItems: 'center', opacity: captureSaving ? 0.5 : 1 }}><Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>{captureSaving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</Text></Pressable>
         </View> : null}
-        {captureError ? <Text accessibilityRole="alert" style={{ color: home.tileRedFg, fontSize: 11 }}>{captureError}</Text> : null}
+        {captureError ? <Text accessibilityRole="alert" style={{ color: home.tileAmberFg, fontSize: 11 }}>{captureError}</Text> : null}
         {captureSaved ? <Text accessibilityRole="text" style={{ color: home.tileGreenFg, fontSize: 11 }}>{t('smartCapture.saved')}</Text> : null}
       </View>
 
