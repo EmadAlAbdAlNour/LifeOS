@@ -250,17 +250,24 @@ export default function WeeklyReviewScreen() {
                   paddingHorizontal: project.isStalled ? 8 : 0,
                 }}
               >
-                <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
-                    {project.name}
-                  </Text>
-                  <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
-                    {project.planned > 0 ? formatRatio(t, project.done, project.planned) : t('review.nothingPlanned')}
-                  </Text>
-                </View>
-                <View style={{ marginTop: 8 }}>
-                  <Progress value={project.progressPercentage} />
-                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={project.name}
+                  onPress={() => openRecord('/more/projects', project.id)}
+                  style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                >
+                  <View style={{ flexDirection: rowDirection, alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                    <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
+                      {project.name}
+                    </Text>
+                    <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
+                      {project.planned > 0 ? formatRatio(t, project.done, project.planned) : t('review.nothingPlanned')}
+                    </Text>
+                  </View>
+                  <View style={{ marginTop: 8 }}>
+                    <Progress value={project.progressPercentage} />
+                  </View>
+                </Pressable>
                 {project.isStalled ? (
                   <>
                     <Text style={{ color: colors.receipt.lateInk, fontSize: 11, marginTop: 6, textAlign }}>
