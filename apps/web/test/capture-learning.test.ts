@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import { hashCaptureContributor, hashCapturePattern } from '../src/lib/capture/learning';
+import { resolveCaptureLearningConsensus } from '../src/lib/capture/consensus';
 
 describe('shared Smart Capture learning fingerprints', () => {
   it('normalizes variable numeric values so phrase shapes can be reused', () => {
@@ -27,5 +28,25 @@ describe('shared Smart Capture learning fingerprints', () => {
     expect(pattern).toMatch(/^[a-f0-9]{64}$/);
     expect(hashCaptureContributor('account-123')).toBe(hashCaptureContributor('account-123'));
     expect(hashCaptureContributor('account-123')).not.toBe(hashCaptureContributor('account-456'));
+  });
+});
+
+describe('shared Smart Capture consensus', () => {
+  it('keeps a pattern pending until two different accounts agree', () => {
+    expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }])).toMatchObject({ status: 'PENDING', confirmations: 1 });
+    expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }, { actionKind: 'task' }])).toMatchObject({ status: 'ACTIVE', actionKinds: ['task'] });
+  });
+
+  it('suspends a pattern when two classifications independently reach quorum', () => {
+    expect(resolveCaptureLearningConsensus([
+      { actionKind: 'task' }, { actionKind: 'task' },
+      { actionKind: 'note' }, { actionKind: 'note' },
+    ])).toMatchObject({ status: 'REVIEW', actionKinds: ['note', 'task'] });
+  });
+
+  it('does not activate on a single conflicting vote', () => {
+    expect(resolveCaptureLearningConsensus([
+      { actionKind: 'task' }, { actionKind: 'note' },
+    ])).toMatchObject({ status: 'PENDING', actionKinds: ['note', 'task'] });
   });
 });

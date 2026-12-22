@@ -5,6 +5,7 @@ import { validateJson } from '@/lib/api/validate';
 import { requireAuthenticatedUser } from '@/lib/auth/session';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
 import { hashCaptureContributor, hashCapturePattern } from '@/lib/capture/learning';
+import { resolveCaptureLearningConsensus } from '@/lib/capture/consensus';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,17 +45,10 @@ export async function POST(request: Request) {
         where: { patternId: pattern.id },
         select: { actionKind: true },
       });
-      const counts = new Map<string, number>();
-      for (const vote of votes) counts.set(vote.actionKind, (counts.get(vote.actionKind) ?? 0) + 1);
-      const consensus = [...counts.entries()].filter(([, count]) => count >= 2);
-      const status = consensus.length > 1 ? 'REVIEW' : consensus.length === 1 ? 'ACTIVE' : 'PENDING';
-      const actionKinds = consensus.length === 1
-        ? [consensus[0][0]]
-        : [...counts.keys()].sort();
-
+      const consensus = resolveCaptureLearningConsensus(votes);
       const updated = await tx.captureLearningPattern.update({
         where: { id: pattern.id },
-        data: { confirmations: votes.length, actionKinds, status },
+        data: consensus,
       });
       return { accepted: true, active: updated.status === 'ACTIVE', status: updated.status };
     });
