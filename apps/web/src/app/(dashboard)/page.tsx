@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import type { HomeDashboardDto } from '@lifeos/contracts';
 import { apiClient } from '@/lib/api';
+import { SmartCapture } from '@/components/home/smart-capture';
 import { cacheKeyFor, readCacheAt, wasServedFromCache } from '@/lib/offline';
 import { useTranslation } from '@/lib/i18n';
 import { displayText } from '@/lib/text';
@@ -614,6 +615,8 @@ export default function HomePage() {
             </ul>
           )}
         </Card>
+
+        <SmartCapture />
 
         {/* ------------------------------------------------- quick actions */}
         <Card label={t('homeDash.quickActions')}>
