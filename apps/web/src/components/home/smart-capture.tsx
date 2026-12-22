@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, CornerDownLeft, Sparkles, WandSparkles, X } from 'lucide-react';
-import { isLocallyConfidentCapture, parseSmartCapture, readLearnedCapture, rememberCapture, type CaptureLearningStore } from '@lifeos/api-client';
+import { isLocallyConfidentCapture, parseSmartCapture } from '@lifeos/api-client';
 import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
@@ -23,27 +23,27 @@ export function SmartCapture() {
   const [completedActions, setCompletedActions] = useState<number[]>([]);
   const localDraft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
   const [interpretationSource, setInterpretationSource] = useState<'local' | 'learned' | 'ai' | null>(null);
-  const learningStore: CaptureLearningStore = {
-    getItem: async key => typeof window === 'undefined' ? null : window.localStorage.getItem(key),
-    setItem: async (key, value) => { if (typeof window !== 'undefined') window.localStorage.setItem(key, value); },
-  };
 
   const interpret = async () => {
     if (!text.trim() || interpreting) return;
     setInterpreting(true); setError(null); setSaved(false);
     try {
       const captureLocale = locale === 'ar' ? 'ar' : 'en';
-      const learned = await readLearnedCapture<EditableAction>(learningStore, text.trim(), captureLocale);
-      if (learned?.length) {
-        setInterpretationSource('learned');
-        setAiResult({ actions: learned, needsClarification: false, clarification: null, missingFields: [] });
-        setActions(learned.map(action => ({ ...action }))); setClarification(null); setCompletedActions([]);
-        return;
-      }
       if (isLocallyConfidentCapture(text.trim(), localDraft)) {
         const action: CaptureAction = { ...localDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
         setInterpretationSource('local'); setAiResult(result);
+        setActions([action]); setClarification(null); setCompletedActions([]);
+        return;
+      }
+      const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: text.trim(), locale: captureLocale });
+      if (learned.actionKind) {
+        const draft = localDraft
+          ? { ...localDraft, kind: learned.actionKind }
+          : { kind: learned.actionKind, title: text.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
+        const action: CaptureAction = { ...draft, confidence: 0.82 };
+        const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
+        setInterpretationSource('learned'); setAiResult(result);
         setActions([action]); setClarification(null); setCompletedActions([]);
         return;
       }
@@ -107,7 +107,9 @@ export function SmartCapture() {
         }
         completed.add(index); savedCount = completed.size; setCompletedActions(Array.from(completed));
       }
-      if (interpretationSource === 'ai') await rememberCapture(learningStore, text.trim(), locale === 'ar' ? 'ar' : 'en', actions, Boolean(aiResult?.needsClarification));
+      if (interpretationSource === 'ai' && actions.length === 1 && !aiResult?.needsClarification) {
+        try { await apiClient.post('/api/capture/learning/contribute', { text: text.trim(), locale: locale === 'ar' ? 'ar' : 'en', actionKind: actions[0].kind }); } catch { /* learning never blocks a saved capture */ }
+      }
       setText(''); setActions([]); setAiResult(null); setClarification(null); setConversationContext(''); setCompletedActions([]); setInterpretationSource(null); setSaved(true);
     } catch (cause) {
       setError(savedCount > 0
