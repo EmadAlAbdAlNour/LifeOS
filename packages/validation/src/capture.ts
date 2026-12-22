@@ -5,10 +5,10 @@ export const captureActionSchema = z.object({
   kind: captureKindSchema,
   title: z.string().trim().min(1).max(160),
   description: z.string().max(2000).nullable(),
-  dueDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).nullable(),
-  dueTime: z.string().regex(/^([01]\\d|2[0-3]):[0-5]\\d$/).nullable(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  dueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
   priority: z.enum(['P1_URGENT', 'P2_HIGH', 'P3_MEDIUM', 'P4_LOW']),
-  amount: z.string().regex(/^\\d+(\\.\\d{1,2})?$/).nullable(),
+  amount: z.string().regex(/^\d+(\.\d{1,2})?$/).nullable(),
   currency: z.enum(['USD', 'EGP', 'SYP']).nullable(),
   habitType: z.enum(['POSITIVE', 'UNWANTED']).nullable(),
   confidence: z.number().min(0).max(1),
@@ -22,7 +22,7 @@ export const captureInterpretRequestSchema = z.object({
   text: z.string().trim().min(1).max(1200),
   locale: z.enum(['ar', 'en']),
   timezone: z.string().trim().min(1).max(80).optional(),
-  referenceDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+  referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 
 export const captureInterpretationSchema = z.object({
