@@ -453,7 +453,7 @@ export default function HomeScreen() {
             <Text style={{ fontSize: 21, fontWeight: '700', color: home.textPrimary }}>
               {t('homeDash.ofTotal', { closed: String(closed), total: String(total) })}
             </Text>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.completed')}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: home.accent }}>{t('homeDash.todaysPlan')}</Text>
           </View>
           )}
         </View>
