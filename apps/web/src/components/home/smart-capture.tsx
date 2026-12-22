@@ -39,7 +39,7 @@ export function SmartCapture() {
       const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: text.trim(), locale: captureLocale });
       if (learned.actionKind) {
         const draft = localDraft
-          ? { ...localDraft, kind: learned.actionKind }
+          ? Object.assign({}, localDraft, { kind: learned.actionKind })
           : { kind: learned.actionKind, title: text.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
         const action: CaptureAction = { ...draft, confidence: 0.82 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
@@ -119,7 +119,7 @@ export function SmartCapture() {
   };
 
   const kindLabel = (kind: string) => t(`smartCapture.kind.${kind}`);
-  const reset = () => { setAiResult(null); setActions([]); setClarification(null); setCompletedActions([]); setInterpretationSource(null); setLearningNotice(false); setError(null); };
+  const reset = () => { setAiResult(null); setActions([]); setClarification(null); setCompletedActions([]); setInterpretationSource(null); setError(null); };
 
   return (
     <section className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4 shadow-sm" aria-label={t('smartCapture.title')}>
@@ -159,7 +159,7 @@ export function SmartCapture() {
         </div>)}
         <button type="button" onClick={() => void saveActions()} disabled={!actions.length || saving || actions.some((a, index) => !completedActions.includes(index) && !a.title.trim())} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"><CornerDownLeft size={14}/>{saving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</button>
       </div> : null}
-      {learningNotice ? <p className="mt-2 text-xs text-[var(--color-text-secondary)]">{locale === 'ar' ? 'تم استرجاع فهم محفوظ محلياً.' : 'Reused a locally learned interpretation.'}</p> : null}\n      {saved ? <p role="status" className="mt-2 text-xs text-[var(--color-status-success)]">{t('smartCapture.saved')}</p> : null}
+      {saved ? <p role="status" className="mt-2 text-xs text-[var(--color-status-success)]">{t('smartCapture.saved')}</p> : null}
       {error ? <p role="alert" className="mt-2 text-xs text-[var(--color-status-danger)]">{error}</p> : null}
     </section>
   );

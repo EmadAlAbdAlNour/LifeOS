@@ -8,7 +8,7 @@
 **Life OS** is a cohesive, self-contained, personal life-management platform designed to help its owner master daily responsibilities, overcome unwanted habits through positive behavioral replacement, coordinate multi-stage projects, achieve measurable personal and financial goals, and maintain total data privacy.
 
 ### 1.2 Target Audience and Operational Scope
-- **Single-Owner Focus**: Life OS is optimized for personal use by its owner rather than multi-tenant commercial SaaS.
+- **Account Isolation with Shared Learning**: Each account owns and controls its personal LifeOS data. Accounts may contribute privacy-preserving Smart Capture phrase patterns to a shared product-wide learning library; no personal records are shared between accounts.
 - **Unified Dual-Client Experience**: The owner interacts with the system through two complementary clients:
   1. A responsive **Web Dashboard** for desktop, laptop, and tablet productivity.
   2. A native-feeling **Mobile Application** (targeting Android as the primary device, with cross-platform capability for iOS) for rapid capture, on-the-go habit check-ins, and notifications.
@@ -16,7 +16,7 @@
 - **Design Philosophy**: Minimalist, distraction-free, and refined, drawing inspiration from Apple's design principles with fluid micro-interactions, high typographical clarity, and consistent spatial rhythm.
 
 ### 1.3 Fundamental Non-Negotiable Constraints
-1. **Zero Artificial Intelligence / Paid APIs**: The system uses deterministic, predictable algorithms. No external LLM services, machine learning APIs, or paid cloud APIs are permitted.
+1. **AI as a bounded fallback, not the primary parser**: Smart Capture runs deterministic local parsing first and uses the configured server-side AI interpreter only when local parsing cannot confidently classify the request. AI output remains a proposal and never writes domain data without user confirmation.
 2. **Target Hosting Target: Vercel Hobby & Separate Managed PostgreSQL**:
    - The web application and backend API are co-located in `apps/web` and deployed to the **Vercel Hobby** free plan.
    - All API endpoints operate within Vercel serverless boundaries (stateless execution, configurable up to a 300-second execution duration ceiling under Vercel Fluid Compute per official documentation, October 2026; engineered toward a non-guaranteed internal target of sub-200ms response times for typical operations).
@@ -27,7 +27,7 @@
    - Confirmed product decision: Life OS exclusively records new expenses and financial transactions in the new Syrian pound denomination (`SYP`). Historical expenses using the old denomination, redenomination, conversion, and normalization logic are strictly out of scope.
    - All monetary amounts are stored as exact PostgreSQL `NUMERIC(14, 2)` / `DECIMAL(14, 2)` mapped to `Prisma.Decimal`. Floating-point binary types are strictly prohibited.
    - Strict currency isolation is enforced: amounts in different currencies are never added, subtracted, or compared as equivalent. Automatic currency conversion and exchange-rate providers are strictly excluded.
-4. **Strict Data Privacy and Ownership**: The user maintains total sovereignty over all recorded data. Financial records, personal reflections, habits, and notes remain private, with full structured JSON export capabilities and zero external telemetry.
+4. **Strict Data Privacy and Ownership**: Personal domain records remain private to their owner, with full structured JSON export capabilities and no external telemetry. The shared Smart Capture learning library stores only keyed, non-reversible phrase fingerprints and abstract action-kind hints; it never stores raw prompts, titles, descriptions, financial amounts, dates, notes, habits, goals, or account identifiers. A pattern becomes reusable only after confirmation from two distinct accounts.
 5. **Day-One Localization and Theming**: English and Arabic (with authentic LTR and RTL structural layout mirroring) and Light and Dark themes apply from the very first usable release.
 
 ---
@@ -278,3 +278,17 @@ Development for Life OS is conducted on a **Windows 11** workstation:
 To ensure engineering efficiency and rapid feedback loops:
 1. **Web Dashboard as Reference Implementation**: `apps/web` is developed first in Phase 6 as the primary desktop and tablet reference implementation. It exercises the full API contract surface, establishes visual standards via `packages/design-tokens`, and validates form validation schemas.
 2. **Parallel Mobile Development Track**: Once Phase 5 core backend modules are implemented and verified, Phase 7 (Expo Mobile) can proceed concurrently. Mobile developers utilize the already-verified API endpoints, DTO contracts, and design tokens, referencing the web dashboard for behavioral and visual parity.
+
+
+## 9. Shared Smart Capture Learning
+
+Smart Capture uses a three-stage path: deterministic local parsing, the shared learning library, then the server-side AI fallback. Both web and mobile use the same authenticated API and PostgreSQL library.
+
+- The library is cross-account and cross-device; it is not browser storage or per-user memory.
+- Contributions are sent only after a user reviews and successfully saves a single, unambiguous AI-interpreted action.
+- PostgreSQL stores an HMAC fingerprint of a normalized phrase shape, locale, abstract action kind, and independent confirmation metadata only. Numeric values are normalized into slots before hashing.
+- Raw user text and interpreted action payloads are never persisted in the shared library.
+- A pattern remains pending until two distinct authenticated accounts independently confirm the same action kind. Repeated submissions from the same account do not increase the confirmation count.
+- The library learns exact normalized phrase fingerprints and a second generalized feature signature built only from allow-listed intent/object classes plus date/time/amount-presence flags. Generalized templates require three distinct accounts to agree; exact phrase patterns require two. Unknown feature combinations fall back to AI.
+- Shared learning is best-effort. If the library is unavailable, Smart Capture continues with local parsing and AI fallback.
+- HMAC uses the existing RATE_LIMIT_HASH_SECRET; this secret must be stable and identical across all app instances sharing the database.

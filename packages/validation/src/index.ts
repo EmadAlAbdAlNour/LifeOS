@@ -11,4 +11,4 @@ export * from './notes';
 export * from './review';
 export * from './user';
 export * from './auth';
-
+export * from './capture';

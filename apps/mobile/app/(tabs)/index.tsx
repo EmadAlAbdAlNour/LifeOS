@@ -16,6 +16,7 @@ import {
   RefreshControl,
   Alert,
   Pressable,
+  TextInput,
   ImageBackground,
   Platform,
   useWindowDimensions,
@@ -36,6 +37,8 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
+import { isLocallyConfidentCapture, parseSmartCapture } from '@lifeos/api-client';
+import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { BrandMark } from '../../src/components/ui/BrandMark';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -142,6 +145,17 @@ export default function HomeScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   // When the numbers on this screen were taken. Null while they are current.
   const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const [captureText, setCaptureText] = useState('');
+  const [captureSaving, setCaptureSaving] = useState(false);
+  const [captureInterpreting, setCaptureInterpreting] = useState(false);
+  const [captureSaved, setCaptureSaved] = useState(false);
+  const [captureError, setCaptureError] = useState<string | null>(null);
+  const [captureResult, setCaptureResult] = useState<CaptureInterpretation | null>(null);
+  const [captureActions, setCaptureActions] = useState<CaptureAction[]>([]);
+  const [captureContext, setCaptureContext] = useState('');
+  const [captureCompleted, setCaptureCompleted] = useState<number[]>([]);
+  const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
+  const [captureSource, setCaptureSource] = useState<'local' | 'learned' | 'ai' | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -162,6 +176,86 @@ export default function HomeScreen() {
       setIsRefreshing(false);
     }
   }, []);
+
+  const interpretCapture = useCallback(async () => {
+    if (!captureText.trim() || captureInterpreting || captureSaving) return;
+    setCaptureInterpreting(true); setCaptureError(null); setCaptureSaved(false);
+    try {
+      const captureLocale = locale === 'ar' ? 'ar' : 'en';
+      if (isLocallyConfidentCapture(captureText.trim(), captureDraft)) {
+        const action: CaptureAction = { ...captureDraft!, confidence: 0.9 };
+        const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
+        setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        return;
+      }
+      const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: captureText.trim(), locale: captureLocale });
+      if (learned.actionKind) {
+        const draft = captureDraft
+          ? Object.assign({}, captureDraft, { kind: learned.actionKind })
+          : { kind: learned.actionKind, title: captureText.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
+        const action: CaptureAction = { ...draft, confidence: 0.82 };
+        const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
+        setCaptureSource('learned'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        return;
+      }
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const referenceDate = `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`;
+      const result = await apiClient.post<CaptureInterpretation>('/api/capture/interpret', {
+        text: captureText.trim(), locale: captureLocale, timezone, referenceDate,
+        ...(captureContext ? { context: captureContext.slice(-1600) } : {}),
+      });
+      setCaptureSource('ai'); setCaptureResult(result); setCaptureActions(result.actions.map(action => ({ ...action }))); setCaptureCompleted([]);
+      setCaptureContext(`Previous capture: ${captureText.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
+    } catch (error) {
+      setCaptureError(error instanceof Error ? error.message : t('smartCapture.aiUnavailable'));
+    } finally { setCaptureInterpreting(false); }
+  }, [captureText, captureInterpreting, captureSaving, captureContext, captureDraft, locale, t]);
+
+  const updateCaptureAction = useCallback((index: number, patch: Partial<CaptureAction>) => {
+    setCaptureActions(current => current.map((action, itemIndex) => itemIndex === index ? { ...action, ...patch } : action));
+  }, []);
+
+  const saveCapture = useCallback(async () => {
+    if (!captureActions.length || captureSaving) return;
+    const invalidFinance = captureActions.some(action =>
+      (action.kind === 'expense' || action.kind === 'income') &&
+      (!action.amount || !action.currency || !/^\d+(\.\d{1,2})?$/.test(action.amount))
+    );
+    if (invalidFinance) { Alert.alert(t('common.error'), t('smartCapture.financeDetailsRequired')); return; }
+    setCaptureSaving(true); setCaptureError(null);
+    const completed = new Set(captureCompleted);
+    try {
+      for (let index = 0; index < captureActions.length; index += 1) {
+        if (completed.has(index)) continue;
+        const action = captureActions[index];
+        if (action.kind === 'task') {
+          await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        } else if (action.kind === 'note') {
+          await apiClient.notes.create({ title: action.title.slice(0, 100), content: action.description ?? action.title });
+        } else if (action.kind === 'habit') {
+          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE' });
+        } else if (action.kind === 'goal') {
+          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC' });
+        } else if (action.kind === 'project') {
+          await apiClient.projects.create({ name: action.title });
+        } else if (action.kind === 'expense' || action.kind === 'income') {
+          const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
+          const categories = await apiClient.finances.categories.list();
+          const category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name)) ?? categories.find(item => item.type === type);
+          if (!category) throw new Error(t('smartCapture.categoryMissing'));
+          await apiClient.finances.transactions.create({ date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
+        }
+        completed.add(index); setCaptureCompleted(Array.from(completed));
+      }
+      if (captureSource === 'ai' && captureActions.length === 1 && !captureResult?.needsClarification) {
+        try { await apiClient.post('/api/capture/learning/contribute', { text: captureText.trim(), locale: locale === 'ar' ? 'ar' : 'en', actionKind: captureActions[0].kind }); } catch { /* learning never blocks a saved capture */ }
+      }
+      setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSource(null); setCaptureSaved(true); await load();
+    } catch (error) {
+      setCaptureError(completed.size > 0 ? t('smartCapture.partialSave', { saved: completed.size, total: captureActions.length }) : error instanceof Error ? error.message : t('smartCapture.saveError'));
+    } finally { setCaptureSaving(false); }
+  }, [captureActions, captureSaving, captureCompleted, captureSource, captureText, captureResult, locale, load, t]);
 
   // The checkbox on a home row is a real action, not a picture of one: the task
   // is marked done here and the screen re-reads the numbers that follow from it.
@@ -904,6 +998,40 @@ export default function HomeScreen() {
           </View>
         ))}
       </Pressable>
+
+      {/* Smart Capture is independent from the manual Quick Actions below. */}
+      <View style={[card, { gap: 10 }]}>
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8 }}>
+          <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: home.tilePurpleBg, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: home.tilePurpleFg, fontSize: 17 }}>✦</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ color: home.textPrimary, fontWeight: '700', fontSize: 14 }}>{t('smartCapture.title')}</Text><Text style={{ color: home.textMeta, fontSize: 11 }}>{t('smartCapture.subtitle')}</Text></View>
+          <Text style={{ color: home.textMeta, fontSize: 10 }}>{t('smartCapture.local')}</Text>
+        </View>
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, paddingHorizontal: 10 }}>
+          <TextInput value={captureText} editable={captureCompleted.length === 0} onChangeText={value => { setCaptureText(value); setCaptureSaved(false); setCaptureError(null); if (captureCompleted.length === 0) { setCaptureResult(null); setCaptureActions([]); setCaptureSource(null); } }} placeholder={t('smartCapture.placeholder')} placeholderTextColor={home.textMeta} maxLength={1200} multiline style={{ flex: 1, minHeight: 44, maxHeight: 110, color: home.textPrimary, textAlign, fontSize: 13, paddingVertical: 10 }} accessibilityLabel={t('smartCapture.placeholder')} returnKeyType="go" onSubmitEditing={() => { void interpretCapture(); }} />
+          <Pressable accessibilityRole="button" accessibilityLabel={captureInterpreting ? t('smartCapture.analyzing') : t('smartCapture.aiReview')} disabled={!captureText.trim() || captureInterpreting || captureSaving || captureCompleted.length > 0} onPress={() => { void interpretCapture(); }} style={{ backgroundColor: home.accent, opacity: !captureText.trim() || captureInterpreting || captureSaving ? 0.4 : 1, borderRadius: 9, padding: 10 }}>
+            {captureInterpreting ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>✦</Text>}
+          </Pressable>
+        </View>
+        {!captureResult && captureDraft ? <View style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, padding: 10, gap: 4 }}>
+          <Text style={{ color: home.textMeta, fontSize: 11, fontWeight: '600' }}>{t('smartCapture.localPreview')}</Text><Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{captureDraft.title}</Text><Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${captureDraft.kind}`)} · {t('smartCapture.aiForComplex')}</Text>
+        </View> : null}
+        {captureResult ? <View style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, padding: 10, gap: 9 }}>
+          <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ color: home.textPrimary, fontSize: 12, fontWeight: '700' }}>{t('smartCapture.reviewActions', { count: captureActions.length })}</Text><Pressable onPress={() => { setCaptureResult(null); setCaptureActions([]); setCaptureCompleted([]); setCaptureSource(null); }} disabled={captureCompleted.length > 0} accessibilityRole="button"><Text style={{ color: home.textMeta, fontSize: 12 }}>{t('common.cancel')}</Text></Pressable></View>
+          {captureResult.clarification ? <Text style={{ color: home.textMeta, fontSize: 12 }}>{captureResult.clarification}</Text> : null}
+          {captureActions.map((action, index) => <View key={index} style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 10, padding: 9, gap: 7, opacity: captureCompleted.includes(index) ? 0.55 : 1 }}>
+            <View style={{ flexDirection: rowDirection, justifyContent: 'space-between' }}><Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${action.kind}`)}</Text><Text style={{ color: home.textMeta, fontSize: 10 }}>{captureCompleted.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}</Text></View>
+            <TextInput value={action.title} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { title: value })} style={{ color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, textAlign }} accessibilityLabel={t('smartCapture.actionTitle')} />
+            {action.kind === 'expense' || action.kind === 'income' ? <View style={{ flexDirection: rowDirection, gap: 7 }}>
+              <TextInput value={action.amount ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { amount: value || null })} placeholder={t('smartCapture.amount')} keyboardType="decimal-pad" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8 }} />
+              {(['EGP', 'USD', 'SYP'] as const).map(currency => <Pressable key={currency} disabled={captureCompleted.includes(index)} onPress={() => updateCaptureAction(index, { currency })} style={{ padding: 7, borderRadius: 7, borderWidth: 1, borderColor: action.currency === currency ? home.accent : home.ringTrack, backgroundColor: action.currency === currency ? home.tileBlueBg : 'transparent' }}><Text style={{ color: home.textPrimary, fontSize: 10, fontWeight: '600' }}>{currency}</Text></Pressable>)}
+            </View> : null}
+            {action.kind === 'task' ? <View style={{ flexDirection: rowDirection, gap: 7 }}><TextInput value={action.dueDate ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { dueDate: value || null })} placeholder="YYYY-MM-DD" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, fontSize: 11 }} /><TextInput value={action.dueTime ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { dueTime: value || null })} placeholder="HH:mm" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, fontSize: 11 }} /></View> : null}
+          </View>)}
+          <Pressable disabled={!captureActions.length || captureSaving || captureActions.some(action => !action.title.trim())} onPress={() => { void saveCapture(); }} style={{ backgroundColor: home.accent, borderRadius: 9, padding: 11, alignItems: 'center', opacity: captureSaving ? 0.5 : 1 }}><Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>{captureSaving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</Text></Pressable>
+        </View> : null}
+        {captureError ? <Text accessibilityRole="alert" style={{ color: home.tileAmberFg, fontSize: 11 }}>{captureError}</Text> : null}
+        {captureSaved ? <Text accessibilityRole="text" style={{ color: home.tileGreenFg, fontSize: 11 }}>{t('smartCapture.saved')}</Text> : null}
+      </View>
 
       {/* quick actions */}
       <View style={card}>

@@ -1,3 +1,40 @@
+## 2026-12-22: Smart Capture — multi-domain intent routing
+
+### Changes
+- Expanded the shared offline parser to classify task, expense, income, note, habit, goal, and project intents in Arabic and English.
+- Added extraction for relative dates, weekdays, times, priority, exact decimal amounts, and the supported currency set (USD, EGP, SYP).
+- Routed web and mobile saves through existing authenticated domain APIs. Finance writes require an explicit amount and currency and use an existing category of the matching transaction type; no currency is guessed.
+- Kept manual Quick Actions unchanged and separate from Smart Capture.
+- Added bilingual intent labels and finance validation messages, plus expanded parser tests.
+
+### Safety and limitations
+- Smart Capture does not create calendar events because the current domain model has no standalone event entity; date/time reminders are tasks.
+- Expense/income records are saved to an existing matching category. Category selection and richer entity linking remain follow-up UX work.
+- Goal creation uses the existing numeric goal model; it does not infer a target value from prose.
+- All captures remain review-before-create; ambiguous/missing financial values are blocked rather than guessed.
+
+### Verification
+- CI is being rerun against the consolidated feature commit. No green result is claimed until the run completes.
+
+---
+
+## 2026-12-22: Smart Capture — independent natural-language task entry
+
+### Changes
+- Added a deterministic bilingual (Arabic/English) Smart Capture parser in the shared API-client package. It extracts only supported task details: title, relative date/weekday, time, and priority; it runs locally and adds no AI/API dependency.
+- Added a review-before-create composer to the web and mobile Home screens. Both clients submit through the existing authenticated task API and retain their existing manual Quick Actions unchanged.
+- Added matching Arabic and English strings for both clients and parser unit tests.
+
+### Scope and limitations
+- The first implementation creates tasks only. It does not reinterpret expense, habit, note, project, or goal input as a task.
+- Ambiguous dates/times are not persisted without a parsed field. Every parsed task is previewed and requires an explicit create action.
+- No database schema, API route, dependency, or manual Quick Action behavior was changed.
+
+### Verification
+- Automated parser tests and full repository CI are pending; no passing result is claimed until the workflow completes.
+
+---
+
 ## 2026-12-22: Audit Reconciliation — Search, Weekly Review, and Repository Cleanup
 
 ### Changes
@@ -2460,3 +2497,50 @@ The installed Android build had no way to edit or delete anything: a task's titl
 - **Live API against a populated account**: 41 checks passed on `https://emad-lifeos.vercel.app` — task edit, delete and reopen; project edit and delete; goal edit and delete; note edit, archive, presence under `isArchived=true`, and delete; habit edit and delete; transaction edit and delete; preferences edit. Every check re-read the entity or the list after the write. The transaction amount came back as `"99.00"` for a `"99.00"` patch, which is the stored decimal. The throwaway account was erased with `POST /api/data/wipe` afterwards; the owner's data was never touched.
 - **Rendered UI**: the exported web build of the phone app was opened at a 390×844 viewport and driven through the real screens — the row menu, the action sheet and the edit sheet render and prefill as intended.
 - **Not covered**: no Android device or emulator was available in this environment, so the screens were verified through the React Native web build and the API, not on hardware.
+
+---
+
+## 2026-12-22 — Smart Capture AI Interpretation Foundation
+
+### What changed
+- Added shared Zod contracts for bounded AI interpretation requests and structured multi-action proposals.
+- Added an authenticated `POST /api/capture/interpret` route with persistent per-user rate limiting (20 requests/hour).
+- Added a server-only Vercel AI Gateway interpreter using strict JSON Schema output; provider credentials never leave the server.
+- AI output is parsed again through the shared schema. This endpoint only returns proposals and never writes domain data.
+- Finance values and currencies remain nullable when absent; allowed currencies are USD, EGP and SYP only. The prompt explicitly forbids inventing financial details or goal targets.
+- Added server-only AI Gateway environment placeholders and contract tests.
+- Default model is configurable with `AI_GATEWAY_MODEL`; the current catalog lists `google/gemini-3.5-flash-lite` with structured-output support. No live AI request or paid inference was made during this code change.
+
+### Verification status
+- Contract tests added; CI has not yet completed for this commit.
+- Web/mobile review UI integration, multi-action confirmation, contextual follow-up state, and Arabic evaluation corpus remain the next implementation steps.
+
+---
+
+## 2026-12-23 — Shared Smart Capture Learning (Web + Mobile)
+
+### Architecture
+- Replaced per-device learning storage with one authenticated shared service backed by PostgreSQL/Neon.
+- Added CaptureLearningPattern and CaptureLearningVote models plus a forward-only Prisma migration.
+- Added authenticated lookup and contribution endpoints. Web and mobile call the same endpoints.
+- Shared patterns are HMAC fingerprints of normalized phrase shapes; amounts, dates, times, and numeric identifiers are converted to slots before hashing. Raw user prompts and interpreted action payloads are not stored.
+- A pattern is activated only after two distinct accounts independently confirm the same abstract action kind. Contributor identities are HMACed; repeat votes from the same account are rejected by a database unique constraint.
+- Contributions occur only after a single, unambiguous AI proposal has been reviewed and successfully saved. Learning failures never undo the user's saved action.
+- Local deterministic parsing remains first. Shared lookup is attempted only when the local parser cannot confidently handle the request; AI remains the final fallback.
+
+### Current scope and limitations
+- The shared library currently learns action-kind classification for normalized phrase shapes, not arbitrary semantic paraphrases or user-specific extraction templates.
+- For a learned phrase the client still derives the title and any available values locally; no other account's task, note, amount, or personal content is ever replayed.
+- Requires RATE_LIMIT_HASH_SECRET to be configured consistently across all server instances (already required by persistent rate limiting).
+- Database migration has been added to the repository but has not been applied to the production Neon database in this code change.
+
+### Verification
+- CI is required to regenerate the Prisma client and validate the migration/schema alignment before deployment.
+
+
+### Shared Smart Capture template generalization
+- Added a second shared-memory tier keyed by an HMAC of a constrained semantic feature signature (intent class, object class, and date/time/amount-presence flags).
+- Feature extraction is deterministic and allow-listed for Arabic and English; unrecognized phrases produce no generalized signature.
+- Generalized templates require three distinct accounts to confirm the same action kind; exact phrase patterns retain the two-account quorum.
+- Only HMAC feature fingerprints and abstract action kinds are stored. No raw phrases, personal entities, titles, dates, amounts, or locations are stored.
+- Added PostgreSQL migration and tests for Arabic/English paraphrase feature matching, unknown-phrase rejection, and higher generalized-template quorum.
