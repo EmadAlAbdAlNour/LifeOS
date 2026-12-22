@@ -8,6 +8,11 @@ describe('Smart Capture AI contracts', () => {
     }).success).toBe(true);
   });
 
+  it('accepts bounded conversational context and rejects oversized context', () => {
+    expect(captureInterpretRequestSchema.safeParse({ text: 'خلي الموعد الخميس', locale: 'ar', context: 'Previous capture: اتصل بالمورد' }).success).toBe(true);
+    expect(captureInterpretRequestSchema.safeParse({ text: 'change it', locale: 'en', context: 'x'.repeat(1601) }).success).toBe(false);
+  });
+
   it('rejects oversized input and invalid locale', () => {
     expect(captureInterpretRequestSchema.safeParse({ text: 'x'.repeat(1201), locale: 'ar' }).success).toBe(false);
     expect(captureInterpretRequestSchema.safeParse({ text: 'hello', locale: 'fr' }).success).toBe(false);
