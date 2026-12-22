@@ -967,9 +967,9 @@ export default function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('smartCapture.review')}
-            disabled={!captureDraft || captureSaving}
+            disabled={!captureDraft || captureSaving || ((captureDraft.kind === 'expense' || captureDraft.kind === 'income') && (!captureDraft.amount || !captureDraft.currency))}
             onPress={() => { void saveCapture(); }}
-            style={{ backgroundColor: home.accent, opacity: !captureDraft || captureSaving ? 0.4 : 1, borderRadius: 9, padding: 9 }}
+            style={{ backgroundColor: home.accent, opacity: !captureDraft || captureSaving || ((captureDraft.kind === 'expense' || captureDraft.kind === 'income') && (!captureDraft.amount || !captureDraft.currency)) ? 0.4 : 1, borderRadius: 9, padding: 9 }}
           >
             <Check size={16} color="#ffffff" />
           </Pressable>
@@ -979,12 +979,12 @@ export default function HomeScreen() {
             <Text style={{ color: home.textMeta, fontSize: 11, fontWeight: '600' }}>{t('smartCapture.preview')}</Text>
             <Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{captureDraft.title}</Text>
             <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 6 }}>
-              <Text style={{ color: home.textMeta, fontSize: 11 }}>{t('smartCapture.task')}</Text>
+              <Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${captureDraft.kind}`)}</Text>
               {captureDraft.dueDate ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.dueDate}</Text> : null}
-              {captureDraft.dueTime ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.dueTime}</Text> : null}
-              <Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.priority.${captureDraft.priority}`)}</Text>
+              {captureDraft.dueTime ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.dueTime}</Text> : null}\n              {captureDraft.amount ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.amount} {captureDraft.currency ?? ''}</Text> : null}
+              <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.kind === 'task' ? t(`smartCapture.priority.${captureDraft.priority}`) : null}</Text>
             </View>
-            <Pressable disabled={captureSaving} onPress={() => { void saveCapture(); }} style={{ alignSelf: 'flex-start', backgroundColor: home.accent, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, opacity: captureSaving ? 0.5 : 1 }}>
+            <Pressable disabled={captureSaving || ((captureDraft.kind === 'expense' || captureDraft.kind === 'income') && (!captureDraft.amount || !captureDraft.currency))} onPress={() => { void saveCapture(); }} style={{ alignSelf: 'flex-start', backgroundColor: home.accent, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, opacity: captureSaving ? 0.5 : 1 }}>
               <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>{captureSaving ? t('smartCapture.saving') : t('smartCapture.create')}</Text>
             </Pressable>
           </View>
