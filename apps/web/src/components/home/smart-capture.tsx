@@ -39,7 +39,7 @@ export function SmartCapture() {
       const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: text.trim(), locale: captureLocale });
       if (learned.actionKind) {
         const draft = localDraft
-          ? { ...localDraft, kind: learned.actionKind }
+          ? Object.assign({}, localDraft, { kind: learned.actionKind })
           : { kind: learned.actionKind, title: text.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
         const action: CaptureAction = { ...draft, confidence: 0.82 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
