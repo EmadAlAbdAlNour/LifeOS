@@ -2,4 +2,3 @@
 export * from './types';
 export * from './client';
 export * from './smart-capture';
-export * from './capture-learning';
