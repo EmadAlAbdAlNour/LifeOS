@@ -971,7 +971,19 @@
       "project": "مشروع"
     },
     "financeDetailsRequired": "حدد المبلغ والعملة صراحةً قبل تسجيل العملية المالية.",
-    "categoryMissing": "ما لقينا تصنيفاً مالياً مناسباً لهذا النوع."
+    "categoryMissing": "ما لقينا تصنيفاً مالياً مناسباً لهذا النوع.",
+    "aiReview": "حلّل الإدخال",
+    "analyzing": "عم نحلّل…",
+    "localPreview": "معاينة سريعة",
+    "aiForComplex": "استخدم الذكاء الاصطناعي لفهم الطلبات الطويلة أو المختلطة.",
+    "reviewActions": "راجع {count} عمليات",
+    "actionTitle": "عنوان العملية",
+    "amount": "المبلغ",
+    "itemSaved": "تم الحفظ",
+    "chooseCurrency": "اختر العملة",
+    "confirmAll": "تأكيد وحفظ الكل",
+    "partialSave": "تم حفظ {saved} من أصل {total}. أعد المحاولة للمتابعة دون تكرار العناصر المحفوظة.",
+    "aiUnavailable": "تحليل الذكاء الاصطناعي غير متاح حالياً. جرّب مرة تانية."
   },
   "homeDash": {
     "greetingLabel": "ترحيب اليوم",
