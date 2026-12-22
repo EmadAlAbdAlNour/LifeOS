@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
 import { useTranslation } from '../../../src/lib/i18n';
 import { apiClient } from '../../../src/services/api';
-import {  formatDate, formatNumber, formatPercent, localTodayString } from '../../../src/lib/receipt-format';
+import { formatDate, formatNumber, formatPercent, localTodayString } from '../../../src/lib/receipt-format';
 import { useAuth } from '../../../src/context/auth-context';
 import {
   Screen,
