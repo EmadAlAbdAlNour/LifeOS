@@ -177,10 +177,10 @@ export default function WeeklyReviewScreen() {
               >
                 {day.completedCount}
               </Text>
-              <Text numberOfLines={1} style={{ color: home.textMeta, fontSize: 8.5, marginTop: 2 }}>
-                {day.plannedCount === 0
-                  ? t('review.noPlan')
-                  : t('review.plannedCount', { count: day.plannedCount })}
+              {/* What the day asked for, as a number. The sentence form
+                  clipped to "لا توجد مها..." in a 44px box, seven times. */}
+              <Text numberOfLines={1} style={{ color: home.textMeta, fontSize: 9, marginTop: 1 }}>
+                {day.plannedCount === 0 ? '—' : `/${day.plannedCount}`}
               </Text>
             </View>
           ))}
@@ -233,6 +233,9 @@ export default function WeeklyReviewScreen() {
             <Text style={{ color: colors.receipt.inkMuted, fontSize: 11, textAlign }}>
               {t('review.movementHint')}
             </Text>
+            {review.projects.length === 0 && !review.unassigned ? (
+              <EmptyState title={t('review.noProjects')} />
+            ) : null}
             {review.projects.map((project) => (
               <View
                 key={project.id}
@@ -260,9 +263,18 @@ export default function WeeklyReviewScreen() {
                     <Text style={{ color: colors.receipt.ink, fontWeight: '600', fontSize: 13, flexShrink: 1, textAlign }}>
                       {project.name}
                     </Text>
-                    <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
-                      {project.planned > 0 ? formatRatio(t, project.done, project.planned) : t('review.nothingPlanned')}
-                    </Text>
+                    <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 6 }}>
+                      <Text style={{ color: colors.receipt.inkMuted, fontSize: 12 }}>
+                        {project.planned > 0 ? formatRatio(t, project.done, project.planned) : t('review.nothingPlanned')}
+                      </Text>
+                      <View style={{ opacity: 0.45 }}>
+                        {isRTL ? (
+                          <ChevronLeft size={14} color={colors.receipt.inkMuted} />
+                        ) : (
+                          <ChevronRight size={14} color={colors.receipt.inkMuted} />
+                        )}
+                      </View>
+                    </View>
                   </View>
                   <View style={{ marginTop: 8 }}>
                     <Progress value={project.progressPercentage} />

@@ -968,7 +968,7 @@
       "many": "{count} tasks still to do now",
       "other": "{count} tasks still to do now"
     },
-    "seeTasks": "See today's tasks",
+    "seeTasks": "See tasks",
     "noLate": "Nothing is late today.",
     "tasks": "Tasks",
     "openCount": {

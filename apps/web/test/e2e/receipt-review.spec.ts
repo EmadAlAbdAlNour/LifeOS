@@ -82,7 +82,7 @@ test.describe('The day\'s receipt on the home screen', () => {
     // Whatever the count, the late line names it in words on the receipt's own
     // line; the exact plural is the locale's business, not the test's.
     await expect(page.locator('.home-receipt-foot-text')).toContainText(/متأخر|ولا مهمة/);
-    const seeTasks = page.getByRole('link', { name: /مهام اليوم/ }).first();
+    const seeTasks = page.getByRole('link', { name: /شوف المهام/ }).first();
     await expect(seeTasks).toHaveAttribute('href', '/tasks');
 
     // The day's open work, the first line of it, in the same card order as the API.
