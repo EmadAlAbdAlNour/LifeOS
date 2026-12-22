@@ -695,7 +695,8 @@
     "planning": "Planning",
     "completed": "Completed",
     "onHold": "On Hold",
-    "archived": "Archived"
+    "archived": "Archived",
+    "dropped": "Dropped"
   },
   "receipt": {
     "title": "The day's receipt",
@@ -816,6 +817,8 @@
     "movement": "Project movement",
     "movementHint": "Done of planned",
     "doneOfPlanned": "{done} of {planned}",
+    "nothingPlanned": "Nothing planned",
+    "weekRateNone": "No plan yet this week",
     "stalled": {
       "zero": "No movement",
       "one": "No movement · {days} day",
@@ -967,7 +970,7 @@
     },
     "seeTasks": "See today's tasks",
     "noLate": "Nothing is late today.",
-    "tasks": "Today's tasks",
+    "tasks": "Tasks",
     "openCount": {
       "zero": "None open",
       "one": "{count} open",
@@ -1054,6 +1057,7 @@
     "ringBalance": "Balance",
     "languageToggle": "العربية",
     "ofTotal": "{closed} of {total}",
+    "todaysPlan": "Today's plan",
     "nothingYet": "Nothing closed yet",
     "startOne": "Start with one line.",
     "timeLeftHM": "{hours}h {minutes}m left today",
