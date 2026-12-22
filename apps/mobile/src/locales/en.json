@@ -942,7 +942,37 @@
     "title": "More",
     "subtitle": "Everything else in LifeOS, one tap away."
   },
-  "smartCapture": {"title":"Smart Capture","subtitle":"Write it naturally. Review before saving.","local":"On-device","placeholder":"e.g. Tomorrow at 5pm, pay the internet bill","review":"Review capture","preview":"Review before creating","task":"Task","create":"Create task","saving":"Saving…","saved":"Task created.","saveError":"Couldn't save the task. Please try again.","noMatch":"Try a task with a clear action, date or time.","priority":{"P1_URGENT":"Urgent","P2_HIGH":"High","P3_MEDIUM":"Normal","P4_LOW":"Low"}},
+  "smartCapture": {
+    "title": "Smart Capture",
+    "subtitle": "Write it naturally. Review before saving.",
+    "local": "On-device",
+    "placeholder": "e.g. Tomorrow at 5pm, pay the internet bill",
+    "review": "Review capture",
+    "preview": "Review before creating",
+    "task": "Task",
+    "create": "Create task",
+    "saving": "Saving…",
+    "saved": "Task created.",
+    "saveError": "Couldn't save the task. Please try again.",
+    "noMatch": "Try a task with a clear action, date or time.",
+    "priority": {
+      "P1_URGENT": "Urgent",
+      "P2_HIGH": "High",
+      "P3_MEDIUM": "Normal",
+      "P4_LOW": "Low"
+    },
+    "kind": {
+      "task": "Task",
+      "expense": "Expense",
+      "income": "Income",
+      "note": "Note",
+      "habit": "Habit",
+      "goal": "Goal",
+      "project": "Project"
+    },
+    "financeDetailsRequired": "Specify both an amount and currency before recording a transaction.",
+    "categoryMissing": "No matching finance category is available."
+  },
   "homeDash": {
     "greetingLabel": "Today's greeting",
     "greetingMorning": "Good morning, {name}",
