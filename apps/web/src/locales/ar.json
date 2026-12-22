@@ -41,7 +41,8 @@
     "unexpectedError": "حدث خطأ أثناء تحميل الشاشة. بياناتك كما هي.",
     "offline": "أنت غير متصل",
     "offlineBody": "تحتاج هذه الشاشة إلى اتصال. ستُحمّل من جديد بمجرد عودته.",
-    "loadingRegion": "جارٍ تحميل هذه الشاشة"
+    "loadingRegion": "جارٍ تحميل هذه الشاشة",
+    "deleteWarning": "لا يمكن التراجع عن هذا الإجراء بعد تأكيد الحذف."
   },
   "nav": {
     "home": "الرئيسية",
@@ -447,7 +448,13 @@
     "amountTooLarge": "هذا المبلغ أكبر من المسموح",
     "amountPositive": "أدخل مبلغاً أكبر من صفر",
     "importHint": "الصق بيانات CSV بالأعمدة:",
-    "noDescription": "بدون وصف"
+    "noDescription": "بدون وصف",
+    "editBudget": "تعديل الميزانية",
+    "deleteBudget": "حذف الميزانية",
+    "budgetDeleted": "تم حذف الميزانية بنجاح",
+    "editSavingsTarget": "تعديل هدف الادخار",
+    "deleteSavingsTarget": "حذف هدف الادخار",
+    "savingsDeleted": "تم حذف هدف الادخار بنجاح"
   },
   "notes": {
     "focusLabel": "أحدث ملاحظة",
@@ -455,7 +462,7 @@
     "isPinned": "مثبتة",
     "pin": "تثبيت",
     "unpin": "إلغاء التثبيت",
-    "exportOne": "تصدير \u2066.md\u2069",
+    "exportOne": "تصدير ⁦.md⁩",
     "onlyOne": "لا توجد ملاحظة أخرى هنا.",
     "otherNotes": {
       "zero": "لا ملاحظات أخرى",
@@ -484,10 +491,10 @@
     "archived": "الملاحظات المؤرشفة",
     "searchPlaceholder": "ابحث في الملاحظات...",
     "linkedEntity": "الربط بعنصر",
-    "linkTask": "ربط بمهمة",
-    "linkProject": "ربط بمشروع",
-    "linkGoal": "ربط بهدف",
-    "linkHabit": "ربط بعادة",
+    "linkTask": "المهمة",
+    "linkProject": "المشروع",
+    "linkGoal": "الهدف",
+    "linkHabit": "العادة",
     "detachedNotice": "كانت مرتبطة سابقاً بـ:",
     "exportMarkdown": "تصدير بصيغة Markdown",
     "exportBatch": "تصدير كافة الملاحظات",
@@ -508,7 +515,27 @@
     "tags": "الوسوم",
     "pinToTop": "تثبيت في الأعلى",
     "deleteConfirmTitle": "حذف الملاحظة",
-    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء."
+    "deleteConfirmDesc": "هل أنت متأكد من رغبتك في حذف هذه الملاحظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+    "formattingToolbar": "تنسيق الملاحظة",
+    "formatBold": "عريض",
+    "formatItalic": "مائل",
+    "formatHeading": "عنوان",
+    "formatBullet": "قائمة نقطية",
+    "formatNumbered": "قائمة مرقمة",
+    "formatChecklist": "قائمة تحقق",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "notSaved": "لم يتم الحفظ — اضغط لإعادة المحاولة",
+    "saveHint": "يُحفظ تلقائياً بعد توقفك عن الكتابة",
+    "back": "العودة إلى الملاحظات",
+    "titlePlaceholder": "عنوان الملاحظة",
+    "tagsPlaceholder": "افصل الوسوم بفواصل",
+    "projectNone": "بدون مشروع",
+    "goalNone": "بدون هدف",
+    "taskNone": "بدون مهمة",
+    "habitNone": "بدون عادة",
+    "deleteConfirm": "هل تريد حذف هذه الملاحظة نهائياً؟",
+    "titleRequired": "أضف عنواناً قبل مغادرة هذه الملاحظة."
   },
   "settings": {
     "title": "الإعدادات",
@@ -980,10 +1007,28 @@
     "noResults": "ما في نتائج بعد.",
     "darkMode": "الوضع الليلي",
     "smallStepsTitle": "خطوات صغيرة. تغيير كبير.",
-    "smallStepsSub": "خطوة كل يوم."
+    "smallStepsSub": "خطوة كل يوم.",
+    "checkInHabit": "تسجيل عادة",
+    "newExpense": "إضافة مصروف"
   },
   "more": {
     "title": "المزيد",
     "subtitle": "كل ما تبقى من LifeOS على بعد لمسة."
+  },
+  "offline": {
+    "offlineBanner": "أنت غير متصل. التغييرات الجديدة ستنتظر عودة الاتصال.",
+    "pendingWrites": "هناك {count} تغييرات بانتظار المزامنة.",
+    "writeFailed": "رفض الخادم إحدى العمليات.",
+    "discard": "حذف العملية",
+    "cachedData": "يتم عرض بيانات محفوظة من {time}."
+  },
+  "quickCapture": {
+    "title": "إضافة سريعة",
+    "task": "مهمة جديدة",
+    "habit": "تسجيل عادة",
+    "expense": "إضافة مصروف",
+    "note": "ملاحظة جديدة",
+    "project": "مشروع جديد",
+    "goal": "هدف جديد"
   }
 }

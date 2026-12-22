@@ -41,7 +41,8 @@
     "unexpectedError": "Something went wrong loading this screen. Your data is untouched.",
     "offline": "You're offline",
     "offlineBody": "This screen needs a connection. It will load again as soon as you're back online.",
-    "loadingRegion": "Loading this screen"
+    "loadingRegion": "Loading this screen",
+    "deleteWarning": "This action cannot be undone."
   },
   "nav": {
     "home": "Home",
@@ -447,7 +448,13 @@
     "amountTooLarge": "That amount is too large",
     "amountPositive": "Enter an amount greater than zero",
     "importHint": "Paste CSV data with the columns:",
-    "noDescription": "No description"
+    "noDescription": "No description",
+    "editBudget": "Edit Budget",
+    "deleteBudget": "Delete Budget",
+    "budgetDeleted": "Budget deleted successfully",
+    "editSavingsTarget": "Edit Savings Target",
+    "deleteSavingsTarget": "Delete Savings Target",
+    "savingsDeleted": "Savings target deleted successfully"
   },
   "notes": {
     "focusLabel": "Most recent note",
@@ -484,10 +491,10 @@
     "archived": "Archived Notes",
     "searchPlaceholder": "Search notes...",
     "linkedEntity": "Link to Entity",
-    "linkTask": "Link to Task",
-    "linkProject": "Link to Project",
-    "linkGoal": "Link to Goal",
-    "linkHabit": "Link to Habit",
+    "linkTask": "Task",
+    "linkProject": "Project",
+    "linkGoal": "Goal",
+    "linkHabit": "Habit",
     "detachedNotice": "Formerly associated with:",
     "exportMarkdown": "Export Markdown",
     "exportBatch": "Export All Notes",
@@ -508,7 +515,27 @@
     "tags": "Tags",
     "pinToTop": "Pin to top",
     "deleteConfirmTitle": "Delete Note",
-    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone."
+    "deleteConfirmDesc": "Are you sure you want to permanently delete this note? This action cannot be undone.",
+    "formattingToolbar": "Note formatting",
+    "formatBold": "Bold",
+    "formatItalic": "Italic",
+    "formatHeading": "Heading",
+    "formatBullet": "Bulleted list",
+    "formatNumbered": "Numbered list",
+    "formatChecklist": "Checklist",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "notSaved": "Not saved — tap to retry",
+    "saveHint": "Saves automatically after you pause typing",
+    "back": "Back to notes",
+    "titlePlaceholder": "Note title",
+    "tagsPlaceholder": "Separate tags with commas",
+    "projectNone": "No project",
+    "goalNone": "No goal",
+    "taskNone": "No task",
+    "habitNone": "No habit",
+    "deleteConfirm": "Delete this note permanently?",
+    "titleRequired": "Add a title before leaving this note."
   },
   "settings": {
     "title": "Settings",
@@ -980,10 +1007,28 @@
     "noResults": "Nothing matches yet.",
     "darkMode": "Dark Mode",
     "smallStepsTitle": "Small steps. Big changes.",
-    "smallStepsSub": "One card at a time."
+    "smallStepsSub": "One card at a time.",
+    "checkInHabit": "Log a Habit",
+    "newExpense": "Add Expense"
   },
   "more": {
     "title": "More",
     "subtitle": "Everything else in LifeOS, one tap away."
+  },
+  "offline": {
+    "offlineBanner": "You're offline. New changes will wait until your connection returns.",
+    "pendingWrites": "{count} change(s) waiting to sync.",
+    "writeFailed": "A change was rejected by the server.",
+    "discard": "Discard",
+    "cachedData": "Showing saved data from {time}."
+  },
+  "quickCapture": {
+    "title": "Quick capture",
+    "task": "New task",
+    "habit": "Check in a habit",
+    "expense": "Add expense",
+    "note": "New note",
+    "project": "New project",
+    "goal": "New goal"
   }
 }

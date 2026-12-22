@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('per-note markdown export downloads a file for an Arabic-titled note', async ({ page, context }) => {
+test('full-page note editor autosaves and exports an Arabic-titled note', async ({ page, context }) => {
   const email = `qa.notes.export.${Date.now()}@example.com`;
   const reg = await context.request.post('/api/auth/register', {
     data: { email, password: 'Password123!', name: 'Notes Export' },
@@ -9,13 +9,27 @@ test('per-note markdown export downloads a file for an Arabic-titled note', asyn
 
   await page.goto('/notes');
   await page.getByRole('button', { name: /\+/ }).first().click();
+  await expect(page).toHaveURL(/\/notes\/new$/);
+
+  const createResponse = page.waitForResponse((response) =>
+    response.url().endsWith('/api/notes') &&
+    response.request().method() === 'POST' &&
+    response.status() === 201
+  );
+
   await page.fill('#note-title-input', 'ملاحظة اختبار');
   await page.fill('#note-content-editor', '# عنوان\n\n- واحد\n- اثنان');
-  await page.locator('button[type="submit"][form="note-sheet-form"]').click();
-  await expect(page.getByText('ملاحظة اختبار')).toBeVisible({ timeout: 10000 });
+
+  // The editor waits 700 ms after the last change before it creates the note.
+  const created = await createResponse;
+  expect(created.request().postDataJSON()).toMatchObject({
+    title: 'ملاحظة اختبار',
+    content: '# عنوان\n\n- واحد\n- اثنان',
+  });
+  await expect(page.getByText(/saved/i)).toBeVisible({ timeout: 10000 });
 
   const downloadPromise = page.waitForEvent('download', { timeout: 10000 });
-  await page.getByRole('button', { name: /\.md/ }).first().click();
+  await page.getByRole('button', { name: /export/i }).click();
   const download = await downloadPromise;
 
   // This Chromium build drops non-ASCII names in the download attribute and

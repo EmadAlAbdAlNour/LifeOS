@@ -11,6 +11,7 @@ import { Topbar } from '@/components/shell/topbar';
 import { useTranslation } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth/auth-context';
 import { Button, Card, EmptyState } from '@/components/design';
+import { OfflineSyncStatus } from '@/components/shell/offline-sync-status';
 
 /** Screens whose list carries its own search field. */
 const SCOPED_SEARCH_ROUTES = ['/tasks', '/notes'];
@@ -119,6 +120,8 @@ export default function DashboardLayout({
           userName={user?.name ?? undefined}
           hideSearch={SCOPED_SEARCH_ROUTES.includes(pathname)}
         />
+
+        <OfflineSyncStatus />
 
         <main id="main-content" tabIndex={-1} className="app-content">
           <div className="app-content-inner">{region ?? children}</div>

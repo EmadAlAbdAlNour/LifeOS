@@ -34,6 +34,13 @@ import { ArrowLeft, ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, 
 
 const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
+function localDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default function WeeklyReviewPage() {
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
@@ -57,26 +64,11 @@ export default function WeeklyReviewPage() {
   }, [t]);
 
   useEffect(() => {
-    let active = true;
-    apiClient.review
-      .getWeekly()
-      .then((data) => {
-        if (active) {
-          setReview(data);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : t('review.error'));
-      })
-      .finally(() => {
-        if (active) setIsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [t]);
+    // Use the same loader as retry and post-mutation refresh. The previous
+    // inline request duplicated this call on every mount.
+    // Defer loading so state updates happen outside the effect's synchronous body.
+    void Promise.resolve().then(() => load());
+  }, [load]);
 
   const setProjectStatus = async (project: ProjectMovementDto, status: 'ARCHIVED' | 'DROPPED') => {
     setBusyProjectId(project.id);
@@ -129,7 +121,7 @@ export default function WeeklyReviewPage() {
   // Nothing planned is no rate at all: the week's figure is a dash, not 0%.
   const rate =
     review.actual.planned > 0 ? Math.round((review.actual.done / review.actual.planned) * 100) : null;
-  const currentDay = review.days.find((day) => day.date === new Date().toISOString().slice(0, 10));
+  const currentDay = review.days.find((day) => day.date === localDateKey());
 
   return (
     <Page>

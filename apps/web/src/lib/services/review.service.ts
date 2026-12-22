@@ -53,7 +53,7 @@ export class WeeklyReviewService {
       where: { userId },
       select: { weekStartsOn: true },
     });
-    const weekStartsOn = preferences?.weekStartsOn ?? 1;
+    const weekStartsOn = preferences?.weekStartsOn ?? 6;
     const now = options.now ?? new Date();
     const today = getLocalDateString(timeZone, now);
 

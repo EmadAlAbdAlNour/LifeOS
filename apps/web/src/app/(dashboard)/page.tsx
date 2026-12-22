@@ -12,7 +12,7 @@
 // user's own rows. Where the model cannot supply a number the screen prints «—»
 // and never a placeholder.
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -31,6 +31,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { HomeDashboardDto } from '@lifeos/contracts';
+import { apiClient } from '@/lib/api';
+import { cacheKeyFor, readCacheAt, wasServedFromCache } from '@/lib/offline';
 import { useTranslation } from '@/lib/i18n';
 import { displayText } from '@/lib/text';
 import { formatNumber, splitMinutes, formatPercent } from '@/lib/i18n/format-duration';
@@ -48,43 +50,34 @@ import {
   Sparkline,
 } from '@/components/design';
 
-const CLIENT_TIME_ZONE_HEADER = 'x-client-timezone';
 const DASH = '—';
 
 function useDashboard() {
   const [dashboard, setDashboard] = useState<HomeDashboardDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const inFlight = useRef(false);
   const load = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
-      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const response = await fetch('/api/home/dashboard', {
-        headers: { [CLIENT_TIME_ZONE_HEADER]: timeZone },
-        credentials: 'include',
-        cache: 'no-store',
-      });
-      const body = await response.json();
-      if (!response.ok || !body?.success) {
-        throw new Error(body?.error?.message ?? 'Could not load the dashboard');
-      }
-      setDashboard(body.data as HomeDashboardDto);
+      const data = await apiClient.home.getDashboard();
+      setDashboard(data);
+      setCachedAt(wasServedFromCache('home.getDashboard') ? await readCacheAt(cacheKeyFor('home.getDashboard', [])) : null);
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Could not load the dashboard');
     } finally {
+      inFlight.current = false;
       setIsLoading(false);
     }
   }, []);
-
   useEffect(() => {
-    // The dashboard is fetched once on mount and again on reload; the setState
-    // calls inside load() land after the await, not during the effect body.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fetch is the effect's whole purpose
-    void load();
+    const task = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(task);
   }, [load]);
-
-  return { dashboard, error, isLoading, reload: load };
+  return { dashboard, error, isLoading, cachedAt, reload: load };
 }
 
 /** "2h ago" in the reader's own language, from a timestamp. */
@@ -106,7 +99,7 @@ function relativeTime(iso: string, locale: string, now: Date): string {
 
 export default function HomePage() {
   const { t, locale } = useTranslation();
-  const { dashboard, error, isLoading, reload } = useDashboard();
+  const { dashboard, error, isLoading, cachedAt, reload } = useDashboard();
 
   const now = useMemo(() => new Date(), []);
 
@@ -191,10 +184,12 @@ export default function HomePage() {
   const deltaUp = finance.changePercentage !== null && finance.changePercentage >= 0;
 
   const quickActions = [
-    { href: '/tasks', label: t('homeDash.newTask'), tone: 'blue', icon: <Check size={17} strokeWidth={2.2} /> },
-    { href: '/goals', label: t('homeDash.newGoal'), tone: 'purple', icon: <Target20 /> },
-    { href: '/projects', label: t('homeDash.newProject'), tone: 'teal', icon: <Folder size={17} strokeWidth={1.9} /> },
-    { href: '/notes', label: t('homeDash.newNote'), tone: 'amber', icon: <StickyNote size={17} strokeWidth={1.9} /> },
+    { href: '/tasks?quickAdd=task', label: t('homeDash.newTask'), tone: 'blue', icon: <Check size={17} strokeWidth={2.2} /> },
+    { href: '/habits?quickCheckIn=1', label: t('homeDash.checkInHabit'), tone: 'green', icon: <Flame size={17} strokeWidth={1.9} /> },
+    { href: '/finances?quickAdd=expense', label: t('homeDash.newExpense'), tone: 'teal', icon: <Wallet size={17} strokeWidth={1.9} /> },
+    { href: '/goals?quickAdd=goal', label: t('homeDash.newGoal'), tone: 'purple', icon: <Target20 /> },
+    { href: '/projects?quickAdd=project', label: t('homeDash.newProject'), tone: 'teal', icon: <Folder size={17} strokeWidth={1.9} /> },
+    { href: '/notes/new', label: t('homeDash.newNote'), tone: 'amber', icon: <StickyNote size={17} strokeWidth={1.9} /> },
   ] as const;
 
   return (
@@ -235,6 +230,7 @@ export default function HomePage() {
           </CardHead>
 
           <p className="home-receipt-date">{dateLabel}</p>
+          {cachedAt ? <p className="mt-1 text-xs opacity-70">{t('offline.cachedData', { time: new Intl.DateTimeFormat(undefined, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(cachedAt)) })}</p> : null}
 
           <div className="home-receipt-body">
             <div className="home-receipt-ring">

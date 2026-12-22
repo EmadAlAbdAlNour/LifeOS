@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatPercent } from '@/lib/i18n/format-duration';
 import { formatDate } from '@/lib/i18n/format-date';
@@ -42,6 +42,13 @@ import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DataText } from '@/components/ui/data-text';
 
+function localDateInputValue(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export default function FinancesPage() {
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
@@ -70,13 +77,18 @@ export default function FinancesPage() {
   const [isDeleteTxModalOpen, setIsDeleteTxModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [activeTx, setActiveTx] = useState<TransactionDto | null>(null);
+  const quickAddHandled = useRef(false);
+  const [editingBudget, setEditingBudget] = useState<BudgetDto | null>(null);
+  const [editingSavingsTarget, setEditingSavingsTarget] = useState<SavingsTargetDto | null>(null);
+  const [budgetToDelete, setBudgetToDelete] = useState<BudgetDto | null>(null);
+  const [savingsTargetToDelete, setSavingsTargetToDelete] = useState<SavingsTargetDto | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Transaction Form State
   const [txType, setTxType] = useState<TransactionType>('EXPENSE');
   const [txAmount, setTxAmount] = useState('');
   const [txCategoryId, setTxCategoryId] = useState('');
-  const [txDate, setTxDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [txDate, setTxDate] = useState(() => localDateInputValue());
   const [txDescription, setTxDescription] = useState('');
 
   // Category Creation Form State
@@ -148,15 +160,31 @@ export default function FinancesPage() {
     };
   }, [selectedCurrency, currentMonth, t]);
 
-  const openCreateTxModal = () => {
+  const openCreateTxModal = useCallback(() => {
     setActiveTx(null);
     setTxType('EXPENSE');
     setTxAmount('');
     setTxCategoryId(categories.find((c) => c.type === 'EXPENSE')?.id || '');
-    setTxDate(new Date().toISOString().split('T')[0]);
+    setTxDate(localDateInputValue());
     setTxDescription('');
     setIsTxModalOpen(true);
-  };
+  }, [categories]);
+
+  // Match the mobile dashboard shortcut and wait until categories are loaded
+  // so the expense form opens with a valid category selected.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickAdd') !== 'expense') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (isLoading || quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openCreateTxModal();
+    url.searchParams.delete('quickAdd');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, openCreateTxModal]);
 
   const openEditTxModal = (tx: TransactionDto) => {
     setActiveTx(tx);
@@ -283,6 +311,22 @@ export default function FinancesPage() {
     }
   };
 
+  const openBudgetEditor = (budget?: BudgetDto) => {
+    setEditingBudget(budget ?? null);
+    setBudgetCategoryId(budget?.categoryId ?? categories.find((category) => category.type === 'EXPENSE')?.id ?? '');
+    setBudgetAmount(budget?.amount ?? '');
+    setIsBudgetModalOpen(true);
+  };
+
+  const openSavingsEditor = (target?: SavingsTargetDto) => {
+    setEditingSavingsTarget(target ?? null);
+    setSavingsTitle(target?.title ?? '');
+    setSavingsTargetAmount(target?.targetAmount ?? '');
+    setSavingsCurrentAmount(target?.currentAmount ?? '0');
+    setSavingsTargetDate(target?.targetDate ?? '');
+    setIsSavingsModalOpen(true);
+  };
+
   const handleSetBudget = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!budgetCategoryId || !budgetAmount || isNaN(Number(budgetAmount))) return;
@@ -299,6 +343,7 @@ export default function FinancesPage() {
       });
       showToast({ type: 'success', title: t('finances.budgetSetSuccess') });
       setIsBudgetModalOpen(false);
+      setEditingBudget(null);
       setBudgetAmount('');
       fetchFinanceData();
     } catch (err: unknown) {
@@ -318,15 +363,25 @@ export default function FinancesPage() {
 
     setIsSubmitting(true);
     try {
-      await apiClient.finances.savingsTargets.create({
-        title: savingsTitle.trim(),
-        currency: selectedCurrency,
-        targetAmount: Number(savingsTargetAmount).toFixed(2),
-        currentAmount: Number(savingsCurrentAmount || '0').toFixed(2),
-        targetDate: savingsTargetDate || null,
-      });
+      if (editingSavingsTarget) {
+        await apiClient.finances.savingsTargets.update(editingSavingsTarget.id, {
+          title: savingsTitle.trim(),
+          targetAmount: Number(savingsTargetAmount).toFixed(2),
+          currentAmount: Number(savingsCurrentAmount || '0').toFixed(2),
+          targetDate: savingsTargetDate || null,
+        });
+      } else {
+        await apiClient.finances.savingsTargets.create({
+          title: savingsTitle.trim(),
+          currency: selectedCurrency,
+          targetAmount: Number(savingsTargetAmount).toFixed(2),
+          currentAmount: Number(savingsCurrentAmount || '0').toFixed(2),
+          targetDate: savingsTargetDate || null,
+        });
+      }
       showToast({ type: 'success', title: t('finances.savingsCreated') });
       setIsSavingsModalOpen(false);
+      setEditingSavingsTarget(null);
       setSavingsTitle('');
       setSavingsTargetAmount('');
       setSavingsCurrentAmount('0');
@@ -338,6 +393,36 @@ export default function FinancesPage() {
         title: t('common.error'),
         message: err instanceof Error ? err.message : undefined,
       });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteBudget = async () => {
+    if (!budgetToDelete) return;
+    setIsSubmitting(true);
+    try {
+      await apiClient.finances.budgets.delete(budgetToDelete.id);
+      showToast({ type: 'success', title: t('finances.budgetDeleted') });
+      setBudgetToDelete(null);
+      fetchFinanceData();
+    } catch (err: unknown) {
+      showToast({ type: 'error', title: t('common.error'), message: err instanceof Error ? err.message : undefined });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteSavingsTarget = async () => {
+    if (!savingsTargetToDelete) return;
+    setIsSubmitting(true);
+    try {
+      await apiClient.finances.savingsTargets.delete(savingsTargetToDelete.id);
+      showToast({ type: 'success', title: t('finances.savingsDeleted') });
+      setSavingsTargetToDelete(null);
+      fetchFinanceData();
+    } catch (err: unknown) {
+      showToast({ type: 'error', title: t('common.error'), message: err instanceof Error ? err.message : undefined });
     } finally {
       setIsSubmitting(false);
     }
@@ -510,7 +595,7 @@ export default function FinancesPage() {
       <Card>
         <CardHead>
           <CardTitle icon={<PiggyBank size={17} strokeWidth={1.9} aria-hidden="true" />} tone="teal">{t('finances.budgets')}</CardTitle>
-          <Button variant="ghost" onClick={() => setIsBudgetModalOpen(true)}>
+          <Button variant="ghost" onClick={() => openBudgetEditor()}>
             + {t('finances.setBudget')}
           </Button>
         </CardHead>
@@ -558,6 +643,12 @@ export default function FinancesPage() {
                       ) : null}
                     </>
                   }
+                  actions={
+                    <>
+                      <RowAction onClick={() => openBudgetEditor(budget)}>{t('common.edit')}</RowAction>
+                      <RowAction danger onClick={() => setBudgetToDelete(budget)}>{t('common.delete')}</RowAction>
+                    </>
+                  }
                   side={
                     <Ring
                       value={percentage}
@@ -585,7 +676,7 @@ export default function FinancesPage() {
       <Card>
         <CardHead>
           <CardTitle icon={<Target size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">{t('finances.savingsTargets')}</CardTitle>
-          <Button variant="ghost" onClick={() => setIsSavingsModalOpen(true)}>
+          <Button variant="ghost" onClick={() => openSavingsEditor()}>
             + {t('finances.addSavingsTarget')}
           </Button>
         </CardHead>
@@ -594,7 +685,7 @@ export default function FinancesPage() {
             title={t('finances.noSavings')}
             description={t('finances.noSavingsDesc')}
             action={
-              <Button tone="teal" onClick={() => setIsSavingsModalOpen(true)}>
+              <Button tone="teal" onClick={() => openSavingsEditor()}>
                 + {t('finances.addSavingsTarget')}
               </Button>
             }
@@ -619,6 +710,12 @@ export default function FinancesPage() {
                   }
                   side={<span className="ui-row-meta">{formatPercent(percentage, locale)}</span>}
                   bar={<ProgressBar value={percentage} tone={percentage === 100 ? 'success' : 'accent'} />}
+                  actions={
+                    <>
+                      <RowAction onClick={() => openSavingsEditor(target)}>{t('common.edit')}</RowAction>
+                      <RowAction danger onClick={() => setSavingsTargetToDelete(target)}>{t('common.delete')}</RowAction>
+                    </>
+                  }
                 />
               );
             })}
@@ -843,10 +940,10 @@ export default function FinancesPage() {
       <Sheet
         open={isBudgetModalOpen}
         onClose={() => setIsBudgetModalOpen(false)}
-        title={`${t('finances.setBudget')} (${selectedCurrency} — ${currentMonth})`}
+        title={`${editingBudget ? t('finances.editBudget') : t('finances.setBudget')} (${selectedCurrency} — ${currentMonth})`}
         footer={
           <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsBudgetModalOpen(false)}>
+            <Button variant="ghost" onClick={() => { setIsBudgetModalOpen(false); setEditingBudget(null); }}>
               {t('common.cancel')}
             </Button>
             <Button form="budget-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
@@ -861,6 +958,7 @@ export default function FinancesPage() {
               id="budget-category-select"
               value={budgetCategoryId}
               onChange={(event) => setBudgetCategoryId(event.target.value)}
+              disabled={Boolean(editingBudget)}
               options={categories
                 .filter((c) => c.type === 'EXPENSE')
                 .map((c) => ({ value: c.id, label: c.name }))}
@@ -883,10 +981,10 @@ export default function FinancesPage() {
       <Sheet
         open={isSavingsModalOpen}
         onClose={() => setIsSavingsModalOpen(false)}
-        title={`${t('finances.addSavingsTarget')} (${selectedCurrency})`}
+        title={`${editingSavingsTarget ? t('finances.editSavingsTarget') : t('finances.addSavingsTarget')} (${selectedCurrency})`}
         footer={
           <div className="ui-sheet-actions">
-            <Button variant="ghost" onClick={() => setIsSavingsModalOpen(false)}>
+            <Button variant="ghost" onClick={() => { setIsSavingsModalOpen(false); setEditingSavingsTarget(null); }}>
               {t('common.cancel')}
             </Button>
             <Button form="savings-sheet-form" type="submit" tone="teal" disabled={isSubmitting}>
@@ -974,6 +1072,24 @@ export default function FinancesPage() {
             </p>
           ) : null}
         </form>
+      </Sheet>
+
+      {/* Confirm budget deletion */}
+      <Sheet open={Boolean(budgetToDelete)} onClose={() => setBudgetToDelete(null)} title={t('finances.deleteBudget')}>
+        <p className="ui-note">{t('common.deleteWarning')}</p>
+        <div className="ui-sheet-actions">
+          <Button variant="ghost" onClick={() => setBudgetToDelete(null)}>{t('common.cancel')}</Button>
+          <RowAction danger onClick={handleDeleteBudget}>{t('common.delete')}</RowAction>
+        </div>
+      </Sheet>
+
+      {/* Confirm savings target deletion */}
+      <Sheet open={Boolean(savingsTargetToDelete)} onClose={() => setSavingsTargetToDelete(null)} title={t('finances.deleteSavingsTarget')}>
+        <p className="ui-note">{t('common.deleteWarning')}</p>
+        <div className="ui-sheet-actions">
+          <Button variant="ghost" onClick={() => setSavingsTargetToDelete(null)}>{t('common.cancel')}</Button>
+          <RowAction danger onClick={handleDeleteSavingsTarget}>{t('common.delete')}</RowAction>
+        </div>
       </Sheet>
 
       {/* Delete a transaction */}

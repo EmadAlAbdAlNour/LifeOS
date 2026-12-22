@@ -60,7 +60,7 @@ export async function POST(request: Request): Promise<NextResponse> {
           locale: locale || 'en',
           theme: 'SYSTEM',
           defaultCurrency: defaultCurrency || 'USD',
-          weekStartsOn: 1,
+          weekStartsOn: 6,
         },
       });
 

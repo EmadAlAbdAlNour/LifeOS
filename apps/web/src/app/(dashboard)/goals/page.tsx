@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { formatDate } from '@/lib/i18n/format-date';
 import { enumLabel, GOAL_STATUS_KEYS, GOAL_VELOCITY_KEYS } from '@/lib/i18n/enums';
@@ -31,6 +31,7 @@ import { Target } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 export default function GoalsPage() {
+  const quickAddHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
@@ -103,7 +104,7 @@ export default function GoalsPage() {
     };
   }, [statusFilter, metricFilter, t]);
 
-  const openCreateGoalModal = () => {
+  const openCreateGoalModal = useCallback(() => {
     setActiveGoal(null);
     setGoalTitle('');
     setGoalDesc('');
@@ -116,7 +117,20 @@ export default function GoalsPage() {
     setGoalUnit('');
     setGoalStatus('ACTIVE');
     setIsGoalModalOpen(true);
-  };
+  }, []);
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickAdd') !== 'goal') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openCreateGoalModal();
+    url.searchParams.delete('quickAdd');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, openCreateGoalModal]);
 
   const openEditGoalModal = (goal: GoalDto) => {
     setActiveGoal(goal);

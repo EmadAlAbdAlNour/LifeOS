@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { apiClient } from '@/lib/api';
 import type { ProjectDto, ProjectMilestone, ProjectStatus, GoalDto } from '@lifeos/contracts';
@@ -33,6 +33,7 @@ import { FolderKanban } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 export default function ProjectsPage() {
+  const quickAddHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
@@ -105,7 +106,7 @@ export default function ProjectsPage() {
     };
   }, [statusFilter, t]);
 
-  const openCreateProjectModal = () => {
+  const openCreateProjectModal = useCallback(() => {
     setActiveProject(null);
     setProjectName('');
     setProjectDesc('');
@@ -113,7 +114,20 @@ export default function ProjectsPage() {
     setProjectTargetDate('');
     setProjectGoalId('');
     setIsProjectModalOpen(true);
-  };
+  }, []);
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('quickAdd') !== 'project') {
+      quickAddHandled.current = false;
+      return;
+    }
+    if (quickAddHandled.current) return;
+    quickAddHandled.current = true;
+    openCreateProjectModal();
+    url.searchParams.delete('quickAdd');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, openCreateProjectModal]);
 
   const openEditProjectModal = (project: ProjectDto) => {
     setActiveProject(project);

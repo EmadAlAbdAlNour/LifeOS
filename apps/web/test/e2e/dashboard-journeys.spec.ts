@@ -396,30 +396,20 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
     await closeImport.click();
   });
 
-  test('verifies notes Markdown editing, tags, and export (M6.8)', async ({ page }) => {
+  test('verifies notes full-page Markdown editing, tags, and preview (M6.8)', async ({ page }) => {
     await page.goto('/notes');
 
-    // Verify note renders
-    const noteCard = page.locator('text=Architecture Manifesto');
+    const noteCard = page.getByText('Architecture Manifesto').first();
     await expect(noteCard).toBeVisible();
+    await expect(page.getByText(/#\s?architecture/).first()).toBeVisible();
 
-    // Verify the tag renders on the note. Tags are text in the meta line now,
-    // not badges, so this asserts the tag itself.
-    const tag = page.getByText(/#\s?architecture/).first();
-    await expect(tag).toBeVisible();
+    await page.getByRole('button', { name: /\+ New Note/i }).click();
+    await expect(page).toHaveURL(/\/notes\/new$/);
+    await expect(page.locator('#note-title-input')).toBeVisible();
+    await expect(page.locator('#note-content-editor')).toBeVisible();
 
-    // Open create note modal
-    const newNoteBtn = page.getByRole('button', { name: /\+ New Note/i });
-    await newNoteBtn.click();
-
-    // Verify Write and Preview tabs
-    const writeTab = page.getByRole('button', { name: /write/i });
-    const previewTab = page.getByRole('button', { name: /preview/i });
-    await expect(writeTab).toBeVisible();
-    await expect(previewTab).toBeVisible();
-
-    const cancelBtn = page.getByRole('button', { name: 'Cancel', exact: true });
-    await cancelBtn.click();
+    await page.getByRole('button', { name: /preview/i }).click();
+    await expect(page.getByRole('button', { name: /write/i })).toBeVisible();
   });
 
   test('verifies Settings data export and irreversible wipe confirmation requirement (M6.9)', async ({ page }) => {
