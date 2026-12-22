@@ -37,7 +37,7 @@ export function parseSmartCapture(input: string, locale: SmartCaptureLocale, now
   const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   const relative = locale === 'ar'
-    ? /\b(اليوم|بكرا|غداً|غدا|بعد بكرا)\b/iu
+    ? /(اليوم|بكرا|غداً|غدا|بعد بكرا)/iu
     : /\b(today|tomorrow|day after tomorrow)\b/i;
   const relativeMatch = title.match(relative);
   if (relativeMatch) {
@@ -77,9 +77,9 @@ export function parseSmartCapture(input: string, locale: SmartCaptureLocale, now
     }
   }
 
-  const urgent = locale === 'ar' ? /\b(عاجل|ضروري جداً|مستعجل)\b/iu : /\b(urgent|asap|critical)\b/i;
-  const high = locale === 'ar' ? /\b(مهم جداً|أولوية عالية)\b/iu : /\b(high priority|important)\b/i;
-  const low = locale === 'ar' ? /\b(منخفض الأولوية|غير مستعجل)\b/iu : /\b(low priority|not urgent)\b/i;
+  const urgent = locale === 'ar' ? /(عاجل|ضروري جداً|مستعجل)/iu : /\b(urgent|asap|critical)\b/i;
+  const high = locale === 'ar' ? /(مهم جداً|أولوية عالية)/iu : /\b(high priority|important)\b/i;
+  const low = locale === 'ar' ? /(منخفض الأولوية|غير مستعجل)/iu : /\b(low priority|not urgent)\b/i;
   let priority: SmartCaptureDraft['priority'] = 'P3_MEDIUM';
   const priorityMatch = title.match(urgent) ?? title.match(high) ?? title.match(low);
   if (priorityMatch) {
