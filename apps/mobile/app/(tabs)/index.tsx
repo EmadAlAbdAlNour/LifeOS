@@ -37,13 +37,14 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
-import { parseSmartCapture } from '@lifeos/api-client';
+import { isLocallyConfidentCapture, parseSmartCapture, readLearnedCapture, rememberCapture, type CaptureLearningStore } from '@lifeos/api-client';
 import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { BrandMark } from '../../src/components/ui/BrandMark';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
+import { storage } from '../../src/services/storage';
 import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
@@ -155,6 +156,11 @@ export default function HomeScreen() {
   const [captureContext, setCaptureContext] = useState('');
   const [captureCompleted, setCaptureCompleted] = useState<number[]>([]);
   const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
+  const [captureSource, setCaptureSource] = useState<'local' | 'learned' | 'ai' | null>(null);
+  const learningStore: CaptureLearningStore = {
+    getItem: key => storage.getCachedValue(key),
+    setItem: (key, value) => storage.setCachedValue(key, value),
+  };
 
   const load = useCallback(async () => {
     try {
@@ -180,19 +186,33 @@ export default function HomeScreen() {
     if (!captureText.trim() || captureInterpreting || captureSaving) return;
     setCaptureInterpreting(true); setCaptureError(null); setCaptureSaved(false);
     try {
+      const captureLocale = locale === 'ar' ? 'ar' : 'en';
+      const learned = await readLearnedCapture<CaptureAction>(learningStore, captureText.trim(), captureLocale);
+      if (learned?.length) {
+        setCaptureSource('learned');
+        setCaptureResult({ actions: learned, needsClarification: false, clarification: null, missingFields: [] });
+        setCaptureActions(learned.map(action => ({ ...action }))); setCaptureCompleted([]);
+        return;
+      }
+      if (isLocallyConfidentCapture(captureText.trim(), captureDraft)) {
+        const action: CaptureAction = { ...captureDraft!, confidence: 0.9 };
+        const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
+        setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        return;
+      }
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       const referenceDate = `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`;
       const result = await apiClient.post<CaptureInterpretation>('/api/capture/interpret', {
-        text: captureText.trim(), locale: locale === 'ar' ? 'ar' : 'en', timezone, referenceDate,
+        text: captureText.trim(), locale: captureLocale, timezone, referenceDate,
         ...(captureContext ? { context: captureContext.slice(-1600) } : {}),
       });
-      setCaptureResult(result); setCaptureActions(result.actions.map(action => ({ ...action }))); setCaptureCompleted([]);
+      setCaptureSource('ai'); setCaptureResult(result); setCaptureActions(result.actions.map(action => ({ ...action }))); setCaptureCompleted([]);
       setCaptureContext(`Previous capture: ${captureText.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
     } catch (error) {
       setCaptureError(error instanceof Error ? error.message : t('smartCapture.aiUnavailable'));
     } finally { setCaptureInterpreting(false); }
-  }, [captureText, captureInterpreting, captureSaving, captureContext, locale, t]);
+  }, [captureText, captureInterpreting, captureSaving, captureContext, captureDraft, locale, t]);
 
   const updateCaptureAction = useCallback((index: number, patch: Partial<CaptureAction>) => {
     setCaptureActions(current => current.map((action, itemIndex) => itemIndex === index ? { ...action, ...patch } : action));
@@ -230,7 +250,8 @@ export default function HomeScreen() {
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
       }
-      setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSaved(true); await load();
+      if (captureSource === 'ai') await rememberCapture(learningStore, captureText.trim(), locale === 'ar' ? 'ar' : 'en', captureActions, Boolean(captureResult?.needsClarification));
+      setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSource(null); setCaptureSaved(true); await load();
     } catch (error) {
       setCaptureError(completed.size > 0 ? t('smartCapture.partialSave', { saved: completed.size, total: captureActions.length }) : error instanceof Error ? error.message : t('smartCapture.saveError'));
     } finally { setCaptureSaving(false); }
@@ -995,7 +1016,7 @@ export default function HomeScreen() {
           <Text style={{ color: home.textMeta, fontSize: 11, fontWeight: '600' }}>{t('smartCapture.localPreview')}</Text><Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{captureDraft.title}</Text><Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${captureDraft.kind}`)} · {t('smartCapture.aiForComplex')}</Text>
         </View> : null}
         {captureResult ? <View style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, padding: 10, gap: 9 }}>
-          <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ color: home.textPrimary, fontSize: 12, fontWeight: '700' }}>{t('smartCapture.reviewActions', { count: captureActions.length })}</Text><Pressable onPress={() => { setCaptureResult(null); setCaptureActions([]); setCaptureCompleted([]); }} disabled={captureCompleted.length > 0} accessibilityRole="button><Text style={{ color: home.textMeta, fontSize: 12 }}>{t('common.cancel')}</Text></Pressable></View>
+          <View style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ color: home.textPrimary, fontSize: 12, fontWeight: '700' }}>{t('smartCapture.reviewActions', { count: captureActions.length })} · {captureSource === 'local' ? 'Local' : captureSource === 'learned' ? 'Learned' : 'AI'}</Text><Pressable onPress={() => { setCaptureResult(null); setCaptureActions([]); setCaptureCompleted([]); setCaptureSource(null); }} disabled={captureCompleted.length > 0} accessibilityRole="button><Text style={{ color: home.textMeta, fontSize: 12 }}>{t('common.cancel')}</Text></Pressable></View>
           {captureResult.clarification ? <Text style={{ color: home.textMeta, fontSize: 12 }}>{captureResult.clarification}</Text> : null}
           {captureActions.map((action, index) => <View key={index} style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 10, padding: 9, gap: 7, opacity: captureCompleted.includes(index) ? 0.55 : 1 }}>
             <View style={{ flexDirection: rowDirection, justifyContent: 'space-between' }}><Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${action.kind}`)}</Text><Text style={{ color: home.textMeta, fontSize: 10 }}>{captureCompleted.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}</Text></View>
