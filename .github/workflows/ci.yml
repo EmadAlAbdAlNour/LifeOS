@@ -83,6 +83,9 @@ jobs:
           DATABASE_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
           DIRECT_URL: "postgresql://postgres:ci_test_password@localhost:5432/lifeos_test"
 
+      - name: Generate Prisma client
+        run: pnpm --filter @lifeos/database generate
+
       - name: Typecheck
         run: pnpm typecheck
 
