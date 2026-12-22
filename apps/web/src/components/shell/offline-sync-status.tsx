@@ -30,13 +30,14 @@ export function OfflineSyncStatus() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    const initial = window.setTimeout(() => { void refresh(); }, 0);
     const update = () => { void refresh(); };
     window.addEventListener('lifeos:offline-queue-change', update);
     window.addEventListener('lifeos:offline-cache-change', update);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
     return () => {
+      window.clearTimeout(initial);
       window.removeEventListener('lifeos:offline-queue-change', update);
       window.removeEventListener('lifeos:offline-cache-change', update);
       window.removeEventListener('online', update);

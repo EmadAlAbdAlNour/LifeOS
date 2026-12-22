@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth/auth-context';
@@ -76,12 +77,12 @@ export function Topbar({ onToggleSidebar, userEmail, userName, hideSearch = fals
             <Plus size={19} strokeWidth={1.9} aria-hidden="true" />
           </summary>
           <div className="absolute end-0 top-12 z-50 grid min-w-56 gap-1 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-2 shadow-xl">
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/tasks?quickAdd=task"><CheckSquare size={16}/>{t('quickCapture.task')}</a>
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/habits?quickCheckIn=1"><Flame size={16}/>{t('quickCapture.habit')}</a>
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/finances?quickAdd=expense"><Wallet size={16}/>{t('quickCapture.expense')}</a>
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/notes/new"><StickyNote size={16}/>{t('quickCapture.note')}</a>
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/projects?quickAdd=project"><Folder size={16}/>{t('quickCapture.project')}</a>
-            <a className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/goals?quickAdd=goal"><Target size={16}/>{t('quickCapture.goal')}</a>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/tasks?quickAdd=task"><CheckSquare size={16}/>{t('quickCapture.task')}</Link>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/habits?quickCheckIn=1"><Flame size={16}/>{t('quickCapture.habit')}</Link>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/finances?quickAdd=expense"><Wallet size={16}/>{t('quickCapture.expense')}</Link>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/notes/new"><StickyNote size={16}/>{t('quickCapture.note')}</Link>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/projects?quickAdd=project"><Folder size={16}/>{t('quickCapture.project')}</Link>
+            <Link className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm hover:bg-[var(--color-bg-elevated)]" href="/goals?quickAdd=goal"><Target size={16}/>{t('quickCapture.goal')}</Link>
           </div>
         </details>
         <IconButton label={t('theme.light')} onClick={cycleTheme}>

@@ -35,6 +35,7 @@ export default function NoteEditorPage() {
   const routeId = params.id;
   const isNew = routeId === 'new';
   const [draft, setDraft] = useState<NoteDraft>(EMPTY_DRAFT);
+  const [hasSavedNote, setHasSavedNote] = useState(!isNew);
   const latest = useRef<NoteDraft>(EMPTY_DRAFT);
   const noteId = useRef<string | null>(isNew ? null : routeId);
   const dirty = useRef(false);
@@ -74,6 +75,7 @@ export default function NoteEditorPage() {
           habitId: note.habitDefinitionId ?? '', isPinned: note.isPinned, isArchived: note.isArchived,
         };
         noteId.current = note.id;
+        setHasSavedNote(true);
         latest.current = initial;
         setDraft(initial);
         setCreatedAt(note.createdAt);
@@ -121,6 +123,7 @@ export default function NoteEditorPage() {
               habitDefinitionId: payload.habitDefinitionId, isPinned: payload.isPinned,
             });
         noteId.current = saved.id;
+        setHasSavedNote(true);
         setCreatedAt(saved.createdAt);
         setUpdatedAt(saved.updatedAt);
         setSaveState(dirty.current ? 'saving' : 'saved');
@@ -141,7 +144,7 @@ export default function NoteEditorPage() {
     });
     return activeSave.current;
   }, [t]);
-  saveNowRef.current = persist;
+  useEffect(() => { saveNowRef.current = persist; }, [persist]);
 
   const scheduleSave = useCallback(() => {
     dirty.current = true;
@@ -267,9 +270,9 @@ export default function NoteEditorPage() {
           </span>
           {saveState === 'error' ? <button type="button" className="min-h-9 rounded-lg border px-3 text-xs" onClick={() => void persist()}>{t('common.retry')}</button> : null}
           <button type="button" className="min-h-9 rounded-lg border px-3 text-xs" onClick={() => void togglePin()}><Pin size={14} className="inline"/> {draft.isPinned ? t('notes.unpin') : t('notes.pin')}</button>
-          {noteId.current ? <button type="button" className="min-h-9 rounded-lg border px-3 text-xs" onClick={() => void toggleArchive()}><Archive size={14} className="inline"/> {draft.isArchived ? t('notes.unarchive') : t('notes.archive')}</button> : null}
+          {hasSavedNote ? <button type="button" className="min-h-9 rounded-lg border px-3 text-xs" onClick={() => void toggleArchive()}><Archive size={14} className="inline"/> {draft.isArchived ? t('notes.unarchive') : t('notes.archive')}</button> : null}
           <button type="button" className="min-h-9 rounded-lg border px-3 text-xs" onClick={() => void exportNote()}><Download size={14} className="inline"/> {t('notes.exportOne')}</button>
-          {noteId.current ? <button type="button" className="min-h-9 rounded-lg border border-red-500/40 px-3 text-xs text-red-500" onClick={() => void deleteNote()}><Trash2 size={14} className="inline"/> {t('notes.deleteNote')}</button> : null}
+          {hasSavedNote ? <button type="button" className="min-h-9 rounded-lg border border-red-500/40 px-3 text-xs text-red-500" onClick={() => void deleteNote()}><Trash2 size={14} className="inline"/> {t('notes.deleteNote')}</button> : null}
         </div>
       </header>
 

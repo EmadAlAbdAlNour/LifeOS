@@ -73,7 +73,10 @@ function useDashboard() {
       setIsLoading(false);
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const task = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(task);
+  }, [load]);
   return { dashboard, error, isLoading, cachedAt, reload: load };
 }
 
