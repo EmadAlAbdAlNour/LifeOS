@@ -44,7 +44,7 @@ type StatusFilter = 'ALL' | 'ACTIVE' | 'PLANNING' | 'COMPLETED';
 
 export default function ProjectsScreen() {
   const router = useRouter();
-  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const { quickAdd, focus, open: openToken } = useLocalSearchParams<{ quickAdd?: string; focus?: string; open?: string }>();
   const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
@@ -74,6 +74,17 @@ export default function ProjectsScreen() {
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [milestoneTitle, setMilestoneTitle] = useState('');
+
+  // Open the project named by a weekly-review row. A fresh token lets the same
+  // project be opened again after returning to the list.
+  const focusOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || !openToken || focusOpened.current === openToken) return;
+    const target = projects.find((project) => project.id === focus);
+    if (!target) return;
+    focusOpened.current = openToken;
+    openProject(target);
+  }, [focus, openToken, projects]);
 
   const loadData = useCallback(async () => {
     let failed = false;
