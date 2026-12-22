@@ -63,7 +63,7 @@ export function parseSmartCapture(input: string, locale: SmartCaptureLocale, now
     }
   }
 
-  const timeMatch = title.match(/(?:الساعة\s*)?(\d{1,2})(?::(\d{2}))?\s*(صباحاً|صباحا|مساءً|مساء|am|pm)?/iu);
+  const timeMatch = title.match(/(?:الساعة\s*|at\s*)?(\d{1,2})(?::(\d{2}))?\s*(صباحاً|صباحا|مساءً|مساء|am|pm)?/iu);
   if (timeMatch) {
     let hour = Number(timeMatch[1]);
     const minute = Number(timeMatch[2] ?? '0');
