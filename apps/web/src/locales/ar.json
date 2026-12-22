@@ -918,7 +918,18 @@
       "project": "مشروع"
     },
     "financeDetailsRequired": "حدد المبلغ والعملة صراحةً قبل تسجيل العملية المالية.",
-    "categoryMissing": "ما لقينا تصنيفاً مالياً مناسباً لهذا النوع."
+    "categoryMissing": "ما لقينا تصنيفاً مالياً مناسباً لهذا النوع.",
+    "aiUnavailable": "مراجعة الذكاء الاصطناعي غير متاحة حالياً. حاول مرة أخرى.",
+    "partialSave": "تم حفظ {saved} من أصل {total}. راجع العناصر قبل إعادة المحاولة.",
+    "aiReview": "مراجعة بالذكاء الاصطناعي",
+    "analyzing": "عم نحلّل…",
+    "localPreview": "معاينة سريعة",
+    "aiForComplex": "استخدم المراجعة الذكية للطلبات الأكثر تعقيداً.",
+    "reviewActions": "راجع {count} عناصر",
+    "actionTitle": "عنوان الإجراء",
+    "amount": "المبلغ",
+    "chooseCurrency": "اختر العملة",
+    "confirmAll": "تأكيد وحفظ الكل"
   },
   "homeDash": {
     "greetingLabel": "ترحيب اليوم",
