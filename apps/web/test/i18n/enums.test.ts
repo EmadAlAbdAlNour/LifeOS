@@ -14,6 +14,7 @@ import {
   TASK_STATUS_KEYS,
   TIME_OF_DAY_KEYS,
   enumLabel,
+  searchMetaLabel,
 } from '../../src/lib/i18n/enums';
 
 const CONTRACT_ENUMS: Record<string, { keys: Record<string, string>; values: string[] }> = {
@@ -73,3 +74,43 @@ describe('Enum labels', () => {
     expect(enumLabel(t, null, PROJECT_STATUS_KEYS)).toBe('');
   });
 });
+
+describe('Search result meta', () => {
+  const t = (path: string) => {
+    const value = lookup(enDict, path);
+    return typeof value === 'string' ? value : path;
+  };
+  const tAr = (path: string) => {
+    const value = lookup(arDict, path);
+    return typeof value === 'string' ? value : path;
+  };
+
+  it('says a task\'s priority, or that it is done, in the reader\'s language', () => {
+    expect(searchMetaLabel(t, 'task', 'P1_URGENT')).toBe('Urgent');
+    expect(searchMetaLabel(t, 'task', 'DONE')).toBe('Done');
+    expect(searchMetaLabel(tAr, 'task', 'P2_HIGH')).toBe('عالية');
+  });
+
+  it('says a project\'s status in the reader\'s language', () => {
+    expect(searchMetaLabel(t, 'project', 'ON_HOLD')).toBe('On hold');
+    expect(searchMetaLabel(tAr, 'project', 'ACTIVE')).toBe('نشط');
+  });
+
+  it('leaves a note\'s date alone', () => {
+    expect(searchMetaLabel(t, 'note', '2026/12/21')).toBe('2026/12/21');
+  });
+
+  it('prints no raw code for any value the route can send', () => {
+    const codes = [
+      ...Object.keys(TASK_PRIORITY_KEYS),
+      ...Object.keys(TASK_STATUS_KEYS),
+      ...Object.keys(PROJECT_STATUS_KEYS),
+    ];
+    for (const code of codes) {
+      const type = code in PROJECT_STATUS_KEYS && !(code in TASK_STATUS_KEYS) ? 'project' : 'task';
+      expect(searchMetaLabel(t, type, code), `${type}:${code}`).not.toBe(code);
+      expect(searchMetaLabel(tAr, type, code), `ar ${type}:${code}`).not.toBe(code);
+    }
+  });
+});
+

@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../src/theme';
 import { useTranslation } from '../../../src/lib/i18n';
 import { apiClient } from '../../../src/services/api';
-import {  formatDate, formatHashtag } from '../../../src/lib/receipt-format';
+import { formatDate, formatHashtag } from '../../../src/lib/receipt-format';
 import {
   Screen,
   PageHead,

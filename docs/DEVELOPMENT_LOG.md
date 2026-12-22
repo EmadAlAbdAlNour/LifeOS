@@ -1,3 +1,17 @@
+## 2026-12-22: Audit Reconciliation — Search, Weekly Review, and Repository Cleanup
+
+### Changes
+- Search metadata now carries status/priority codes and each client translates them through its own English/Arabic enum maps.
+- Clarified the home receipt's completion label and the tasks-card label.
+- Made weekly-review project and task rows actionable, added reliable back navigation, and represented weeks with no planned work as no rate rather than 0%.
+- Removed obsolete diagnostic entry points and generated Expo web export snapshots from version control.
+- Removed unused scaffold compatibility exports and normalized mobile import formatting.
+
+### Verification
+- Changes are being verified together through the pull-request CI workflow; no passing result is claimed until all checks complete.
+
+---
+
 ## 2026-12-21: Web / Mobile Parity — Note Formatting
 
 ### Audit
