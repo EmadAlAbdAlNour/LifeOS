@@ -36,3 +36,14 @@ export const captureInterpretationSchema = z.object({
 export type CaptureAction = z.infer<typeof captureActionSchema>;
 export type CaptureInterpretRequest = z.infer<typeof captureInterpretRequestSchema>;
 export type CaptureInterpretation = z.infer<typeof captureInterpretationSchema>;
+
+export const captureLearningLookupSchema = z.object({
+  text: z.string().trim().min(1).max(1200),
+  locale: z.enum(['ar', 'en']),
+});
+
+export const captureLearningContributionSchema = z.object({
+  text: z.string().trim().min(1).max(1200),
+  locale: z.enum(['ar', 'en']),
+  actionKind: captureKindSchema,
+});
