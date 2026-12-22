@@ -43,4 +43,22 @@ describe('parseSmartCapture', () => {
       kind:'task', title:'Read chapter 5', dueDate:null, dueTime:null, priority:'P3_MEDIUM',
     });
   });
+
+  it('understands common Syrian colloquial task phrasing and reminder time', () => {
+    expect(parseSmartCapture('ذكّرني بكرا عالساعة ٥ مرق عالسوبرماركت', 'ar', now)).toMatchObject({
+      kind:'task', dueDate:'2026-12-23', dueTime:'05:00',
+    });
+  });
+  it('recognizes colloquial habit and goal intent without explicit section names', () => {
+    expect(parseSmartCapture('نفسي بلش اتعلم إنجليزي كل يوم', 'ar', now)).toMatchObject({ kind:'habit', habitType:'POSITIVE' });
+    expect(parseSmartCapture('بدي اوفر ١٠٠ دولار بالشهر', 'ar', now)?.kind).toBe('goal');
+  });
+  it('recognizes colloquial expenses and extracts Arabic currency amounts', () => {
+    expect(parseSmartCapture('اليوم صرفت ٢٠٠ جنيه عالمشاوير', 'ar', now)).toMatchObject({
+      kind:'expense', amount:'200', currency:'EGP',
+    });
+  });
+  it('recognizes a colloquial note request', () => {
+    expect(parseSmartCapture('خلي ببالي احكي مع الدكتور', 'ar', now)).toMatchObject({ kind:'note' });
+  });
 });
