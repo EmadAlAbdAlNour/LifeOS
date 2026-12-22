@@ -23,7 +23,6 @@ export function SmartCapture() {
   const [completedActions, setCompletedActions] = useState<number[]>([]);
   const localDraft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
   const [interpretationSource, setInterpretationSource] = useState<'local' | 'learned' | 'ai' | null>(null);
-  const [learningNotice, setLearningNotice] = useState(false);
   const learningStore: CaptureLearningStore = {
     getItem: async key => typeof window === 'undefined' ? null : window.localStorage.getItem(key),
     setItem: async (key, value) => { if (typeof window !== 'undefined') window.localStorage.setItem(key, value); },
@@ -36,7 +35,7 @@ export function SmartCapture() {
       const captureLocale = locale === 'ar' ? 'ar' : 'en';
       const learned = await readLearnedCapture<EditableAction>(learningStore, text.trim(), captureLocale);
       if (learned?.length) {
-        setInterpretationSource('learned'); setLearningNotice(true);
+        setInterpretationSource('learned');
         setAiResult({ actions: learned, needsClarification: false, clarification: null, missingFields: [] });
         setActions(learned.map(action => ({ ...action }))); setClarification(null); setCompletedActions([]);
         return;
@@ -44,7 +43,7 @@ export function SmartCapture() {
       if (isLocallyConfidentCapture(text.trim(), localDraft)) {
         const action: CaptureAction = { ...localDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
-        setInterpretationSource('local'); setLearningNotice(false); setAiResult(result);
+        setInterpretationSource('local'); setAiResult(result);
         setActions([action]); setClarification(null); setCompletedActions([]);
         return;
       }
@@ -55,7 +54,7 @@ export function SmartCapture() {
         referenceDate: `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`,
         ...(conversationContext ? { context: conversationContext.slice(-1600) } : {}),
       });
-      setInterpretationSource('ai'); setLearningNotice(false);
+      setInterpretationSource('ai');
       setAiResult(result); setActions(result.actions.map(action => ({ ...action })));
       setClarification(result.clarification); setCompletedActions([]);
       setConversationContext(`Previous capture: ${text.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
@@ -109,7 +108,7 @@ export function SmartCapture() {
         completed.add(index); savedCount = completed.size; setCompletedActions(Array.from(completed));
       }
       if (interpretationSource === 'ai') await rememberCapture(learningStore, text.trim(), locale === 'ar' ? 'ar' : 'en', actions, Boolean(aiResult?.needsClarification));
-      setText(''); setActions([]); setAiResult(null); setClarification(null); setConversationContext(''); setCompletedActions([]); setInterpretationSource(null); setLearningNotice(false); setSaved(true);
+      setText(''); setActions([]); setAiResult(null); setClarification(null); setConversationContext(''); setCompletedActions([]); setInterpretationSource(null); setSaved(true);
     } catch (cause) {
       setError(savedCount > 0
         ? t('smartCapture.partialSave', { saved: savedCount, total: actions.length })
@@ -139,7 +138,7 @@ export function SmartCapture() {
       </div> : null}
 
       {aiResult ? <div className="mt-3 space-y-3 rounded-xl border border-[var(--color-border-subtle)] p-3">
-        <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.reviewActions', { count: actions.length })} · {interpretationSource === 'local' ? 'Local' : interpretationSource === 'learned' ? 'Learned' : 'AI'}</div><button type="button" onClick={reset} disabled={completedActions.length > 0} className="rounded-md p-1 text-[var(--color-text-secondary)]" aria-label={t('common.cancel')}><X size={16}/></button></div>
+        <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.reviewActions', { count: actions.length })}</div><button type="button" onClick={reset} disabled={completedActions.length > 0} className="rounded-md p-1 text-[var(--color-text-secondary)]" aria-label={t('common.cancel')}><X size={16}/></button></div>
         {clarification ? <p className="rounded-lg bg-[var(--color-bg-elevated)] p-2 text-xs text-[var(--color-text-secondary)]">{clarification}</p> : null}
         {actions.map((action, index) => <div key={index} className={`rounded-lg border border-[var(--color-border-subtle)] p-3 ${completedActions.includes(index) ? 'opacity-60' : ''}`}>
           <div className="mb-2 flex items-center justify-between gap-2"><span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1 text-xs">{kindLabel(action.kind)}</span><span className="text-[10px] text-[var(--color-text-muted)]">{completedActions.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}</span></div>
