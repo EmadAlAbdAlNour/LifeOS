@@ -1,3 +1,20 @@
+## 2026-12-22: Smart Capture — independent natural-language task entry
+
+### Changes
+- Added a deterministic bilingual (Arabic/English) Smart Capture parser in the shared API-client package. It extracts only supported task details: title, relative date/weekday, time, and priority; it runs locally and adds no AI/API dependency.
+- Added a review-before-create composer to the web and mobile Home screens. Both clients submit through the existing authenticated task API and retain their existing manual Quick Actions unchanged.
+- Added matching Arabic and English strings for both clients and parser unit tests.
+
+### Scope and limitations
+- The first implementation creates tasks only. It does not reinterpret expense, habit, note, project, or goal input as a task.
+- Ambiguous dates/times are not persisted without a parsed field. Every parsed task is previewed and requires an explicit create action.
+- No database schema, API route, dependency, or manual Quick Action behavior was changed.
+
+### Verification
+- Automated parser tests and full repository CI are pending; no passing result is claimed until the workflow completes.
+
+---
+
 ## 2026-12-22: Audit Reconciliation — Search, Weekly Review, and Repository Cleanup
 
 ### Changes
