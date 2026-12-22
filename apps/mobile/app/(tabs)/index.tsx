@@ -171,23 +171,30 @@ export default function HomeScreen() {
 
   const saveCapture = useCallback(async () => {
     if (!captureDraft || captureSaving) return;
+    const financeIntent = captureDraft.kind === 'expense' || captureDraft.kind === 'income';
+    if (financeIntent && (!captureDraft.amount || !captureDraft.currency)) { Alert.alert(t('common.error'), t('smartCapture.financeDetailsRequired')); return; }
     setCaptureSaving(true);
     try {
-      await apiClient.tasks.create({
-        title: captureDraft.title,
-        priority: captureDraft.priority,
-        dueDate: captureDraft.dueDate,
-        dueTime: captureDraft.dueTime,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      });
-      setCaptureText('');
-      setCaptureSaved(true);
-      await load();
-    } catch {
-      Alert.alert(t('common.error'), t('smartCapture.saveError'));
-    } finally {
-      setCaptureSaving(false);
-    }
+      if (captureDraft.kind === 'task') {
+        await apiClient.tasks.create({ title:captureDraft.title, priority:captureDraft.priority, dueDate:captureDraft.dueDate, dueTime:captureDraft.dueTime, timezone:Intl.DateTimeFormat().resolvedOptions().timeZone });
+      } else if (captureDraft.kind === 'note') {
+        await apiClient.notes.create({ title:captureDraft.title.slice(0,100), content:captureDraft.description ?? captureDraft.title });
+      } else if (captureDraft.kind === 'habit') {
+        await apiClient.habits.create({ title:captureDraft.title, type:captureDraft.habitType ?? 'POSITIVE' });
+      } else if (captureDraft.kind === 'goal') {
+        await apiClient.goals.create({ title:captureDraft.title, metricType:'NUMERIC' });
+      } else if (captureDraft.kind === 'project') {
+        await apiClient.projects.create({ name:captureDraft.title });
+      } else if (financeIntent && captureDraft.amount && captureDraft.currency) {
+        const type = captureDraft.kind === 'income' ? 'INCOME' : 'EXPENSE';
+        const categories = await apiClient.finances.categories.list();
+        const category = categories.find(c => c.type === type && /^(other|أخرى)$/i.test(c.name)) ?? categories.find(c => c.type === type);
+        if (!category) throw new Error(t('smartCapture.categoryMissing'));
+        await apiClient.finances.transactions.create({ date:new Date().toLocaleDateString('en-CA'), amount:captureDraft.amount, currency:captureDraft.currency, type, categoryId:category.id, description:captureDraft.title });
+      }
+      setCaptureText(''); setCaptureSaved(true); await load();
+    } catch (error) { Alert.alert(t('common.error'), error instanceof Error && error.message ? error.message : t('smartCapture.saveError')); }
+    finally { setCaptureSaving(false); }
   }, [captureDraft, captureSaving, load, t]);
 
   // The checkbox on a home row is a real action, not a picture of one: the task
