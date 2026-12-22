@@ -418,3 +418,35 @@ model DayReceipt {
   @@unique([userId, date])
   @@map("day_receipts")
 }
+
+
+/// Shared, privacy-preserving Smart Capture patterns. Raw user text and interpreted
+/// titles/amounts are never persisted; only keyed hashes and action-kind hints are stored.
+model CaptureLearningPattern {
+  id             String   @id @default(uuid())
+  keyHash        String   @unique @map("key_hash")
+  locale         String
+  actionKinds    Json     @map("action_kinds")
+  confirmations  Int      @default(0)
+  status         String   @default("PENDING")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  votes CaptureLearningVote[]
+
+  @@index([status, locale, confirmations])
+  @@map("capture_learning_patterns")
+}
+
+model CaptureLearningVote {
+  id              String   @id @default(uuid())
+  patternId       String   @map("pattern_id")
+  contributorHash String   @map("contributor_hash")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  pattern CaptureLearningPattern @relation(fields: [patternId], references: [id], onDelete: Cascade)
+
+  @@unique([patternId, contributorHash])
+  @@index([createdAt])
+  @@map("capture_learning_votes")
+}
