@@ -13,6 +13,9 @@ export async function POST(request: Request) {
   const auth = await requireAuthenticatedUser(request);
   if (!auth.authenticated) return auth.response;
 
+  const validation = await validateJson(request, captureInterpretRequestSchema);
+  if (!validation.success) return validation.response;
+
   const limit = await checkRateLimit('capture_ai_user', auth.user.id, {
     maxAttempts: 20,
     windowSeconds: 3600,
