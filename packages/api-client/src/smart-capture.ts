@@ -87,3 +87,17 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   if(!title) return null;
   return {kind,title,dueDate,dueTime,priority,amount,currency,habitType,description:kind==='note'?title:null};
 }
+
+/**
+ * Return true only when the deterministic parser found a recognizable intent.
+ * The parser's default "task" fallback is intentionally not treated as confidence.
+ */
+export function isLocallyConfidentCapture(input: string, draft: SmartCaptureDraft | null): draft is SmartCaptureDraft {
+  if (!draft || !input.trim()) return false;
+  if (draft.kind !== 'task' || draft.dueDate !== null || draft.dueTime !== null) return true;
+
+  const text = normalizeArabic(normalizeDigits(input)).toLocaleLowerCase();
+  const explicitTask = /(?:^|\\s)(?:لازم|بدي|ضروري|محتاج|ذكّرني|ذكرني|فكرني|اتصل|كلم|ابعث|ارسل|خلص|جهز|راجع|اشتري|اعمل|حضر)(?:\\s|$)/u.test(text)
+    || /\\b(?:remind me|remember to|i need to|i have to|i must|todo|task|call|email|send|finish|prepare|review|buy|schedule)\\b/i.test(input);
+  return explicitTask && draft.title.trim().length > 1;
+}
