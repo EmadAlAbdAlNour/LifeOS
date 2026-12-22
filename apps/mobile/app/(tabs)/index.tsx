@@ -16,6 +16,7 @@ import {
   RefreshControl,
   Alert,
   Pressable,
+  TextInput,
   ImageBackground,
   Platform,
   useWindowDimensions,
@@ -36,6 +37,7 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
+import { parseSmartCapture } from '@lifeos/api-client';
 import { BrandMark } from '../../src/components/ui/BrandMark';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -142,6 +144,31 @@ export default function HomeScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   // When the numbers on this screen were taken. Null while they are current.
   const [cachedAt, setCachedAt] = useState<string | null>(null);
+  const [captureText, setCaptureText] = useState('');
+  const [captureSaving, setCaptureSaving] = useState(false);
+  const [captureSaved, setCaptureSaved] = useState(false);
+  const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
+  const saveCapture = useCallback(async () => {
+    if (!captureDraft || captureSaving) return;
+    setCaptureSaving(true);
+    try {
+      await apiClient.tasks.create({
+        title: captureDraft.title,
+        priority: captureDraft.priority,
+        dueDate: captureDraft.dueDate,
+        dueTime: captureDraft.dueTime,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      setCaptureText('');
+      setCaptureSaved(true);
+      await load();
+    } catch {
+      Alert.alert(t('common.error'), t('smartCapture.saveError'));
+    } finally {
+      setCaptureSaving(false);
+    }
+  }, [captureDraft, captureSaving, load, t]);
+
 
   const load = useCallback(async () => {
     try {
@@ -904,6 +931,59 @@ export default function HomeScreen() {
           </View>
         ))}
       </Pressable>
+
+      {/* Smart Capture is independent from the manual Quick Actions below. */}
+      <View style={[card, { gap: 10 }]}>
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8 }}>
+          <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: home.tilePurpleBg, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: home.tilePurpleFg, fontSize: 17 }}>✦</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: home.textPrimary, fontWeight: '700', fontSize: 14 }}>{t('smartCapture.title')}</Text>
+            <Text style={{ color: home.textMeta, fontSize: 11 }}>{t('smartCapture.subtitle')}</Text>
+          </View>
+          <Text style={{ color: home.textMeta, fontSize: 10 }}>{t('smartCapture.local')}</Text>
+        </View>
+        <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, paddingHorizontal: 10 }}>
+          <TextInput
+            value={captureText}
+            onChangeText={(value) => { setCaptureText(value); setCaptureSaved(false); }}
+            placeholder={t('smartCapture.placeholder')}
+            placeholderTextColor={home.textMeta}
+            maxLength={240}
+            multiline={false}
+            style={{ flex: 1, minHeight: 44, color: home.textPrimary, textAlign: textAlign, fontSize: 13 }}
+            accessibilityLabel={t('smartCapture.placeholder')}
+            returnKeyType="done"
+            onSubmitEditing={() => { void saveCapture(); }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('smartCapture.review')}
+            disabled={!captureDraft || captureSaving}
+            onPress={() => { void saveCapture(); }}
+            style={{ backgroundColor: home.accent, opacity: !captureDraft || captureSaving ? 0.4 : 1, borderRadius: 9, padding: 9 }}
+          >
+            <Check size={16} color="#ffffff" />
+          </Pressable>
+        </View>
+        {captureDraft ? (
+          <View style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, padding: 10, gap: 6 }}>
+            <Text style={{ color: home.textMeta, fontSize: 11, fontWeight: '600' }}>{t('smartCapture.preview')}</Text>
+            <Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{captureDraft.title}</Text>
+            <View style={{ flexDirection: rowDirection, flexWrap: 'wrap', gap: 6 }}>
+              <Text style={{ color: home.textMeta, fontSize: 11 }}>{t('smartCapture.task')}</Text>
+              {captureDraft.dueDate ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.dueDate}</Text> : null}
+              {captureDraft.dueTime ? <Text style={{ color: home.textMeta, fontSize: 11 }}>{captureDraft.dueTime}</Text> : null}
+              <Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.priority.${captureDraft.priority}`)}</Text>
+            </View>
+            <Pressable disabled={captureSaving} onPress={() => { void saveCapture(); }} style={{ alignSelf: 'flex-start', backgroundColor: home.accent, borderRadius: 9, paddingHorizontal: 12, paddingVertical: 9, opacity: captureSaving ? 0.5 : 1 }}>
+              <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>{captureSaving ? t('smartCapture.saving') : t('smartCapture.create')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+        {captureSaved ? <Text accessibilityRole="text" style={{ color: home.tileGreenFg, fontSize: 11 }}>{t('smartCapture.saved')}</Text> : null}
+      </View>
 
       {/* quick actions */}
       <View style={card}>
