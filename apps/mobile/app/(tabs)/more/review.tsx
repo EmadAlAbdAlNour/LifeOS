@@ -15,7 +15,7 @@ import { useTranslation } from '../../../src/lib/i18n';
 import { apiClient } from '../../../src/services/api';
 import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../../src/services/offline';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
-import {  formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../../src/lib/receipt-format';
+import { formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../../src/lib/receipt-format';
 import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../../src/components/design';
 import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
