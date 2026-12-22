@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, CornerDownLeft, Sparkles, WandSparkles, X } from 'lucide-react';
+import { Check, CornerDownLeft, Sparkles, WandSparkles, X } from 'lucide-react';
 import { parseSmartCapture } from '@lifeos/api-client';
 import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { apiClient } from '@/lib/api';
