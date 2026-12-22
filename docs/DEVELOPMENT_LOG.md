@@ -2514,3 +2514,25 @@ The installed Android build had no way to edit or delete anything: a task's titl
 ### Verification status
 - Contract tests added; CI has not yet completed for this commit.
 - Web/mobile review UI integration, multi-action confirmation, contextual follow-up state, and Arabic evaluation corpus remain the next implementation steps.
+
+---
+
+## 2026-12-23 — Shared Smart Capture Learning (Web + Mobile)
+
+### Architecture
+- Replaced per-device learning storage with one authenticated shared service backed by PostgreSQL/Neon.
+- Added CaptureLearningPattern and CaptureLearningVote models plus a forward-only Prisma migration.
+- Added authenticated lookup and contribution endpoints. Web and mobile call the same endpoints.
+- Shared patterns are HMAC fingerprints of normalized phrase shapes; amounts, dates, times, and numeric identifiers are converted to slots before hashing. Raw user prompts and interpreted action payloads are not stored.
+- A pattern is activated only after two distinct accounts independently confirm the same abstract action kind. Contributor identities are HMACed; repeat votes from the same account are rejected by a database unique constraint.
+- Contributions occur only after a single, unambiguous AI proposal has been reviewed and successfully saved. Learning failures never undo the user's saved action.
+- Local deterministic parsing remains first. Shared lookup is attempted only when the local parser cannot confidently handle the request; AI remains the final fallback.
+
+### Current scope and limitations
+- The shared library currently learns action-kind classification for normalized phrase shapes, not arbitrary semantic paraphrases or user-specific extraction templates.
+- For a learned phrase the client still derives the title and any available values locally; no other account's task, note, amount, or personal content is ever replayed.
+- Requires RATE_LIMIT_HASH_SECRET to be configured consistently across all server instances (already required by persistent rate limiting).
+- Database migration has been added to the repository but has not been applied to the production Neon database in this code change.
+
+### Verification
+- CI is required to regenerate the Prisma client and validate the migration/schema alignment before deployment.
