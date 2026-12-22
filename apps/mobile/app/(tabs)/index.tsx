@@ -202,7 +202,7 @@ export default function HomeScreen() {
     if (!captureActions.length || captureSaving) return;
     const invalidFinance = captureActions.some(action =>
       (action.kind === 'expense' || action.kind === 'income') &&
-      (!action.amount || !action.currency || !/^\\d+(\\.\\d{1,2})?$/.test(action.amount))
+      (!action.amount || !action.currency || !/^\d+(\.\d{1,2})?$/.test(action.amount))
     );
     if (invalidFinance) { Alert.alert(t('common.error'), t('smartCapture.financeDetailsRequired')); return; }
     setCaptureSaving(true); setCaptureError(null);
