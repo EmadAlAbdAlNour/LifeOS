@@ -8,7 +8,7 @@
 **Life OS** is a cohesive, self-contained, personal life-management platform designed to help its owner master daily responsibilities, overcome unwanted habits through positive behavioral replacement, coordinate multi-stage projects, achieve measurable personal and financial goals, and maintain total data privacy.
 
 ### 1.2 Target Audience and Operational Scope
-- **Single-Owner Focus**: Life OS is optimized for personal use by its owner rather than multi-tenant commercial SaaS.
+- **Account Isolation with Shared Learning**: Each account owns and controls its personal LifeOS data. Accounts may contribute privacy-preserving Smart Capture phrase patterns to a shared product-wide learning library; no personal records are shared between accounts.
 - **Unified Dual-Client Experience**: The owner interacts with the system through two complementary clients:
   1. A responsive **Web Dashboard** for desktop, laptop, and tablet productivity.
   2. A native-feeling **Mobile Application** (targeting Android as the primary device, with cross-platform capability for iOS) for rapid capture, on-the-go habit check-ins, and notifications.
