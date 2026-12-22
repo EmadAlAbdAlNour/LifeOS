@@ -2497,3 +2497,20 @@ The installed Android build had no way to edit or delete anything: a task's titl
 - **Live API against a populated account**: 41 checks passed on `https://emad-lifeos.vercel.app` — task edit, delete and reopen; project edit and delete; goal edit and delete; note edit, archive, presence under `isArchived=true`, and delete; habit edit and delete; transaction edit and delete; preferences edit. Every check re-read the entity or the list after the write. The transaction amount came back as `"99.00"` for a `"99.00"` patch, which is the stored decimal. The throwaway account was erased with `POST /api/data/wipe` afterwards; the owner's data was never touched.
 - **Rendered UI**: the exported web build of the phone app was opened at a 390×844 viewport and driven through the real screens — the row menu, the action sheet and the edit sheet render and prefill as intended.
 - **Not covered**: no Android device or emulator was available in this environment, so the screens were verified through the React Native web build and the API, not on hardware.
+
+---
+
+## 2026-12-22 — Smart Capture AI Interpretation Foundation
+
+### What changed
+- Added shared Zod contracts for bounded AI interpretation requests and structured multi-action proposals.
+- Added an authenticated `POST /api/capture/interpret` route with persistent per-user rate limiting (20 requests/hour).
+- Added a server-only Vercel AI Gateway interpreter using strict JSON Schema output; provider credentials never leave the server.
+- AI output is parsed again through the shared schema. This endpoint only returns proposals and never writes domain data.
+- Finance values and currencies remain nullable when absent; allowed currencies are USD, EGP and SYP only. The prompt explicitly forbids inventing financial details or goal targets.
+- Added server-only AI Gateway environment placeholders and contract tests.
+- Default model is configurable with `AI_GATEWAY_MODEL`; the current catalog lists `google/gemini-3.5-flash-lite` with structured-output support. No live AI request or paid inference was made during this code change.
+
+### Verification status
+- Contract tests added; CI has not yet completed for this commit.
+- Web/mobile review UI integration, multi-action confirmation, contextual follow-up state, and Arabic evaluation corpus remain the next implementation steps.
