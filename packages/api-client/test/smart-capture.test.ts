@@ -58,6 +58,12 @@ describe('parseSmartCapture', () => {
       kind:'expense', amount:'200', currency:'EGP',
     });
   });
+  it('understands mixed Arabic-English expense capture without losing the explicit amount or currency', () => {
+    expect(parseSmartCapture('اليوم دفعت 125.50 EGP for lunch', 'ar', now)).toMatchObject({
+      kind: 'expense', amount: '125.50', currency: 'EGP',
+    });
+  });
+
   it('recognizes a colloquial note request', () => {
     expect(parseSmartCapture('خلي ببالي احكي مع الدكتور', 'ar', now)).toMatchObject({ kind:'note' });
   });
