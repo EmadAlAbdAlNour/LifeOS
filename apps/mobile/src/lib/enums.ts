@@ -34,6 +34,7 @@ export const PROJECT_STATUS_KEYS: Record<string, string> = {
   ON_HOLD: 'status.onHold',
   COMPLETED: 'status.completed',
   ARCHIVED: 'status.archived',
+  DROPPED: 'status.dropped',
 };
 
 export type TranslateFn = (path: string, params?: Record<string, string | number>) => string;
@@ -52,4 +53,21 @@ export function enumLabel(
   if (!dictKey) return value;
   const label = t(dictKey);
   return label === dictKey ? value : label;
+}
+
+/**
+ * A search result's meta line. The route answers in codes (a task's priority,
+ * DONE once it is finished, a project's status), so the app says them in the
+ * reader's language; a note's meta is already a date.
+ */
+export function searchMetaLabel(
+  t: TranslateFn,
+  type: 'task' | 'note' | 'project',
+  meta: string
+): string {
+  if (type === 'note') return meta;
+  if (type === 'project') return enumLabel(t, meta, PROJECT_STATUS_KEYS);
+  return meta in TASK_STATUS_KEYS
+    ? enumLabel(t, meta, TASK_STATUS_KEYS)
+    : enumLabel(t, meta, TASK_PRIORITY_KEYS);
 }
