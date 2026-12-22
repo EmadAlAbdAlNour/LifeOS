@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckSquare, Folder, FileText } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import { searchMetaLabel } from '@/lib/i18n/enums';
 import { SearchField } from '@/components/design';
 
 interface SearchResult {
@@ -129,7 +130,7 @@ export function GlobalSearch() {
                 >
                   <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
                   <span className="app-search-title">{result.title}</span>
-                  <span className="app-search-meta">{result.meta}</span>
+                  <span className="app-search-meta">{searchMetaLabel(t, result.type, result.meta)}</span>
                 </button>
               );
             })
