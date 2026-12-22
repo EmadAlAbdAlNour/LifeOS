@@ -79,6 +79,23 @@ export default function TasksScreen() {
   const [editError, setEditError] = useState('');
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+  // The weekly review links to the task it means, so this screen opens that
+  // task's own sheet instead of dropping the reader on a list to search. A
+  // link to a recurring series names no row, and then the list is the answer.
+  // The token changes on every push, so asking for the same task twice opens
+  // it twice; the id alone would leave the second tap doing nothing.
+  const { focus, open: openToken } = useLocalSearchParams<{ focus?: string; open?: string }>();
+  const focusOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || !openToken || focusOpened.current === openToken) return;
+    const target = tasks.find((task) => task.id === focus);
+    if (!target) return;
+    focusOpened.current = openToken;
+    setEditingTask(target);
+    setEditDraft(taskDraftFrom(target));
+    setEditError('');
+  }, [focus, openToken, tasks]);
+
   // New task form state
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
