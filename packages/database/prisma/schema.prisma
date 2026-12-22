@@ -442,6 +442,7 @@ model CaptureLearningVote {
   id              String   @id @default(uuid())
   patternId       String   @map("pattern_id")
   contributorHash String   @map("contributor_hash")
+  actionKind      String   @map("action_kind")
   createdAt       DateTime @default(now()) @map("created_at")
 
   pattern CaptureLearningPattern @relation(fields: [patternId], references: [id], onDelete: Cascade)
