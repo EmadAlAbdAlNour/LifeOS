@@ -148,27 +148,6 @@ export default function HomeScreen() {
   const [captureSaving, setCaptureSaving] = useState(false);
   const [captureSaved, setCaptureSaved] = useState(false);
   const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
-  const saveCapture = useCallback(async () => {
-    if (!captureDraft || captureSaving) return;
-    setCaptureSaving(true);
-    try {
-      await apiClient.tasks.create({
-        title: captureDraft.title,
-        priority: captureDraft.priority,
-        dueDate: captureDraft.dueDate,
-        dueTime: captureDraft.dueTime,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      });
-      setCaptureText('');
-      setCaptureSaved(true);
-      await load();
-    } catch {
-      Alert.alert(t('common.error'), t('smartCapture.saveError'));
-    } finally {
-      setCaptureSaving(false);
-    }
-  }, [captureDraft, captureSaving, load, t]);
-
 
   const load = useCallback(async () => {
     try {
@@ -189,6 +168,27 @@ export default function HomeScreen() {
       setIsRefreshing(false);
     }
   }, []);
+
+  const saveCapture = useCallback(async () => {
+    if (!captureDraft || captureSaving) return;
+    setCaptureSaving(true);
+    try {
+      await apiClient.tasks.create({
+        title: captureDraft.title,
+        priority: captureDraft.priority,
+        dueDate: captureDraft.dueDate,
+        dueTime: captureDraft.dueTime,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+      setCaptureText('');
+      setCaptureSaved(true);
+      await load();
+    } catch {
+      Alert.alert(t('common.error'), t('smartCapture.saveError'));
+    } finally {
+      setCaptureSaving(false);
+    }
+  }, [captureDraft, captureSaving, load, t]);
 
   // The checkbox on a home row is a real action, not a picture of one: the task
   // is marked done here and the screen re-reads the numbers that follow from it.
