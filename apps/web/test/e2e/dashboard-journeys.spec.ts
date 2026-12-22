@@ -401,10 +401,10 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
 
     const noteCard = page.getByText('Architecture Manifesto').first();
     await expect(noteCard).toBeVisible();
-    await expect(page.getByText(/#\\s?architecture/).first()).toBeVisible();
+    await expect(page.getByText(/#\s?architecture/).first()).toBeVisible();
 
-    await page.getByRole('button', { name: /\\+ New Note/i }).click();
-    await expect(page).toHaveURL(/\\/notes\\/new$/);
+    await page.getByRole('button', { name: /\+ New Note/i }).click();
+    await expect(page).toHaveURL(/\/notes\/new$/);
     await expect(page.getByLabel(/note title/i)).toBeVisible();
     await expect(page.getByLabel(/note content/i)).toBeVisible();
 
