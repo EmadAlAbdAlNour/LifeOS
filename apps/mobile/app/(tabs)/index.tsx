@@ -255,7 +255,7 @@ export default function HomeScreen() {
     } catch (error) {
       setCaptureError(completed.size > 0 ? t('smartCapture.partialSave', { saved: completed.size, total: captureActions.length }) : error instanceof Error ? error.message : t('smartCapture.saveError'));
     } finally { setCaptureSaving(false); }
-  }, [captureActions, captureSaving, captureCompleted, load, t]);
+  }, [captureActions, captureSaving, captureCompleted, captureSource, captureText, captureResult, locale, load, t]);
 
   // The checkbox on a home row is a real action, not a picture of one: the task
   // is marked done here and the screen re-reads the numbers that follow from it.
@@ -1007,7 +1007,7 @@ export default function HomeScreen() {
           <Text style={{ color: home.textMeta, fontSize: 10 }}>{t('smartCapture.local')}</Text>
         </View>
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 12, paddingHorizontal: 10 }}>
-          <TextInput value={captureText} editable={captureCompleted.length === 0} onChangeText={value => { setCaptureText(value); setCaptureSaved(false); setCaptureError(null); }} placeholder={t('smartCapture.placeholder')} placeholderTextColor={home.textMeta} maxLength={1200} multiline style={{ flex: 1, minHeight: 44, maxHeight: 110, color: home.textPrimary, textAlign, fontSize: 13, paddingVertical: 10 }} accessibilityLabel={t('smartCapture.placeholder')} returnKeyType="go" onSubmitEditing={() => { void interpretCapture(); }} />
+          <TextInput value={captureText} editable={captureCompleted.length === 0} onChangeText={value => { setCaptureText(value); setCaptureSaved(false); setCaptureError(null); if (captureCompleted.length === 0) { setCaptureResult(null); setCaptureActions([]); setCaptureSource(null); } }} placeholder={t('smartCapture.placeholder')} placeholderTextColor={home.textMeta} maxLength={1200} multiline style={{ flex: 1, minHeight: 44, maxHeight: 110, color: home.textPrimary, textAlign, fontSize: 13, paddingVertical: 10 }} accessibilityLabel={t('smartCapture.placeholder')} returnKeyType="go" onSubmitEditing={() => { void interpretCapture(); }} />
           <Pressable accessibilityRole="button" accessibilityLabel={captureInterpreting ? t('smartCapture.analyzing') : t('smartCapture.aiReview')} disabled={!captureText.trim() || captureInterpreting || captureSaving || captureCompleted.length > 0} onPress={() => { void interpretCapture(); }} style={{ backgroundColor: home.accent, opacity: !captureText.trim() || captureInterpreting || captureSaving ? 0.4 : 1, borderRadius: 9, padding: 10 }}>
             {captureInterpreting ? <ActivityIndicator size="small" color="#ffffff" /> : <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>✦</Text>}
           </Pressable>
