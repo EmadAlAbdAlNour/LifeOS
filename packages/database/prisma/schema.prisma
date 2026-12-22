@@ -451,3 +451,29 @@ model CaptureLearningVote {
   @@index([createdAt])
   @@map("capture_learning_votes")
 }
+
+/// Generalized shared intent templates contain allow-listed feature classes only.
+model CaptureLearningTemplate {
+  id            String   @id @default(uuid())
+  featureHash   String   @unique @map("feature_hash")
+  locale        String
+  actionKinds   Json     @map("action_kinds")
+  confirmations Int      @default(0)
+  status        String   @default("PENDING")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  votes CaptureLearningTemplateVote[]
+  @@index([status, locale, confirmations])
+  @@map("capture_learning_templates")
+}
+model CaptureLearningTemplateVote {
+  id              String   @id @default(uuid())
+  templateId      String   @map("template_id")
+  contributorHash String   @map("contributor_hash")
+  actionKind      String   @map("action_kind")
+  createdAt       DateTime @default(now()) @map("created_at")
+  template CaptureLearningTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  @@unique([templateId, contributorHash])
+  @@index([createdAt])
+  @@map("capture_learning_template_votes")
+}

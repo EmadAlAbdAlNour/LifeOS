@@ -4,7 +4,7 @@ import { successResponse, errorResponse } from '@/lib/api/response';
 import { validateJson } from '@/lib/api/validate';
 import { requireAuthenticatedUser } from '@/lib/auth/session';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
-import { hashCaptureContributor, hashCapturePattern } from '@/lib/capture/learning';
+import { hashCaptureContributor, hashCaptureFeature, hashCapturePattern } from '@/lib/capture/learning';
 import { resolveCaptureLearningConsensus } from '@/lib/capture/consensus';
 
 export const runtime = 'nodejs';
@@ -22,6 +22,7 @@ export async function POST(request: Request) {
 
     const keyHash = hashCapturePattern(validation.data.text, validation.data.locale);
     const contributorHash = hashCaptureContributor(auth.user.id);
+    const featureHash = hashCaptureFeature(validation.data.text, validation.data.locale);
 
     const outcome = await db.$transaction(async tx => {
       const pattern = await tx.captureLearningPattern.upsert({
@@ -50,7 +51,24 @@ export async function POST(request: Request) {
         where: { id: pattern.id },
         data: consensus,
       });
-      return { accepted: true, active: updated.status === 'ACTIVE', status: updated.status };
+      let templateActive = false;
+      if (featureHash) {
+        const template = await tx.captureLearningTemplate.upsert({
+          where: { featureHash },
+          create: { featureHash, locale: validation.data.locale, actionKinds: [], confirmations: 0, status: 'PENDING' },
+          update: {},
+        });
+        try {
+          await tx.captureLearningTemplateVote.create({ data: { templateId: template.id, contributorHash, actionKind: validation.data.actionKind } });
+        } catch (error) {
+          if (!(error && typeof error === 'object' && 'code' in error && error.code === 'P2002')) throw error;
+        }
+        const templateVotes = await tx.captureLearningTemplateVote.findMany({ where: { templateId: template.id }, select: { actionKind: true } });
+        const templateConsensus = resolveCaptureLearningConsensus(templateVotes, 3);
+        const updatedTemplate = await tx.captureLearningTemplate.update({ where: { id: template.id }, data: templateConsensus });
+        templateActive = updatedTemplate.status === 'ACTIVE';
+      }
+      return { accepted: true, active: updated.status === 'ACTIVE', templateActive, status: updated.status };
     });
 
     return successResponse(outcome);
