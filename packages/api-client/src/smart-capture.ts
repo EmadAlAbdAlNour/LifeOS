@@ -66,8 +66,9 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   const time=text.match(/(?:الساعة\s*|عالساعة\s*|على\s+الساعة\s*|at\s*)(\d{1,2})(?::(\d{2}))?\s*(صباحاً|صباحا|الصبح|مساءً|مساء|بالليل|am|pm)?/iu);
   if(time){let h=Number(time[1]);const m=Number(time[2]??0),suffix=(time[3]??'').toLowerCase();if(h<=23&&m<=59){if(['pm','مساء','مساءً','بالليل'].includes(suffix)&&h<12)h+=12;if(['am','صباحا','صباحاً','الصبح'].includes(suffix)&&h===12)h=0;dueTime=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;text=text.replace(time[0],' ');}}
   if(kind==='expense'||kind==='income'){
-    const money=text.match(/(?:\$\s*|\b(USD|EGP|SYP)\s*|(?:جنيه(?:ات)?|دولار(?:ات)?|ليرة\s+سورية|ليرة)\s*)(\d+(?:\.\d{1,2})?)|\b(\d+(?:\.\d{1,2})?)\s*(USD|EGP|SYP|جنيه(?:ات)?|دولار(?:ات)?|ليرة\s+سورية|ليرة)\b/i);
-    if(money){amount=money[2]??money[3];const cur=(money[1]??money[4]??'').toUpperCase();currency=cur==='USD'||cur.includes('دولار')?'USD':cur==='SYP'||cur.includes('ليرة')?'SYP':cur==='EGP'||cur.includes('جنيه')?'EGP':null;text=text.replace(money[0],' ');}
+    const money=text.match(/(?:\\$\\s*|(?:USD|EGP|SYP)\\s*)(\\d+(?:\\.\\d{1,2})?)|(\\d+(?:\\.\\d{1,2})?)\\s*(?:USD|EGP|SYP|جنيه(?:ات)?|دولار(?:ات)?|ليرة\\s+سورية|ليرة)/i)
+      ?? text.match(/(?:جنيه(?:ات)?|دولار(?:ات)?|ليرة\\s+سورية|ليرة)\\s*(\\d+(?:\\.\\d{1,2})?)/i);
+    if(money){amount=money[1]??money[2];const token=money[0].toUpperCase();currency=token.includes('USD')||token.includes('$')||token.includes('دولار')?'USD':token.includes('SYP')||token.includes('ليرة')?'SYP':token.includes('EGP')||token.includes('جنيه')?'EGP':null;text=text.replace(money[0],' ');}
   }
   const urgent=ar?/(عاجل|ضروري جدا|مستعجل|باسرع وقت)/u:/\b(urgent|asap|critical|as soon as possible)\b/i;
   const high=ar?/(مهم جدا|اولوية عالية)/u:/\b(high priority|important)\b/i;
