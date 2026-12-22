@@ -405,8 +405,8 @@ test.describe('Dashboard Journeys (M6.3 - M6.9)', () => {
 
     await page.getByRole('button', { name: /\+ New Note/i }).click();
     await expect(page).toHaveURL(/\/notes\/new$/);
-    await expect(page.getByLabel(/note title/i)).toBeVisible();
-    await expect(page.getByLabel(/note content/i)).toBeVisible();
+    await expect(page.locator('#note-title-input')).toBeVisible();
+    await expect(page.locator('#note-content-editor')).toBeVisible();
 
     await page.getByRole('button', { name: /preview/i }).click();
     await expect(page.getByRole('button', { name: /write/i })).toBeVisible();
