@@ -28,9 +28,6 @@ export async function POST(request: Request) {
     });
   }
 
-  const validation = await validateJson(request, captureInterpretRequestSchema);
-  if (!validation.success) return validation.response;
-
   try {
     return successResponse(await interpretCapture(validation.data));
   } catch (error) {
