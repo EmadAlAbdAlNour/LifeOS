@@ -19,6 +19,8 @@ export function SmartCapture() {
   const [aiResult, setAiResult] = useState<CaptureInterpretation | null>(null);
   const [actions, setActions] = useState<EditableAction[]>([]);
   const [clarification, setClarification] = useState<string | null>(null);
+  const [conversationContext, setConversationContext] = useState('');
+  const [completedActions, setCompletedActions] = useState<number[]>([]);
   const localDraft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
 
   const interpret = async () => {
@@ -29,11 +31,14 @@ export function SmartCapture() {
         text: text.trim(),
         locale: locale === 'ar' ? 'ar' : 'en',
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        referenceDate: new Intl.DateTimeFormat('en-CA', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),
+        referenceDate: (() => { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone; const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(),
+        ...(conversationContext ? { context: conversationContext.slice(-1600) } : {}),
       });
       setAiResult(result);
       setActions(result.actions.map(action => ({ ...action })));
       setClarification(result.clarification);
+      setCompletedActions([]);
+      setConversationContext(`Previous capture: ${text.trim()}\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('smartCapture.aiUnavailable'));
     } finally { setInterpreting(false); }
@@ -51,9 +56,11 @@ export function SmartCapture() {
     );
     if (invalidFinance) { setError(t('smartCapture.financeDetailsRequired')); return; }
     setSaving(true); setError(null);
-    let savedCount = 0;
+    const completed = new Set(completedActions);
+    let savedCount = completed.size;
     try {
-      for (const action of actions) {
+      for (const [index, action] of actions.entries()) {
+        if (completed.has(index)) continue;
         if (action.kind === 'task') {
           await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
         } else if (action.kind === 'note') {
@@ -79,9 +86,9 @@ export function SmartCapture() {
             description: action.title,
           });
         }
-        savedCount += 1;
+        completed.add(index); savedCount = completed.size; setCompletedActions(Array.from(completed));
       }
-      setText(''); setActions([]); setAiResult(null); setClarification(null); setSaved(true);
+      setText(''); setActions([]); setAiResult(null); setClarification(null); setConversationContext(''); setCompletedActions([]); setSaved(true);
     } catch (cause) {
       setError(savedCount > 0
         ? t('smartCapture.partialSave', { saved: savedCount, total: actions.length })
@@ -90,7 +97,7 @@ export function SmartCapture() {
   };
 
   const kindLabel = (kind: string) => t(`smartCapture.kind.${kind}`);
-  const reset = () => { setAiResult(null); setActions([]); setClarification(null); setError(null); };
+  const reset = () => { setAiResult(null); setActions([]); setClarification(null); setCompletedActions([]); setError(null); };
 
   return (
     <section className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4 shadow-sm" aria-label={t('smartCapture.title')}>
@@ -113,22 +120,22 @@ export function SmartCapture() {
       {aiResult ? <div className="mt-3 space-y-3 rounded-xl border border-[var(--color-border-subtle)] p-3">
         <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]"><Check size={14} />{t('smartCapture.reviewActions', { count: actions.length })}</div><button type="button" onClick={reset} className="rounded-md p-1 text-[var(--color-text-secondary)]" aria-label={t('common.cancel')}><X size={16}/></button></div>
         {clarification ? <p className="rounded-lg bg-[var(--color-bg-elevated)] p-2 text-xs text-[var(--color-text-secondary)]">{clarification}</p> : null}
-        {actions.map((action, index) => <div key={index} className="rounded-lg border border-[var(--color-border-subtle)] p-3">
-          <div className="mb-2 flex items-center justify-between gap-2"><span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1 text-xs">{kindLabel(action.kind)}</span><span className="text-[10px] text-[var(--color-text-muted)]">{Math.round(action.confidence * 100)}%</span></div>
-          <input value={action.title} onChange={event => updateAction(index, { title: event.target.value })} className="w-full rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]" aria-label={t('smartCapture.actionTitle')} />
+        {actions.map((action, index) => <div key={index} className={`rounded-lg border border-[var(--color-border-subtle)] p-3 ${completedActions.includes(index) ? 'opacity-60' : ''}`}>
+          <div className="mb-2 flex items-center justify-between gap-2"><span className="rounded-md bg-[var(--color-bg-elevated)] px-2 py-1 text-xs">{kindLabel(action.kind)}</span><span className="text-[10px] text-[var(--color-text-muted)]">{completedActions.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}</span></div>
+          <input value={action.title} disabled={completedActions.includes(index)} onChange={event => updateAction(index, { title: event.target.value })} className="w-full rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]" aria-label={t('smartCapture.actionTitle')} />
           {action.kind === 'expense' || action.kind === 'income' ? <div className="mt-2 grid grid-cols-2 gap-2">
-            <input value={action.amount ?? ''} onChange={event => updateAction(index, { amount: event.target.value || null })} placeholder={t('smartCapture.amount')} inputMode="decimal" className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm" />
-            <select value={action.currency ?? ''} onChange={event => updateAction(index, { currency: (event.target.value || null) as EditableAction['currency'] })} className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]">
+            <input value={action.amount ?? ''} disabled={completedActions.includes(index)} onChange={event => updateAction(index, { amount: event.target.value || null })} placeholder={t('smartCapture.amount')} inputMode="decimal" className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm" />
+            <select value={action.currency ?? ''} disabled={completedActions.includes(index)} onChange={event => updateAction(index, { currency: (event.target.value || null) as EditableAction['currency'] })} className="min-w-0 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-sm text-[var(--color-text-primary)]">
               <option value="">{t('smartCapture.chooseCurrency')}</option><option value="EGP">EGP</option><option value="USD">USD</option><option value="SYP">SYP</option>
             </select>
           </div> : null}
           {action.kind === 'task' ? <div className="mt-2 flex gap-2">
-            <input type="date" value={action.dueDate ?? ''} onChange={event => updateAction(index, { dueDate: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
-            <input type="time" value={action.dueTime ?? ''} onChange={event => updateAction(index, { dueTime: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
+            <input type="date" value={action.dueDate ?? ''} disabled={completedActions.includes(index)} onChange={event => updateAction(index, { dueDate: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
+            <input type="time" value={action.dueTime ?? ''} disabled={completedActions.includes(index)} onChange={event => updateAction(index, { dueTime: event.target.value || null })} className="min-w-0 flex-1 rounded-md border border-[var(--color-border-subtle)] bg-transparent px-2 py-2 text-xs" />
           </div> : null}
           <p className="mt-2 text-[10px] text-[var(--color-text-muted)]">{action.description ?? ''}</p>
         </div>)}
-        <button type="button" onClick={() => void saveActions()} disabled={!actions.length || saving || actions.some(a => !a.title.trim())} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"><CornerDownLeft size={14}/>{saving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</button>
+        <button type="button" onClick={() => void saveActions()} disabled={!actions.length || saving || actions.some((a, index) => !completedActions.includes(index) && !a.title.trim())} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-accent)] px-3 text-xs font-semibold text-white disabled:opacity-50"><CornerDownLeft size={14}/>{saving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</button>
       </div> : null}
       {saved ? <p role="status" className="mt-2 text-xs text-[var(--color-status-success)]">{t('smartCapture.saved')}</p> : null}
       {error ? <p role="alert" className="mt-2 text-xs text-[var(--color-status-danger)]">{error}</p> : null}
