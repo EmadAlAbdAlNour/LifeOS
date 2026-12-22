@@ -52,7 +52,7 @@ export function SmartCapture() {
     if (!actions.length || saving) return;
     const invalidFinance = actions.some(action =>
       (action.kind === 'expense' || action.kind === 'income') &&
-      (!action.amount || !action.currency || !/^\\d+(\\.\\d{1,2})?$/.test(action.amount))
+      (!action.amount || !action.currency || !/^\d+(\.\d{1,2})?$/.test(action.amount))
     );
     if (invalidFinance) { setError(t('smartCapture.financeDetailsRequired')); return; }
     setSaving(true); setError(null);
