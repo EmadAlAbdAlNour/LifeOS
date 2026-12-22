@@ -70,7 +70,7 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   const pm=text.match(urgent)??text.match(high)??text.match(low);
   if(pm){priority=urgent.test(pm[0])?'P1_URGENT':high.test(pm[0])?'P2_HIGH':'P4_LOW';text=text.replace(pm[0],' ');}
   text=text.replace(ar?/(?:دفعت|اشتريت|صرف(?:ت)?|مصروف|دفعة|قبضت|استلمت|دخل|راتب|ربح|عادة|هدفي|هدفي هو|ملاحظة|سجل ملاحظة|دوّن|تذكر أن)/giu:/\b(?:spent|paid|bought|expense|purchase|earned|received|income|salary|got paid|my goal|goal is|want to achieve|aim to|habit|note|remember that|write down|save a note)\b/giu,' ');
-  const title=clean(text);
+  const title=clean(text) || (kind==='income' ? (ar?'دخل':'Income') : kind==='expense' ? (ar?'مصروف':'Expense') : '');
   if(!title) return null;
   return {kind,title,dueDate,dueTime,priority,amount,currency,habitType,description:kind==='note'?title:null};
 }
