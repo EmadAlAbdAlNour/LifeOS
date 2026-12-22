@@ -4,7 +4,6 @@ import { successResponse, errorResponse } from '@/lib/api/response';
 import { validateJson } from '@/lib/api/validate';
 import { requireAuthenticatedUser } from '@/lib/auth/session';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
-import { resolveCaptureLearningConsensus } from '@/lib/capture/consensus';
 import { hashCaptureFeature, hashCapturePattern } from '@/lib/capture/learning';
 
 export const runtime = 'nodejs';
