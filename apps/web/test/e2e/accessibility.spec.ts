@@ -341,7 +341,7 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
         await setupMockRoutes(page, 'LIGHT', 'en');
         await page.goto(view.route);
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-        await page.waitForLoadState('domcontentloaded');
+        await page.waitForLoadState('networkidle');
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -382,7 +382,7 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
         await setupMockRoutes(page, 'DARK', 'en');
         await page.goto(view.route);
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-        await page.waitForLoadState('domcontentloaded');
+        await page.waitForLoadState('networkidle');
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -407,6 +407,8 @@ test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+      await expect(page).toHaveURL('/');
+      await page.waitForLoadState('networkidle');
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
