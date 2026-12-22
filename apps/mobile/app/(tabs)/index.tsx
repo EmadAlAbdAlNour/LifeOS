@@ -37,14 +37,13 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { HomeDashboardDto } from '@lifeos/contracts';
-import { isLocallyConfidentCapture, parseSmartCapture, readLearnedCapture, rememberCapture, type CaptureLearningStore } from '@lifeos/api-client';
+import { isLocallyConfidentCapture, parseSmartCapture } from '@lifeos/api-client';
 import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { BrandMark } from '../../src/components/ui/BrandMark';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
-import { storage } from '../../src/services/storage';
 import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
@@ -157,10 +156,6 @@ export default function HomeScreen() {
   const [captureCompleted, setCaptureCompleted] = useState<number[]>([]);
   const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
   const [captureSource, setCaptureSource] = useState<'local' | 'learned' | 'ai' | null>(null);
-  const learningStore: CaptureLearningStore = {
-    getItem: key => storage.getCachedValue(key),
-    setItem: (key, value) => storage.setCachedValue(key, value),
-  };
 
   const load = useCallback(async () => {
     try {
@@ -187,17 +182,20 @@ export default function HomeScreen() {
     setCaptureInterpreting(true); setCaptureError(null); setCaptureSaved(false);
     try {
       const captureLocale = locale === 'ar' ? 'ar' : 'en';
-      const learned = await readLearnedCapture<CaptureAction>(learningStore, captureText.trim(), captureLocale);
-      if (learned?.length) {
-        setCaptureSource('learned');
-        setCaptureResult({ actions: learned, needsClarification: false, clarification: null, missingFields: [] });
-        setCaptureActions(learned.map(action => ({ ...action }))); setCaptureCompleted([]);
-        return;
-      }
       if (isLocallyConfidentCapture(captureText.trim(), captureDraft)) {
         const action: CaptureAction = { ...captureDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
         setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        return;
+      }
+      const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: captureText.trim(), locale: captureLocale });
+      if (learned.actionKind) {
+        const draft = captureDraft
+          ? { ...captureDraft, kind: learned.actionKind }
+          : { kind: learned.actionKind, title: captureText.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
+        const action: CaptureAction = { ...draft, confidence: 0.82 };
+        const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
+        setCaptureSource('learned'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
         return;
       }
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -250,7 +248,9 @@ export default function HomeScreen() {
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
       }
-      if (captureSource === 'ai') await rememberCapture(learningStore, captureText.trim(), locale === 'ar' ? 'ar' : 'en', captureActions, Boolean(captureResult?.needsClarification));
+      if (captureSource === 'ai' && captureActions.length === 1 && !captureResult?.needsClarification) {
+        try { await apiClient.post('/api/capture/learning/contribute', { text: captureText.trim(), locale: locale === 'ar' ? 'ar' : 'en', actionKind: captureActions[0].kind }); } catch { /* learning never blocks a saved capture */ }
+      }
       setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSource(null); setCaptureSaved(true); await load();
     } catch (error) {
       setCaptureError(completed.size > 0 ? t('smartCapture.partialSave', { saved: completed.size, total: captureActions.length }) : error instanceof Error ? error.message : t('smartCapture.saveError'));
