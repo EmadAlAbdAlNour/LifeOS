@@ -80,7 +80,7 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
     /^(?:بدي|نفسي|حابب|حابة|محتاج|لازم|ضروري)\s+/u,
     /^(?:ادفع|اشتري|اصرف|قبضت|استلمت|وصلني|اجاني|راتب|دخل|مصروف|ملاحظه|سجل|دون|تذكر|لا تنسى|هدفي|هدف|مشروع|عادة|التزم|ابدا|بلش)\s*/u,
   ]:[
-    /^(?:please|i need to|i want to|i'd like to|remind me to|remember to|i should)\s+/i,
+    /^(?:please|i need to|i want to|i'd like to|remind me to|remember to|i should|spent|paid|bought|earned|received)\s+/i,
   ];
   text=strip(text,leading);
   const title=clean(text) || (kind==='income' ? (ar?'دخل':'Income') : kind==='expense' ? (ar?'مصروف':'Expense') : '');
