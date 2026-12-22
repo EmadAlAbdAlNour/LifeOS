@@ -971,7 +971,19 @@
       "project": "Project"
     },
     "financeDetailsRequired": "Specify both an amount and currency before recording a transaction.",
-    "categoryMissing": "No matching finance category is available."
+    "categoryMissing": "No matching finance category is available.",
+    "aiReview": "Analyze",
+    "analyzing": "Analyzing…",
+    "localPreview": "Quick local preview",
+    "aiForComplex": "Use AI to understand longer or mixed requests.",
+    "reviewActions": "Review {count} actions",
+    "actionTitle": "Action title",
+    "amount": "Amount",
+    "itemSaved": "Saved",
+    "chooseCurrency": "Choose currency",
+    "confirmAll": "Confirm and save all",
+    "partialSave": "Saved {saved} of {total}. Retry to continue without duplicating completed items.",
+    "aiUnavailable": "AI interpretation is unavailable. Please try again."
   },
   "homeDash": {
     "greetingLabel": "Today's greeting",
