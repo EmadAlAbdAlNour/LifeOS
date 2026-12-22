@@ -289,6 +289,6 @@ Smart Capture uses a three-stage path: deterministic local parsing, the shared l
 - PostgreSQL stores an HMAC fingerprint of a normalized phrase shape, locale, abstract action kind, and independent confirmation metadata only. Numeric values are normalized into slots before hashing.
 - Raw user text and interpreted action payloads are never persisted in the shared library.
 - A pattern remains pending until two distinct authenticated accounts independently confirm the same action kind. Repeated submissions from the same account do not increase the confirmation count.
-- The library currently learns intent classification hints for normalized phrase shapes; it does not cache user-specific action data or claim to learn arbitrary semantic paraphrases.
+- The library learns exact normalized phrase fingerprints and a second generalized feature signature built only from allow-listed intent/object classes plus date/time/amount-presence flags. Generalized templates require three distinct accounts to agree; exact phrase patterns require two. Unknown feature combinations fall back to AI.
 - Shared learning is best-effort. If the library is unavailable, Smart Capture continues with local parsing and AI fallback.
 - HMAC uses the existing RATE_LIMIT_HASH_SECRET; this secret must be stable and identical across all app instances sharing the database.

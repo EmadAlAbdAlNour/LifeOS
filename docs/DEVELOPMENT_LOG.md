@@ -2536,3 +2536,11 @@ The installed Android build had no way to edit or delete anything: a task's titl
 
 ### Verification
 - CI is required to regenerate the Prisma client and validate the migration/schema alignment before deployment.
+
+
+### Shared Smart Capture template generalization
+- Added a second shared-memory tier keyed by an HMAC of a constrained semantic feature signature (intent class, object class, and date/time/amount-presence flags).
+- Feature extraction is deterministic and allow-listed for Arabic and English; unrecognized phrases produce no generalized signature.
+- Generalized templates require three distinct accounts to confirm the same action kind; exact phrase patterns retain the two-account quorum.
+- Only HMAC feature fingerprints and abstract action kinds are stored. No raw phrases, personal entities, titles, dates, amounts, or locations are stored.
+- Added PostgreSQL migration and tests for Arabic/English paraphrase feature matching, unknown-phrase rejection, and higher generalized-template quorum.

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { hashCaptureContributor, hashCapturePattern } from '../src/lib/capture/learning';
+import { deriveCaptureFeature, hashCaptureContributor, hashCaptureFeature, hashCapturePattern } from '../src/lib/capture/learning';
 import { resolveCaptureLearningConsensus } from '../src/lib/capture/consensus';
 
 describe('shared Smart Capture learning fingerprints', () => {
@@ -20,6 +20,13 @@ describe('shared Smart Capture learning fingerprints', () => {
       .not.toBe(hashCapturePattern('receive 200 EGP for transport', 'en'));
   });
 
+  it('generalizes allow-listed Arabic and English paraphrase features only', () => {
+    expect(hashCaptureFeature('ذكرني اتصل بأمي بكرا الساعة ٩', 'ar')).toBe(hashCaptureFeature('فكرني اعمل اتصال بالطبيب بكرا الساعة ١١', 'ar'));
+    expect(hashCaptureFeature('remind me to call my mother tomorrow at 9', 'en')).toBe(hashCaptureFeature('please remind me to phone the dentist tomorrow at 11', 'en'));
+    expect(deriveCaptureFeature('private message to a named person', 'en')).toBeNull();
+    expect(hashCaptureFeature('remind me to call my mother tomorrow', 'en')).toMatch(/^[a-f0-9]{64}$/);
+  });
+
   it('never returns raw text and uses stable keyed contributor fingerprints', () => {
     const raw = 'private reminder to call a named person tomorrow';
     const pattern = hashCapturePattern(raw, 'en');
@@ -32,7 +39,12 @@ describe('shared Smart Capture learning fingerprints', () => {
 });
 
 describe('shared Smart Capture consensus', () => {
-  it('keeps a pattern pending until two different accounts agree', () => {
+  it('requires three independent confirmations for generalized templates', () => {
+    expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }, { actionKind: 'task' }], 3)).toMatchObject({ status: 'PENDING', confirmations: 2 });
+    expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }, { actionKind: 'task' }, { actionKind: 'task' }], 3)).toMatchObject({ status: 'ACTIVE', confirmations: 3 });
+  });
+
+  it('keeps an exact phrase pending until two different accounts agree', () => {
     expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }])).toMatchObject({ status: 'PENDING', confirmations: 1 });
     expect(resolveCaptureLearningConsensus([{ actionKind: 'task' }, { actionKind: 'task' }])).toMatchObject({ status: 'ACTIVE', actionKinds: ['task'] });
   });
