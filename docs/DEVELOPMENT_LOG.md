@@ -1,3 +1,23 @@
+## 2026-12-22: Smart Capture — multi-domain intent routing
+
+### Changes
+- Expanded the shared offline parser to classify task, expense, income, note, habit, goal, and project intents in Arabic and English.
+- Added extraction for relative dates, weekdays, times, priority, exact decimal amounts, and the supported currency set (USD, EGP, SYP).
+- Routed web and mobile saves through existing authenticated domain APIs. Finance writes require an explicit amount and currency and use an existing category of the matching transaction type; no currency is guessed.
+- Kept manual Quick Actions unchanged and separate from Smart Capture.
+- Added bilingual intent labels and finance validation messages, plus expanded parser tests.
+
+### Safety and limitations
+- Smart Capture does not create calendar events because the current domain model has no standalone event entity; date/time reminders are tasks.
+- Expense/income records are saved to an existing matching category. Category selection and richer entity linking remain follow-up UX work.
+- Goal creation uses the existing numeric goal model; it does not infer a target value from prose.
+- All captures remain review-before-create; ambiguous/missing financial values are blocked rather than guessed.
+
+### Verification
+- CI is being rerun against the consolidated feature commit. No green result is claimed until the run completes.
+
+---
+
 ## 2026-12-22: Smart Capture — independent natural-language task entry
 
 ### Changes
