@@ -221,6 +221,8 @@ export default function HomePage() {
         </figure>
       </section>
 
+      <SmartCapture />
+
       <div className="home-grid">
         {/* ------------------------------------------------------ receipt */}
         <Card label={t('receipt.title')}>
@@ -615,8 +617,6 @@ export default function HomePage() {
             </ul>
           )}
         </Card>
-
-        <SmartCapture />
 
         {/* ------------------------------------------------- quick actions */}
         <Card label={t('homeDash.quickActions')}>
