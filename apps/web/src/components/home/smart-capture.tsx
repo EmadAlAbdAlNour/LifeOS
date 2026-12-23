@@ -214,14 +214,14 @@ export function SmartCapture() {
               {actions.map((action, index) => (
                 <div
                   key={index}
-                  className={\`rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-3 sm:p-4 \${completedActions.includes(index) ? 'opacity-60' : ''}\`}
+                  className={`rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-3 sm:p-4 ${completedActions.includes(index) ? 'opacity-60' : ''}`}
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-lg bg-[var(--color-bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">
                       {kindLabel(action.kind)}
                     </span>
                     <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-                      {completedActions.includes(index) ? t('smartCapture.itemSaved') : \`\${Math.round(action.confidence * 100)}%\`}
+                      {completedActions.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}
                     </span>
                   </div>
 
