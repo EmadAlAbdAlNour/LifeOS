@@ -123,33 +123,33 @@ export function SmartCapture() {
 
   return (
     <section
-      className="relative isolate w-full overflow-hidden rounded-[26px] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4 shadow-xl shadow-blue-950/5 sm:p-6 lg:p-7"
+      className="smart-capture"
       aria-label={t('smartCapture.title')}
     >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[var(--color-accent)]" />
-      <div className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full bg-[var(--color-accent-subtle)] opacity-70 blur-3xl" />
+      <div className="smart-capture-accent" />
+      <div className="smart-capture-glow" />
 
-      <div className="relative">
-        <header className="mb-5 flex flex-wrap items-center gap-3 sm:mb-6 sm:gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-accent-subtle)] text-[var(--color-accent)]">
+      <div className="smart-capture-content">
+        <header className="smart-capture-header">
+          <span className="smart-capture-icon">
             <Sparkles size={23} strokeWidth={1.8} aria-hidden="true" />
           </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-2xl">
+          <div className="smart-capture-heading">
+            <h2 className="smart-capture-title">
               {t('smartCapture.title')}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            <p className="smart-capture-subtitle">
               {t('smartCapture.subtitle')}
             </p>
           </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)]">
-            <span className="h-2 w-2 rounded-full bg-[var(--color-status-success)]" aria-hidden="true" />
+          <span className="smart-capture-status">
+            <span className="smart-capture-status-dot" aria-hidden="true" />
             {t('smartCapture.local')}
           </span>
         </header>
 
-        <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] p-2 sm:p-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="smart-capture-composer">
+          <div className="smart-capture-input-row">
             <input
               value={text}
               disabled={completedActions.length > 0}
@@ -157,14 +157,14 @@ export function SmartCapture() {
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void interpret(); } }}
               placeholder={t('smartCapture.placeholder')}
               aria-label={t('smartCapture.placeholder')}
-              className="min-h-12 min-w-0 flex-1 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-3 text-base text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-subtle)] placeholder:text-[var(--color-text-muted)] disabled:opacity-60"
+              className="min-h-12 smart-capture-heading rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-3 text-base text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-subtle)] placeholder:text-[var(--color-text-muted)] disabled:opacity-60"
               maxLength={1200}
             />
             <button
               type="button"
               onClick={() => void interpret()}
               disabled={!text.trim() || interpreting || completedActions.length > 0}
-              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              className="smart-capture-review"
               aria-label={t('smartCapture.aiReview')}
             >
               <WandSparkles size={17} aria-hidden="true" />
@@ -174,22 +174,22 @@ export function SmartCapture() {
         </div>
 
         {!aiResult && localDraft ? (
-          <div className="mt-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-4">
-            <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--color-text-secondary)]">
+          <div className="smart-capture-preview">
+            <div className="smart-capture-preview-label">
               <Check size={15} aria-hidden="true" />
               {t('smartCapture.localPreview')}
             </div>
-            <p className="text-sm font-semibold text-[var(--color-text-primary)]">{localDraft.title}</p>
-            <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+            <p className="smart-capture-preview-title">{localDraft.title}</p>
+            <p className="smart-capture-preview-meta">
               {kindLabel(localDraft.kind)} · {t('smartCapture.aiForComplex')}
             </p>
           </div>
         ) : null}
 
         {aiResult ? (
-          <div className="mt-4 space-y-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] p-3 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
+          <div className="smart-capture-review-panel">
+            <div className="smart-capture-review-heading">
+              <div className="flex items-center gap-2 smart-capture-preview-title">
                 <Check size={16} aria-hidden="true" />
                 {t('smartCapture.reviewActions', { count: actions.length })}
               </div>
@@ -197,7 +197,7 @@ export function SmartCapture() {
                 type="button"
                 onClick={reset}
                 disabled={completedActions.length > 0}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition hover:bg-[var(--color-bg-surface)] disabled:opacity-40"
+                className="smart-capture-cancel"
                 aria-label={t('common.cancel')}
               >
                 <X size={17} />
@@ -205,22 +205,22 @@ export function SmartCapture() {
             </div>
 
             {clarification ? (
-              <p className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-3 text-sm text-[var(--color-text-secondary)]">
+              <p className="smart-capture-clarification">
                 {clarification}
               </p>
             ) : null}
 
-            <div className="grid gap-3">
+            <div className="smart-capture-actions">
               {actions.map((action, index) => (
                 <div
                   key={index}
-                  className={`rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-3 sm:p-4 ${completedActions.includes(index) ? 'opacity-60' : ''}`}
+                  className={`smart-capture-action ${completedActions.includes(index) ? 'opacity-60' : ''}`}
                 >
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg bg-[var(--color-bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)]">
+                  <div className="smart-capture-action-meta">
+                    <span className="smart-capture-kind">
                       {kindLabel(action.kind)}
                     </span>
-                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
+                    <span className="smart-capture-confidence">
                       {completedActions.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}
                     </span>
                   </div>
@@ -229,25 +229,25 @@ export function SmartCapture() {
                     value={action.title}
                     disabled={completedActions.includes(index)}
                     onChange={event => updateAction(index, { title: event.target.value })}
-                    className="min-h-11 w-full min-w-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2.5 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)] disabled:opacity-60"
+                    className="smart-capture-field"
                     aria-label={t('smartCapture.actionTitle')}
                   />
 
                   {action.kind === 'expense' || action.kind === 'income' ? (
-                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="smart-capture-field-row">
                       <input
                         value={action.amount ?? ''}
                         disabled={completedActions.includes(index)}
                         onChange={event => updateAction(index, { amount: event.target.value || null })}
                         placeholder={t('smartCapture.amount')}
                         inputMode="decimal"
-                        className="min-h-11 min-w-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+                        className="smart-capture-field"
                       />
                       <select
                         value={action.currency ?? ''}
                         disabled={completedActions.includes(index)}
                         onChange={event => updateAction(index, { currency: (event.target.value || null) as EditableAction['currency'] })}
-                        className="min-h-11 min-w-0 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+                        className="smart-capture-field"
                       >
                         <option value="">{t('smartCapture.chooseCurrency')}</option>
                         <option value="EGP">EGP</option>
@@ -258,26 +258,26 @@ export function SmartCapture() {
                   ) : null}
 
                   {action.kind === 'task' ? (
-                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="smart-capture-field-row">
                       <input
                         type="date"
                         value={action.dueDate ?? ''}
                         disabled={completedActions.includes(index)}
                         onChange={event => updateAction(index, { dueDate: event.target.value || null })}
-                        className="min-h-11 min-w-0 w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+                        className="smart-capture-field"
                       />
                       <input
                         type="time"
                         value={action.dueTime ?? ''}
                         disabled={completedActions.includes(index)}
                         onChange={event => updateAction(index, { dueTime: event.target.value || null })}
-                        className="min-h-11 min-w-0 w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-elevated)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+                        className="smart-capture-field"
                       />
                     </div>
                   ) : null}
 
                   {action.description ? (
-                    <p className="mt-3 text-xs leading-relaxed text-[var(--color-text-secondary)]">{action.description}</p>
+                    <p className="smart-capture-description">{action.description}</p>
                   ) : null}
                 </div>
               ))}
@@ -287,7 +287,7 @@ export function SmartCapture() {
               type="button"
               onClick={() => void saveActions()}
               disabled={!actions.length || saving || actions.some((a, index) => !completedActions.includes(index) && !a.title.trim())}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-4 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
+              className="smart-capture-save"
             >
               <CornerDownLeft size={16} aria-hidden="true" />
               {saving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}
@@ -296,10 +296,10 @@ export function SmartCapture() {
         ) : null}
 
         {saved ? (
-          <p role="status" className="mt-3 text-sm font-medium text-[var(--color-status-success)]">{t('smartCapture.saved')}</p>
+          <p role="status" className="smart-capture-success">{t('smartCapture.saved')}</p>
         ) : null}
         {error ? (
-          <p role="alert" className="mt-3 rounded-xl bg-[var(--color-bg-elevated)] p-3 text-sm text-[var(--color-status-danger)]">{error}</p>
+          <p role="alert" className="smart-capture-error">{error}</p>
         ) : null}
       </div>
     </section>
