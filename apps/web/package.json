@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "pnpm --filter @lifeos/database run migrate:deploy && next build",
+    "build": "pnpm --filter @lifeos/database generate && pnpm --filter @lifeos/database run migrate:deploy && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
