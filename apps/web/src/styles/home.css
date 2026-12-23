@@ -624,7 +624,7 @@
   .home-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    margin-top: -58px;
+    margin-top: 0;
   }
 
   /* One column means one column: a card pinned to the desktop's fourth track
