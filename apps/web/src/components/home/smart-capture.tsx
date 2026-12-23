@@ -157,7 +157,7 @@ export function SmartCapture() {
               onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); void interpret(); } }}
               placeholder={t('smartCapture.placeholder')}
               aria-label={t('smartCapture.placeholder')}
-              className="min-h-12 smart-capture-heading rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] px-4 py-3 text-base text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-subtle)] placeholder:text-[var(--color-text-muted)] disabled:opacity-60"
+              className="smart-capture-input"
               maxLength={1200}
             />
             <button
@@ -189,7 +189,7 @@ export function SmartCapture() {
         {aiResult ? (
           <div className="smart-capture-review-panel">
             <div className="smart-capture-review-heading">
-              <div className="flex items-center gap-2 smart-capture-preview-title">
+              <div className="smart-capture-review-label">
                 <Check size={16} aria-hidden="true" />
                 {t('smartCapture.reviewActions', { count: actions.length })}
               </div>
@@ -214,7 +214,7 @@ export function SmartCapture() {
               {actions.map((action, index) => (
                 <div
                   key={index}
-                  className={`smart-capture-action ${completedActions.includes(index) ? 'opacity-60' : ''}`}
+                  className={`smart-capture-action ${completedActions.includes(index) ? 'is-complete' : ''}`}
                 >
                   <div className="smart-capture-action-meta">
                     <span className="smart-capture-kind">
