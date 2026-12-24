@@ -182,7 +182,7 @@ export default function HomeScreen() {
     setCaptureInterpreting(true); setCaptureError(null); setCaptureSaved(false);
     try {
       const captureLocale = locale === 'ar' ? 'ar' : 'en';
-      if (isLocallyConfidentCapture(captureText.trim(), captureDraft)) {
+      if (isLocallyConfidentCapture(captureText.trim(), captureDraft) && captureDraft?.kind !== 'expense' && captureDraft?.kind !== 'income') {
         const action: CaptureAction = { ...captureDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
         setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
@@ -201,8 +201,10 @@ export default function HomeScreen() {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       const referenceDate = `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`;
+      const financeCategories = await apiClient.finances.categories.list();
       const result = await apiClient.post<CaptureInterpretation>('/api/capture/interpret', {
         text: captureText.trim(), locale: captureLocale, timezone, referenceDate,
+        financeCategories: financeCategories.map(({ name, type }) => ({ name, type })),
         ...(captureContext ? { context: captureContext.slice(-1600) } : {}),
       });
       setCaptureSource('ai'); setCaptureResult(result);
@@ -250,11 +252,10 @@ export default function HomeScreen() {
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
-          let category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name)) ?? categories.find(item => item.type === type);
-          // Repair accounts created before default finance categories were seeded.
-          if (!category) {
-            category = await apiClient.finances.categories.create({ name: locale === 'ar' ? 'أخرى' : 'Other', type });
-          }
+          const normalizeCategory = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').trim();
+          const suggestedName = action.categoryName?.trim() || (locale === 'ar' ? 'أخرى' : 'Other');
+          let category = categories.find(item => item.type === type && normalizeCategory(item.name) === normalizeCategory(suggestedName));
+          if (!category) category = await apiClient.finances.categories.create({ name: suggestedName, type });
           await apiClient.finances.transactions.create({ date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
@@ -542,7 +543,7 @@ export default function HomeScreen() {
           {captureActions.map((action, index) => <View key={index} style={{ borderWidth: 1, borderColor: home.ringTrack, borderRadius: 10, padding: 9, gap: 7, opacity: captureCompleted.includes(index) ? 0.55 : 1 }}>
             <View style={{ flexDirection: rowDirection, justifyContent: 'space-between' }}><Text style={{ color: home.textMeta, fontSize: 11 }}>{t(`smartCapture.kind.${action.kind}`)}</Text><Text style={{ color: home.textMeta, fontSize: 10 }}>{captureCompleted.includes(index) ? t('smartCapture.itemSaved') : `${Math.round(action.confidence * 100)}%`}</Text></View>
             <TextInput value={action.title} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { title: value })} style={{ color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, textAlign }} accessibilityLabel={t('smartCapture.actionTitle')} />
-            {action.kind === 'expense' || action.kind === 'income' ? <View style={{ flexDirection: rowDirection, gap: 7 }}>
+            {action.kind === 'expense' || action.kind === 'income' ? <TextInput value={action.categoryName ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { categoryName: value })} placeholder={locale === 'ar' ? 'الفئة المالية (مثلاً: طعام، مواصلات، صحة)' : 'Finance category (e.g. Food, Transport, Health)'} style={{ color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, fontSize: 12, textAlign }} /> : null}\n            {action.kind === 'expense' || action.kind === 'income' ? <View style={{ flexDirection: rowDirection, gap: 7 }}>
               <TextInput value={action.amount ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { amount: value || null })} placeholder={t('smartCapture.amount')} keyboardType="decimal-pad" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8 }} />
               {(['EGP', 'USD', 'SYP'] as const).map(currency => <Pressable key={currency} disabled={captureCompleted.includes(index)} onPress={() => updateCaptureAction(index, { currency })} style={{ padding: 7, borderRadius: 7, borderWidth: 1, borderColor: action.currency === currency ? home.accent : home.ringTrack, backgroundColor: action.currency === currency ? home.tileBlueBg : 'transparent' }}><Text style={{ color: home.textPrimary, fontSize: 10, fontWeight: '600' }}>{currency}</Text></Pressable>)}
             </View> : null}
