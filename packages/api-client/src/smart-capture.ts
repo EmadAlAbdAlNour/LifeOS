@@ -83,6 +83,18 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
     /^(?:please|i need to|i want to|i'd like to|remind me to|remember to|i should|spent|paid|bought|earned|received)\s+/i,
   ];
   text=strip(text,leading);
+  // Financial titles describe the purchased/earned item, not the act of spending.
+  // Keep the amount and currency in their dedicated fields; remove colloquial
+  // action wrappers such as "صرف حق" so "صرف قهوة" becomes simply "قهوة".
+  if(kind==='expense'){
+    text=strip(text, ar
+      ? [/^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|كلفني|كلفتني)\\s*/u, /^(?:حق|ثمن|سعر)\\s*/u]
+      : [/^\\s*(?:spent|paid|bought|purchased)\\s+(?:for\\s+|on\\s+)?/i, /^(?:for|on|the cost of)\\s+/i]);
+  } else if(kind==='income'){
+    text=strip(text, ar
+      ? [/^\\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت)\\s*/u, /^(?:من|مقابل|ثمن)\\s*/u]
+      : [/^\\s*(?:earned|received|got paid|sold)\\s+(?:from\\s+)?/i]);
+  }
   const title=clean(text) || (kind==='income' ? (ar?'دخل':'Income') : kind==='expense' ? (ar?'مصروف':'Expense') : '');
   if(!title) return null;
   return {kind,title,dueDate,dueTime,priority,amount,currency,habitType,description:kind==='note'?title:null};
