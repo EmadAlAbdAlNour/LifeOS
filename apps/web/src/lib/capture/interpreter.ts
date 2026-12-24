@@ -51,7 +51,7 @@ function buildPrompt(input: CaptureInterpretRequest): string {
     'Extract up to 8 independent actions from the text. Supported kinds: task, expense, income, note, habit, goal, project.',
     'A reminder or scheduled action is a task; do not invent a calendar/event kind.',
     'For expense and income actions, the title MUST be only the purchased item, service, or income source — never the action verb. For example, for «اليوم صرفت ١٠ جنيه حق قهوة», use kind=expense, title=«قهوة», amount=«10», currency=«EGP». Never use titles like «صرف قهوة», «دفعت قهوة», or «اشتريت قهوة».',
-    'Preserve the user language in titles and descriptions. Keep titles concise and actionable.'
+    'Preserve the user language in titles and descriptions. Keep titles concise and actionable.',
     'Use the provided reference date and timezone for relative dates. Return dates as YYYY-MM-DD and times as 24-hour HH:mm. If time is ambiguous, return null and ask a clarification.',
     'Never invent financial amount or currency. For expense/income, extract amount and currency only when explicitly stated; otherwise leave null and include the missing field.',
     'Allowed currencies are USD, EGP, and SYP (New Syrian Pound). Do not reinterpret old Syrian currency denominations.',
