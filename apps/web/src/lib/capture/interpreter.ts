@@ -50,7 +50,8 @@ function buildPrompt(input: CaptureInterpretRequest): string {
     'Return only the requested JSON object. Never create or execute anything.',
     'Extract up to 8 independent actions from the text. Supported kinds: task, expense, income, note, habit, goal, project.',
     'A reminder or scheduled action is a task; do not invent a calendar/event kind.',
-    'Preserve the user language in titles and descriptions. Keep titles concise and actionable.',
+    'For expense and income actions, the title MUST be only the purchased item, service, or income source — never the action verb. For example, for «اليوم صرفت ١٠ جنيه حق قهوة», use kind=expense, title=«قهوة», amount=«10», currency=«EGP». Never use titles like «صرف قهوة», «دفعت قهوة», or «اشتريت قهوة».',
+    'Preserve the user language in titles and descriptions. Keep titles concise and actionable.'
     'Use the provided reference date and timezone for relative dates. Return dates as YYYY-MM-DD and times as 24-hour HH:mm. If time is ambiguous, return null and ask a clarification.',
     'Never invent financial amount or currency. For expense/income, extract amount and currency only when explicitly stated; otherwise leave null and include the missing field.',
     'Allowed currencies are USD, EGP, and SYP (New Syrian Pound). Do not reinterpret old Syrian currency denominations.',
@@ -135,5 +136,30 @@ export async function interpretCapture(input: CaptureInterpretRequest): Promise<
 
   let decoded: unknown;
   try { decoded = JSON.parse(content); } catch { throw new Error('AI_PROVIDER_INVALID_RESPONSE'); }
-  return captureInterpretationSchema.parse(decoded);
+  const parsed = captureInterpretationSchema.parse(decoded);
+  // Enforce concise financial titles even if the model echoes the user's verbatim phrasing.
+  const normalizeFinancialTitle = (title: string, kind: CaptureInterpretation['actions'][number]['kind']) => {
+    if (kind === 'expense') {
+      return title
+        .replace(/^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|كلفني|كلفتني)\\s*/u, '')
+        .replace(/^\\s*(?:حق|ثمن|سعر|على)\\s*/u, '')
+        .replace(/^\\s*(?:spent|paid|bought|purchased)\\s+(?:(?:for|on)\\s+)?/i, '')
+        .trim();
+    }
+    if (kind === 'income') {
+      return title
+        .replace(/^\\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت)\\s*/u, '')
+        .replace(/^\\s*(?:من|مقابل|ثمن)\\s*/u, '')
+        .replace(/^\\s*(?:earned|received|got paid|sold)\\s+(?:from\\s+)?/i, '')
+        .trim();
+    }
+    return title.trim();
+  };
+  return {
+    ...parsed,
+    actions: parsed.actions.map(action => ({
+      ...action,
+      title: normalizeFinancialTitle(action.title, action.kind) || action.title,
+    })),
+  };
 }
