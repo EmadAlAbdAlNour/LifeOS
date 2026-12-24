@@ -205,7 +205,15 @@ export default function HomeScreen() {
         text: captureText.trim(), locale: captureLocale, timezone, referenceDate,
         ...(captureContext ? { context: captureContext.slice(-1600) } : {}),
       });
-      setCaptureSource('ai'); setCaptureResult(result); setCaptureActions(result.actions.map(action => ({ ...action }))); setCaptureCompleted([]);
+      setCaptureSource('ai'); setCaptureResult(result);
+      // Explicit amount/currency parsed locally must win over an AI guess.
+      const reviewedActions = result.actions.map(action => {
+        if ((action.kind === 'expense' || action.kind === 'income') && captureDraft?.kind === action.kind && captureDraft.amount) {
+          return { ...action, title: captureDraft.title, amount: captureDraft.amount, currency: captureDraft.currency ?? action.currency };
+        }
+        return { ...action };
+      });
+      setCaptureActions(reviewedActions); setCaptureCompleted([]);
       setCaptureContext(`Previous capture: ${captureText.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
     } catch (error) {
       setCaptureError(error instanceof Error ? error.message : t('smartCapture.aiUnavailable'));
@@ -242,8 +250,11 @@ export default function HomeScreen() {
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
-          const category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name)) ?? categories.find(item => item.type === type);
-          if (!category) throw new Error(t('smartCapture.categoryMissing'));
+          let category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name)) ?? categories.find(item => item.type === type);
+          // Repair accounts created before default finance categories were seeded.
+          if (!category) {
+            category = await apiClient.finances.categories.create({ name: locale === 'ar' ? 'أخرى' : 'Other', type });
+          }
           await apiClient.finances.transactions.create({ date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
