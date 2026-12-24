@@ -29,7 +29,7 @@ export function SmartCapture() {
     setInterpreting(true); setError(null); setSaved(false);
     try {
       const captureLocale = locale === 'ar' ? 'ar' : 'en';
-      if (isLocallyConfidentCapture(text.trim(), localDraft)) {
+      if (isLocallyConfidentCapture(text.trim(), localDraft) && localDraft?.kind !== 'expense' && localDraft?.kind !== 'income') {
         const action: CaptureAction = { ...localDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
         setInterpretationSource('local'); setAiResult(result);
@@ -49,8 +49,10 @@ export function SmartCapture() {
       }
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const financeCategories = await apiClient.finances.categories.list();
       const result = await apiClient.post<CaptureInterpretation>('/api/capture/interpret', {
         text: text.trim(), locale: captureLocale, timezone: zone,
+        financeCategories: financeCategories.map(({ name, type }) => ({ name, type })),
         referenceDate: `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`,
         ...(conversationContext ? { context: conversationContext.slice(-1600) } : {}),
       });
@@ -102,15 +104,11 @@ export function SmartCapture() {
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
-          let category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name))
-            ?? categories.find(item => item.type === type);
-          // Repair older accounts that were created before finance categories
-          // were seeded. The transaction still receives a real user-owned FK.
+          const normalizeCategory = (value: string) => value.normalize('NFKC').toLocaleLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').trim();
+          const suggestedName = action.categoryName?.trim() || (locale === 'ar' ? 'أخرى' : 'Other');
+          let category = categories.find(item => item.type === type && normalizeCategory(item.name) === normalizeCategory(suggestedName));
           if (!category) {
-            category = await apiClient.finances.categories.create({
-              name: locale === 'ar' ? 'أخرى' : 'Other',
-              type,
-            });
+            category = await apiClient.finances.categories.create({ name: suggestedName, type });
           }
           await apiClient.finances.transactions.create({
             date: new Date().toLocaleDateString('en-CA'),
