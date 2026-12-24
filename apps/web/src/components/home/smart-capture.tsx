@@ -248,6 +248,19 @@ export function SmartCapture() {
                   />
 
                   {action.kind === 'expense' || action.kind === 'income' ? (
+                    <label className="smart-capture-category-label">
+                      {locale === 'ar' ? 'الفئة المالية' : 'Finance category'}
+                      <input
+                        value={action.categoryName ?? ''}
+                        disabled={completedActions.includes(index)}
+                        onChange={event => updateAction(index, { categoryName: event.target.value })}
+                        placeholder={locale === 'ar' ? 'مثلاً: طعام، مواصلات، صحة' : 'e.g. Food, Transport, Health'}
+                        className="smart-capture-field"
+                      />
+                    </label>
+                  ) : null}
+
+                  {action.kind === 'expense' || action.kind === 'income' ? (
                     <div className="smart-capture-field-row">
                       <input
                         value={action.amount ?? ''}
