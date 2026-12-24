@@ -64,6 +64,52 @@ describe('parseSmartCapture', () => {
     });
   });
 
+  it('keeps only the purchased item in Arabic expense titles across common dialect variants', () => {
+    const examples = [
+      'اليوم صرفت ١٠ جنيه حق القهوة',
+      'دفعت ١٠ جنيه ثمن القهوة',
+      'اشتريت قهوة بـ ١٠ جنيه',
+      'صرفت ١٠ جنيه على قهوة',
+      'النهارده دفعت ١٠ جنيه للقهوة',
+      'امبارح صرفت ١٠ جنيه عالمشاوير',
+    ];
+    for (const input of examples) {
+      const draft = parseSmartCapture(input, 'ar', now);
+      expect(draft?.kind, input).toBe('expense');
+      expect(draft?.title, input).not.toMatch(/^(?:اليوم|النهارده|امبارح|صرف|دفعت|اشتريت|حق|ثمن|سعر|على|للقهوة)/u);
+    }
+    expect(parseSmartCapture('اليوم صرفت ١٠ جنيه حق القهوة', 'ar', now)).toMatchObject({
+      kind: 'expense', title: 'القهوة', amount: '10', currency: 'EGP',
+    });
+    expect(parseSmartCapture('اليوم صرفت ١٠ جنيه عالمشاوير', 'ar', now)).toMatchObject({
+      kind: 'expense', title: 'المشاوير', amount: '10', currency: 'EGP',
+    });
+  });
+
+  it('cleans English expense titles and retains the actual merchant or item phrase', () => {
+    expect(parseSmartCapture('Today I spent 12 USD on coffee', 'en', now)).toMatchObject({
+      kind: 'expense', title: 'coffee', amount: '12', currency: 'USD',
+    });
+    expect(parseSmartCapture('Paid 25 EGP for bus tickets', 'en', now)).toMatchObject({
+      kind: 'expense', title: 'bus tickets', amount: '25', currency: 'EGP',
+    });
+  });
+
+  it('does not invent missing amount or currency for a financial capture', () => {
+    expect(parseSmartCapture('صرفت على القهوة', 'ar', now)).toMatchObject({
+      kind: 'expense', amount: null, currency: null,
+    });
+  });
+
+  it('recognizes Egyptian colloquial expense and income phrases', () => {
+    expect(parseSmartCapture('دفعت ٥٠ جنيه مواصلات', 'ar', now)).toMatchObject({
+      kind: 'expense', amount: '50', currency: 'EGP', title: 'مواصلات',
+    });
+    expect(parseSmartCapture('قبضت ٥٠٠٠ جنيه مرتب', 'ar', now)).toMatchObject({
+      kind: 'income', amount: '5000', currency: 'EGP',
+    });
+  });
+
   it('recognizes a colloquial note request', () => {
     expect(parseSmartCapture('خلي ببالي احكي مع الدكتور', 'ar', now)).toMatchObject({ kind:'note' });
   });
