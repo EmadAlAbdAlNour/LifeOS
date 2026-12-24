@@ -189,7 +189,7 @@ export default function HomeScreen() {
         return;
       }
       const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: captureText.trim(), locale: captureLocale });
-      if (learned.actionKind) {
+      if (learned.actionKind && learned.actionKind !== 'expense' && learned.actionKind !== 'income') {
         const draft = captureDraft
           ? Object.assign({}, captureDraft, { kind: learned.actionKind })
           : { kind: learned.actionKind, title: captureText.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
