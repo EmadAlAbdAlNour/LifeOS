@@ -4,7 +4,7 @@ export const captureKindSchema = z.enum(['task', 'expense', 'income', 'note', 'h
 export const captureActionSchema = z.object({
   kind: captureKindSchema,
   title: z.string().trim().min(1).max(160),
-  categoryName: z.string().trim().min(1).max(100).nullable(),
+  categoryName: z.string().trim().min(1).max(100).nullable().optional(),
   description: z.string().max(2000).nullable(),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   dueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
