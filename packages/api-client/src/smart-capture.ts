@@ -88,14 +88,14 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   // action wrappers such as "صرف حق" so "صرف قهوة" becomes simply "قهوة".
   if(kind==='expense'){
     text=strip(text, ar
-      ? [/^\\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\\s*/u, /^\\s*(?:انا|أنا)\\s*/u, /^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\\s*/u, /^\\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي)\\s*/u]
-      : [/^\\s*(?:today|yesterday)\\s+/i, /^\\s*(?:i\\s+)?(?:spent|paid|bought|purchased|got charged)\\s+/i, /^\\s*(?:for|on|the cost of)\\s+/i]);
-    text=text.replace(/^\\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي|لـ|ل)\\s*/u,' ');
-    text=text.replace(/^\\s*(?:for|on)\\s+/i,' ').replace(/\\s+(?:بـ|ب)\\s*$/u,'');
+      ? [/^\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\s*/u, /^\s*(?:انا|أنا)\s*/u, /^\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\s*/u, /^\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي)\s*/u]
+      : [/^\s*(?:today|yesterday)\s+/i, /^\s*(?:i\s+)?(?:spent|paid|bought|purchased|got charged)\s+/i, /^\s*(?:for|on|the cost of)\s+/i]);
+    text=text.replace(/^\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي|لـ|ل)\s*/u,' ');
+    text=text.replace(/^\s*(?:for|on)\s+/i,' ').replace(/\s+(?:بـ|ب)\s*$/u,'');
   } else if(kind==='income'){
     text=strip(text, ar
-      ? [/^\\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\\s*/u, /^\\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت|دخللي|دخل)\\s*/u, /^\\s*(?:من|مقابل|ثمن)\\s*/u]
-      : [/^\\s*(?:today|yesterday)\\s+/i, /^\\s*(?:earned|received|got paid|sold|made)\\s+/i, /^\\s*(?:from|for)\\s+/i]);
+      ? [/^\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\s*/u, /^\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت|دخللي|دخل)\s*/u, /^\s*(?:من|مقابل|ثمن)\s*/u]
+      : [/^\s*(?:today|yesterday)\s+/i, /^\s*(?:earned|received|got paid|sold|made)\s+/i, /^\s*(?:from|for)\s+/i]);
   }
   const title=clean(text) || (kind==='income' ? (ar?'دخل':'Income') : kind==='expense' ? (ar?'مصروف':'Expense') : '');
   if(!title) return null;
@@ -111,7 +111,7 @@ export function isLocallyConfidentCapture(input: string, draft: SmartCaptureDraf
   if (draft.kind !== 'task' || draft.dueDate !== null || draft.dueTime !== null) return true;
 
   const text = normalizeArabic(normalizeDigits(input)).toLocaleLowerCase();
-  const explicitTask = /(?:^|\\s)(?:لازم|بدي|ضروري|محتاج|ذكّرني|ذكرني|فكرني|اتصل|كلم|ابعث|ارسل|خلص|جهز|راجع|اشتري|اعمل|حضر)(?:\\s|$)/u.test(text)
+  const explicitTask = /(?:^|\s)(?:لازم|بدي|ضروري|محتاج|ذكّرني|ذكرني|فكرني|اتصل|كلم|ابعث|ارسل|خلص|جهز|راجع|اشتري|اعمل|حضر)(?:\s|$)/u.test(text)
     || /\\b(?:remind me|remember to|i need to|i have to|i must|todo|task|call|email|send|finish|prepare|review|buy|schedule)\\b/i.test(input);
   return explicitTask && draft.title.trim().length > 1;
 }
