@@ -20,7 +20,7 @@ describe('parseSmartCapture', () => {
   });
   it('recognizes an explicit expense and preserves exact decimal amount and currency', () => {
     expect(parseSmartCapture('Spent 125.50 EGP on lunch', 'en', now)).toMatchObject({
-      kind:'expense', title:'on lunch', amount:'125.50', currency:'EGP',
+      kind:'expense', title:'lunch', amount:'125.50', currency:'EGP',
     });
   });
   it('recognizes Arabic income and New Syrian Pound', () => {
