@@ -4,6 +4,7 @@ export const captureKindSchema = z.enum(['task', 'expense', 'income', 'note', 'h
 export const captureActionSchema = z.object({
   kind: captureKindSchema,
   title: z.string().trim().min(1).max(160),
+  categoryName: z.string().trim().min(1).max(100).nullable(),
   description: z.string().max(2000).nullable(),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   dueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(),
@@ -24,6 +25,7 @@ export const captureInterpretRequestSchema = z.object({
   timezone: z.string().trim().min(1).max(80).optional(),
   referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   context: z.string().max(1600).optional(),
+  financeCategories: z.array(z.object({ name: z.string().trim().min(1).max(100), type: z.enum(['INCOME', 'EXPENSE']) })).max(100).optional(),
 });
 
 export const captureInterpretationSchema = z.object({
