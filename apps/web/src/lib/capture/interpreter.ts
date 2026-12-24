@@ -86,6 +86,23 @@ export async function interpretCapture(input: CaptureInterpretRequest): Promise<
   });
 
   if (!response.ok) {
+    // Log only safe provider diagnostics. Never log credentials, prompts, or response bodies.
+    let gatewayErrorCode: string | undefined;
+    try {
+      const errorPayload: unknown = await response.clone().json();
+      if (errorPayload && typeof errorPayload === 'object') {
+        const root = errorPayload as { error?: { code?: unknown; type?: unknown } };
+        const code = root.error?.code ?? root.error?.type;
+        if (typeof code === 'string') gatewayErrorCode = code.slice(0, 120);
+      }
+    } catch {
+      // Some gateway errors are not JSON; status and request ID are still useful.
+    }
+    console.error('[capture-ai] Gateway request rejected', {
+      status: response.status,
+      requestId: response.headers.get('x-vercel-id') ?? response.headers.get('x-request-id'),
+      errorCode: gatewayErrorCode,
+    });
     if (response.status === 401 || response.status === 403) throw new Error('AI_GATEWAY_AUTH_FAILED');
     if (response.status === 402) throw new Error('AI_GATEWAY_CREDITS_EXHAUSTED');
     if (response.status === 429) throw new Error('AI_GATEWAY_RATE_LIMITED');
