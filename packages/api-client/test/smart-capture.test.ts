@@ -81,6 +81,9 @@ describe('parseSmartCapture', () => {
     expect(parseSmartCapture('اليوم صرفت ١٠ جنيه حق القهوة', 'ar', now)).toMatchObject({
       kind: 'expense', title: 'القهوة', amount: '10', currency: 'EGP',
     });
+    expect(parseSmartCapture('اليوم صرفت ١٠ جنيه حق قهوة', 'ar', now)).toMatchObject({
+      kind: 'expense', title: 'قهوة', amount: '10', currency: 'EGP',
+    });
     expect(parseSmartCapture('اليوم صرفت ١٠ جنيه عالمشاوير', 'ar', now)).toMatchObject({
       kind: 'expense', title: 'المشاوير', amount: '10', currency: 'EGP',
     });
