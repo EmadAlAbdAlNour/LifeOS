@@ -55,7 +55,16 @@ export function SmartCapture() {
         ...(conversationContext ? { context: conversationContext.slice(-1600) } : {}),
       });
       setInterpretationSource('ai');
-      setAiResult(result); setActions(result.actions.map(action => ({ ...action })));
+      setAiResult(result);
+      // Explicit amount/currency parsed locally are source facts; do not let the
+      // hosted interpreter silently replace (for example) EGP with USD.
+      const reviewedActions = result.actions.map(action => {
+        if ((action.kind === 'expense' || action.kind === 'income') && localDraft?.kind === action.kind && localDraft.amount) {
+          return { ...action, title: localDraft.title, amount: localDraft.amount, currency: localDraft.currency ?? action.currency };
+        }
+        return { ...action };
+      });
+      setActions(reviewedActions);
       setClarification(result.clarification); setCompletedActions([]);
       setConversationContext(`Previous capture: ${text.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
     } catch (cause) {
@@ -93,9 +102,16 @@ export function SmartCapture() {
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
-          const category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name))
+          let category = categories.find(item => item.type === type && /^(other|أخرى)$/i.test(item.name))
             ?? categories.find(item => item.type === type);
-          if (!category) throw new Error(t('smartCapture.categoryMissing'));
+          // Repair older accounts that were created before finance categories
+          // were seeded. The transaction still receives a real user-owned FK.
+          if (!category) {
+            category = await apiClient.finances.categories.create({
+              name: locale === 'ar' ? 'أخرى' : 'Other',
+              type,
+            });
+          }
           await apiClient.finances.transactions.create({
             date: new Date().toLocaleDateString('en-CA'),
             amount: action.amount!,
