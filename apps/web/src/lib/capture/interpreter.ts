@@ -141,9 +141,10 @@ export async function interpretCapture(input: CaptureInterpretRequest): Promise<
   const normalizeFinancialTitle = (title: string, kind: CaptureInterpretation['actions'][number]['kind']) => {
     if (kind === 'expense') {
       return title
-        .replace(/^\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|كلفني|كلفتني)\s*/u, '')
-        .replace(/^\s*(?:حق|ثمن|سعر|على)\s*/u, '')
-        .replace(/^\s*(?:spent|paid|bought|purchased)\s+(?:(?:for|on)\s+)?/i, '')
+        .replace(/^\s*(?:(?:اليوم|النهارده|امبارح|مبارح)\s*)?(?:انا\s*)?(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\s*/u, '')
+        .replace(/^\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي)\s*/u, '')
+        .replace(/^\s*(?:(?:today|yesterday)\s+)?(?:i\s+)?(?:spent|paid|bought|purchased|got charged)\s+(?:(?:for|on)\s+)?/i, '')
+        .replace(/^\s*(?:for|on)\s+/i, '')
         .trim();
     }
     if (kind === 'income') {
