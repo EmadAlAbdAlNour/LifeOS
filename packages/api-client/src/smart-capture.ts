@@ -88,10 +88,10 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   // action wrappers such as "صرف حق" so "صرف قهوة" becomes simply "قهوة".
   if(kind==='expense'){
     text=strip(text, ar
-      ? [/^\\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\\s*/u, /^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\\s*/u, /^\\s*(?:حق|ثمن|سعر|مقابل|على)\\s*/u]
-      : [/^\\s*(?:today|yesterday)\\s+/i, /^\\s*(?:spent|paid|bought|purchased|got charged)\\s+/i, /^\\s*(?:for|on|the cost of)\\s+/i]);
-    text=text.replace(/^\\s*(?:حق|ثمن|سعر|مقابل|على|لـ|ل)\\s*/u,' ');
-    text=text.replace(/^\\s*(?:for|on)\\s+/i,' ');
+      ? [/^\\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\\s*/u, /^\\s*(?:انا|أنا)\\s*/u, /^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\\s*/u, /^\\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي)\\s*/u]
+      : [/^\\s*(?:today|yesterday)\\s+/i, /^\\s*(?:i\\s+)?(?:spent|paid|bought|purchased|got charged)\\s+/i, /^\\s*(?:for|on|the cost of)\\s+/i]);
+    text=text.replace(/^\\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي|لـ|ل)\\s*/u,' ');
+    text=text.replace(/^\\s*(?:for|on)\\s+/i,' ').replace(/\\s+(?:بـ|ب)\\s*$/u,'');
   } else if(kind==='income'){
     text=strip(text, ar
       ? [/^\\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\\s*/u, /^\\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت|دخللي|دخل)\\s*/u, /^\\s*(?:من|مقابل|ثمن)\\s*/u]
