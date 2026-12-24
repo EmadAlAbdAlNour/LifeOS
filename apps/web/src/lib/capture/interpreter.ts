@@ -141,16 +141,16 @@ export async function interpretCapture(input: CaptureInterpretRequest): Promise<
   const normalizeFinancialTitle = (title: string, kind: CaptureInterpretation['actions'][number]['kind']) => {
     if (kind === 'expense') {
       return title
-        .replace(/^\\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|كلفني|كلفتني)\\s*/u, '')
-        .replace(/^\\s*(?:حق|ثمن|سعر|على)\\s*/u, '')
-        .replace(/^\\s*(?:spent|paid|bought|purchased)\\s+(?:(?:for|on)\\s+)?/i, '')
+        .replace(/^\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|كلفني|كلفتني)\s*/u, '')
+        .replace(/^\s*(?:حق|ثمن|سعر|على)\s*/u, '')
+        .replace(/^\s*(?:spent|paid|bought|purchased)\s+(?:(?:for|on)\s+)?/i, '')
         .trim();
     }
     if (kind === 'income') {
       return title
-        .replace(/^\\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت)\\s*/u, '')
-        .replace(/^\\s*(?:من|مقابل|ثمن)\\s*/u, '')
-        .replace(/^\\s*(?:earned|received|got paid|sold)\\s+(?:from\\s+)?/i, '')
+        .replace(/^\s*(?:قبضت|استلمت|وصلني|اجاني|جاني|ربحت|بعت)\s*/u, '')
+        .replace(/^\s*(?:من|مقابل|ثمن)\s*/u, '')
+        .replace(/^\s*(?:earned|received|got paid|sold)\s+(?:from\s+)?/i, '')
         .trim();
     }
     return title.trim();
