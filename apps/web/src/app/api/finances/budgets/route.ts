@@ -2,7 +2,7 @@
 // Standards: FR-FIN-005, FR-FIN-006, FR-FIN-011, NFR-SEC-003
 
 import { type SupportedCurrency } from '@lifeos/contracts';
-import { setBudgetSchema, yearMonthSchema } from '@lifeos/validation';
+import { setBudgetSchema, supportedCurrencySchema, yearMonthSchema } from '@lifeos/validation';
 import { errorResponse, successResponse } from '../../../../lib/api/response';
 import { validateJson } from '../../../../lib/api/validate';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
@@ -17,6 +17,9 @@ export async function GET(request: Request) {
   const month = url.searchParams.get('month') || new Date().toISOString().slice(0, 7);
   const currency = url.searchParams.get('currency') as SupportedCurrency | null;
 
+  if (currency && !supportedCurrencySchema.safeParse(currency).success) {
+    return errorResponse({ code: 'VALIDATION_ERROR', message: 'Invalid currency code. Supported currencies: USD, EGP, SYP.', status: 400 });
+  }
   const monthValidation = yearMonthSchema.safeParse(month);
   if (!monthValidation.success) {
     return errorResponse({
