@@ -59,3 +59,33 @@ export async function validateJson<TOutput, TDef extends ZodTypeDef = ZodTypeDef
     data: parseResult.data,
   };
 }
+
+/**
+ * Validates query params. Invalid filters are a 400, never a silent
+ * unfiltered list (Phase 0 correctness fix).
+ */
+export function validateQuery<TOutput, TDef extends ZodTypeDef = ZodTypeDef, TInput = TOutput>(
+  request: Request,
+  schema: ZodType<TOutput, TDef, TInput>
+): ValidationResult<TOutput> {
+  const url = new URL(request.url);
+  const queryParams = Object.fromEntries(url.searchParams.entries());
+  const parseResult = schema.safeParse(queryParams);
+  if (!parseResult.success) {
+    const details: ApiErrorDetail[] = parseResult.error.issues.map((issue: ZodIssue) => ({
+      field: issue.path.length > 0 ? issue.path.join('.') : undefined,
+      code: issue.code,
+      messageKey: issue.message,
+    }));
+    return {
+      success: false,
+      response: errorResponse({
+        code: API_ERROR_CODES.VALIDATION_ERROR,
+        message: 'Query parameter validation failed',
+        status: 400,
+        details,
+      }),
+    };
+  }
+  return { success: true, data: parseResult.data };
+}
