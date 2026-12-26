@@ -31,7 +31,10 @@ import {
   Loading,
   Figure,
 } from '../../src/components/design';
-import { habitDraftFrom, habitUpdateFrom, type HabitDraft } from '../../src/lib/edit-forms';
+import { emptyLink, habitDraftFrom, habitUpdateFrom, type HabitDraft, type LinkDraft } from '../../src/lib/edit-forms';
+import { contextMeta } from '../../src/lib/connected';
+import { EntityPicker } from '../../src/components/connected/EntityPicker';
+import { AreaFilter, matchesArea, useAreas, type AreaFilterValue } from '../../src/components/connected/bits';
 import { useCacheStamp } from '../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 
@@ -39,7 +42,7 @@ type TypeFilter = 'ALL' | 'POSITIVE' | 'UNWANTED';
 
 export default function HabitsScreen() {
   const router = useRouter();
-  const { quickCheckIn } = useLocalSearchParams<{ quickCheckIn?: string }>();
+  const { quickCheckIn, focus, open: openToken } = useLocalSearchParams<{ quickCheckIn?: string; focus?: string; open?: string }>();
   const quickCheckInHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
@@ -48,6 +51,8 @@ export default function HabitsScreen() {
   const [habits, setHabits] = useState<HabitWithScheduleDto[]>([]);
   const cachedAt = useCacheStamp('habits.list', habits);
   const [filterType, setFilterType] = useState<TypeFilter>('ALL');
+  const { areas } = useAreas();
+  const [areaFilter, setAreaFilter] = useState<AreaFilterValue>(null);
   // The disclaimer is a legal note, not the first thing to read every visit.
   const [noteOpen, setNoteOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +67,9 @@ export default function HabitsScreen() {
   const [newDesiredOutcome, setNewDesiredOutcome] = useState('');
   const [newTriggers, setNewTriggers] = useState('');
   const [newConsequences, setNewConsequences] = useState('');
+  const [newGoal, setNewGoal] = useState<LinkDraft>(emptyLink);
+  const [newArea, setNewArea] = useState<LinkDraft>(emptyLink);
+  const [newReplacement, setNewReplacement] = useState<LinkDraft>(emptyLink);
   const [formError, setFormError] = useState('');
 
   // The record's one editor: fields, the check-in, the slip reflection, and
@@ -91,6 +99,17 @@ export default function HabitsScreen() {
   useEffect(() => {
     loadHabits();
   }, [loadHabits]);
+
+  const focusOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || !openToken || focusOpened.current === openToken) return;
+    const target = habits.find((habit) => habit.id === focus);
+    if (!target) return;
+    focusOpened.current = openToken;
+    setEditingHabit(target);
+    setEditDraft(habitDraftFrom(target));
+    setEditError('');
+  }, [focus, openToken, habits]);
 
   const onRefresh = () => {
     setIsRefreshing(true);
@@ -140,11 +159,17 @@ export default function HabitsScreen() {
         desiredOutcome: newDesiredOutcome.trim() || undefined,
         cues: newTriggers.trim() || undefined,
         consequences: newConsequences.trim() || undefined,
-      });
+        goalId: newGoal.id,
+        areaId: newArea.id,
+        replacementHabitId: newReplacement.id,
+      } as never);
       setNewTitle('');
       setNewDesiredOutcome('');
       setNewTriggers('');
       setNewConsequences('');
+      setNewGoal(emptyLink);
+      setNewArea(emptyLink);
+      setNewReplacement(emptyLink);
       setCreateOpen(false);
       loadHabits();
     } catch (err: unknown) {
@@ -222,7 +247,9 @@ export default function HabitsScreen() {
   const doneToday = (habit: HabitWithScheduleDto): boolean => Boolean(habit.todayRecord);
 
   const filteredHabits = habits.filter(
-    (h) => filterType === 'ALL' || (filterType === 'UNWANTED' ? isUnwanted(h) : !isUnwanted(h))
+    (h) =>
+      matchesArea(h, areaFilter) &&
+      (filterType === 'ALL' || (filterType === 'UNWANTED' ? isUnwanted(h) : !isUnwanted(h)))
   );
 
   // The habit that most needs attention today leads: not checked in yet, and
@@ -259,6 +286,7 @@ export default function HabitsScreen() {
         ? `${t('habits.span7')} ${formatPercent(habit.trends.consistency7Days, locale)}`
         : null,
       doneToday(habit) ? t('habits.doneToday') : null,
+      contextMeta(habit),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -339,6 +367,8 @@ export default function HabitsScreen() {
           ))}
         </FilterRow>
 
+        <AreaFilter value={areaFilter} onChange={setAreaFilter} areas={areas} />
+
         {isLoading ? (
           <Loading />
         ) : loadFailed && habits.length === 0 ? (
@@ -370,7 +400,7 @@ export default function HabitsScreen() {
                   first
                   title={focusHabit.title}
                   meta={habitMeta(focusHabit)}
-                  onOpen={() => openHabit(focusHabit)}
+                  onOpen={() => router.push(`/habit/${focusHabit.id}` as never)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
@@ -408,7 +438,7 @@ export default function HabitsScreen() {
                       title={habit.title}
                       meta={habitMeta(habit)}
                       check={check(habit)}
-                      onOpen={() => openHabit(habit)}
+                      onOpen={() => router.push(`/habit/${habit.id}` as never)}
                     />
                   ))}
               </Card>
@@ -479,6 +509,9 @@ export default function HabitsScreen() {
             </Field>
           </>
         ) : null}
+        <EntityPicker label={t('connected.link.goal')} type="goal" value={newGoal} onChange={setNewGoal} />
+        <EntityPicker label={t('connected.link.area')} type="area" value={newArea} onChange={setNewArea} />
+        <EntityPicker label={t('connected.link.replacement')} type="habit" value={newReplacement} onChange={setNewReplacement} />
         {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
       </Sheet>
 
@@ -612,6 +645,9 @@ export default function HabitsScreen() {
                     multiline
                   />
                 </Field>
+                <EntityPicker label={t('connected.link.goal')} type="goal" value={editDraft.goal} onChange={(goal) => setEditDraft({ ...editDraft, goal })} />
+                <EntityPicker label={t('connected.link.area')} type="area" value={editDraft.area} onChange={(area) => setEditDraft({ ...editDraft, area })} />
+                <EntityPicker label={t('connected.link.replacement')} type="habit" value={editDraft.replacement} excludeIds={editingHabit ? [editingHabit.id] : undefined} onChange={(replacement) => setEditDraft({ ...editDraft, replacement })} />
                 {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
               </>
             ) : null}

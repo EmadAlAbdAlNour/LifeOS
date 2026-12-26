@@ -388,6 +388,7 @@ export function Button({
         borderColor: palette.border,
         borderWidth: variant === 'secondary' ? 1 : 0,
         borderRadius: 10,
+        minHeight: 44,
         paddingVertical: 10,
         paddingHorizontal: 14,
         opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
@@ -411,6 +412,8 @@ export function Pill({ label, active, onPress }: { label: string; active?: boole
       style={{
         backgroundColor: active ? home.accent : home.inset,
         borderRadius: 999,
+        minHeight: 44,
+        justifyContent: 'center',
         paddingVertical: 7,
         paddingHorizontal: 12,
       }}

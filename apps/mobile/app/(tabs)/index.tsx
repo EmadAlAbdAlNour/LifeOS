@@ -6,7 +6,7 @@
 // and what is coming. Everything printed comes from GET /api/home/dashboard,
 // and a figure the model cannot supply prints «—».
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -45,10 +45,15 @@ import { useTranslation } from '../../src/lib/i18n';
 import { formatPercent } from '../../src/lib/receipt-format';
 import { apiClient } from '../../src/services/api';
 import { readCacheAt, cacheKeyFor, wasServedFromCache } from '../../src/services/offline';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { CachedAt } from '../../src/components/ui/CachedAt';
 import { LoadError } from '../../src/components/ui/LoadError';
 import { HERO_IMAGES, HERO_PHONE_MAX_WIDTH } from '../../src/components/design/hero-images';
+import { formatMoney, routeForEntity, type DashboardExtras } from '../../src/lib/connected';
+import { emptyLink, type LinkDraft } from '../../src/lib/edit-forms';
+import { EntityPicker } from '../../src/components/connected/EntityPicker';
+import { ToggleRow } from '../../src/components/connected/bits';
+import { formatDate } from '../../src/lib/receipt-format';
 
 function Ring({
   value,
@@ -124,6 +129,8 @@ function Ring({
   );
 }
 
+interface CaptureLinks { project: LinkDraft; goal: LinkDraft; area: LinkDraft; inInbox: boolean }
+
 export default function HomeScreen() {
   const router = useRouter();
   const { colors, home, radii, isDark } = useTheme();
@@ -156,6 +163,27 @@ export default function HomeScreen() {
   const [captureCompleted, setCaptureCompleted] = useState<number[]>([]);
   const captureDraft = parseSmartCapture(captureText, locale === 'ar' ? 'ar' : 'en');
   const [captureSource, setCaptureSource] = useState<'local' | 'learned' | 'ai' | null>(null);
+  // Deterministic links chosen in review, per action index. Never inferred.
+  const [captureLinks, setCaptureLinks] = useState<Record<number, CaptureLinks>>({});
+  const [linkToCreatedProject, setLinkToCreatedProject] = useState(false);
+  const createdProjectId = useRef<string | null>(null);
+  const createdTaskIds = useRef<string[]>([]);
+  const linksFor = (index: number): CaptureLinks =>
+    captureLinks[index] ?? { project: emptyLink, goal: emptyLink, area: emptyLink, inInbox: false };
+  const setLinksFor = (index: number, patch: Partial<CaptureLinks>) =>
+    setCaptureLinks((current) => ({
+      ...current,
+      [index]: { ...(current[index] ?? { project: emptyLink, goal: emptyLink, area: emptyLink, inInbox: false }), ...patch },
+    }));
+  const { capture: captureParam } = useLocalSearchParams<{ capture?: string }>();
+  const scrollRef = useRef<{ scrollTo: (options: { y: number; animated?: boolean }) => void } | null>(null);
+  const captureY = useRef(0);
+  useEffect(() => {
+    if (captureParam === '1') {
+      const timer = setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, captureY.current - 12), animated: true }), 350);
+      return () => clearTimeout(timer);
+    }
+  }, [captureParam]);
 
   const load = useCallback(async () => {
     try {
@@ -185,7 +213,7 @@ export default function HomeScreen() {
       if (isLocallyConfidentCapture(captureText.trim(), captureDraft) && captureDraft?.kind !== 'expense' && captureDraft?.kind !== 'income') {
         const action: CaptureAction = { ...captureDraft!, confidence: 0.9 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
-        setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        setCaptureSource('local'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]); setCaptureLinks({}); setLinkToCreatedProject(false); createdProjectId.current = null; createdTaskIds.current = [];
         return;
       }
       const learned = await apiClient.post<{ actionKind: CaptureAction['kind'] | null }>('/api/capture/learning/lookup', { text: captureText.trim(), locale: captureLocale });
@@ -195,7 +223,7 @@ export default function HomeScreen() {
           : { kind: learned.actionKind, title: captureText.trim(), description: null, dueDate: null, dueTime: null, priority: 'P3_MEDIUM' as const, amount: null, currency: null, habitType: null };
         const action: CaptureAction = { ...draft, confidence: 0.82 };
         const result: CaptureInterpretation = { actions: [action], needsClarification: false, clarification: null, missingFields: [] };
-        setCaptureSource('learned'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]);
+        setCaptureSource('learned'); setCaptureResult(result); setCaptureActions([action]); setCaptureCompleted([]); setCaptureLinks({}); setLinkToCreatedProject(false); createdProjectId.current = null; createdTaskIds.current = [];
         return;
       }
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -215,7 +243,7 @@ export default function HomeScreen() {
         }
         return { ...action };
       });
-      setCaptureActions(reviewedActions); setCaptureCompleted([]);
+      setCaptureActions(reviewedActions); setCaptureCompleted([]); setCaptureLinks({}); setLinkToCreatedProject(false); createdProjectId.current = null; createdTaskIds.current = [];
       setCaptureContext(`Previous capture: ${captureText.trim()}\\nPrevious interpretation: ${JSON.stringify(result.actions)}`);
     } catch (error) {
       setCaptureError(error instanceof Error ? error.message : t('smartCapture.aiUnavailable'));
@@ -239,16 +267,19 @@ export default function HomeScreen() {
       for (let index = 0; index < captureActions.length; index += 1) {
         if (completed.has(index)) continue;
         const action = captureActions[index];
+        const links = linksFor(index);
         if (action.kind === 'task') {
-          await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+          const created = await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, projectId: links.project.id, goalId: links.goal.id, areaId: links.area.id, inInbox: links.inInbox } as never);
+          if (created?.id && !String(created.id).startsWith('pending-')) createdTaskIds.current.push(created.id);
         } else if (action.kind === 'note') {
-          await apiClient.notes.create({ title: action.title.slice(0, 100), content: action.description ?? action.title });
+          await apiClient.notes.create({ title: action.title.slice(0, 100), content: action.description ?? action.title, areaId: links.area.id, inInbox: links.inInbox } as never);
         } else if (action.kind === 'habit') {
-          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE' });
+          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE', goalId: links.goal.id, areaId: links.area.id } as never);
         } else if (action.kind === 'goal') {
-          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC' });
+          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC', areaId: links.area.id } as never);
         } else if (action.kind === 'project') {
-          await apiClient.projects.create({ name: action.title });
+          const created = await apiClient.projects.create({ name: action.title, goalId: links.goal.id, areaId: links.area.id } as never);
+          if (created?.id && !String(created.id).startsWith('pending-')) createdProjectId.current = created.id;
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
@@ -256,18 +287,23 @@ export default function HomeScreen() {
           const suggestedName = action.categoryName?.trim() || (locale === 'ar' ? 'أخرى' : 'Other');
           let category = categories.find(item => item.type === type && normalizeCategory(item.name) === normalizeCategory(suggestedName));
           if (!category) category = await apiClient.finances.categories.create({ name: suggestedName, type });
-          await apiClient.finances.transactions.create({ date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title });
+          await apiClient.finances.transactions.create({ projectId: links.project.id, date: (() => { const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); return `${parts.find(part => part.type === 'year')?.value}-${parts.find(part => part.type === 'month')?.value}-${parts.find(part => part.type === 'day')?.value}`; })(), amount: action.amount!, currency: action.currency!, type, categoryId: category.id, description: action.title } as never);
         }
         completed.add(index); setCaptureCompleted(Array.from(completed));
+      }
+      if (linkToCreatedProject && createdProjectId.current) {
+        for (const taskId of createdTaskIds.current) {
+          await apiClient.tasks.update(taskId, { projectId: createdProjectId.current });
+        }
       }
       if (captureSource === 'ai' && captureActions.length === 1 && !captureResult?.needsClarification) {
         try { await apiClient.post('/api/capture/learning/contribute', { text: captureText.trim(), locale: locale === 'ar' ? 'ar' : 'en', actionKind: captureActions[0].kind }); } catch { /* learning never blocks a saved capture */ }
       }
-      setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSource(null); setCaptureSaved(true); await load();
+      setCaptureText(''); setCaptureActions([]); setCaptureResult(null); setCaptureContext(''); setCaptureCompleted([]); setCaptureSource(null); setCaptureLinks({}); setLinkToCreatedProject(false); createdProjectId.current = null; createdTaskIds.current = []; setCaptureSaved(true); await load();
     } catch (error) {
       setCaptureError(completed.size > 0 ? t('smartCapture.partialSave', { saved: completed.size, total: captureActions.length }) : error instanceof Error ? error.message : t('smartCapture.saveError'));
     } finally { setCaptureSaving(false); }
-  }, [captureActions, captureSaving, captureCompleted, captureSource, captureText, captureResult, locale, load, t]);
+  }, [captureActions, captureSaving, captureCompleted, captureSource, captureText, captureResult, captureLinks, linkToCreatedProject, locale, load, t]);
 
   // The checkbox on a home row is a real action, not a picture of one: the task
   // is marked done here and the screen re-reads the numbers that follow from it.
@@ -356,6 +392,11 @@ export default function HomeScreen() {
   }
 
   const { receipt, overview, finance, projects, upcoming, week, notes, streak } = data;
+  const extras = data as DashboardExtras;
+  const financeByCurrency = extras.financeByCurrency ?? [];
+  const inboxCount = extras.inboxCount ?? 0;
+  const organizeCount = extras.organizeCount ?? 0;
+  const recentActivity = extras.recentActivity ?? [];
   const total = receipt.totalCount;
   const closed = receipt.closedCount;
   // A share of nothing is not zero percent: no tasks today means no rate.
@@ -382,6 +423,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
+      ref={scrollRef as never}
       style={{ flex: 1, backgroundColor: home.canvas }}
       contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 96 }}
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={() => { setIsRefreshing(true); void load(); }} tintColor={home.accent} />}
@@ -522,7 +564,7 @@ export default function HomeScreen() {
       </ImageBackground>
 
       {/* Smart Capture is independent from the manual Quick Actions below. */}
-      <View style={[card, { gap: 10 }]}>
+      <View style={[card, { gap: 10 }]} onLayout={(event) => { captureY.current = event.nativeEvent.layout.y; }}>
         <View style={{ flexDirection: rowDirection, alignItems: 'center', gap: 8 }}>
           <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: home.tilePurpleBg, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: home.tilePurpleFg, fontSize: 17 }}>✦</Text></View>
           <View style={{ flex: 1 }}><Text style={{ color: home.textPrimary, fontWeight: '700', fontSize: 14 }}>{t('smartCapture.title')}</Text><Text style={{ color: home.textMeta, fontSize: 11 }}>{t('smartCapture.subtitle')}</Text></View>
@@ -549,7 +591,16 @@ export default function HomeScreen() {
               {(['EGP', 'USD', 'SYP'] as const).map(currency => <Pressable key={currency} disabled={captureCompleted.includes(index)} onPress={() => updateCaptureAction(index, { currency })} style={{ padding: 7, borderRadius: 7, borderWidth: 1, borderColor: action.currency === currency ? home.accent : home.ringTrack, backgroundColor: action.currency === currency ? home.tileBlueBg : 'transparent' }}><Text style={{ color: home.textPrimary, fontSize: 10, fontWeight: '600' }}>{currency}</Text></Pressable>)}
             </View> : null}
             {action.kind === 'task' ? <View style={{ flexDirection: rowDirection, gap: 7 }}><TextInput value={action.dueDate ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { dueDate: value || null })} placeholder="YYYY-MM-DD" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, fontSize: 11 }} /><TextInput value={action.dueTime ?? ''} editable={!captureCompleted.includes(index)} onChangeText={value => updateCaptureAction(index, { dueTime: value || null })} placeholder="HH:mm" style={{ flex: 1, color: home.textPrimary, borderWidth: 1, borderColor: home.ringTrack, borderRadius: 8, padding: 8, fontSize: 11 }} /></View> : null}
+            {!captureCompleted.includes(index) ? <View style={{ gap: 8 }}>
+              {action.kind === 'task' || action.kind === 'expense' || action.kind === 'income' ? <EntityPicker label={t('connected.link.project')} type="project" value={linksFor(index).project} onChange={(project) => setLinksFor(index, { project })} /> : null}
+              {action.kind === 'task' || action.kind === 'habit' || action.kind === 'project' ? <EntityPicker label={t('connected.link.goal')} type="goal" value={linksFor(index).goal} onChange={(goal) => setLinksFor(index, { goal })} /> : null}
+              {action.kind !== 'expense' && action.kind !== 'income' ? <EntityPicker label={t('connected.link.area')} type="area" value={linksFor(index).area} onChange={(area) => setLinksFor(index, { area })} /> : null}
+              {action.kind === 'task' || action.kind === 'note' ? <ToggleRow label={t('connected.capture.saveToInbox')} value={linksFor(index).inInbox} onChange={(inInbox) => setLinksFor(index, { inInbox })} /> : null}
+            </View> : null}
           </View>)}
+          {captureActions.some((action) => action.kind === 'project') && captureActions.some((action) => action.kind === 'task') ? (
+            <ToggleRow label={t('connected.capture.linkToCreatedProject')} value={linkToCreatedProject} onChange={setLinkToCreatedProject} />
+          ) : null}
           <Pressable disabled={!captureActions.length || captureSaving || captureActions.some(action => !action.title.trim())} onPress={() => { void saveCapture(); }} style={{ backgroundColor: home.accent, borderRadius: 9, padding: 11, alignItems: 'center', opacity: captureSaving ? 0.5 : 1 }}><Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 12 }}>{captureSaving ? t('smartCapture.saving') : t('smartCapture.confirmAll')}</Text></Pressable>
         </View> : null}
         {captureError ? <Text accessibilityRole="alert" style={{ color: home.tileAmberFg, fontSize: 11 }}>{captureError}</Text> : null}
@@ -682,8 +733,8 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={task.title}
-              onPress={() => router.push('/tasks')}
-              style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start' }}
+              onPress={() => router.push(`/task/${task.id}` as never)}
+              style={{ flex: 1, alignItems: isRTL ? 'flex-end' : 'flex-start', minHeight: 44, justifyContent: 'center' }}
             >
               {/* The badge sits on the title's own line, so it lands in the same
                   place in both directions instead of drifting to the meta line. */}
@@ -807,7 +858,7 @@ export default function HomeScreen() {
             </View>
             <Text style={{ fontSize: 11, color: home.textSecondary }}>{t('homeDash.ringBalance')}</Text>
             <Text style={{ fontSize: 13, fontWeight: '700', color: home.textPrimary }}>
-              {overview.balance === null ? dash : overview.balance.toLocaleString('en-US')}
+              {overview.balance === null ? dash : formatMoney(overview.balance, overview.balanceCurrency, locale)}
             </Text>
           </Pressable>
         </View>
@@ -846,25 +897,23 @@ export default function HomeScreen() {
           ) : null}
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
             <Text style={{ fontSize: 24, fontWeight: '700', color: home.textPrimary }}>
-              {finance.net === null ? dash : finance.net.toLocaleString('en-US')}
+              {finance.net === null ? dash : formatMoney(finance.net, finance.currency, locale)}
             </Text>
             {/* A dash is not an amount, so it carries no currency. */}
-            {finance.net === null ? null : (
-              <Text style={{ fontSize: 11, color: home.textMuted }}>{finance.currency}</Text>
-            )}
+
           </View>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 }}>
           <View style={{ alignItems: 'center', gap: 3 }}>
             <Text style={{ fontSize: 11, color: home.textMuted }}>{t('homeDash.income')}</Text>
             <Text style={{ fontSize: 14, fontWeight: '700', color: home.success }}>
-              {finance.income === null ? dash : finance.income.toLocaleString('en-US')}
+              {finance.income === null ? dash : formatMoney(finance.income, finance.currency, locale)}
             </Text>
           </View>
           <View style={{ alignItems: 'center', gap: 3 }}>
             <Text style={{ fontSize: 11, color: home.textMuted }}>{t('homeDash.expense')}</Text>
             <Text style={{ fontSize: 14, fontWeight: '700', color: home.danger }}>
-              {finance.expense === null ? dash : finance.expense.toLocaleString('en-US')}
+              {finance.expense === null ? dash : formatMoney(finance.expense, finance.currency, locale)}
             </Text>
           </View>
         </View>
@@ -875,15 +924,46 @@ export default function HomeScreen() {
         ) : null}
       </Pressable>
 
+      {(inboxCount > 0 || organizeCount > 0) ? (
+        <View style={[card, { gap: 4 }]}>
+          {inboxCount > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/more/inbox' as never)} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{t('connected.home.inboxLine', { count: inboxCount })}</Text>
+            </Pressable>
+          ) : null}
+          {organizeCount > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push('/more/organize' as never)} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ color: home.textPrimary, fontSize: 13, fontWeight: '600', textAlign }}>{t('connected.home.organizeLine', { count: organizeCount })}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {financeByCurrency.length > 0 ? (
+        <View style={card}>
+          <Head tone={{ bg: home.tileTealBg, fg: home.tileTealFg }} icon={<Wallet size={15} color={home.tileTealFg} />} title={t('connected.home.financeByCurrency')} />
+          {financeByCurrency.map((row) => (
+            <View key={row.currency} style={{ flexDirection: rowDirection, justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: home.divider, gap: 8 }}>
+              <Text style={{ color: home.textMuted, fontSize: 11.5, fontWeight: '700' }}>{row.currency}</Text>
+              <Text style={{ color: home.success, fontSize: 12, fontWeight: '600' }}>{formatMoney(row.incomeTotal ?? row.income, row.currency, locale)}</Text>
+              <Text style={{ color: home.danger, fontSize: 12, fontWeight: '600' }}>{formatMoney(row.expenseTotal ?? row.expense, row.currency, locale)}</Text>
+              <Text style={{ color: home.textPrimary, fontSize: 12.5, fontWeight: '700' }}>{formatMoney(row.netTotal ?? row.net, row.currency, locale)}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       {/* projects */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/projects')}>
-        <Head
-          tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
-          icon={<Folder size={15} color={home.tileTealFg} />}
-          title={t('homeDash.projects')}
-        />
+      <View style={card}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/more/projects')} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Head
+            tone={{ bg: home.tileTealBg, fg: home.tileTealFg }}
+            icon={<Folder size={15} color={home.tileTealFg} />}
+            title={t('homeDash.projects')}
+          />
+        </Pressable>
         {projects.map((project, index) => (
-          <View key={project.id} style={{ marginTop: 12, gap: 6 }}>
+          <Pressable key={project.id} accessibilityRole="button" accessibilityLabel={project.name} onPress={() => router.push(`/project/${project.id}` as never)} style={{ marginTop: 12, gap: 6, minHeight: 44, justifyContent: 'center' }}>
             {/* The name reads at the start, the figure trails: the same order
                 as every other row on this screen, in both directions. */}
             <View style={{ flexDirection: rowDirection, justifyContent: 'space-between' }}>
@@ -907,44 +987,54 @@ export default function HomeScreen() {
               />
             </View>
             )}
-          </View>
+          </Pressable>
         ))}
-      </Pressable>
+      </View>
 
       {/* upcoming */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/tasks')}>
-        <Head
-          tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
-          icon={<CalendarDays size={15} color={home.tileAmberFg} />}
-          title={t('homeDash.upcoming')}
-        />
-        {upcoming.map((item) => (
-          <View
-            key={`${item.kind}-${item.id}`}
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingVertical: 10,
-              borderBottomWidth: StyleSheet.hairlineWidth,
-              borderBottomColor: home.divider,
-            }}
-          >
-            <View style={{ alignItems: 'flex-end', flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '600', color: home.textPrimary }}>
-                {item.title}
-              </Text>
-              <Text style={{ fontSize: 11, color: home.textMeta }}>
-                {item.dueDate}
-                {item.dueTime ? ` · ${item.dueTime}` : ''}
-              </Text>
-            </View>
-          </View>
-        ))}
-        <Text style={{ marginTop: 10, fontSize: 10.5, color: home.textMeta }}>
+      <View style={card}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/more/calendar' as never)} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Head
+            tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
+            icon={<CalendarDays size={15} color={home.tileAmberFg} />}
+            title={t('homeDash.upcoming')}
+          />
+        </Pressable>
+        {upcoming.map((item) => {
+          const route = routeForEntity(item.kind.toLowerCase(), item.id);
+          return (
+            <Pressable
+              key={`${item.kind}-${item.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              disabled={!route}
+              onPress={() => route && router.push(route as never)}
+              style={{
+                flexDirection: rowDirection,
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                minHeight: 48,
+                paddingVertical: 10,
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderBottomColor: home.divider,
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '600', color: home.textPrimary, textAlign }}>
+                  {item.title}
+                </Text>
+                <Text style={{ fontSize: 11, color: home.textMeta, textAlign }}>
+                  {item.dueDate}
+                  {item.dueTime ? ` · ${item.dueTime}` : ''}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+        <Text style={{ marginTop: 10, fontSize: 10.5, color: home.textMeta, textAlign }}>
           {t('homeDash.thisWeek')} · {week.doneThisWeek}
         </Text>
-      </Pressable>
+      </View>
 
       {/* streak */}
       <Pressable accessibilityRole="button" accessibilityLabel={t('homeDash.streakTitle', { count: streak.days })} onPress={() => router.push('/habits')}>
@@ -1006,22 +1096,28 @@ export default function HomeScreen() {
 
 
       {/* notes */}
-      <Pressable style={card} accessibilityRole="button" onPress={() => router.push('/more/notes')}>
-        <Head
-          tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
-          icon={<StickyNote size={15} color={home.tileAmberFg} />}
-          title={t('homeDash.recentNotes')}
-        />
+      <View style={card}>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/more/notes')} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Head
+            tone={{ bg: home.tileAmberBg, fg: home.tileAmberFg }}
+            icon={<StickyNote size={15} color={home.tileAmberFg} />}
+            title={t('homeDash.recentNotes')}
+          />
+        </Pressable>
         {notes.length === 0 ? (
           <Text style={{ color: home.textMuted, fontSize: 12, paddingVertical: 12 }}>{t('homeDash.noNotes')}</Text>
         ) : null}
         {notes.map((note, index) => (
-          <View
+          <Pressable
             key={note.id}
+            accessibilityRole="button"
+            accessibilityLabel={note.title}
+            onPress={() => router.push(`/note/${note.id}` as never)}
             style={{
               flexDirection: rowDirection,
               alignItems: 'center',
               gap: 10,
+              minHeight: 48,
               paddingVertical: 9,
             }}
           >
@@ -1045,9 +1141,31 @@ export default function HomeScreen() {
                 {note.snippet}
               </Text>
             </View>
-          </View>
+          </Pressable>
         ))}
-      </Pressable>
+      </View>
+
+      {recentActivity.length > 0 ? (
+        <View style={card}>
+          <Head tone={{ bg: home.tileBlueBg, fg: home.tileBlueFg }} icon={<CalendarDays size={15} color={home.tileBlueFg} />} title={t('connected.home.recentActivity')} />
+          {recentActivity.slice(0, 6).map((item) => {
+            const route = routeForEntity(item.type, item.id);
+            return (
+              <Pressable
+                key={`${item.type}-${item.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                disabled={!route}
+                onPress={() => route && router.push(route as never)}
+                style={{ minHeight: 48, justifyContent: 'center', paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: home.divider }}
+              >
+                <Text numberOfLines={1} style={{ color: home.textPrimary, fontSize: 12.5, fontWeight: '600', textAlign }}>{item.title}</Text>
+                <Text style={{ color: home.textMeta, fontSize: 11, textAlign }}>{t('connected.home.updated', { date: formatDate(item.updatedAt, locale) })}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
 
       {/* quick actions */}
       <View style={card}>

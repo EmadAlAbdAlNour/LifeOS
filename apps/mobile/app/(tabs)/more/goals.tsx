@@ -32,7 +32,10 @@ import {
   Figure,
 } from '../../../src/components/design';
 import { Target } from 'lucide-react-native';
-import { goalDraftFrom, goalUpdateFrom, type GoalDraft } from '../../../src/lib/edit-forms';
+import { emptyLink, goalDraftFrom, goalUpdateFrom, type GoalDraft, type LinkDraft } from '../../../src/lib/edit-forms';
+import { contextMeta } from '../../../src/lib/connected';
+import { EntityPicker } from '../../../src/components/connected/EntityPicker';
+import { AreaFilter, matchesArea, useAreas, type AreaFilterValue } from '../../../src/components/connected/bits';
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
@@ -42,7 +45,7 @@ type MetricFilter = 'ALL' | 'NUMERIC' | 'TASK_AGGREGATE' | 'HABIT_CONSISTENCY';
 
 export default function GoalsScreen() {
   const router = useRouter();
-  const { quickAdd } = useLocalSearchParams<{ quickAdd?: string }>();
+  const { quickAdd, focus, open: openToken } = useLocalSearchParams<{ quickAdd?: string; focus?: string; open?: string }>();
   const quickAddHandled = useRef(false);
   const { home } = useTheme();
   const insets = useSafeAreaInsets();
@@ -51,6 +54,8 @@ export default function GoalsScreen() {
   const [goals, setGoals] = useState<GoalDto[]>([]);
   const cachedAt = useCacheStamp('goals.list', goals);
   const [metricFilter, setMetricFilter] = useState<MetricFilter>('ALL');
+  const { areas } = useAreas();
+  const [areaFilter, setAreaFilter] = useState<AreaFilterValue>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // A load that failed is not a list with nothing in it.
@@ -65,6 +70,7 @@ export default function GoalsScreen() {
   const [newTargetValue, setNewTargetValue] = useState('100');
   const [newUnit, setNewUnit] = useState('');
   const [newTargetDate, setNewTargetDate] = useState('');
+  const [newArea, setNewArea] = useState<LinkDraft>(emptyLink);
   const [formError, setFormError] = useState('');
 
   // The record's one editor: progress, the fields, the status, and the only
@@ -90,6 +96,17 @@ export default function GoalsScreen() {
   useEffect(() => {
     loadGoals();
   }, [loadGoals]);
+
+  const focusOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focus || !openToken || focusOpened.current === openToken) return;
+    const target = goals.find((goal) => goal.id === focus);
+    if (!target) return;
+    focusOpened.current = openToken;
+    setEditingGoal(target);
+    setEditDraft(goalDraftFrom(target));
+    setEditError('');
+  }, [focus, openToken, goals]);
 
   useEffect(() => {
     if (quickAdd !== 'goal') {
@@ -123,11 +140,13 @@ export default function GoalsScreen() {
         targetValue: newMetricType === 'NUMERIC' ? parseFloat(newTargetValue) || 100 : undefined,
         unit: newUnit.trim() || undefined,
         targetDate: newTargetDate.trim() || undefined,
-      });
+        areaId: newArea.id,
+      } as never);
       setNewTitle('');
       setNewCategory('');
       setNewUnit('');
       setNewTargetDate('');
+      setNewArea(emptyLink);
       setCreateOpen(false);
       loadGoals();
     } catch (err: unknown) {
@@ -210,6 +229,7 @@ export default function GoalsScreen() {
     return [
       fraction ?? formatPercent(progressOfGoal(goal), locale),
       goal.targetDate ? formatDate(goal.targetDate, locale) : null,
+      contextMeta(goal),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -222,8 +242,10 @@ export default function GoalsScreen() {
         ? t('goals.badgeTasks')
         : t('goals.badgeHabits');
 
-  const filteredGoals = goals.filter((g) =>
-    metricFilter === 'ALL' ? g.status !== 'ARCHIVED' : g.metricType === metricFilter
+  const filteredGoals = goals.filter(
+    (g) =>
+      matchesArea(g, areaFilter) &&
+      (metricFilter === 'ALL' ? g.status !== 'ARCHIVED' : g.metricType === metricFilter)
   );
 
   // One focus per screen: the active goal closest to being reached.
@@ -268,6 +290,8 @@ export default function GoalsScreen() {
           ))}
         </FilterRow>
 
+        <AreaFilter value={areaFilter} onChange={setAreaFilter} areas={areas} />
+
         {isLoading ? (
           <Loading />
         ) : loadFailed && goals.length === 0 ? (
@@ -300,7 +324,7 @@ export default function GoalsScreen() {
                   progress={progressOfGoal(focusGoal)}
                   progressTone="purple"
                   chip={<Pill label={metricLabel(focusGoal)} />}
-                  onOpen={() => openGoal(focusGoal)}
+                  onOpen={() => router.push(`/goal/${focusGoal.id}` as never)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
@@ -334,7 +358,7 @@ export default function GoalsScreen() {
                       progress={progressOfGoal(goal)}
                       progressTone="purple"
                       chip={<Pill label={metricLabel(goal)} />}
-                      onOpen={() => openGoal(goal)}
+                      onOpen={() => router.push(`/goal/${goal.id}` as never)}
                     />
                   ))
                 )}
@@ -426,6 +450,7 @@ export default function GoalsScreen() {
             placeholder={t('common.datePlaceholder')}
           />
         </Field>
+        <EntityPicker label={t('connected.link.area')} type="area" value={newArea} onChange={setNewArea} />
         {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
       </Sheet>
 
@@ -548,6 +573,7 @@ export default function GoalsScreen() {
                     ))}
                   </View>
                 </Field>
+                <EntityPicker label={t('connected.link.area')} type="area" value={editDraft.area} onChange={(area) => setEditDraft({ ...editDraft, area })} />
                 {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
               </>
             ) : null}
