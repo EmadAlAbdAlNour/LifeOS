@@ -35,8 +35,14 @@ import {
 } from '@/components/design';
 import { Flame } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
+import { useRouter } from 'next/navigation';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { AreaFilterChips, ContextMeta } from '@/components/connected/shared';
+import type { HabitX } from '@/lib/connected';
 
 export default function HabitsPage() {
+  const router = useRouter();
+  const editHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
@@ -47,6 +53,7 @@ export default function HabitsPage() {
 
   // Tabs / Filter
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'POSITIVE' | 'UNWANTED'>('ALL');
+  const [areaFilter, setAreaFilter] = useState('');
 
   // Modals
   const [isHabitModalOpen, setIsHabitModalOpen] = useState(false);
@@ -64,6 +71,8 @@ export default function HabitsPage() {
   const [formReplacementHabitId, setFormReplacementHabitId] = useState('');
   const [formFrequency, setFormFrequency] = useState<HabitFrequency>('DAILY');
   const [formTimeOfDay, setFormTimeOfDay] = useState<TimeOfDay>('ANY_TIME');
+  const [formGoalId, setFormGoalId] = useState('');
+  const [formAreaId, setFormAreaId] = useState('');
 
   // Slip Reflection Form State
   const [slipTrigger, setSlipTrigger] = useState('');
@@ -72,18 +81,18 @@ export default function HabitsPage() {
 
   const fetchHabits = useCallback(async () => {
     try {
-      const data = await apiClient.habits.list();
+      const data = await apiClient.habits.list(areaFilter ? { areaId: areaFilter as never } : undefined);
       setHabits(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'));
     }
-  }, [t]);
+  }, [t, areaFilter]);
 
   useEffect(() => {
     let active = true;
 
     apiClient.habits
-      .list()
+      .list(areaFilter ? { areaId: areaFilter as never } : undefined)
       .then((data) => {
         if (!active) return;
         setHabits(data);
@@ -98,7 +107,7 @@ export default function HabitsPage() {
     return () => {
       active = false;
     };
-  }, [t]);
+  }, [t, areaFilter]);
 
   const openCreateHabitModal = () => {
     setActiveHabit(null);
@@ -110,6 +119,8 @@ export default function HabitsPage() {
     setFormReplacementHabitId('');
     setFormFrequency('DAILY');
     setFormTimeOfDay('ANY_TIME');
+    setFormGoalId('');
+    setFormAreaId('');
     setIsHabitModalOpen(true);
   };
 
@@ -123,8 +134,27 @@ export default function HabitsPage() {
     setFormReplacementHabitId(habit.replacementHabitId || '');
     setFormFrequency(habit.schedule?.frequency || 'DAILY');
     setFormTimeOfDay(habit.schedule?.preferredTimeOfDay || 'ANY_TIME');
+    setFormGoalId((habit as HabitX).goalId || '');
+    setFormAreaId((habit as HabitX).areaId || '');
     setIsHabitModalOpen(true);
   };
+
+  // Opening the sheet named by ?edit= is this effect's job: one open per
+  // deep link, guarded by editHandled.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading || editHandled.current) return;
+    const url = new URL(window.location.href);
+    const editId = url.searchParams.get('edit');
+    if (!editId) return;
+    const found = habits.find((row) => row.id === editId);
+    if (!found) return;
+    editHandled.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link sheet open, guarded above
+    openEditHabitModal(found);
+    url.searchParams.delete('edit');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, habits]);
+
 
   const openSlipModal = (habit: HabitWithScheduleDto) => {
     setActiveHabit(habit);
@@ -237,6 +267,8 @@ export default function HabitsPage() {
           cues: formType === 'UNWANTED' ? formCues.trim() || null : null,
           consequences: formType === 'UNWANTED' ? formConsequences.trim() || null : null,
           replacementHabitId: formType === 'UNWANTED' && formReplacementHabitId ? formReplacementHabitId : null,
+          goalId: formGoalId || null,
+          areaId: formAreaId || null,
           schedule: scheduleInput,
         });
         showToast({ type: 'success', title: t('habits.updateSuccess') });
@@ -248,6 +280,8 @@ export default function HabitsPage() {
           cues: formType === 'UNWANTED' ? formCues.trim() || null : null,
           consequences: formType === 'UNWANTED' ? formConsequences.trim() || null : null,
           replacementHabitId: formType === 'UNWANTED' && formReplacementHabitId ? formReplacementHabitId : null,
+          goalId: formGoalId || null,
+          areaId: formAreaId || null,
           schedule: scheduleInput,
         });
         showToast({ type: 'success', title: t('habits.createSuccess') });
@@ -335,6 +369,8 @@ export default function HabitsPage() {
         ))}
       </div>
 
+      <AreaFilterChips value={areaFilter} onChange={setAreaFilter} />
+
       {focusHabit ? (
         <FocusCard
           label={t('habits.focusLabel')}
@@ -358,6 +394,7 @@ export default function HabitsPage() {
               {doneToday(focusHabit) ? <span>{t('habits.doneToday')}</span> : null}
             </>
           }
+          onOpen={() => router.push(`/habits/${focusHabit.id}`)}
           actions={
             <>
               <Button
@@ -433,6 +470,7 @@ export default function HabitsPage() {
                     meta={
                       <>
                         <span>{positive ? t('habits.positive') : t('habits.unwanted')}</span>
+                        <ContextMeta goalName={(habit as HabitX).goal?.title ?? null} area={(habit as HabitX).area} />
                         {habit.schedule ? (
                           <span>{enumLabel(t, habit.schedule.frequency, HABIT_FREQUENCY_KEYS)}</span>
                         ) : null}
@@ -466,7 +504,7 @@ export default function HabitsPage() {
                         }
                       />
                     }
-                    onOpen={() => openEditHabitModal(habit)}
+                    onOpen={() => router.push(`/habits/${habit.id}`)}
                   />
                 );
               })}
@@ -662,20 +700,37 @@ export default function HabitsPage() {
                   onChange={(event) => setFormConsequences(event.target.value)}
                 />
               </Field>
-              <Field label={t('habits.replacement')} htmlFor="habit-replacement-select">
-                <SelectInput
-                  id="habit-replacement-select"
-                  value={formReplacementHabitId}
-                  onChange={(event) => setFormReplacementHabitId(event.target.value)}
-                  options={[
-                    { value: '', label: t('tasks.none') },
-                    ...positiveHabits.map((habit) => ({ value: habit.id, label: habit.title })),
-                  ]}
+              <Field label={t('habits.replacement')}>
+                <EntityPicker
+                  type="habit"
+                  value={formReplacementHabitId || null}
+                  valueLabel={positiveHabits.find((habit) => habit.id === formReplacementHabitId)?.title ?? null}
+                  label={t('habits.replacement')}
+                  excludeId={activeHabit?.id}
+                  onChange={(id) => setFormReplacementHabitId(id ?? '')}
                 />
               </Field>
             </>
           )}
 
+          <div className="ui-form-grid">
+            <Field label={t('connected.detail.goal')}>
+              <EntityPicker
+                type="goal"
+                value={formGoalId || null}
+                label={t('connected.detail.goal')}
+                onChange={(id) => setFormGoalId(id ?? '')}
+              />
+            </Field>
+            <Field label={t('connected.area.label')}>
+              <EntityPicker
+                type="area"
+                value={formAreaId || null}
+                label={t('connected.area.label')}
+                onChange={(id) => setFormAreaId(id ?? '')}
+              />
+            </Field>
+          </div>
         </form>
       </Sheet>
 

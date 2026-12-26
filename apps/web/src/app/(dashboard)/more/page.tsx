@@ -8,7 +8,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Banknote, CalendarCheck, FileText, FolderKanban, LayoutGrid, Settings, Target } from 'lucide-react';
+import { Banknote, CalendarCheck, CalendarDays, FileText, FolderKanban, Inbox, Layers, LayoutGrid, Settings, Sparkles, Target } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { Card, List, Page, PageHead, Row } from '@/components/design';
 
@@ -59,6 +59,34 @@ export default function MorePage() {
       tone: 'purple',
       icon: <Target size={18} strokeWidth={1.9} aria-hidden="true" />,
       href: '/goals',
+    },
+    {
+      key: 'inbox',
+      label: t('connected.nav.inbox'),
+      tone: 'accent',
+      icon: <Inbox size={18} strokeWidth={1.9} aria-hidden="true" />,
+      href: '/inbox',
+    },
+    {
+      key: 'areas',
+      label: t('connected.nav.areas'),
+      tone: 'teal',
+      icon: <Layers size={18} strokeWidth={1.9} aria-hidden="true" />,
+      href: '/areas',
+    },
+    {
+      key: 'calendar',
+      label: t('connected.nav.calendar'),
+      tone: 'warning',
+      icon: <CalendarDays size={18} strokeWidth={1.9} aria-hidden="true" />,
+      href: '/calendar',
+    },
+    {
+      key: 'organize',
+      label: t('connected.nav.organize'),
+      tone: 'purple',
+      icon: <Sparkles size={18} strokeWidth={1.9} aria-hidden="true" />,
+      href: '/organize',
     },
     {
       key: 'settings',

@@ -3,6 +3,7 @@
 @import '../styles/design.css';
 @import '../styles/home.css';
 @import '../styles/shell.css';
+@import '../styles/connected.css';
 
 *, *::before, *::after {
   box-sizing: border-box;

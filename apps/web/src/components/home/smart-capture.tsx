@@ -6,8 +6,20 @@ import { isLocallyConfidentCapture, parseSmartCapture } from '@lifeos/api-client
 import type { CaptureAction, CaptureInterpretation } from '@lifeos/validation';
 import { apiClient } from '@/lib/api';
 import { useTranslation } from '@/lib/i18n';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { connectedApi } from '@/lib/connected';
 
-type EditableAction = CaptureAction & { amount: string | null; currency: 'USD' | 'EGP' | 'SYP' | null };
+type EditableAction = CaptureAction & {
+  amount: string | null;
+  currency: 'USD' | 'EGP' | 'SYP' | null;
+  projectId?: string | null;
+  projectName?: string | null;
+  goalId?: string | null;
+  goalName?: string | null;
+  areaId?: string | null;
+  areaName?: string | null;
+  inInbox?: boolean;
+};
 
 export function SmartCapture() {
   const { t, locale } = useTranslation();
@@ -23,6 +35,7 @@ export function SmartCapture() {
   const [completedActions, setCompletedActions] = useState<number[]>([]);
   const localDraft = useMemo(() => parseSmartCapture(text, locale === 'ar' ? 'ar' : 'en'), [text, locale]);
   const [interpretationSource, setInterpretationSource] = useState<'local' | 'learned' | 'ai' | null>(null);
+  const [linkToCreatedProject, setLinkToCreatedProject] = useState(false);
 
   const interpret = async () => {
     if (!text.trim() || interpreting) return;
@@ -88,19 +101,49 @@ export function SmartCapture() {
     setSaving(true); setError(null);
     const completed = new Set(completedActions);
     let savedCount = completed.size;
+    let createdProjectId: string | null = null;
     try {
-      for (const [index, action] of actions.entries()) {
+      // When tasks should link to a project this capture creates, the project
+      // is created first so the post-create PATCH has somewhere to point.
+      const ordered = actions
+        .map((action, index) => ({ action, index }))
+        .sort((a, b) =>
+          linkToCreatedProject
+            ? Number(b.action.kind === 'project') - Number(a.action.kind === 'project')
+            : a.index - b.index
+        );
+      for (const { action, index } of ordered) {
         if (completed.has(index)) continue;
         if (action.kind === 'task') {
-          await apiClient.tasks.create({ title: action.title, description: action.description, priority: action.priority, dueDate: action.dueDate, dueTime: action.dueTime, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+          const created = await apiClient.tasks.create({
+            title: action.title,
+            description: action.description,
+            priority: action.priority,
+            dueDate: action.dueDate,
+            dueTime: action.dueTime,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            projectId: action.projectId ?? null,
+            goalId: action.goalId ?? null,
+            areaId: action.areaId ?? null,
+            inInbox: Boolean(action.inInbox),
+          });
+          if (linkToCreatedProject && createdProjectId && !action.projectId) {
+            await connectedApi.patchEntity('task', created.id, { projectId: createdProjectId });
+          }
         } else if (action.kind === 'note') {
-          await apiClient.notes.create({ title: action.title.slice(0, 100), content: action.description ?? action.title });
+          await apiClient.notes.create({
+            title: action.title.slice(0, 100),
+            content: action.description ?? action.title,
+            areaId: action.areaId ?? null,
+            inInbox: Boolean(action.inInbox),
+          });
         } else if (action.kind === 'habit') {
-          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE' });
+          await apiClient.habits.create({ title: action.title, type: action.habitType ?? 'POSITIVE', goalId: action.goalId ?? null, areaId: action.areaId ?? null });
         } else if (action.kind === 'goal') {
-          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC' });
+          await apiClient.goals.create({ title: action.title, metricType: 'NUMERIC', areaId: action.areaId ?? null });
         } else if (action.kind === 'project') {
-          await apiClient.projects.create({ name: action.title });
+          const created = await apiClient.projects.create({ name: action.title, areaId: action.areaId ?? null });
+          if (!createdProjectId) createdProjectId = created.id;
         } else if (action.kind === 'expense' || action.kind === 'income') {
           const type = action.kind === 'income' ? 'INCOME' : 'EXPENSE';
           const categories = await apiClient.finances.categories.list();
@@ -117,6 +160,7 @@ export function SmartCapture() {
             type,
             categoryId: category.id,
             description: action.title,
+            projectId: action.projectId ?? null,
           });
         }
         completed.add(index); savedCount = completed.size; setCompletedActions(Array.from(completed));
@@ -137,6 +181,7 @@ export function SmartCapture() {
 
   return (
     <section
+      id="smart-capture"
       className="smart-capture"
       aria-label={t('smartCapture.title')}
     >
@@ -303,12 +348,65 @@ export function SmartCapture() {
                     </div>
                   ) : null}
 
+                  {action.kind === 'task' || action.kind === 'expense' || action.kind === 'income' ? (
+                    <EntityPicker
+                      type="project"
+                      value={action.projectId ?? null}
+                      valueLabel={action.projectName ?? null}
+                      label={t('connected.capture.project')}
+                      disabled={completedActions.includes(index)}
+                      onChange={(id, option) => updateAction(index, { projectId: id, projectName: option?.title ?? null })}
+                    />
+                  ) : null}
+                  {action.kind === 'task' || action.kind === 'habit' ? (
+                    <EntityPicker
+                      type="goal"
+                      value={action.goalId ?? null}
+                      valueLabel={action.goalName ?? null}
+                      label={t('connected.capture.goal')}
+                      disabled={completedActions.includes(index)}
+                      onChange={(id, option) => updateAction(index, { goalId: id, goalName: option?.title ?? null })}
+                    />
+                  ) : null}
+                  {action.kind === 'task' || action.kind === 'note' || action.kind === 'habit' || action.kind === 'goal' || action.kind === 'project' ? (
+                    <EntityPicker
+                      type="area"
+                      value={action.areaId ?? null}
+                      valueLabel={action.areaName ?? null}
+                      label={t('connected.capture.area')}
+                      disabled={completedActions.includes(index)}
+                      onChange={(id, option) => updateAction(index, { areaId: id, areaName: option?.title ?? null })}
+                    />
+                  ) : null}
+                  {action.kind === 'task' || action.kind === 'note' ? (
+                    <label className="cx-check-row">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(action.inInbox)}
+                        disabled={completedActions.includes(index)}
+                        onChange={event => updateAction(index, { inInbox: event.target.checked })}
+                      />
+                      <span>{t('connected.capture.saveToInbox')}</span>
+                    </label>
+                  ) : null}
+
                   {action.description ? (
                     <p className="smart-capture-description">{action.description}</p>
                   ) : null}
                 </div>
               ))}
             </div>
+
+            {actions.some(action => action.kind === 'project') && actions.some(action => action.kind === 'task') ? (
+              <label className="cx-check-row">
+                <input
+                  type="checkbox"
+                  checked={linkToCreatedProject}
+                  onChange={event => setLinkToCreatedProject(event.target.checked)}
+                />
+                <span>{t('connected.capture.linkToCreatedProject')}</span>
+              </label>
+            ) : null}
 
             <button
               type="button"
