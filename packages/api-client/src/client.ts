@@ -2,7 +2,6 @@
 // Standards: NFR-ERR-001, NFR-SEC-002, NFR-VAL-003
 
 import {
-  SearchResponseDto,
   API_ERROR_CODES,
   type ApiErrorCode,
   type ApiErrorDetail,
@@ -64,6 +63,20 @@ import {
   type WeeklyReviewDto,
   type UserDataExportDto,
   type AccountWipeInput,
+  type CalendarDto,
+  type CreateLifeAreaInput,
+  type DismissOrganizeInput,
+  type EntityOptionsDto,
+  type InboxDto,
+  type LifeArea,
+  type LifeAreaOverviewDto,
+  type OrganizeSuggestionsDto,
+  type ProcessInboxInput,
+  type RecentRecordsDto,
+  type RelatedItemsDto,
+  type SearchV2ResponseDto,
+  type UpdateGoalMilestoneInput,
+  type UpdateLifeAreaInput,
 } from '@lifeos/contracts';
 import {
   LifeOsApiError,
@@ -553,9 +566,53 @@ export class LifeOsApiClient {
 
   /** One query across tasks, notes and projects - the shell's search. */
   readonly search = {
-    query: async (term: string): Promise<SearchResponseDto> => {
-      return this.get<SearchResponseDto>(`/api/search?q=${encodeURIComponent(term)}`);
+    query: async (term: string, perType?: number): Promise<SearchV2ResponseDto> => {
+      return this.get<SearchV2ResponseDto>('/api/search', { params: { q: term, perType } });
     },
+    recent: async (limit?: number): Promise<RecentRecordsDto> => {
+      return this.get<RecentRecordsDto>('/api/search/recent', { params: { limit } });
+    },
+  };
+
+  /** Connected system: areas, related items, inbox, organize, calendar, picker options. */
+  readonly connected = {
+    areas: {
+      list: async (includeArchived?: boolean): Promise<LifeArea[]> =>
+        this.get<LifeArea[]>('/api/life-areas', { params: includeArchived ? { includeArchived: true } : undefined }),
+      get: async (id: string): Promise<LifeArea> =>
+        this.get<LifeArea>(`/api/life-areas/${id}`),
+      create: async (input: CreateLifeAreaInput): Promise<LifeArea> =>
+        this.post<LifeArea>('/api/life-areas', input),
+      update: async (id: string, input: UpdateLifeAreaInput): Promise<LifeArea> =>
+        this.patch<LifeArea>(`/api/life-areas/${id}`, input),
+      delete: async (id: string, hard = false): Promise<{ archived: boolean }> =>
+        this.delete<{ archived: boolean }>(`/api/life-areas/${id}`, { params: hard ? { hard: true } : undefined }),
+      overview: async (id: string, timezone?: string): Promise<LifeAreaOverviewDto> =>
+        this.get<LifeAreaOverviewDto>(`/api/life-areas/${id}/overview`, { params: timezone ? { timezone } : undefined }),
+    },
+    related: async (type: 'task' | 'project' | 'goal' | 'habit' | 'note', id: string, limit?: number): Promise<RelatedItemsDto> => {
+      const plural = { task: 'tasks', project: 'projects', goal: 'goals', habit: 'habits', note: 'notes' }[type];
+      return this.get<RelatedItemsDto>(`/api/${plural}/${id}/related`, { params: { limit } });
+    },
+    inbox: {
+      list: async (): Promise<InboxDto> => this.get<InboxDto>('/api/inbox'),
+      process: async (input: ProcessInboxInput): Promise<{ ok: true; convertedId?: string }> =>
+        this.post<{ ok: true; convertedId?: string }>('/api/inbox/process', input),
+    },
+    organize: {
+      suggestions: async (): Promise<OrganizeSuggestionsDto> =>
+        this.get<OrganizeSuggestionsDto>('/api/organize/suggestions'),
+      dismiss: async (input: DismissOrganizeInput): Promise<{ ok: true }> =>
+        this.post<{ ok: true }>('/api/organize/dismissals', input),
+      undismiss: async (input: DismissOrganizeInput): Promise<{ ok: true }> =>
+        this.request<{ ok: true }>('/api/organize/dismissals', { method: 'DELETE', body: input }).then((r) => r.data),
+    },
+    calendar: async (from: string, to: string): Promise<CalendarDto> =>
+      this.get<CalendarDto>('/api/calendar', { params: { from, to } }),
+    entityOptions: async (
+      type: string, q?: string, page?: number, limit?: number
+    ): Promise<EntityOptionsDto> =>
+      this.get<EntityOptionsDto>('/api/entities/options', { params: { type, q, page, limit } }),
   };
 
   /**
@@ -623,9 +680,9 @@ export class LifeOsApiClient {
     },
 
     savingsTargets: {
-      list: async (currency?: SupportedCurrency): Promise<SavingsTargetDto[]> => {
+      list: async (currency?: SupportedCurrency, goalId?: string): Promise<SavingsTargetDto[]> => {
         return this.get<SavingsTargetDto[]>('/api/finances/savings-targets', {
-          params: currency ? { currency } : undefined,
+          params: { currency, goalId },
         });
       },
       get: async (id: string): Promise<SavingsTargetDto> => {
@@ -771,6 +828,12 @@ export class LifeOsApiClient {
     },
     addMilestone: async (goalId: string, input: CreateGoalMilestoneInput): Promise<GoalMilestone> => {
       return this.post<GoalMilestone>(`/api/goals/${goalId}/milestones`, input);
+    },
+    updateMilestone: async (goalId: string, milestoneId: string, input: UpdateGoalMilestoneInput): Promise<GoalMilestone> => {
+      return this.patch<GoalMilestone>(`/api/goals/${goalId}/milestones/${milestoneId}`, input);
+    },
+    deleteMilestone: async (goalId: string, milestoneId: string): Promise<{ deleted: true }> => {
+      return this.delete<{ deleted: true }>(`/api/goals/${goalId}/milestones/${milestoneId}`);
     },
   };
 

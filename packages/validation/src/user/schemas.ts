@@ -13,6 +13,7 @@ export const updateUserPreferencesSchema = z
     theme: themeModeSchema.optional(),
     defaultCurrency: supportedCurrencySchema.optional(),
     weekStartsOn: weekStartsOnSchema.optional(),
+    homeBlocks: z.record(z.string().max(50), z.boolean()).nullable().optional(),
   })
   .strip();
 

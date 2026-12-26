@@ -144,17 +144,17 @@ async function main() {
     process.exit(1);
   }
 
-  const pgDumpBin = findPgBinary('pg_dump');
-  if (!pgDumpBin) {
-    console.error('Fatal Error: pg_dump CLI utility was not found on PATH or standard install locations.');
-    console.error('Full PostgreSQL schema and data backup requires pg_dump. Partial table exports are strictly prohibited.');
-    process.exit(1);
-  }
-
   if (!options.encryptionKey && !options.allowPlaintext) {
     console.error('Fatal Error: BACKUP_ENCRYPTION_KEY is required to create secure encrypted backups.');
     console.error('Plaintext database dumps are prohibited from persistent storage to protect user credentials.');
     console.error('To proceed with unencrypted backup in local disposable development only, specify --allow-plaintext.');
+    process.exit(1);
+  }
+
+  const pgDumpBin = findPgBinary('pg_dump');
+  if (!pgDumpBin) {
+    console.error('Fatal Error: pg_dump CLI utility was not found on PATH or standard install locations.');
+    console.error('Full PostgreSQL schema and data backup requires pg_dump. Partial table exports are strictly prohibited.');
     process.exit(1);
   }
 

@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model Note
- * 
+ * SQL-only CHECK constraints (see migrations, protected by integration tests):
+ * check_note_single_parent — at most one of task/project/goal/habit parent set.
  */
 export type NoteModel = runtime.Types.Result.DefaultSelection<Prisma.$NotePayload>
 
@@ -33,6 +34,8 @@ export type NoteMinAggregateOutputType = {
   projectId: string | null
   goalId: string | null
   habitDefinitionId: string | null
+  areaId: string | null
+  inboxAt: Date | null
   detachedParentTitle: string | null
   detachedParentType: string | null
   detachedAt: Date | null
@@ -51,6 +54,8 @@ export type NoteMaxAggregateOutputType = {
   projectId: string | null
   goalId: string | null
   habitDefinitionId: string | null
+  areaId: string | null
+  inboxAt: Date | null
   detachedParentTitle: string | null
   detachedParentType: string | null
   detachedAt: Date | null
@@ -70,6 +75,8 @@ export type NoteCountAggregateOutputType = {
   projectId: number
   goalId: number
   habitDefinitionId: number
+  areaId: number
+  inboxAt: number
   detachedParentTitle: number
   detachedParentType: number
   detachedAt: number
@@ -90,6 +97,8 @@ export type NoteMinAggregateInputType = {
   projectId?: true
   goalId?: true
   habitDefinitionId?: true
+  areaId?: true
+  inboxAt?: true
   detachedParentTitle?: true
   detachedParentType?: true
   detachedAt?: true
@@ -108,6 +117,8 @@ export type NoteMaxAggregateInputType = {
   projectId?: true
   goalId?: true
   habitDefinitionId?: true
+  areaId?: true
+  inboxAt?: true
   detachedParentTitle?: true
   detachedParentType?: true
   detachedAt?: true
@@ -127,6 +138,8 @@ export type NoteCountAggregateInputType = {
   projectId?: true
   goalId?: true
   habitDefinitionId?: true
+  areaId?: true
+  inboxAt?: true
   detachedParentTitle?: true
   detachedParentType?: true
   detachedAt?: true
@@ -219,6 +232,8 @@ export type NoteGroupByOutputType = {
   projectId: string | null
   goalId: string | null
   habitDefinitionId: string | null
+  areaId: string | null
+  inboxAt: Date | null
   detachedParentTitle: string | null
   detachedParentType: string | null
   detachedAt: Date | null
@@ -259,6 +274,8 @@ export type NoteWhereInput = {
   projectId?: Prisma.StringNullableFilter<"Note"> | string | null
   goalId?: Prisma.StringNullableFilter<"Note"> | string | null
   habitDefinitionId?: Prisma.StringNullableFilter<"Note"> | string | null
+  areaId?: Prisma.StringNullableFilter<"Note"> | string | null
+  inboxAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
   detachedParentTitle?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedParentType?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
@@ -271,6 +288,7 @@ export type NoteWhereInput = {
   project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
   habitDefinition?: Prisma.XOR<Prisma.HabitDefinitionNullableScalarRelationFilter, Prisma.HabitDefinitionWhereInput> | null
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
 }
 
 export type NoteOrderByWithRelationInput = {
@@ -283,6 +301,8 @@ export type NoteOrderByWithRelationInput = {
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   habitDefinitionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inboxAt?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedParentTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedParentType?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -295,6 +315,7 @@ export type NoteOrderByWithRelationInput = {
   project?: Prisma.ProjectOrderByWithRelationInput
   goal?: Prisma.GoalOrderByWithRelationInput
   habitDefinition?: Prisma.HabitDefinitionOrderByWithRelationInput
+  area?: Prisma.LifeAreaOrderByWithRelationInput
 }
 
 export type NoteWhereUniqueInput = Prisma.AtLeast<{
@@ -310,6 +331,8 @@ export type NoteWhereUniqueInput = Prisma.AtLeast<{
   projectId?: Prisma.StringNullableFilter<"Note"> | string | null
   goalId?: Prisma.StringNullableFilter<"Note"> | string | null
   habitDefinitionId?: Prisma.StringNullableFilter<"Note"> | string | null
+  areaId?: Prisma.StringNullableFilter<"Note"> | string | null
+  inboxAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
   detachedParentTitle?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedParentType?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
@@ -322,6 +345,7 @@ export type NoteWhereUniqueInput = Prisma.AtLeast<{
   project?: Prisma.XOR<Prisma.ProjectNullableScalarRelationFilter, Prisma.ProjectWhereInput> | null
   goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
   habitDefinition?: Prisma.XOR<Prisma.HabitDefinitionNullableScalarRelationFilter, Prisma.HabitDefinitionWhereInput> | null
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
 }, "id">
 
 export type NoteOrderByWithAggregationInput = {
@@ -334,6 +358,8 @@ export type NoteOrderByWithAggregationInput = {
   projectId?: Prisma.SortOrderInput | Prisma.SortOrder
   goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   habitDefinitionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
+  inboxAt?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedParentTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedParentType?: Prisma.SortOrderInput | Prisma.SortOrder
   detachedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -359,6 +385,8 @@ export type NoteScalarWhereWithAggregatesInput = {
   projectId?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
   goalId?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
   habitDefinitionId?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
+  areaId?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
+  inboxAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Note"> | Date | string | null
   detachedParentTitle?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
   detachedParentType?: Prisma.StringNullableWithAggregatesFilter<"Note"> | string | null
   detachedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Note"> | Date | string | null
@@ -373,6 +401,7 @@ export type NoteCreateInput = {
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -385,6 +414,7 @@ export type NoteCreateInput = {
   project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
   goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
   habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateInput = {
@@ -397,6 +427,8 @@ export type NoteUncheckedCreateInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -411,6 +443,7 @@ export type NoteUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -423,6 +456,7 @@ export type NoteUpdateInput = {
   project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
   habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateInput = {
@@ -435,6 +469,8 @@ export type NoteUncheckedUpdateInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -454,6 +490,8 @@ export type NoteCreateManyInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -468,6 +506,7 @@ export type NoteUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -487,6 +526,8 @@ export type NoteUncheckedUpdateManyInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -524,6 +565,8 @@ export type NoteCountOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
   habitDefinitionId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
+  inboxAt?: Prisma.SortOrder
   detachedParentTitle?: Prisma.SortOrder
   detachedParentType?: Prisma.SortOrder
   detachedAt?: Prisma.SortOrder
@@ -542,6 +585,8 @@ export type NoteMaxOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
   habitDefinitionId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
+  inboxAt?: Prisma.SortOrder
   detachedParentTitle?: Prisma.SortOrder
   detachedParentType?: Prisma.SortOrder
   detachedAt?: Prisma.SortOrder
@@ -560,6 +605,8 @@ export type NoteMinOrderByAggregateInput = {
   projectId?: Prisma.SortOrder
   goalId?: Prisma.SortOrder
   habitDefinitionId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
+  inboxAt?: Prisma.SortOrder
   detachedParentTitle?: Prisma.SortOrder
   detachedParentType?: Prisma.SortOrder
   detachedAt?: Prisma.SortOrder
@@ -788,11 +835,54 @@ export type NoteUpdatetagsInput = {
   push?: string | string[]
 }
 
+export type NoteCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput> | Prisma.NoteCreateWithoutAreaInput[] | Prisma.NoteUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.NoteCreateOrConnectWithoutAreaInput | Prisma.NoteCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.NoteCreateManyAreaInputEnvelope
+  connect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+}
+
+export type NoteUncheckedCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput> | Prisma.NoteCreateWithoutAreaInput[] | Prisma.NoteUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.NoteCreateOrConnectWithoutAreaInput | Prisma.NoteCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.NoteCreateManyAreaInputEnvelope
+  connect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+}
+
+export type NoteUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput> | Prisma.NoteCreateWithoutAreaInput[] | Prisma.NoteUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.NoteCreateOrConnectWithoutAreaInput | Prisma.NoteCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.NoteUpsertWithWhereUniqueWithoutAreaInput | Prisma.NoteUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.NoteCreateManyAreaInputEnvelope
+  set?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  disconnect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  delete?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  connect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  update?: Prisma.NoteUpdateWithWhereUniqueWithoutAreaInput | Prisma.NoteUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.NoteUpdateManyWithWhereWithoutAreaInput | Prisma.NoteUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.NoteScalarWhereInput | Prisma.NoteScalarWhereInput[]
+}
+
+export type NoteUncheckedUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput> | Prisma.NoteCreateWithoutAreaInput[] | Prisma.NoteUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.NoteCreateOrConnectWithoutAreaInput | Prisma.NoteCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.NoteUpsertWithWhereUniqueWithoutAreaInput | Prisma.NoteUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.NoteCreateManyAreaInputEnvelope
+  set?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  disconnect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  delete?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  connect?: Prisma.NoteWhereUniqueInput | Prisma.NoteWhereUniqueInput[]
+  update?: Prisma.NoteUpdateWithWhereUniqueWithoutAreaInput | Prisma.NoteUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.NoteUpdateManyWithWhereWithoutAreaInput | Prisma.NoteUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.NoteScalarWhereInput | Prisma.NoteScalarWhereInput[]
+}
+
 export type NoteCreateWithoutUserInput = {
   id?: string
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -804,6 +894,7 @@ export type NoteCreateWithoutUserInput = {
   project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
   goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
   habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateWithoutUserInput = {
@@ -815,6 +906,8 @@ export type NoteUncheckedCreateWithoutUserInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -863,6 +956,8 @@ export type NoteScalarWhereInput = {
   projectId?: Prisma.StringNullableFilter<"Note"> | string | null
   goalId?: Prisma.StringNullableFilter<"Note"> | string | null
   habitDefinitionId?: Prisma.StringNullableFilter<"Note"> | string | null
+  areaId?: Prisma.StringNullableFilter<"Note"> | string | null
+  inboxAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
   detachedParentTitle?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedParentType?: Prisma.StringNullableFilter<"Note"> | string | null
   detachedAt?: Prisma.DateTimeNullableFilter<"Note"> | Date | string | null
@@ -877,6 +972,7 @@ export type NoteCreateWithoutTaskInput = {
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -888,6 +984,7 @@ export type NoteCreateWithoutTaskInput = {
   project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
   goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
   habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateWithoutTaskInput = {
@@ -899,6 +996,8 @@ export type NoteUncheckedCreateWithoutTaskInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -939,6 +1038,7 @@ export type NoteCreateWithoutProjectInput = {
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -950,6 +1050,7 @@ export type NoteCreateWithoutProjectInput = {
   task?: Prisma.TaskCreateNestedOneWithoutNotesInput
   goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
   habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateWithoutProjectInput = {
@@ -961,6 +1062,8 @@ export type NoteUncheckedCreateWithoutProjectInput = {
   taskId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1001,6 +1104,7 @@ export type NoteCreateWithoutGoalInput = {
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1012,6 +1116,7 @@ export type NoteCreateWithoutGoalInput = {
   task?: Prisma.TaskCreateNestedOneWithoutNotesInput
   project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
   habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateWithoutGoalInput = {
@@ -1023,6 +1128,8 @@ export type NoteUncheckedCreateWithoutGoalInput = {
   taskId?: string | null
   projectId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1063,6 +1170,7 @@ export type NoteCreateWithoutHabitDefinitionInput = {
   title: string
   content: string
   tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1074,6 +1182,7 @@ export type NoteCreateWithoutHabitDefinitionInput = {
   task?: Prisma.TaskCreateNestedOneWithoutNotesInput
   project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
   goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutNotesInput
 }
 
 export type NoteUncheckedCreateWithoutHabitDefinitionInput = {
@@ -1085,6 +1194,8 @@ export type NoteUncheckedCreateWithoutHabitDefinitionInput = {
   taskId?: string | null
   projectId?: string | null
   goalId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1120,6 +1231,72 @@ export type NoteUpdateManyWithWhereWithoutHabitDefinitionInput = {
   data: Prisma.XOR<Prisma.NoteUpdateManyMutationInput, Prisma.NoteUncheckedUpdateManyWithoutHabitDefinitionInput>
 }
 
+export type NoteCreateWithoutAreaInput = {
+  id?: string
+  title: string
+  content: string
+  tags?: Prisma.NoteCreatetagsInput | string[]
+  inboxAt?: Date | string | null
+  detachedParentTitle?: string | null
+  detachedParentType?: string | null
+  detachedAt?: Date | string | null
+  isPinned?: boolean
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutNotesInput
+  task?: Prisma.TaskCreateNestedOneWithoutNotesInput
+  project?: Prisma.ProjectCreateNestedOneWithoutNotesInput
+  goal?: Prisma.GoalCreateNestedOneWithoutNotesInput
+  habitDefinition?: Prisma.HabitDefinitionCreateNestedOneWithoutNotesInput
+}
+
+export type NoteUncheckedCreateWithoutAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  content: string
+  tags?: Prisma.NoteCreatetagsInput | string[]
+  taskId?: string | null
+  projectId?: string | null
+  goalId?: string | null
+  habitDefinitionId?: string | null
+  inboxAt?: Date | string | null
+  detachedParentTitle?: string | null
+  detachedParentType?: string | null
+  detachedAt?: Date | string | null
+  isPinned?: boolean
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NoteCreateOrConnectWithoutAreaInput = {
+  where: Prisma.NoteWhereUniqueInput
+  create: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput>
+}
+
+export type NoteCreateManyAreaInputEnvelope = {
+  data: Prisma.NoteCreateManyAreaInput | Prisma.NoteCreateManyAreaInput[]
+  skipDuplicates?: boolean
+}
+
+export type NoteUpsertWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.NoteWhereUniqueInput
+  update: Prisma.XOR<Prisma.NoteUpdateWithoutAreaInput, Prisma.NoteUncheckedUpdateWithoutAreaInput>
+  create: Prisma.XOR<Prisma.NoteCreateWithoutAreaInput, Prisma.NoteUncheckedCreateWithoutAreaInput>
+}
+
+export type NoteUpdateWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.NoteWhereUniqueInput
+  data: Prisma.XOR<Prisma.NoteUpdateWithoutAreaInput, Prisma.NoteUncheckedUpdateWithoutAreaInput>
+}
+
+export type NoteUpdateManyWithWhereWithoutAreaInput = {
+  where: Prisma.NoteScalarWhereInput
+  data: Prisma.XOR<Prisma.NoteUpdateManyMutationInput, Prisma.NoteUncheckedUpdateManyWithoutAreaInput>
+}
+
 export type NoteCreateManyUserInput = {
   id?: string
   title: string
@@ -1129,6 +1306,8 @@ export type NoteCreateManyUserInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1143,6 +1322,7 @@ export type NoteUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1154,6 +1334,7 @@ export type NoteUpdateWithoutUserInput = {
   project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
   habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateWithoutUserInput = {
@@ -1165,6 +1346,8 @@ export type NoteUncheckedUpdateWithoutUserInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1183,6 +1366,8 @@ export type NoteUncheckedUpdateManyWithoutUserInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1201,6 +1386,8 @@ export type NoteCreateManyTaskInput = {
   projectId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1215,6 +1402,7 @@ export type NoteUpdateWithoutTaskInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1226,6 +1414,7 @@ export type NoteUpdateWithoutTaskInput = {
   project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
   habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateWithoutTaskInput = {
@@ -1237,6 +1426,8 @@ export type NoteUncheckedUpdateWithoutTaskInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1255,6 +1446,8 @@ export type NoteUncheckedUpdateManyWithoutTaskInput = {
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1273,6 +1466,8 @@ export type NoteCreateManyProjectInput = {
   taskId?: string | null
   goalId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1287,6 +1482,7 @@ export type NoteUpdateWithoutProjectInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1298,6 +1494,7 @@ export type NoteUpdateWithoutProjectInput = {
   task?: Prisma.TaskUpdateOneWithoutNotesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
   habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateWithoutProjectInput = {
@@ -1309,6 +1506,8 @@ export type NoteUncheckedUpdateWithoutProjectInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1327,6 +1526,8 @@ export type NoteUncheckedUpdateManyWithoutProjectInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1345,6 +1546,8 @@ export type NoteCreateManyGoalInput = {
   taskId?: string | null
   projectId?: string | null
   habitDefinitionId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1359,6 +1562,7 @@ export type NoteUpdateWithoutGoalInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1370,6 +1574,7 @@ export type NoteUpdateWithoutGoalInput = {
   task?: Prisma.TaskUpdateOneWithoutNotesNestedInput
   project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
   habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateWithoutGoalInput = {
@@ -1381,6 +1586,8 @@ export type NoteUncheckedUpdateWithoutGoalInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1399,6 +1606,8 @@ export type NoteUncheckedUpdateManyWithoutGoalInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1417,6 +1626,8 @@ export type NoteCreateManyHabitDefinitionInput = {
   taskId?: string | null
   projectId?: string | null
   goalId?: string | null
+  areaId?: string | null
+  inboxAt?: Date | string | null
   detachedParentTitle?: string | null
   detachedParentType?: string | null
   detachedAt?: Date | string | null
@@ -1431,6 +1642,7 @@ export type NoteUpdateWithoutHabitDefinitionInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1442,6 +1654,7 @@ export type NoteUpdateWithoutHabitDefinitionInput = {
   task?: Prisma.TaskUpdateOneWithoutNotesNestedInput
   project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
   goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutNotesNestedInput
 }
 
 export type NoteUncheckedUpdateWithoutHabitDefinitionInput = {
@@ -1453,6 +1666,8 @@ export type NoteUncheckedUpdateWithoutHabitDefinitionInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1471,6 +1686,88 @@ export type NoteUncheckedUpdateManyWithoutHabitDefinitionInput = {
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NoteCreateManyAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  content: string
+  tags?: Prisma.NoteCreatetagsInput | string[]
+  taskId?: string | null
+  projectId?: string | null
+  goalId?: string | null
+  habitDefinitionId?: string | null
+  inboxAt?: Date | string | null
+  detachedParentTitle?: string | null
+  detachedParentType?: string | null
+  detachedAt?: Date | string | null
+  isPinned?: boolean
+  isArchived?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type NoteUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.NoteUpdatetagsInput | string[]
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutNotesNestedInput
+  task?: Prisma.TaskUpdateOneWithoutNotesNestedInput
+  project?: Prisma.ProjectUpdateOneWithoutNotesNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutNotesNestedInput
+  habitDefinition?: Prisma.HabitDefinitionUpdateOneWithoutNotesNestedInput
+}
+
+export type NoteUncheckedUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.NoteUpdatetagsInput | string[]
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NoteUncheckedUpdateManyWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.NoteUpdatetagsInput | string[]
+  taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  projectId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  habitDefinitionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inboxAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   detachedParentTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedParentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   detachedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1492,6 +1789,8 @@ export type NoteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   projectId?: boolean
   goalId?: boolean
   habitDefinitionId?: boolean
+  areaId?: boolean
+  inboxAt?: boolean
   detachedParentTitle?: boolean
   detachedParentType?: boolean
   detachedAt?: boolean
@@ -1504,6 +1803,7 @@ export type NoteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }, ExtArgs["result"]["note"]>
 
 export type NoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1516,6 +1816,8 @@ export type NoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   projectId?: boolean
   goalId?: boolean
   habitDefinitionId?: boolean
+  areaId?: boolean
+  inboxAt?: boolean
   detachedParentTitle?: boolean
   detachedParentType?: boolean
   detachedAt?: boolean
@@ -1528,6 +1830,7 @@ export type NoteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }, ExtArgs["result"]["note"]>
 
 export type NoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1540,6 +1843,8 @@ export type NoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   projectId?: boolean
   goalId?: boolean
   habitDefinitionId?: boolean
+  areaId?: boolean
+  inboxAt?: boolean
   detachedParentTitle?: boolean
   detachedParentType?: boolean
   detachedAt?: boolean
@@ -1552,6 +1857,7 @@ export type NoteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }, ExtArgs["result"]["note"]>
 
 export type NoteSelectScalar = {
@@ -1564,6 +1870,8 @@ export type NoteSelectScalar = {
   projectId?: boolean
   goalId?: boolean
   habitDefinitionId?: boolean
+  areaId?: boolean
+  inboxAt?: boolean
   detachedParentTitle?: boolean
   detachedParentType?: boolean
   detachedAt?: boolean
@@ -1573,13 +1881,14 @@ export type NoteSelectScalar = {
   updatedAt?: boolean
 }
 
-export type NoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "content" | "tags" | "taskId" | "projectId" | "goalId" | "habitDefinitionId" | "detachedParentTitle" | "detachedParentType" | "detachedAt" | "isPinned" | "isArchived" | "createdAt" | "updatedAt", ExtArgs["result"]["note"]>
+export type NoteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "content" | "tags" | "taskId" | "projectId" | "goalId" | "habitDefinitionId" | "areaId" | "inboxAt" | "detachedParentTitle" | "detachedParentType" | "detachedAt" | "isPinned" | "isArchived" | "createdAt" | "updatedAt", ExtArgs["result"]["note"]>
 export type NoteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   task?: boolean | Prisma.Note$taskArgs<ExtArgs>
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }
 export type NoteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1587,6 +1896,7 @@ export type NoteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }
 export type NoteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1594,6 +1904,7 @@ export type NoteIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   project?: boolean | Prisma.Note$projectArgs<ExtArgs>
   goal?: boolean | Prisma.Note$goalArgs<ExtArgs>
   habitDefinition?: boolean | Prisma.Note$habitDefinitionArgs<ExtArgs>
+  area?: boolean | Prisma.Note$areaArgs<ExtArgs>
 }
 
 export type $NotePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1604,6 +1915,7 @@ export type $NotePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     project: Prisma.$ProjectPayload<ExtArgs> | null
     goal: Prisma.$GoalPayload<ExtArgs> | null
     habitDefinition: Prisma.$HabitDefinitionPayload<ExtArgs> | null
+    area: Prisma.$LifeAreaPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1615,6 +1927,8 @@ export type $NotePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     projectId: string | null
     goalId: string | null
     habitDefinitionId: string | null
+    areaId: string | null
+    inboxAt: Date | null
     detachedParentTitle: string | null
     detachedParentType: string | null
     detachedAt: Date | null
@@ -2021,6 +2335,7 @@ export interface Prisma__NoteClient<T, Null = never, ExtArgs extends runtime.Typ
   project<T extends Prisma.Note$projectArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Note$projectArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   goal<T extends Prisma.Note$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Note$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   habitDefinition<T extends Prisma.Note$habitDefinitionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Note$habitDefinitionArgs<ExtArgs>>): Prisma.Prisma__HabitDefinitionClient<runtime.Types.Result.GetResult<Prisma.$HabitDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  area<T extends Prisma.Note$areaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Note$areaArgs<ExtArgs>>): Prisma.Prisma__LifeAreaClient<runtime.Types.Result.GetResult<Prisma.$LifeAreaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2059,6 +2374,8 @@ export interface NoteFieldRefs {
   readonly projectId: Prisma.FieldRef<"Note", 'String'>
   readonly goalId: Prisma.FieldRef<"Note", 'String'>
   readonly habitDefinitionId: Prisma.FieldRef<"Note", 'String'>
+  readonly areaId: Prisma.FieldRef<"Note", 'String'>
+  readonly inboxAt: Prisma.FieldRef<"Note", 'DateTime'>
   readonly detachedParentTitle: Prisma.FieldRef<"Note", 'String'>
   readonly detachedParentType: Prisma.FieldRef<"Note", 'String'>
   readonly detachedAt: Prisma.FieldRef<"Note", 'DateTime'>
@@ -2540,6 +2857,25 @@ export type Note$habitDefinitionArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.HabitDefinitionInclude<ExtArgs> | null
   where?: Prisma.HabitDefinitionWhereInput
+}
+
+/**
+ * Note.area
+ */
+export type Note$areaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeArea
+   */
+  select?: Prisma.LifeAreaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeArea
+   */
+  omit?: Prisma.LifeAreaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeAreaInclude<ExtArgs> | null
+  where?: Prisma.LifeAreaWhereInput
 }
 
 /**

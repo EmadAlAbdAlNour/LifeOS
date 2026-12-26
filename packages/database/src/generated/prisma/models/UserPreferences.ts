@@ -64,6 +64,7 @@ export type UserPreferencesCountAggregateOutputType = {
   defaultCurrency: number
   weekStartsOn: number
   timezone: number
+  homeBlocks: number
   updatedAt: number
   _all: number
 }
@@ -107,6 +108,7 @@ export type UserPreferencesCountAggregateInputType = {
   defaultCurrency?: true
   weekStartsOn?: true
   timezone?: true
+  homeBlocks?: true
   updatedAt?: true
   _all?: true
 }
@@ -205,6 +207,7 @@ export type UserPreferencesGroupByOutputType = {
   defaultCurrency: string
   weekStartsOn: number
   timezone: string
+  homeBlocks: runtime.JsonValue | null
   updatedAt: Date
   _count: UserPreferencesCountAggregateOutputType | null
   _avg: UserPreferencesAvgAggregateOutputType | null
@@ -239,6 +242,7 @@ export type UserPreferencesWhereInput = {
   defaultCurrency?: Prisma.StringFilter<"UserPreferences"> | string
   weekStartsOn?: Prisma.IntFilter<"UserPreferences"> | number
   timezone?: Prisma.StringFilter<"UserPreferences"> | string
+  homeBlocks?: Prisma.JsonNullableFilter<"UserPreferences">
   updatedAt?: Prisma.DateTimeFilter<"UserPreferences"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -251,6 +255,7 @@ export type UserPreferencesOrderByWithRelationInput = {
   defaultCurrency?: Prisma.SortOrder
   weekStartsOn?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  homeBlocks?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -266,6 +271,7 @@ export type UserPreferencesWhereUniqueInput = Prisma.AtLeast<{
   defaultCurrency?: Prisma.StringFilter<"UserPreferences"> | string
   weekStartsOn?: Prisma.IntFilter<"UserPreferences"> | number
   timezone?: Prisma.StringFilter<"UserPreferences"> | string
+  homeBlocks?: Prisma.JsonNullableFilter<"UserPreferences">
   updatedAt?: Prisma.DateTimeFilter<"UserPreferences"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "userId">
@@ -278,6 +284,7 @@ export type UserPreferencesOrderByWithAggregationInput = {
   defaultCurrency?: Prisma.SortOrder
   weekStartsOn?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  homeBlocks?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserPreferencesCountOrderByAggregateInput
   _avg?: Prisma.UserPreferencesAvgOrderByAggregateInput
@@ -297,6 +304,7 @@ export type UserPreferencesScalarWhereWithAggregatesInput = {
   defaultCurrency?: Prisma.StringWithAggregatesFilter<"UserPreferences"> | string
   weekStartsOn?: Prisma.IntWithAggregatesFilter<"UserPreferences"> | number
   timezone?: Prisma.StringWithAggregatesFilter<"UserPreferences"> | string
+  homeBlocks?: Prisma.JsonNullableWithAggregatesFilter<"UserPreferences">
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserPreferences"> | Date | string
 }
 
@@ -307,6 +315,7 @@ export type UserPreferencesCreateInput = {
   defaultCurrency?: string
   weekStartsOn?: number
   timezone?: string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPreferencesInput
 }
@@ -319,6 +328,7 @@ export type UserPreferencesUncheckedCreateInput = {
   defaultCurrency?: string
   weekStartsOn?: number
   timezone?: string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -329,6 +339,7 @@ export type UserPreferencesUpdateInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPreferencesNestedInput
 }
@@ -341,6 +352,7 @@ export type UserPreferencesUncheckedUpdateInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -352,6 +364,7 @@ export type UserPreferencesCreateManyInput = {
   defaultCurrency?: string
   weekStartsOn?: number
   timezone?: string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -362,6 +375,7 @@ export type UserPreferencesUpdateManyMutationInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -373,6 +387,7 @@ export type UserPreferencesUncheckedUpdateManyInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -389,6 +404,7 @@ export type UserPreferencesCountOrderByAggregateInput = {
   defaultCurrency?: Prisma.SortOrder
   weekStartsOn?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
+  homeBlocks?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -469,6 +485,7 @@ export type UserPreferencesCreateWithoutUserInput = {
   defaultCurrency?: string
   weekStartsOn?: number
   timezone?: string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -479,6 +496,7 @@ export type UserPreferencesUncheckedCreateWithoutUserInput = {
   defaultCurrency?: string
   weekStartsOn?: number
   timezone?: string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -505,6 +523,7 @@ export type UserPreferencesUpdateWithoutUserInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -515,6 +534,7 @@ export type UserPreferencesUncheckedUpdateWithoutUserInput = {
   defaultCurrency?: Prisma.StringFieldUpdateOperationsInput | string
   weekStartsOn?: Prisma.IntFieldUpdateOperationsInput | number
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  homeBlocks?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -528,6 +548,7 @@ export type UserPreferencesSelect<ExtArgs extends runtime.Types.Extensions.Inter
   defaultCurrency?: boolean
   weekStartsOn?: boolean
   timezone?: boolean
+  homeBlocks?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userPreferences"]>
@@ -540,6 +561,7 @@ export type UserPreferencesSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   defaultCurrency?: boolean
   weekStartsOn?: boolean
   timezone?: boolean
+  homeBlocks?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userPreferences"]>
@@ -552,6 +574,7 @@ export type UserPreferencesSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   defaultCurrency?: boolean
   weekStartsOn?: boolean
   timezone?: boolean
+  homeBlocks?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userPreferences"]>
@@ -564,10 +587,11 @@ export type UserPreferencesSelectScalar = {
   defaultCurrency?: boolean
   weekStartsOn?: boolean
   timezone?: boolean
+  homeBlocks?: boolean
   updatedAt?: boolean
 }
 
-export type UserPreferencesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "locale" | "theme" | "defaultCurrency" | "weekStartsOn" | "timezone" | "updatedAt", ExtArgs["result"]["userPreferences"]>
+export type UserPreferencesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "locale" | "theme" | "defaultCurrency" | "weekStartsOn" | "timezone" | "homeBlocks" | "updatedAt", ExtArgs["result"]["userPreferences"]>
 export type UserPreferencesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -591,6 +615,7 @@ export type $UserPreferencesPayload<ExtArgs extends runtime.Types.Extensions.Int
     defaultCurrency: string
     weekStartsOn: number
     timezone: string
+    homeBlocks: runtime.JsonValue | null
     updatedAt: Date
   }, ExtArgs["result"]["userPreferences"]>
   composites: {}
@@ -1023,6 +1048,7 @@ export interface UserPreferencesFieldRefs {
   readonly defaultCurrency: Prisma.FieldRef<"UserPreferences", 'String'>
   readonly weekStartsOn: Prisma.FieldRef<"UserPreferences", 'Int'>
   readonly timezone: Prisma.FieldRef<"UserPreferences", 'String'>
+  readonly homeBlocks: Prisma.FieldRef<"UserPreferences", 'Json'>
   readonly updatedAt: Prisma.FieldRef<"UserPreferences", 'DateTime'>
 }
     

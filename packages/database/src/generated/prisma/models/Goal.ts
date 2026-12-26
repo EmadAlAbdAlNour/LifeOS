@@ -51,6 +51,7 @@ export type GoalMinAggregateOutputType = {
   targetValue: runtime.Decimal | null
   unit: string | null
   status: string | null
+  areaId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +69,7 @@ export type GoalMaxAggregateOutputType = {
   targetValue: runtime.Decimal | null
   unit: string | null
   status: string | null
+  areaId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -85,6 +87,7 @@ export type GoalCountAggregateOutputType = {
   targetValue: number
   unit: number
   status: number
+  areaId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -116,6 +119,7 @@ export type GoalMinAggregateInputType = {
   targetValue?: true
   unit?: true
   status?: true
+  areaId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -133,6 +137,7 @@ export type GoalMaxAggregateInputType = {
   targetValue?: true
   unit?: true
   status?: true
+  areaId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -150,6 +155,7 @@ export type GoalCountAggregateInputType = {
   targetValue?: true
   unit?: true
   status?: true
+  areaId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -254,6 +260,7 @@ export type GoalGroupByOutputType = {
   targetValue: runtime.Decimal | null
   unit: string | null
   status: string
+  areaId: string | null
   createdAt: Date
   updatedAt: Date
   _count: GoalCountAggregateOutputType | null
@@ -294,13 +301,17 @@ export type GoalWhereInput = {
   targetValue?: Prisma.DecimalNullableFilter<"Goal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.StringNullableFilter<"Goal"> | string | null
   status?: Prisma.StringFilter<"Goal"> | string
+  areaId?: Prisma.StringNullableFilter<"Goal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
   tasks?: Prisma.TaskListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
   milestones?: Prisma.GoalMilestoneListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  habitDefinitions?: Prisma.HabitDefinitionListRelationFilter
+  savingsTargets?: Prisma.SavingsTargetListRelationFilter
 }
 
 export type GoalOrderByWithRelationInput = {
@@ -316,13 +327,17 @@ export type GoalOrderByWithRelationInput = {
   targetValue?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  area?: Prisma.LifeAreaOrderByWithRelationInput
   tasks?: Prisma.TaskOrderByRelationAggregateInput
   projects?: Prisma.ProjectOrderByRelationAggregateInput
   milestones?: Prisma.GoalMilestoneOrderByRelationAggregateInput
   notes?: Prisma.NoteOrderByRelationAggregateInput
+  habitDefinitions?: Prisma.HabitDefinitionOrderByRelationAggregateInput
+  savingsTargets?: Prisma.SavingsTargetOrderByRelationAggregateInput
 }
 
 export type GoalWhereUniqueInput = Prisma.AtLeast<{
@@ -341,13 +356,17 @@ export type GoalWhereUniqueInput = Prisma.AtLeast<{
   targetValue?: Prisma.DecimalNullableFilter<"Goal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.StringNullableFilter<"Goal"> | string | null
   status?: Prisma.StringFilter<"Goal"> | string
+  areaId?: Prisma.StringNullableFilter<"Goal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
   tasks?: Prisma.TaskListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
   milestones?: Prisma.GoalMilestoneListRelationFilter
   notes?: Prisma.NoteListRelationFilter
+  habitDefinitions?: Prisma.HabitDefinitionListRelationFilter
+  savingsTargets?: Prisma.SavingsTargetListRelationFilter
 }, "id">
 
 export type GoalOrderByWithAggregationInput = {
@@ -363,6 +382,7 @@ export type GoalOrderByWithAggregationInput = {
   targetValue?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.GoalCountOrderByAggregateInput
@@ -388,6 +408,7 @@ export type GoalScalarWhereWithAggregatesInput = {
   targetValue?: Prisma.DecimalNullableWithAggregatesFilter<"Goal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Goal"> | string
+  areaId?: Prisma.StringNullableWithAggregatesFilter<"Goal"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Goal"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Goal"> | Date | string
 }
@@ -407,10 +428,13 @@ export type GoalCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateInput = {
@@ -426,12 +450,15 @@ export type GoalUncheckedCreateInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUpdateInput = {
@@ -449,10 +476,13 @@ export type GoalUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateInput = {
@@ -468,12 +498,15 @@ export type GoalUncheckedUpdateInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalCreateManyInput = {
@@ -489,6 +522,7 @@ export type GoalCreateManyInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -522,6 +556,7 @@ export type GoalUncheckedUpdateManyInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -554,6 +589,7 @@ export type GoalCountOrderByAggregateInput = {
   targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -577,6 +613,7 @@ export type GoalMaxOrderByAggregateInput = {
   targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -594,6 +631,7 @@ export type GoalMinOrderByAggregateInput = {
   targetValue?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -705,6 +743,38 @@ export type GoalUpdateOneRequiredWithoutMilestonesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutMilestonesInput, Prisma.GoalUpdateWithoutMilestonesInput>, Prisma.GoalUncheckedUpdateWithoutMilestonesInput>
 }
 
+export type GoalCreateNestedOneWithoutHabitDefinitionsInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedCreateWithoutHabitDefinitionsInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutHabitDefinitionsInput
+  connect?: Prisma.GoalWhereUniqueInput
+}
+
+export type GoalUpdateOneWithoutHabitDefinitionsNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedCreateWithoutHabitDefinitionsInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutHabitDefinitionsInput
+  upsert?: Prisma.GoalUpsertWithoutHabitDefinitionsInput
+  disconnect?: Prisma.GoalWhereInput | boolean
+  delete?: Prisma.GoalWhereInput | boolean
+  connect?: Prisma.GoalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutHabitDefinitionsInput, Prisma.GoalUpdateWithoutHabitDefinitionsInput>, Prisma.GoalUncheckedUpdateWithoutHabitDefinitionsInput>
+}
+
+export type GoalCreateNestedOneWithoutSavingsTargetsInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSavingsTargetsInput, Prisma.GoalUncheckedCreateWithoutSavingsTargetsInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSavingsTargetsInput
+  connect?: Prisma.GoalWhereUniqueInput
+}
+
+export type GoalUpdateOneWithoutSavingsTargetsNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutSavingsTargetsInput, Prisma.GoalUncheckedCreateWithoutSavingsTargetsInput>
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutSavingsTargetsInput
+  upsert?: Prisma.GoalUpsertWithoutSavingsTargetsInput
+  disconnect?: Prisma.GoalWhereInput | boolean
+  delete?: Prisma.GoalWhereInput | boolean
+  connect?: Prisma.GoalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutSavingsTargetsInput, Prisma.GoalUpdateWithoutSavingsTargetsInput>, Prisma.GoalUncheckedUpdateWithoutSavingsTargetsInput>
+}
+
 export type GoalCreateNestedOneWithoutNotesInput = {
   create?: Prisma.XOR<Prisma.GoalCreateWithoutNotesInput, Prisma.GoalUncheckedCreateWithoutNotesInput>
   connectOrCreate?: Prisma.GoalCreateOrConnectWithoutNotesInput
@@ -721,6 +791,48 @@ export type GoalUpdateOneWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.GoalUpdateToOneWithWhereWithoutNotesInput, Prisma.GoalUpdateWithoutNotesInput>, Prisma.GoalUncheckedUpdateWithoutNotesInput>
 }
 
+export type GoalCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput> | Prisma.GoalCreateWithoutAreaInput[] | Prisma.GoalUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutAreaInput | Prisma.GoalCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.GoalCreateManyAreaInputEnvelope
+  connect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+}
+
+export type GoalUncheckedCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput> | Prisma.GoalCreateWithoutAreaInput[] | Prisma.GoalUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutAreaInput | Prisma.GoalCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.GoalCreateManyAreaInputEnvelope
+  connect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+}
+
+export type GoalUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput> | Prisma.GoalCreateWithoutAreaInput[] | Prisma.GoalUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutAreaInput | Prisma.GoalCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.GoalUpsertWithWhereUniqueWithoutAreaInput | Prisma.GoalUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.GoalCreateManyAreaInputEnvelope
+  set?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  disconnect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  delete?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  connect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  update?: Prisma.GoalUpdateWithWhereUniqueWithoutAreaInput | Prisma.GoalUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.GoalUpdateManyWithWhereWithoutAreaInput | Prisma.GoalUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.GoalScalarWhereInput | Prisma.GoalScalarWhereInput[]
+}
+
+export type GoalUncheckedUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput> | Prisma.GoalCreateWithoutAreaInput[] | Prisma.GoalUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.GoalCreateOrConnectWithoutAreaInput | Prisma.GoalCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.GoalUpsertWithWhereUniqueWithoutAreaInput | Prisma.GoalUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.GoalCreateManyAreaInputEnvelope
+  set?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  disconnect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  delete?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  connect?: Prisma.GoalWhereUniqueInput | Prisma.GoalWhereUniqueInput[]
+  update?: Prisma.GoalUpdateWithWhereUniqueWithoutAreaInput | Prisma.GoalUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.GoalUpdateManyWithWhereWithoutAreaInput | Prisma.GoalUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.GoalScalarWhereInput | Prisma.GoalScalarWhereInput[]
+}
+
 export type GoalCreateWithoutUserInput = {
   id?: string
   title: string
@@ -735,10 +847,13 @@ export type GoalCreateWithoutUserInput = {
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutUserInput = {
@@ -753,12 +868,15 @@ export type GoalUncheckedCreateWithoutUserInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutUserInput = {
@@ -803,6 +921,7 @@ export type GoalScalarWhereInput = {
   targetValue?: Prisma.DecimalNullableFilter<"Goal"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.StringNullableFilter<"Goal"> | string | null
   status?: Prisma.StringFilter<"Goal"> | string
+  areaId?: Prisma.StringNullableFilter<"Goal"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Goal"> | Date | string
 }
@@ -822,9 +941,12 @@ export type GoalCreateWithoutTasksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutTasksInput = {
@@ -840,11 +962,14 @@ export type GoalUncheckedCreateWithoutTasksInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutTasksInput = {
@@ -878,9 +1003,12 @@ export type GoalUpdateWithoutTasksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutTasksInput = {
@@ -896,11 +1024,14 @@ export type GoalUncheckedUpdateWithoutTasksInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutProjectsInput = {
@@ -918,9 +1049,12 @@ export type GoalCreateWithoutProjectsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutProjectsInput = {
@@ -936,11 +1070,14 @@ export type GoalUncheckedCreateWithoutProjectsInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutProjectsInput = {
@@ -974,9 +1111,12 @@ export type GoalUpdateWithoutProjectsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutProjectsInput = {
@@ -992,11 +1132,14 @@ export type GoalUncheckedUpdateWithoutProjectsInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutMilestonesInput = {
@@ -1014,9 +1157,12 @@ export type GoalCreateWithoutMilestonesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutMilestonesInput = {
@@ -1032,11 +1178,14 @@ export type GoalUncheckedCreateWithoutMilestonesInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
   notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutMilestonesInput = {
@@ -1070,9 +1219,12 @@ export type GoalUpdateWithoutMilestonesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutMilestonesInput = {
@@ -1088,11 +1240,230 @@ export type GoalUncheckedUpdateWithoutMilestonesInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalCreateWithoutHabitDefinitionsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutHabitDefinitionsInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  areaId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutHabitDefinitionsInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedCreateWithoutHabitDefinitionsInput>
+}
+
+export type GoalUpsertWithoutHabitDefinitionsInput = {
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedUpdateWithoutHabitDefinitionsInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedCreateWithoutHabitDefinitionsInput>
+  where?: Prisma.GoalWhereInput
+}
+
+export type GoalUpdateToOneWithWhereWithoutHabitDefinitionsInput = {
+  where?: Prisma.GoalWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutHabitDefinitionsInput, Prisma.GoalUncheckedUpdateWithoutHabitDefinitionsInput>
+}
+
+export type GoalUpdateWithoutHabitDefinitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutHabitDefinitionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalCreateWithoutSavingsTargetsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutSavingsTargetsInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  areaId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutSavingsTargetsInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSavingsTargetsInput, Prisma.GoalUncheckedCreateWithoutSavingsTargetsInput>
+}
+
+export type GoalUpsertWithoutSavingsTargetsInput = {
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutSavingsTargetsInput, Prisma.GoalUncheckedUpdateWithoutSavingsTargetsInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutSavingsTargetsInput, Prisma.GoalUncheckedCreateWithoutSavingsTargetsInput>
+  where?: Prisma.GoalWhereInput
+}
+
+export type GoalUpdateToOneWithWhereWithoutSavingsTargetsInput = {
+  where?: Prisma.GoalWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutSavingsTargetsInput, Prisma.GoalUncheckedUpdateWithoutSavingsTargetsInput>
+}
+
+export type GoalUpdateWithoutSavingsTargetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutSavingsTargetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalCreateWithoutNotesInput = {
@@ -1110,9 +1481,12 @@ export type GoalCreateWithoutNotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutGoalsInput
   tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
 }
 
 export type GoalUncheckedCreateWithoutNotesInput = {
@@ -1128,11 +1502,14 @@ export type GoalUncheckedCreateWithoutNotesInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
   milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
 }
 
 export type GoalCreateOrConnectWithoutNotesInput = {
@@ -1166,9 +1543,12 @@ export type GoalUpdateWithoutNotesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutNotesInput = {
@@ -1184,11 +1564,86 @@ export type GoalUncheckedUpdateWithoutNotesInput = {
   targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalCreateWithoutAreaInput = {
+  id?: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutGoalsInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetCreateNestedManyWithoutGoalInput
+}
+
+export type GoalUncheckedCreateWithoutAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGoalInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutGoalInput
+  milestones?: Prisma.GoalMilestoneUncheckedCreateNestedManyWithoutGoalInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutGoalInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedCreateNestedManyWithoutGoalInput
+}
+
+export type GoalCreateOrConnectWithoutAreaInput = {
+  where: Prisma.GoalWhereUniqueInput
+  create: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput>
+}
+
+export type GoalCreateManyAreaInputEnvelope = {
+  data: Prisma.GoalCreateManyAreaInput | Prisma.GoalCreateManyAreaInput[]
+  skipDuplicates?: boolean
+}
+
+export type GoalUpsertWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.GoalWhereUniqueInput
+  update: Prisma.XOR<Prisma.GoalUpdateWithoutAreaInput, Prisma.GoalUncheckedUpdateWithoutAreaInput>
+  create: Prisma.XOR<Prisma.GoalCreateWithoutAreaInput, Prisma.GoalUncheckedCreateWithoutAreaInput>
+}
+
+export type GoalUpdateWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.GoalWhereUniqueInput
+  data: Prisma.XOR<Prisma.GoalUpdateWithoutAreaInput, Prisma.GoalUncheckedUpdateWithoutAreaInput>
+}
+
+export type GoalUpdateManyWithWhereWithoutAreaInput = {
+  where: Prisma.GoalScalarWhereInput
+  data: Prisma.XOR<Prisma.GoalUpdateManyMutationInput, Prisma.GoalUncheckedUpdateManyWithoutAreaInput>
 }
 
 export type GoalCreateManyUserInput = {
@@ -1203,6 +1658,7 @@ export type GoalCreateManyUserInput = {
   targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   unit?: string | null
   status?: string
+  areaId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1221,14 +1677,98 @@ export type GoalUpdateWithoutUserInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  area?: Prisma.LifeAreaUpdateOneWithoutGoalsNestedInput
   tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
 }
 
 export type GoalUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type GoalCreateManyAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  description?: string | null
+  category?: string | null
+  targetDate?: Date | string | null
+  metricType?: string
+  initialValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type GoalUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  metricType?: Prisma.StringFieldUpdateOperationsInput | string
+  initialValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  currentValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  targetValue?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutGoalsNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGoalNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutGoalNestedInput
+  milestones?: Prisma.GoalMilestoneUpdateManyWithoutGoalNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUpdateManyWithoutGoalNestedInput
+}
+
+export type GoalUncheckedUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1245,10 +1785,13 @@ export type GoalUncheckedUpdateWithoutUserInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutGoalNestedInput
   milestones?: Prisma.GoalMilestoneUncheckedUpdateManyWithoutGoalNestedInput
   notes?: Prisma.NoteUncheckedUpdateManyWithoutGoalNestedInput
+  habitDefinitions?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput
+  savingsTargets?: Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput
 }
 
-export type GoalUncheckedUpdateManyWithoutUserInput = {
+export type GoalUncheckedUpdateManyWithoutAreaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1273,6 +1816,8 @@ export type GoalCountOutputType = {
   projects: number
   milestones: number
   notes: number
+  habitDefinitions: number
+  savingsTargets: number
 }
 
 export type GoalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1280,6 +1825,8 @@ export type GoalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   projects?: boolean | GoalCountOutputTypeCountProjectsArgs
   milestones?: boolean | GoalCountOutputTypeCountMilestonesArgs
   notes?: boolean | GoalCountOutputTypeCountNotesArgs
+  habitDefinitions?: boolean | GoalCountOutputTypeCountHabitDefinitionsArgs
+  savingsTargets?: boolean | GoalCountOutputTypeCountSavingsTargetsArgs
 }
 
 /**
@@ -1320,6 +1867,20 @@ export type GoalCountOutputTypeCountNotesArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.NoteWhereInput
 }
 
+/**
+ * GoalCountOutputType without action
+ */
+export type GoalCountOutputTypeCountHabitDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.HabitDefinitionWhereInput
+}
+
+/**
+ * GoalCountOutputType without action
+ */
+export type GoalCountOutputTypeCountSavingsTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavingsTargetWhereInput
+}
+
 
 export type GoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1334,13 +1895,17 @@ export type GoalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   targetValue?: boolean
   unit?: boolean
   status?: boolean
+  areaId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
   tasks?: boolean | Prisma.Goal$tasksArgs<ExtArgs>
   projects?: boolean | Prisma.Goal$projectsArgs<ExtArgs>
   milestones?: boolean | Prisma.Goal$milestonesArgs<ExtArgs>
   notes?: boolean | Prisma.Goal$notesArgs<ExtArgs>
+  habitDefinitions?: boolean | Prisma.Goal$habitDefinitionsArgs<ExtArgs>
+  savingsTargets?: boolean | Prisma.Goal$savingsTargetsArgs<ExtArgs>
   _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["goal"]>
 
@@ -1357,9 +1922,11 @@ export type GoalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   targetValue?: boolean
   unit?: boolean
   status?: boolean
+  areaId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
 }, ExtArgs["result"]["goal"]>
 
 export type GoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1375,9 +1942,11 @@ export type GoalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   targetValue?: boolean
   unit?: boolean
   status?: boolean
+  areaId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
 }, ExtArgs["result"]["goal"]>
 
 export type GoalSelectScalar = {
@@ -1393,34 +1962,43 @@ export type GoalSelectScalar = {
   targetValue?: boolean
   unit?: boolean
   status?: boolean
+  areaId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type GoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "category" | "targetDate" | "metricType" | "initialValue" | "currentValue" | "targetValue" | "unit" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["goal"]>
+export type GoalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "description" | "category" | "targetDate" | "metricType" | "initialValue" | "currentValue" | "targetValue" | "unit" | "status" | "areaId" | "createdAt" | "updatedAt", ExtArgs["result"]["goal"]>
 export type GoalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
   tasks?: boolean | Prisma.Goal$tasksArgs<ExtArgs>
   projects?: boolean | Prisma.Goal$projectsArgs<ExtArgs>
   milestones?: boolean | Prisma.Goal$milestonesArgs<ExtArgs>
   notes?: boolean | Prisma.Goal$notesArgs<ExtArgs>
+  habitDefinitions?: boolean | Prisma.Goal$habitDefinitionsArgs<ExtArgs>
+  savingsTargets?: boolean | Prisma.Goal$savingsTargetsArgs<ExtArgs>
   _count?: boolean | Prisma.GoalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type GoalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
 }
 export type GoalIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  area?: boolean | Prisma.Goal$areaArgs<ExtArgs>
 }
 
 export type $GoalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Goal"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    area: Prisma.$LifeAreaPayload<ExtArgs> | null
     tasks: Prisma.$TaskPayload<ExtArgs>[]
     projects: Prisma.$ProjectPayload<ExtArgs>[]
     milestones: Prisma.$GoalMilestonePayload<ExtArgs>[]
     notes: Prisma.$NotePayload<ExtArgs>[]
+    habitDefinitions: Prisma.$HabitDefinitionPayload<ExtArgs>[]
+    savingsTargets: Prisma.$SavingsTargetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1435,6 +2013,7 @@ export type $GoalPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     targetValue: runtime.Decimal | null
     unit: string | null
     status: string
+    areaId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["goal"]>
@@ -1832,10 +2411,13 @@ readonly fields: GoalFieldRefs;
 export interface Prisma__GoalClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  area<T extends Prisma.Goal$areaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$areaArgs<ExtArgs>>): Prisma.Prisma__LifeAreaClient<runtime.Types.Result.GetResult<Prisma.$LifeAreaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tasks<T extends Prisma.Goal$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projects<T extends Prisma.Goal$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   milestones<T extends Prisma.Goal$milestonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$milestonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoalMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notes<T extends Prisma.Goal$notesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$notesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  habitDefinitions<T extends Prisma.Goal$habitDefinitionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$habitDefinitionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HabitDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savingsTargets<T extends Prisma.Goal$savingsTargetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Goal$savingsTargetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavingsTargetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1877,6 +2459,7 @@ export interface GoalFieldRefs {
   readonly targetValue: Prisma.FieldRef<"Goal", 'Decimal'>
   readonly unit: Prisma.FieldRef<"Goal", 'String'>
   readonly status: Prisma.FieldRef<"Goal", 'String'>
+  readonly areaId: Prisma.FieldRef<"Goal", 'String'>
   readonly createdAt: Prisma.FieldRef<"Goal", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Goal", 'DateTime'>
 }
@@ -2280,6 +2863,25 @@ export type GoalDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Goal.area
+ */
+export type Goal$areaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeArea
+   */
+  select?: Prisma.LifeAreaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeArea
+   */
+  omit?: Prisma.LifeAreaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeAreaInclude<ExtArgs> | null
+  where?: Prisma.LifeAreaWhereInput
+}
+
+/**
  * Goal.tasks
  */
 export type Goal$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2373,6 +2975,54 @@ export type Goal$notesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.NoteScalarFieldEnum | Prisma.NoteScalarFieldEnum[]
+}
+
+/**
+ * Goal.habitDefinitions
+ */
+export type Goal$habitDefinitionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the HabitDefinition
+   */
+  select?: Prisma.HabitDefinitionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the HabitDefinition
+   */
+  omit?: Prisma.HabitDefinitionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.HabitDefinitionInclude<ExtArgs> | null
+  where?: Prisma.HabitDefinitionWhereInput
+  orderBy?: Prisma.HabitDefinitionOrderByWithRelationInput | Prisma.HabitDefinitionOrderByWithRelationInput[]
+  cursor?: Prisma.HabitDefinitionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.HabitDefinitionScalarFieldEnum | Prisma.HabitDefinitionScalarFieldEnum[]
+}
+
+/**
+ * Goal.savingsTargets
+ */
+export type Goal$savingsTargetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavingsTarget
+   */
+  select?: Prisma.SavingsTargetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavingsTarget
+   */
+  omit?: Prisma.SavingsTargetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavingsTargetInclude<ExtArgs> | null
+  where?: Prisma.SavingsTargetWhereInput
+  orderBy?: Prisma.SavingsTargetOrderByWithRelationInput | Prisma.SavingsTargetOrderByWithRelationInput[]
+  cursor?: Prisma.SavingsTargetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavingsTargetScalarFieldEnum | Prisma.SavingsTargetScalarFieldEnum[]
 }
 
 /**

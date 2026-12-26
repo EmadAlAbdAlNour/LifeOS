@@ -12,4 +12,5 @@ export * from './user';
 export * from './home';
 export * from './review';
 export * from './auth';
+export * from './connected';
 

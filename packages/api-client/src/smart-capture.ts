@@ -87,6 +87,9 @@ export function parseSmartCapture(input:string, locale:SmartCaptureLocale, now=n
   // Keep the amount and currency in their dedicated fields; remove colloquial
   // action wrappers such as "صرف حق" so "صرف قهوة" becomes simply "قهوة".
   if(kind==='expense'){
+    // Colloquial contraction: على + ال… is written عال… (عالمشاوير = على المشاوير),
+    // so restore the article instead of stripping عال and losing it.
+    if(ar) text=text.replace(/(^|\s)عال(?=[\u0600-\u06FF]{2,})/gu,'$1ال');
     text=strip(text, ar
       ? [/^\s*(?:اليوم|مبارح|امبارح|امس|النهارده|النهاردة)\s*/u, /^\s*(?:انا|أنا)\s*/u, /^\s*(?:صرف(?:ت|نا)?|دفعت|دفعنا|اشتريت|شريت|اخدت|اخذت|حاسبت|كلفني|كلفتني)\s*/u, /^\s*(?:حق|ثمن|سعر|مقابل|على|عال|علي)\s*/u]
       : [/^\s*(?:today|yesterday)\s+/i, /^\s*(?:i\s+)?(?:spent|paid|bought|purchased|got charged)\s+/i, /^\s*(?:for|on|the cost of)\s+/i]);

@@ -9,6 +9,7 @@ export interface UpdateUserPreferencesInput {
   readonly theme?: ThemeMode;
   readonly defaultCurrency?: SupportedCurrency;
   readonly weekStartsOn?: 0 | 1 | 6;
+  readonly homeBlocks?: Record<string, boolean> | null;
 }
 
 export type UserPreferencesDto = UserPreferences;
@@ -38,4 +39,11 @@ export interface UserDataExportDto {
   readonly budgets: readonly unknown[];
   readonly savingsTargets: readonly unknown[];
   readonly notes: readonly unknown[];
+  readonly lifeAreas?: readonly unknown[];
+  readonly habitSchedules?: readonly unknown[];
+  readonly checklistItems?: readonly unknown[];
+  readonly dayReceipts?: readonly unknown[];
+  readonly taskDueDateChanges?: readonly unknown[];
+  readonly organizeDismissals?: readonly unknown[];
+  readonly completeness?: { readonly complete: boolean; readonly counts: Record<string, number> };
 }
