@@ -11,6 +11,8 @@ export interface UserPreferences {
   readonly defaultCurrency: SupportedCurrency;
   /** 0 = Sunday, 1 = Monday, 6 = Saturday */
   readonly weekStartsOn: 0 | 1 | 6;
+  /** Home block visibility toggles (curated dashboard; no widget builder). */
+  readonly homeBlocks?: Record<string, boolean> | null;
   // The zone is no longer a preference: every client reports its device's own
   // zone on each request. The database column stays, unread and unexposed.
   readonly updatedAt: ISODateTimeString;

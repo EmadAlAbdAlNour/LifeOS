@@ -2,8 +2,8 @@
 // Standards: NFR-A11Y-002, NFR-A11Y-005, animate-expo, apple-design, safe-insets
 
 import React from 'react';
-import { Tabs, Redirect } from 'expo-router';
-import { StyleSheet, View, ActivityIndicator } from 'react-native';
+import { Tabs, Redirect, useRouter } from 'expo-router';
+import { StyleSheet, View, ActivityIndicator, Pressable, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../src/theme';
 import { useTranslation } from '../../src/lib/i18n';
@@ -11,8 +11,9 @@ import { useAuth } from '../../src/context/auth-context';
 import { Icon } from '../../src/components/ui/Icon';
 
 export default function TabsLayout() {
-  const { colors, typography, isDark } = useTheme();
-  const { t } = useTranslation();
+  const router = useRouter();
+  const { colors, home, typography, isDark } = useTheme();
+  const { t, isRTL } = useTranslation();
   const { isAuthenticated, isLoading } = useAuth();
   const insets = useSafeAreaInsets();
 
@@ -33,6 +34,7 @@ export default function TabsLayout() {
   const tabHeight = 56 + bottomInset;
 
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -113,6 +115,32 @@ export default function TabsLayout() {
           settings are pushed from More, so they stay one tap away without
           taking a slot here. */}
     </Tabs>
+    {/* Capture from anywhere: one thumb-reachable door to Smart Capture. */}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('connected.nav.capture')}
+      onPress={() => router.push('/?capture=1' as never)}
+      style={{
+        position: 'absolute',
+        bottom: tabHeight + 14,
+        ...(isRTL ? { left: 16 } : { right: 16 }),
+        minWidth: 52,
+        height: 52,
+        borderRadius: 999,
+        backgroundColor: home.accent,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 16,
+        elevation: 6,
+        shadowColor: home.cardShadow,
+        shadowOpacity: 1,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+      }}
+    >
+      <Text style={{ color: home.accentText, fontSize: 18, fontWeight: '700' }}>✦</Text>
+    </Pressable>
+    </View>
   );
 }
 

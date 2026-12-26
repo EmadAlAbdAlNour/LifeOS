@@ -22,6 +22,7 @@ import {
 import { db, Prisma, type HabitDefinition, type HabitSchedule, type HabitRecord } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
 import { getLocalDateString, resolveTimeZone } from '../timezone';
+import { areaSelect, areaWhere, assertOwnedLink, searchWhere, serializeArea } from './connected.shared';
 
 function serializeSchedule(s: HabitSchedule): HabitScheduleDto {
   return {
@@ -74,7 +75,16 @@ export function computeRollingTrends(
 export type HabitWithRelations = HabitDefinition & {
   schedule?: HabitSchedule | null;
   replacementHabit?: { id: string; title: string } | null;
+  goal?: { id: string; title: string } | null;
+  area?: { id: string; name: string; colorTag: string | null; iconTag: string | null } | null;
   records?: HabitRecord[];
+};
+const habitInclude = {
+  schedule: true,
+  replacementHabit: { select: { id: true, title: true } },
+  goal: { select: { id: true, title: true } },
+  area: areaSelect,
+  records: { orderBy: { timestamp: 'desc' as const }, take: 100 },
 };
 
 export function serializeHabitWithSchedule(
@@ -104,6 +114,10 @@ export function serializeHabitWithSchedule(
     replacementHabit: h.replacementHabit
       ? { id: h.replacementHabit.id, title: h.replacementHabit.title }
       : null,
+    goalId: h.goalId ?? null,
+    goal: h.goal ?? null,
+    areaId: h.areaId ?? null,
+    area: serializeArea(h.area),
     isArchived: h.isArchived ?? false,
     isPaused: h.isPaused ?? false,
     schedule,
@@ -143,19 +157,15 @@ export class HabitsService {
         ? { isArchived: filter.isArchived }
         : { isArchived: false }),
       ...(filter?.isPaused !== undefined ? { isPaused: filter.isPaused } : {}),
+      ...(filter?.goalId ? { goalId: filter.goalId } : {}),
+      ...areaWhere(filter?.areaId),
+      ...searchWhere(['title', 'desiredOutcome'], filter?.search),
     };
 
     const [items, total] = await Promise.all([
       db.habitDefinition.findMany({
         where,
-        include: {
-          schedule: true,
-          replacementHabit: { select: { id: true, title: true } },
-          records: {
-            orderBy: { timestamp: 'desc' },
-            take: 100,
-          },
-        },
+        include: habitInclude,
         orderBy: [{ isPaused: 'asc' }, { createdAt: 'desc' }],
         skip,
         take,
@@ -175,14 +185,7 @@ export class HabitsService {
   static async getHabit(userId: string, id: string, zone?: string | null): Promise<HabitWithScheduleDto> {
     const habit = await db.habitDefinition.findFirst({
       where: { id, userId },
-      include: {
-        schedule: true,
-        replacementHabit: { select: { id: true, title: true } },
-        records: {
-          orderBy: { timestamp: 'desc' },
-          take: 100,
-        },
-      },
+      include: habitInclude,
     });
     if (!habit) {
       throw ServiceError.notFound('Habit not found');
@@ -211,6 +214,9 @@ export class HabitsService {
       }
     }
 
+    await assertOwnedLink(userId, 'goal', input.goalId);
+    await assertOwnedLink(userId, 'area', input.areaId);
+
     const created = await db.habitDefinition.create({
       data: {
         userId,
@@ -220,6 +226,8 @@ export class HabitsService {
         cues: input.cues ?? null,
         consequences: input.consequences ?? null,
         replacementHabitId: input.replacementHabitId ?? null,
+        goalId: input.goalId ?? null,
+        areaId: input.areaId ?? null,
         schedule: input.schedule
           ? {
               create: {
@@ -231,11 +239,7 @@ export class HabitsService {
             }
           : undefined,
       },
-      include: {
-        schedule: true,
-        replacementHabit: { select: { id: true, title: true } },
-        records: true,
-      },
+      include: habitInclude,
     });
 
     return serializeHabitWithSchedule(created, requestTimeZone(zone));
@@ -270,6 +274,14 @@ export class HabitsService {
       }
     }
 
+    if (input.replacementHabitId && input.replacementHabitId === id) {
+      throw ServiceError.badRequest('A habit cannot be its own replacement', [
+        { field: 'replacementHabitId', code: 'INVALID_RELATIONSHIP', messageKey: 'VALIDATION_REPLACEMENT_HABIT_NOT_FOUND' },
+      ]);
+    }
+    if (input.goalId && input.goalId !== existing.goalId) await assertOwnedLink(userId, 'goal', input.goalId);
+    if (input.areaId && input.areaId !== existing.areaId) await assertOwnedLink(userId, 'area', input.areaId);
+
     // Update definition
     await db.habitDefinition.update({
       where: { id },
@@ -279,6 +291,8 @@ export class HabitsService {
         cues: input.cues !== undefined ? input.cues : existing.cues,
         consequences: input.consequences !== undefined ? input.consequences : existing.consequences,
         replacementHabitId: input.replacementHabitId !== undefined ? input.replacementHabitId : existing.replacementHabitId,
+        goalId: input.goalId !== undefined ? input.goalId : existing.goalId,
+        areaId: input.areaId !== undefined ? input.areaId : existing.areaId,
         isArchived: input.isArchived !== undefined ? input.isArchived : existing.isArchived,
         isPaused: input.isPaused !== undefined ? input.isPaused : existing.isPaused,
       },

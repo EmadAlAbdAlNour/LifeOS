@@ -2,6 +2,7 @@
 // Standards: FR-GOAL-001 through FR-GOAL-007, NFR-SEC-003, ADR 0001 §8.1
 
 import {
+  calculateHabitConsistency,
   calculateNumericGoalProgress,
   type CreateGoalInput,
   type CreateGoalMilestoneInput,
@@ -12,14 +13,40 @@ import {
   type GoalStatus,
   type GoalVelocityStatus,
   type UpdateGoalInput,
+  type UpdateGoalMilestoneInput,
 } from '@lifeos/contracts';
 import { db, Prisma, type Goal, type GoalMilestone as DbGoalMilestone } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
+import { areaSelect, areaWhere, assertOwnedLink, searchWhere, serializeArea } from './connected.shared';
 
+type LinkedHabit = {
+  id: string; title: string; createdAt: Date; isPaused: boolean; isArchived: boolean;
+  schedule?: { frequency: string; targetDaysOfWeek: number[]; targetCountPerPeriod: number | null } | null;
+  records?: { timestamp: Date; recordType: string }[];
+};
 type GoalWithRelations = Goal & {
   milestones?: DbGoalMilestone[];
   tasks?: { id: string; status: string }[];
   projects?: { tasks?: { id: string; status: string }[] }[];
+  area?: { id: string; name: string; colorTag: string | null; iconTag: string | null } | null;
+  habitDefinitions?: LinkedHabit[];
+};
+const goalInclude = {
+  milestones: { orderBy: { order: 'asc' as const } },
+  tasks: { select: { id: true, status: true } },
+  projects: { include: { tasks: { select: { id: true, status: true } } } },
+  area: areaSelect,
+  habitDefinitions: {
+    where: { isArchived: false },
+    select: {
+      id: true, title: true, createdAt: true, isPaused: true, isArchived: true,
+      schedule: { select: { frequency: true, targetDaysOfWeek: true, targetCountPerPeriod: true } },
+      records: {
+        where: { timestamp: { gte: new Date(Date.now() - 31 * 86400000) } },
+        select: { timestamp: true, recordType: true },
+      },
+    },
+  },
 };
 
 /**
@@ -35,6 +62,8 @@ export interface GoalProgressInput {
   milestones?: { isCompleted: boolean }[];
   tasks?: { id: string; status: string }[];
   projects?: { tasks?: { id: string; status: string }[] }[];
+  /** Precomputed per-habit consistency percentages (null = not measurable). */
+  habitConsistencies?: readonly (number | null)[];
 }
 
 function serializeGoalMilestone(m: DbGoalMilestone): GoalMilestone {
@@ -45,6 +74,7 @@ function serializeGoalMilestone(m: DbGoalMilestone): GoalMilestone {
     targetDate: m.targetDate ? (m.targetDate instanceof Date ? m.targetDate.toISOString().slice(0, 10) : String(m.targetDate).slice(0, 10)) : null,
     targetValue: m.targetValue !== null && m.targetValue !== undefined ? Number(m.targetValue) : null,
     isCompleted: m.isCompleted ?? false,
+    order: m.order ?? 0,
     createdAt: m.createdAt.toISOString(),
     updatedAt: m.updatedAt.toISOString(),
   };
@@ -121,7 +151,15 @@ export function computeGoalProgress(g: GoalProgressInput): number {
     return 0;
   }
 
-  // HABIT_CONSISTENCY or MILESTONE fallback
+  if (metricType === 'HABIT_CONSISTENCY') {
+    const measurable = (g.habitConsistencies ?? []).filter((v): v is number => v !== null);
+    if (measurable.length > 0) {
+      return Math.min(100, Math.max(0, Math.round(measurable.reduce((a, b) => a + b, 0) / measurable.length)));
+    }
+    // No linked/measurable habits: fall back to milestones (documented).
+  }
+
+  // MILESTONE fallback
   const milestones = g.milestones ?? [];
   if (milestones.length > 0) {
     const doneMilestones = milestones.filter((m) => m.isCompleted).length;
@@ -131,9 +169,20 @@ export function computeGoalProgress(g: GoalProgressInput): number {
   return 0;
 }
 
-function serializeGoal(g: GoalWithRelations): GoalDto {
+function serializeGoal(g: GoalWithRelations, timezone?: string | null): GoalDto {
   const milestones: GoalMilestone[] = (g.milestones ?? []).map(serializeGoalMilestone);
-  const progressPercentage = computeGoalProgress(g);
+  const linkedHabits = (g.habitDefinitions ?? []).map((h) => ({
+    id: h.id,
+    title: h.title,
+    consistency30d: calculateHabitConsistency({
+      createdAt: h.createdAt, isPaused: h.isPaused, isArchived: h.isArchived,
+      schedule: h.schedule ?? null, records: h.records ?? [], timezone,
+    }).percentage,
+  }));
+  const progressPercentage = computeGoalProgress({
+    ...g,
+    habitConsistencies: linkedHabits.map((h) => h.consistency30d),
+  });
   // «On track» is a judgement about progress, so it needs a progress figure to
   // stand on. With nothing to measure, the status word would be the same
   // fabricated verdict as a 0% ring, one layer up.
@@ -143,9 +192,11 @@ function serializeGoal(g: GoalWithRelations): GoalDto {
   const measurable =
     g.metricType === 'NUMERIC'
       ? g.targetValue !== null && g.targetValue !== undefined
-      : (g.tasks ?? []).length > 0 ||
-        (g.projects ?? []).some((p) => (p.tasks ?? []).length > 0) ||
-        (g.milestones ?? []).length > 0;
+      : g.metricType === 'HABIT_CONSISTENCY'
+        ? linkedHabits.some((h) => h.consistency30d !== null) || (g.milestones ?? []).length > 0
+        : (g.tasks ?? []).length > 0 ||
+          (g.projects ?? []).some((p) => (p.tasks ?? []).length > 0) ||
+          (g.milestones ?? []).length > 0;
 
   return {
     id: g.id,
@@ -160,6 +211,9 @@ function serializeGoal(g: GoalWithRelations): GoalDto {
     targetValue: g.targetValue !== null && g.targetValue !== undefined ? Number(g.targetValue) : null,
     unit: g.unit ?? null,
     status: g.status as GoalStatus,
+    areaId: g.areaId ?? null,
+    area: serializeArea(g.area),
+    linkedHabits,
     milestones,
     progressPercentage,
     measurable,
@@ -187,20 +241,14 @@ export class GoalsService {
         : { status: { not: 'ARCHIVED' } }),
       ...(filter?.metricType ? { metricType: filter.metricType } : {}),
       ...(filter?.category ? { category: filter.category } : {}),
+      ...areaWhere(filter?.areaId),
+      ...searchWhere(['title', 'description'], filter?.search),
     };
 
     const [items, total] = await Promise.all([
       db.goal.findMany({
         where,
-        include: {
-          milestones: { orderBy: { order: 'asc' } },
-          tasks: { select: { id: true, status: true } },
-          projects: {
-            include: {
-              tasks: { select: { id: true, status: true } },
-            },
-          },
-        },
+        include: goalInclude,
         orderBy: [{ targetDate: 'asc' }, { createdAt: 'desc' }],
         skip,
         take,
@@ -209,7 +257,7 @@ export class GoalsService {
     ]);
 
     return {
-      items: items.map(serializeGoal),
+      items: items.map((g) => serializeGoal(g)),
       total,
       page,
       limit,
@@ -220,15 +268,7 @@ export class GoalsService {
   static async getGoal(userId: string, id: string): Promise<GoalDto> {
     const goal = await db.goal.findFirst({
       where: { id, userId },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-        projects: {
-          include: {
-            tasks: { select: { id: true, status: true } },
-          },
-        },
-      },
+      include: goalInclude,
     });
     if (!goal) {
       throw ServiceError.notFound('Goal not found');
@@ -237,6 +277,7 @@ export class GoalsService {
   }
 
   static async createGoal(userId: string, input: CreateGoalInput): Promise<GoalDto> {
+    await assertOwnedLink(userId, 'area', input.areaId);
     const created = await db.goal.create({
       data: {
         userId,
@@ -250,6 +291,7 @@ export class GoalsService {
         targetValue: input.targetValue !== undefined && input.targetValue !== null ? new Prisma.Decimal(input.targetValue) : null,
         unit: input.unit ?? null,
         status: input.status ?? 'ACTIVE',
+        areaId: input.areaId ?? null,
         milestones: input.milestones && input.milestones.length > 0
           ? {
               create: input.milestones.map((m, index) => ({
@@ -262,15 +304,7 @@ export class GoalsService {
             }
           : undefined,
       },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-        projects: {
-          include: {
-            tasks: { select: { id: true, status: true } },
-          },
-        },
-      },
+      include: goalInclude,
     });
 
     return serializeGoal(created);
@@ -284,6 +318,8 @@ export class GoalsService {
       throw ServiceError.notFound('Goal not found');
     }
 
+    if (input.areaId && input.areaId !== existing.areaId) await assertOwnedLink(userId, 'area', input.areaId);
+
     const updated = await db.goal.update({
       where: { id },
       data: {
@@ -296,16 +332,9 @@ export class GoalsService {
         targetValue: input.targetValue !== undefined && input.targetValue !== null ? new Prisma.Decimal(input.targetValue) : existing.targetValue,
         unit: input.unit !== undefined ? input.unit : existing.unit,
         status: input.status ?? existing.status,
+        areaId: input.areaId !== undefined ? input.areaId : existing.areaId,
       },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-        projects: {
-          include: {
-            tasks: { select: { id: true, status: true } },
-          },
-        },
-      },
+      include: goalInclude,
     });
 
     return serializeGoal(updated);
@@ -353,5 +382,38 @@ export class GoalsService {
     });
 
     return serializeGoalMilestone(milestone);
+  }
+
+  static async updateMilestone(
+    userId: string,
+    goalId: string,
+    milestoneId: string,
+    input: UpdateGoalMilestoneInput
+  ): Promise<GoalMilestone> {
+    const goal = await db.goal.findFirst({ where: { id: goalId, userId }, select: { id: true } });
+    if (!goal) throw ServiceError.notFound('Goal not found');
+    const existing = await db.goalMilestone.findFirst({ where: { id: milestoneId, goalId } });
+    if (!existing) throw ServiceError.notFound('Milestone not found');
+    const updated = await db.goalMilestone.update({
+      where: { id: milestoneId },
+      data: {
+        ...(input.title !== undefined && { title: input.title }),
+        ...(input.targetDate !== undefined && { targetDate: input.targetDate ? new Date(input.targetDate) : null }),
+        ...(input.targetValue !== undefined && {
+          targetValue: input.targetValue !== null ? new Prisma.Decimal(input.targetValue) : null,
+        }),
+        ...(input.isCompleted !== undefined && { isCompleted: input.isCompleted }),
+        ...(input.order !== undefined && { order: input.order }),
+      },
+    });
+    return serializeGoalMilestone(updated);
+  }
+
+  static async deleteMilestone(userId: string, goalId: string, milestoneId: string): Promise<void> {
+    const goal = await db.goal.findFirst({ where: { id: goalId, userId }, select: { id: true } });
+    if (!goal) throw ServiceError.notFound('Goal not found');
+    const existing = await db.goalMilestone.findFirst({ where: { id: milestoneId, goalId }, select: { id: true } });
+    if (!existing) throw ServiceError.notFound('Milestone not found');
+    await db.goalMilestone.delete({ where: { id: milestoneId } });
   }
 }

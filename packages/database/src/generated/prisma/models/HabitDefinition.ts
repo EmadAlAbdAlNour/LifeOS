@@ -33,6 +33,8 @@ export type HabitDefinitionMinAggregateOutputType = {
   cues: string | null
   consequences: string | null
   replacementHabitId: string | null
+  goalId: string | null
+  areaId: string | null
   isArchived: boolean | null
   isPaused: boolean | null
   createdAt: Date | null
@@ -48,6 +50,8 @@ export type HabitDefinitionMaxAggregateOutputType = {
   cues: string | null
   consequences: string | null
   replacementHabitId: string | null
+  goalId: string | null
+  areaId: string | null
   isArchived: boolean | null
   isPaused: boolean | null
   createdAt: Date | null
@@ -63,6 +67,8 @@ export type HabitDefinitionCountAggregateOutputType = {
   cues: number
   consequences: number
   replacementHabitId: number
+  goalId: number
+  areaId: number
   isArchived: number
   isPaused: number
   createdAt: number
@@ -80,6 +86,8 @@ export type HabitDefinitionMinAggregateInputType = {
   cues?: true
   consequences?: true
   replacementHabitId?: true
+  goalId?: true
+  areaId?: true
   isArchived?: true
   isPaused?: true
   createdAt?: true
@@ -95,6 +103,8 @@ export type HabitDefinitionMaxAggregateInputType = {
   cues?: true
   consequences?: true
   replacementHabitId?: true
+  goalId?: true
+  areaId?: true
   isArchived?: true
   isPaused?: true
   createdAt?: true
@@ -110,6 +120,8 @@ export type HabitDefinitionCountAggregateInputType = {
   cues?: true
   consequences?: true
   replacementHabitId?: true
+  goalId?: true
+  areaId?: true
   isArchived?: true
   isPaused?: true
   createdAt?: true
@@ -198,6 +210,8 @@ export type HabitDefinitionGroupByOutputType = {
   cues: string | null
   consequences: string | null
   replacementHabitId: string | null
+  goalId: string | null
+  areaId: string | null
   isArchived: boolean
   isPaused: boolean
   createdAt: Date
@@ -234,12 +248,16 @@ export type HabitDefinitionWhereInput = {
   cues?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   consequences?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   replacementHabitId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  goalId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  areaId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   isArchived?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   isPaused?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   replacementHabit?: Prisma.XOR<Prisma.HabitDefinitionNullableScalarRelationFilter, Prisma.HabitDefinitionWhereInput> | null
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
   replacesFor?: Prisma.HabitDefinitionListRelationFilter
   schedule?: Prisma.XOR<Prisma.HabitScheduleNullableScalarRelationFilter, Prisma.HabitScheduleWhereInput> | null
   records?: Prisma.HabitRecordListRelationFilter
@@ -255,12 +273,16 @@ export type HabitDefinitionOrderByWithRelationInput = {
   cues?: Prisma.SortOrderInput | Prisma.SortOrder
   consequences?: Prisma.SortOrderInput | Prisma.SortOrder
   replacementHabitId?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   isPaused?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   replacementHabit?: Prisma.HabitDefinitionOrderByWithRelationInput
+  goal?: Prisma.GoalOrderByWithRelationInput
+  area?: Prisma.LifeAreaOrderByWithRelationInput
   replacesFor?: Prisma.HabitDefinitionOrderByRelationAggregateInput
   schedule?: Prisma.HabitScheduleOrderByWithRelationInput
   records?: Prisma.HabitRecordOrderByRelationAggregateInput
@@ -279,12 +301,16 @@ export type HabitDefinitionWhereUniqueInput = Prisma.AtLeast<{
   cues?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   consequences?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   replacementHabitId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  goalId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  areaId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   isArchived?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   isPaused?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   replacementHabit?: Prisma.XOR<Prisma.HabitDefinitionNullableScalarRelationFilter, Prisma.HabitDefinitionWhereInput> | null
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
+  area?: Prisma.XOR<Prisma.LifeAreaNullableScalarRelationFilter, Prisma.LifeAreaWhereInput> | null
   replacesFor?: Prisma.HabitDefinitionListRelationFilter
   schedule?: Prisma.XOR<Prisma.HabitScheduleNullableScalarRelationFilter, Prisma.HabitScheduleWhereInput> | null
   records?: Prisma.HabitRecordListRelationFilter
@@ -300,6 +326,8 @@ export type HabitDefinitionOrderByWithAggregationInput = {
   cues?: Prisma.SortOrderInput | Prisma.SortOrder
   consequences?: Prisma.SortOrderInput | Prisma.SortOrder
   replacementHabitId?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  areaId?: Prisma.SortOrderInput | Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   isPaused?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -321,6 +349,8 @@ export type HabitDefinitionScalarWhereWithAggregatesInput = {
   cues?: Prisma.StringNullableWithAggregatesFilter<"HabitDefinition"> | string | null
   consequences?: Prisma.StringNullableWithAggregatesFilter<"HabitDefinition"> | string | null
   replacementHabitId?: Prisma.StringNullableWithAggregatesFilter<"HabitDefinition"> | string | null
+  goalId?: Prisma.StringNullableWithAggregatesFilter<"HabitDefinition"> | string | null
+  areaId?: Prisma.StringNullableWithAggregatesFilter<"HabitDefinition"> | string | null
   isArchived?: Prisma.BoolWithAggregatesFilter<"HabitDefinition"> | boolean
   isPaused?: Prisma.BoolWithAggregatesFilter<"HabitDefinition"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HabitDefinition"> | Date | string
@@ -340,6 +370,8 @@ export type HabitDefinitionCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
@@ -355,6 +387,8 @@ export type HabitDefinitionUncheckedCreateInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -378,6 +412,8 @@ export type HabitDefinitionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
@@ -393,6 +429,8 @@ export type HabitDefinitionUncheckedUpdateInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -412,6 +450,8 @@ export type HabitDefinitionCreateManyInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -440,6 +480,8 @@ export type HabitDefinitionUncheckedUpdateManyInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -470,6 +512,8 @@ export type HabitDefinitionCountOrderByAggregateInput = {
   cues?: Prisma.SortOrder
   consequences?: Prisma.SortOrder
   replacementHabitId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   isPaused?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,6 +529,8 @@ export type HabitDefinitionMaxOrderByAggregateInput = {
   cues?: Prisma.SortOrder
   consequences?: Prisma.SortOrder
   replacementHabitId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   isPaused?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -500,6 +546,8 @@ export type HabitDefinitionMinOrderByAggregateInput = {
   cues?: Prisma.SortOrder
   consequences?: Prisma.SortOrder
   replacementHabitId?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
+  areaId?: Prisma.SortOrder
   isArchived?: Prisma.SortOrder
   isPaused?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -550,6 +598,48 @@ export type HabitDefinitionUncheckedUpdateManyWithoutUserNestedInput = {
   connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
   update?: Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutUserInput | Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.HabitDefinitionUpdateManyWithWhereWithoutUserInput | Prisma.HabitDefinitionUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.HabitDefinitionScalarWhereInput | Prisma.HabitDefinitionScalarWhereInput[]
+}
+
+export type HabitDefinitionCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput> | Prisma.HabitDefinitionCreateWithoutGoalInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput | Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyGoalInputEnvelope
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+}
+
+export type HabitDefinitionUncheckedCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput> | Prisma.HabitDefinitionCreateWithoutGoalInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput | Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyGoalInputEnvelope
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+}
+
+export type HabitDefinitionUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput> | Prisma.HabitDefinitionCreateWithoutGoalInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput | Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutGoalInput | Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyGoalInputEnvelope
+  set?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  delete?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  update?: Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutGoalInput | Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.HabitDefinitionUpdateManyWithWhereWithoutGoalInput | Prisma.HabitDefinitionUpdateManyWithWhereWithoutGoalInput[]
+  deleteMany?: Prisma.HabitDefinitionScalarWhereInput | Prisma.HabitDefinitionScalarWhereInput[]
+}
+
+export type HabitDefinitionUncheckedUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput> | Prisma.HabitDefinitionCreateWithoutGoalInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput | Prisma.HabitDefinitionCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutGoalInput | Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyGoalInputEnvelope
+  set?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  delete?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  update?: Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutGoalInput | Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.HabitDefinitionUpdateManyWithWhereWithoutGoalInput | Prisma.HabitDefinitionUpdateManyWithWhereWithoutGoalInput[]
   deleteMany?: Prisma.HabitDefinitionScalarWhereInput | Prisma.HabitDefinitionScalarWhereInput[]
 }
 
@@ -655,6 +745,48 @@ export type HabitDefinitionUpdateOneWithoutNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.HabitDefinitionUpdateToOneWithWhereWithoutNotesInput, Prisma.HabitDefinitionUpdateWithoutNotesInput>, Prisma.HabitDefinitionUncheckedUpdateWithoutNotesInput>
 }
 
+export type HabitDefinitionCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput> | Prisma.HabitDefinitionCreateWithoutAreaInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput | Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyAreaInputEnvelope
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+}
+
+export type HabitDefinitionUncheckedCreateNestedManyWithoutAreaInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput> | Prisma.HabitDefinitionCreateWithoutAreaInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput | Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyAreaInputEnvelope
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+}
+
+export type HabitDefinitionUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput> | Prisma.HabitDefinitionCreateWithoutAreaInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput | Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutAreaInput | Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyAreaInputEnvelope
+  set?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  delete?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  update?: Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutAreaInput | Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.HabitDefinitionUpdateManyWithWhereWithoutAreaInput | Prisma.HabitDefinitionUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.HabitDefinitionScalarWhereInput | Prisma.HabitDefinitionScalarWhereInput[]
+}
+
+export type HabitDefinitionUncheckedUpdateManyWithoutAreaNestedInput = {
+  create?: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput> | Prisma.HabitDefinitionCreateWithoutAreaInput[] | Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput[]
+  connectOrCreate?: Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput | Prisma.HabitDefinitionCreateOrConnectWithoutAreaInput[]
+  upsert?: Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutAreaInput | Prisma.HabitDefinitionUpsertWithWhereUniqueWithoutAreaInput[]
+  createMany?: Prisma.HabitDefinitionCreateManyAreaInputEnvelope
+  set?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  disconnect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  delete?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  connect?: Prisma.HabitDefinitionWhereUniqueInput | Prisma.HabitDefinitionWhereUniqueInput[]
+  update?: Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutAreaInput | Prisma.HabitDefinitionUpdateWithWhereUniqueWithoutAreaInput[]
+  updateMany?: Prisma.HabitDefinitionUpdateManyWithWhereWithoutAreaInput | Prisma.HabitDefinitionUpdateManyWithWhereWithoutAreaInput[]
+  deleteMany?: Prisma.HabitDefinitionScalarWhereInput | Prisma.HabitDefinitionScalarWhereInput[]
+}
+
 export type HabitDefinitionCreateWithoutUserInput = {
   id?: string
   title: string
@@ -667,6 +799,8 @@ export type HabitDefinitionCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
@@ -681,6 +815,8 @@ export type HabitDefinitionUncheckedCreateWithoutUserInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -729,10 +865,78 @@ export type HabitDefinitionScalarWhereInput = {
   cues?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   consequences?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   replacementHabitId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  goalId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
+  areaId?: Prisma.StringNullableFilter<"HabitDefinition"> | string | null
   isArchived?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   isPaused?: Prisma.BoolFilter<"HabitDefinition"> | boolean
   createdAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HabitDefinition"> | Date | string
+}
+
+export type HabitDefinitionCreateWithoutGoalInput = {
+  id?: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
+  replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
+  replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
+  schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
+  records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
+  notes?: Prisma.NoteCreateNestedManyWithoutHabitDefinitionInput
+}
+
+export type HabitDefinitionUncheckedCreateWithoutGoalInput = {
+  id?: string
+  userId: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  replacementHabitId?: string | null
+  areaId?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacesFor?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutReplacementHabitInput
+  schedule?: Prisma.HabitScheduleUncheckedCreateNestedOneWithoutHabitDefinitionInput
+  records?: Prisma.HabitRecordUncheckedCreateNestedManyWithoutHabitDefinitionInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutHabitDefinitionInput
+}
+
+export type HabitDefinitionCreateOrConnectWithoutGoalInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput>
+}
+
+export type HabitDefinitionCreateManyGoalInputEnvelope = {
+  data: Prisma.HabitDefinitionCreateManyGoalInput | Prisma.HabitDefinitionCreateManyGoalInput[]
+  skipDuplicates?: boolean
+}
+
+export type HabitDefinitionUpsertWithWhereUniqueWithoutGoalInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  update: Prisma.XOR<Prisma.HabitDefinitionUpdateWithoutGoalInput, Prisma.HabitDefinitionUncheckedUpdateWithoutGoalInput>
+  create: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutGoalInput, Prisma.HabitDefinitionUncheckedCreateWithoutGoalInput>
+}
+
+export type HabitDefinitionUpdateWithWhereUniqueWithoutGoalInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  data: Prisma.XOR<Prisma.HabitDefinitionUpdateWithoutGoalInput, Prisma.HabitDefinitionUncheckedUpdateWithoutGoalInput>
+}
+
+export type HabitDefinitionUpdateManyWithWhereWithoutGoalInput = {
+  where: Prisma.HabitDefinitionScalarWhereInput
+  data: Prisma.XOR<Prisma.HabitDefinitionUpdateManyMutationInput, Prisma.HabitDefinitionUncheckedUpdateManyWithoutGoalInput>
 }
 
 export type HabitDefinitionCreateWithoutReplacesForInput = {
@@ -748,6 +952,8 @@ export type HabitDefinitionCreateWithoutReplacesForInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
   notes?: Prisma.NoteCreateNestedManyWithoutHabitDefinitionInput
@@ -762,6 +968,8 @@ export type HabitDefinitionUncheckedCreateWithoutReplacesForInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -788,6 +996,8 @@ export type HabitDefinitionCreateWithoutReplacementHabitInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
@@ -802,6 +1012,8 @@ export type HabitDefinitionUncheckedCreateWithoutReplacementHabitInput = {
   desiredOutcome?: string | null
   cues?: string | null
   consequences?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -846,6 +1058,8 @@ export type HabitDefinitionUpdateWithoutReplacesForInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
   notes?: Prisma.NoteUpdateManyWithoutHabitDefinitionNestedInput
@@ -860,6 +1074,8 @@ export type HabitDefinitionUncheckedUpdateWithoutReplacesForInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -898,6 +1114,8 @@ export type HabitDefinitionCreateWithoutScheduleInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
   notes?: Prisma.NoteCreateNestedManyWithoutHabitDefinitionInput
@@ -912,6 +1130,8 @@ export type HabitDefinitionUncheckedCreateWithoutScheduleInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -950,6 +1170,8 @@ export type HabitDefinitionUpdateWithoutScheduleInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
   notes?: Prisma.NoteUpdateManyWithoutHabitDefinitionNestedInput
@@ -964,6 +1186,8 @@ export type HabitDefinitionUncheckedUpdateWithoutScheduleInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -986,6 +1210,8 @@ export type HabitDefinitionCreateWithoutRecordsInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   notes?: Prisma.NoteCreateNestedManyWithoutHabitDefinitionInput
@@ -1000,6 +1226,8 @@ export type HabitDefinitionUncheckedCreateWithoutRecordsInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -1038,6 +1266,8 @@ export type HabitDefinitionUpdateWithoutRecordsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   notes?: Prisma.NoteUpdateManyWithoutHabitDefinitionNestedInput
@@ -1052,6 +1282,8 @@ export type HabitDefinitionUncheckedUpdateWithoutRecordsInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1074,6 +1306,8 @@ export type HabitDefinitionCreateWithoutNotesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
   replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  area?: Prisma.LifeAreaCreateNestedOneWithoutHabitDefinitionsInput
   replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
   schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
   records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
@@ -1088,6 +1322,8 @@ export type HabitDefinitionUncheckedCreateWithoutNotesInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -1126,6 +1362,8 @@ export type HabitDefinitionUpdateWithoutNotesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
@@ -1140,6 +1378,8 @@ export type HabitDefinitionUncheckedUpdateWithoutNotesInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1147,6 +1387,72 @@ export type HabitDefinitionUncheckedUpdateWithoutNotesInput = {
   replacesFor?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUncheckedUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUncheckedUpdateManyWithoutHabitDefinitionNestedInput
+}
+
+export type HabitDefinitionCreateWithoutAreaInput = {
+  id?: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutHabitDefinitionsInput
+  replacementHabit?: Prisma.HabitDefinitionCreateNestedOneWithoutReplacesForInput
+  goal?: Prisma.GoalCreateNestedOneWithoutHabitDefinitionsInput
+  replacesFor?: Prisma.HabitDefinitionCreateNestedManyWithoutReplacementHabitInput
+  schedule?: Prisma.HabitScheduleCreateNestedOneWithoutHabitDefinitionInput
+  records?: Prisma.HabitRecordCreateNestedManyWithoutHabitDefinitionInput
+  notes?: Prisma.NoteCreateNestedManyWithoutHabitDefinitionInput
+}
+
+export type HabitDefinitionUncheckedCreateWithoutAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  replacementHabitId?: string | null
+  goalId?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  replacesFor?: Prisma.HabitDefinitionUncheckedCreateNestedManyWithoutReplacementHabitInput
+  schedule?: Prisma.HabitScheduleUncheckedCreateNestedOneWithoutHabitDefinitionInput
+  records?: Prisma.HabitRecordUncheckedCreateNestedManyWithoutHabitDefinitionInput
+  notes?: Prisma.NoteUncheckedCreateNestedManyWithoutHabitDefinitionInput
+}
+
+export type HabitDefinitionCreateOrConnectWithoutAreaInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput>
+}
+
+export type HabitDefinitionCreateManyAreaInputEnvelope = {
+  data: Prisma.HabitDefinitionCreateManyAreaInput | Prisma.HabitDefinitionCreateManyAreaInput[]
+  skipDuplicates?: boolean
+}
+
+export type HabitDefinitionUpsertWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  update: Prisma.XOR<Prisma.HabitDefinitionUpdateWithoutAreaInput, Prisma.HabitDefinitionUncheckedUpdateWithoutAreaInput>
+  create: Prisma.XOR<Prisma.HabitDefinitionCreateWithoutAreaInput, Prisma.HabitDefinitionUncheckedCreateWithoutAreaInput>
+}
+
+export type HabitDefinitionUpdateWithWhereUniqueWithoutAreaInput = {
+  where: Prisma.HabitDefinitionWhereUniqueInput
+  data: Prisma.XOR<Prisma.HabitDefinitionUpdateWithoutAreaInput, Prisma.HabitDefinitionUncheckedUpdateWithoutAreaInput>
+}
+
+export type HabitDefinitionUpdateManyWithWhereWithoutAreaInput = {
+  where: Prisma.HabitDefinitionScalarWhereInput
+  data: Prisma.XOR<Prisma.HabitDefinitionUpdateManyMutationInput, Prisma.HabitDefinitionUncheckedUpdateManyWithoutAreaInput>
 }
 
 export type HabitDefinitionCreateManyUserInput = {
@@ -1157,6 +1463,8 @@ export type HabitDefinitionCreateManyUserInput = {
   cues?: string | null
   consequences?: string | null
   replacementHabitId?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -1175,6 +1483,8 @@ export type HabitDefinitionUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
@@ -1189,6 +1499,8 @@ export type HabitDefinitionUncheckedUpdateWithoutUserInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1207,6 +1519,80 @@ export type HabitDefinitionUncheckedUpdateManyWithoutUserInput = {
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type HabitDefinitionCreateManyGoalInput = {
+  id?: string
+  userId: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  replacementHabitId?: string | null
+  areaId?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type HabitDefinitionUpdateWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
+  replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
+  replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
+  schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
+  records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutHabitDefinitionNestedInput
+}
+
+export type HabitDefinitionUncheckedUpdateWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacesFor?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutReplacementHabitNestedInput
+  schedule?: Prisma.HabitScheduleUncheckedUpdateOneWithoutHabitDefinitionNestedInput
+  records?: Prisma.HabitRecordUncheckedUpdateManyWithoutHabitDefinitionNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutHabitDefinitionNestedInput
+}
+
+export type HabitDefinitionUncheckedUpdateManyWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1221,6 +1607,8 @@ export type HabitDefinitionCreateManyReplacementHabitInput = {
   desiredOutcome?: string | null
   cues?: string | null
   consequences?: string | null
+  goalId?: string | null
+  areaId?: string | null
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: Date | string
@@ -1239,6 +1627,8 @@ export type HabitDefinitionUpdateWithoutReplacementHabitInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  area?: Prisma.LifeAreaUpdateOneWithoutHabitDefinitionsNestedInput
   replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
   schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
   records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
@@ -1253,6 +1643,8 @@ export type HabitDefinitionUncheckedUpdateWithoutReplacementHabitInput = {
   desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1271,6 +1663,80 @@ export type HabitDefinitionUncheckedUpdateManyWithoutReplacementHabitInput = {
   desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  areaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type HabitDefinitionCreateManyAreaInput = {
+  id?: string
+  userId: string
+  title: string
+  type: string
+  desiredOutcome?: string | null
+  cues?: string | null
+  consequences?: string | null
+  replacementHabitId?: string | null
+  goalId?: string | null
+  isArchived?: boolean
+  isPaused?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type HabitDefinitionUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutHabitDefinitionsNestedInput
+  replacementHabit?: Prisma.HabitDefinitionUpdateOneWithoutReplacesForNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutHabitDefinitionsNestedInput
+  replacesFor?: Prisma.HabitDefinitionUpdateManyWithoutReplacementHabitNestedInput
+  schedule?: Prisma.HabitScheduleUpdateOneWithoutHabitDefinitionNestedInput
+  records?: Prisma.HabitRecordUpdateManyWithoutHabitDefinitionNestedInput
+  notes?: Prisma.NoteUpdateManyWithoutHabitDefinitionNestedInput
+}
+
+export type HabitDefinitionUncheckedUpdateWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  replacesFor?: Prisma.HabitDefinitionUncheckedUpdateManyWithoutReplacementHabitNestedInput
+  schedule?: Prisma.HabitScheduleUncheckedUpdateOneWithoutHabitDefinitionNestedInput
+  records?: Prisma.HabitRecordUncheckedUpdateManyWithoutHabitDefinitionNestedInput
+  notes?: Prisma.NoteUncheckedUpdateManyWithoutHabitDefinitionNestedInput
+}
+
+export type HabitDefinitionUncheckedUpdateManyWithoutAreaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  desiredOutcome?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cues?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  replacementHabitId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isArchived?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isPaused?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1335,12 +1801,16 @@ export type HabitDefinitionSelect<ExtArgs extends runtime.Types.Extensions.Inter
   cues?: boolean
   consequences?: boolean
   replacementHabitId?: boolean
+  goalId?: boolean
+  areaId?: boolean
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
   replacesFor?: boolean | Prisma.HabitDefinition$replacesForArgs<ExtArgs>
   schedule?: boolean | Prisma.HabitDefinition$scheduleArgs<ExtArgs>
   records?: boolean | Prisma.HabitDefinition$recordsArgs<ExtArgs>
@@ -1357,12 +1827,16 @@ export type HabitDefinitionSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   cues?: boolean
   consequences?: boolean
   replacementHabitId?: boolean
+  goalId?: boolean
+  areaId?: boolean
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
 }, ExtArgs["result"]["habitDefinition"]>
 
 export type HabitDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1374,12 +1848,16 @@ export type HabitDefinitionSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   cues?: boolean
   consequences?: boolean
   replacementHabitId?: boolean
+  goalId?: boolean
+  areaId?: boolean
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
 }, ExtArgs["result"]["habitDefinition"]>
 
 export type HabitDefinitionSelectScalar = {
@@ -1391,16 +1869,20 @@ export type HabitDefinitionSelectScalar = {
   cues?: boolean
   consequences?: boolean
   replacementHabitId?: boolean
+  goalId?: boolean
+  areaId?: boolean
   isArchived?: boolean
   isPaused?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type HabitDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "type" | "desiredOutcome" | "cues" | "consequences" | "replacementHabitId" | "isArchived" | "isPaused" | "createdAt" | "updatedAt", ExtArgs["result"]["habitDefinition"]>
+export type HabitDefinitionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "type" | "desiredOutcome" | "cues" | "consequences" | "replacementHabitId" | "goalId" | "areaId" | "isArchived" | "isPaused" | "createdAt" | "updatedAt", ExtArgs["result"]["habitDefinition"]>
 export type HabitDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
   replacesFor?: boolean | Prisma.HabitDefinition$replacesForArgs<ExtArgs>
   schedule?: boolean | Prisma.HabitDefinition$scheduleArgs<ExtArgs>
   records?: boolean | Prisma.HabitDefinition$recordsArgs<ExtArgs>
@@ -1410,10 +1892,14 @@ export type HabitDefinitionInclude<ExtArgs extends runtime.Types.Extensions.Inte
 export type HabitDefinitionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
 }
 export type HabitDefinitionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   replacementHabit?: boolean | Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>
+  goal?: boolean | Prisma.HabitDefinition$goalArgs<ExtArgs>
+  area?: boolean | Prisma.HabitDefinition$areaArgs<ExtArgs>
 }
 
 export type $HabitDefinitionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1421,6 +1907,8 @@ export type $HabitDefinitionPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     replacementHabit: Prisma.$HabitDefinitionPayload<ExtArgs> | null
+    goal: Prisma.$GoalPayload<ExtArgs> | null
+    area: Prisma.$LifeAreaPayload<ExtArgs> | null
     replacesFor: Prisma.$HabitDefinitionPayload<ExtArgs>[]
     schedule: Prisma.$HabitSchedulePayload<ExtArgs> | null
     records: Prisma.$HabitRecordPayload<ExtArgs>[]
@@ -1435,6 +1923,8 @@ export type $HabitDefinitionPayload<ExtArgs extends runtime.Types.Extensions.Int
     cues: string | null
     consequences: string | null
     replacementHabitId: string | null
+    goalId: string | null
+    areaId: string | null
     isArchived: boolean
     isPaused: boolean
     createdAt: Date
@@ -1835,6 +2325,8 @@ export interface Prisma__HabitDefinitionClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   replacementHabit<T extends Prisma.HabitDefinition$replacementHabitArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$replacementHabitArgs<ExtArgs>>): Prisma.Prisma__HabitDefinitionClient<runtime.Types.Result.GetResult<Prisma.$HabitDefinitionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  goal<T extends Prisma.HabitDefinition$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  area<T extends Prisma.HabitDefinition$areaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$areaArgs<ExtArgs>>): Prisma.Prisma__LifeAreaClient<runtime.Types.Result.GetResult<Prisma.$LifeAreaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   replacesFor<T extends Prisma.HabitDefinition$replacesForArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$replacesForArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HabitDefinitionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   schedule<T extends Prisma.HabitDefinition$scheduleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$scheduleArgs<ExtArgs>>): Prisma.Prisma__HabitScheduleClient<runtime.Types.Result.GetResult<Prisma.$HabitSchedulePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   records<T extends Prisma.HabitDefinition$recordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.HabitDefinition$recordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HabitRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1876,6 +2368,8 @@ export interface HabitDefinitionFieldRefs {
   readonly cues: Prisma.FieldRef<"HabitDefinition", 'String'>
   readonly consequences: Prisma.FieldRef<"HabitDefinition", 'String'>
   readonly replacementHabitId: Prisma.FieldRef<"HabitDefinition", 'String'>
+  readonly goalId: Prisma.FieldRef<"HabitDefinition", 'String'>
+  readonly areaId: Prisma.FieldRef<"HabitDefinition", 'String'>
   readonly isArchived: Prisma.FieldRef<"HabitDefinition", 'Boolean'>
   readonly isPaused: Prisma.FieldRef<"HabitDefinition", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"HabitDefinition", 'DateTime'>
@@ -2297,6 +2791,44 @@ export type HabitDefinition$replacementHabitArgs<ExtArgs extends runtime.Types.E
    */
   include?: Prisma.HabitDefinitionInclude<ExtArgs> | null
   where?: Prisma.HabitDefinitionWhereInput
+}
+
+/**
+ * HabitDefinition.goal
+ */
+export type HabitDefinition$goalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Goal
+   */
+  select?: Prisma.GoalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Goal
+   */
+  omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  where?: Prisma.GoalWhereInput
+}
+
+/**
+ * HabitDefinition.area
+ */
+export type HabitDefinition$areaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LifeArea
+   */
+  select?: Prisma.LifeAreaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LifeArea
+   */
+  omit?: Prisma.LifeAreaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LifeAreaInclude<ExtArgs> | null
+  where?: Prisma.LifeAreaWhereInput
 }
 
 /**

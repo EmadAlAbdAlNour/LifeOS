@@ -105,7 +105,7 @@ As resolved in [ADR 0001](file:///c:/Users/Emad/Desktop/LifeOS/docs/ADR/0001-ini
 ### 3.6 Exclusion of Inappropriate Technologies
 - **No Microservices**: A distributed microservices architecture adds unwarranted network latency, operational overhead, and orchestration complexity. A clean modular monolith is required.
 - **No Kubernetes**: Container orchestration clusters violate the zero-cost requirement and introduce immense maintenance overhead.
-- **No AI / LLMs**: Guarantees zero recurring API bills, total data isolation, and instant, deterministic system behavior.
+- **AI Only in Smart Capture (ADR-0002)**: No AI/LLMs anywhere else; deterministic system behavior outside capture interpretation.
 
 ---
 
@@ -190,7 +190,7 @@ Habit modification is an essential pillar of Life OS, built around psychological
   - *Referential Integrity*: Foreign keys use `ON DELETE SET NULL` at the database level to prevent foreign key constraint violations and guarantee that deleting a task, project, goal, or habit does **not** cause accidental cascading data loss of personal reflections, research, or notes.
   - *Avoiding Silent Orphaning*: To ensure detached notes are not lost in the general archive without context, unlinking preserves historical contextual metadata (e.g., parent entity title and detachment timestamp).
   - *Open Product Decision*: The exact UX prompt flow upon deleting a parent entity with attached notes (Option A: prompt user to keep note in an "Unlinked Inbox" vs. delete note with parent; Option B: disallow deletion until notes are explicitly unlinked; Option C: auto-detach with visual context banner) is documented as an explicit open decision to be aligned with the owner before Phase 4.
-- **Search & Retrieval**: High-speed full-text search across titles and content, supported by PostgreSQL GIN indexing.
+- **Search & Retrieval**: Deterministic substring search across titles/content with Arabic-aware normalization and ranking (no FTS/GIN index at personal scale; see ADR-0002).
 
 ### 4.8 Settings and Personalization (Mandatory Day-One)
 - **Localization (English & Arabic)**:
@@ -292,3 +292,27 @@ Smart Capture uses a three-stage path: deterministic local parsing, the shared l
 - The library learns exact normalized phrase fingerprints and a second generalized feature signature built only from allow-listed intent/object classes plus date/time/amount-presence flags. Generalized templates require three distinct accounts to agree; exact phrase patterns require two. Unknown feature combinations fall back to AI.
 - Shared learning is best-effort. If the library is unavailable, Smart Capture continues with local parsing and AI fallback.
 - HMAC uses the existing RATE_LIMIT_HASH_SECRET; this secret must be stable and identical across all app instances sharing the database.
+
+## 10. Connected System (branch `feat/connected-system`, pending verification/PR)
+
+Owner-approved 2026-12-26; architecture in ADR-0002 and
+`docs/architecture/LIFEOS_CONNECTED_ARCHITECTURE_AUDIT.md` /
+`LIFEOS_CONNECTED_IMPLEMENTATION_PLAN.md`. This section describes the branch
+implementation, not production, until CI passes and the owner merges.
+
+- Direct optional FKs only: Habit→Goal, SavingsTarget→Goal,
+  Transaction→Project, one optional Life Area per task/project/goal/habit/note
+  (finance excluded initially). No polymorphic linking, no many-to-many goals.
+- Detail pages + Related Items, searchable/paginated EntityPicker, and mobile
+  relationship parity are acceptance criteria, not web-only extras.
+- Universal Inbox membership is explicit (`inboxAt` set by Save to Inbox);
+  a deliberately unlinked record is not unprocessed. No generic inbox table,
+  no persisted raw Smart Capture text.
+- Search is deterministic substring + Arabic-aware normalization/ranking over
+  PostgreSQL; no external/vector search. Organize suggestions are transparent
+  deterministic rules with reasons and dismissals; nothing auto-modifies.
+- Money remains exact decimal strings/BigInt cents, per-currency only
+  (USD/EGP/new SYP), never combined or converted. Dashboard finance DTOs carry
+  decimal strings; chart series are display-only.
+- AI remains confined to Smart Capture interpretation (ADR-0002). Pickers,
+  search, dashboard, calendar, roadmap, and organize are deterministic.

@@ -2544,3 +2544,46 @@ The installed Android build had no way to edit or delete anything: a task's titl
 - Generalized templates require three distinct accounts to confirm the same action kind; exact phrase patterns retain the two-account quorum.
 - Only HMAC feature fingerprints and abstract action kinds are stored. No raw phrases, personal entities, titles, dates, amounts, or locations are stored.
 - Added PostgreSQL migration and tests for Arabic/English paraphrase feature matching, unknown-phrase rejection, and higher generalized-template quorum.
+
+---
+
+## 2026-12-26 — Connected System implementation (branch `feat/connected-system`, in progress)
+
+### Decisions
+- ADR-0002 records Smart-Capture-only AI, direct optional FKs (no polymorphic
+  linking / many-to-many goals), explicit Inbox membership, one Life Area per
+  record (finance excluded initially), HABIT_CONSISTENCY definition, deprecated
+  `Transaction.accountId` without inventing an Account system, and composite-FK
+  deferral rationale (service ownership checks + DB FK SetNull remain).
+
+### Implemented in working tree so far
+- Schema + four additive migrations (indexes; relationship FKs; Life Areas +
+  Inbox; organize dismissals + home blocks), regenerated committed Prisma
+  client, CI drift guard for generated client.
+- Contracts/validation/api-client for connected features; connected service
+  (areas, related, inbox, search v2, recent, entity options, organize,
+  calendar, per-currency totals); service/API extensions; invalid filters now
+  400; dashboard finance exact decimal strings; export pages to completeness.
+- Tests added: habit-consistency/Arabic-normalization unit tests and connected
+  DB integration tests for CI disposable PostgreSQL.
+
+### Verification / limitations
+- Local: package typechecks clean; web backend typecheck clean apart from
+  dashboard-page finance-string rendering in the web UI slice. Package tests
+  exposed one coordinator regression (timezone preference) which was reverted;
+  a smart-capture Arabic-title failure reproduces on baseline `f2a8c77` and is
+  pre-existing.
+- No local PostgreSQL/Docker: DB integration + migration verification must run
+  in GitHub CI. Production migrations/data untouched; no merge without owner
+  authorization.
+- Local verification after web+mobile integration: `pnpm typecheck` pass
+  (7/7 turbo tasks), `pnpm lint` pass (0 errors; pre-existing warnings only
+  after fixing one unused variable), `pnpm test` pass (96 files, 757 tests;
+  includes fixing the baseline smart-capture عالمشاوير title contraction and
+  backup encryption-key check order), Prisma validate pass, generated client
+  regeneration produced no diff, `next build` pass (run directly; the package
+  build script also runs migrate:deploy, reserved for CI's disposable DB),
+  Expo Android export pass (3497 modules, 5.8MB Hermes bundle).
+- Local commits: backend/shared/docs, mobile, web, and fixes. Remote branch
+  `feat/connected-system` created from `main`; snapshot pushes + PR + actual CI
+  result still pending at this entry.

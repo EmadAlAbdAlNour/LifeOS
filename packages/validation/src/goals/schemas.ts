@@ -3,7 +3,7 @@
 
 import { GOAL_METRIC_TYPES, GOAL_STATUSES } from '@lifeos/contracts';
 import { z } from 'zod';
-import { booleanQuerySchema, isoDateSchema, paginationParamsSchema } from '../common/primitives';
+import { areaIdFilterSchema, booleanQuerySchema, isoDateSchema, paginationParamsSchema, searchQuerySchema, uuidSchema } from '../common/primitives';
 
 export const goalMetricTypeSchema = z.enum(GOAL_METRIC_TYPES, {
   errorMap: () => ({ message: 'VALIDATION_INVALID_GOAL_METRIC_TYPE' }),
@@ -28,6 +28,7 @@ export const updateGoalMilestoneSchema = z
     targetDate: isoDateSchema.nullable().optional(),
     targetValue: z.coerce.number().nullable().optional(),
     isCompleted: z.boolean().optional(),
+    order: z.coerce.number().int().min(0).optional(),
   })
   .strip();
 
@@ -47,6 +48,7 @@ export const createGoalSchema = z
     targetValue: z.coerce.number().nullable().optional(),
     unit: z.string().trim().max(50).nullable().optional(),
     status: goalStatusSchema.default('ACTIVE'),
+    areaId: uuidSchema.nullable().optional(),
     milestones: z.array(createGoalMilestoneSchema).default([]),
   })
   .strip()
@@ -81,6 +83,7 @@ export const updateGoalSchema = z
     targetValue: z.coerce.number().nullable().optional(),
     unit: z.string().trim().max(50).nullable().optional(),
     status: goalStatusSchema.optional(),
+    areaId: uuidSchema.nullable().optional(),
   })
   .strip()
   .superRefine((data, ctx) => {
@@ -102,6 +105,8 @@ export const goalQueryFilterSchema = paginationParamsSchema
     status: z.union([goalStatusSchema, z.array(goalStatusSchema)]).optional(),
     metricType: goalMetricTypeSchema.optional(),
     category: z.string().optional(),
+    areaId: areaIdFilterSchema,
+    search: searchQuerySchema,
     includeArchived: booleanQuerySchema,
   })
   .strip();

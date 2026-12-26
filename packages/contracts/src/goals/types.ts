@@ -19,6 +19,7 @@ export interface GoalMilestone {
   readonly targetDate?: ISODateString | null;
   readonly targetValue?: number | null;
   readonly isCompleted: boolean;
+  readonly order?: number;
   readonly createdAt: ISODateTimeString;
   readonly updatedAt: ISODateTimeString;
 }
@@ -37,6 +38,8 @@ export interface Goal {
   readonly targetValue?: number | null;
   readonly unit?: string | null;
   readonly status: GoalStatus;
+  readonly areaId?: UUID | null;
+  readonly area?: import('../connected/types').AreaSummary | null;
   readonly milestones: readonly GoalMilestone[];
   readonly createdAt: ISODateTimeString;
   readonly updatedAt: ISODateTimeString;

@@ -10,6 +10,10 @@ import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { formatNoteSelection, type NoteFormatAction } from '@/lib/markdown/editor-format';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
 import { ArrowLeft, Archive, Bold, Check, CheckSquare, Heading2, Italic, List, ListOrdered, Pin, Save, Trash2, Eye, Pencil, Download } from 'lucide-react';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { RelatedItems } from '@/components/connected/related-items';
+import { AreaBadge } from '@/components/connected/shared';
+import type { NoteX } from '@/lib/connected';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 interface NoteDraft {
@@ -20,11 +24,15 @@ interface NoteDraft {
   goalId: string;
   taskId: string;
   habitId: string;
+  areaId: string;
+  areaName: string;
+  inInbox: boolean;
   isPinned: boolean;
   isArchived: boolean;
 }
 const EMPTY_DRAFT: NoteDraft = {
   title: '', content: '', tags: '', projectId: '', goalId: '', taskId: '', habitId: '',
+  areaId: '', areaName: '', inInbox: false,
   isPinned: false, isArchived: false,
 };
 
@@ -36,6 +44,7 @@ export default function NoteEditorPage() {
   const isNew = routeId === 'new';
   const [draft, setDraft] = useState<NoteDraft>(EMPTY_DRAFT);
   const [hasSavedNote, setHasSavedNote] = useState(!isNew);
+  const [savedNoteId, setSavedNoteId] = useState<string | null>(isNew ? null : routeId);
   const latest = useRef<NoteDraft>(EMPTY_DRAFT);
   const noteId = useRef<string | null>(isNew ? null : routeId);
   const dirty = useRef(false);
@@ -72,9 +81,13 @@ export default function NoteEditorPage() {
         const initial: NoteDraft = {
           title: note.title, content: note.content, tags: (note.tags ?? []).join(', '),
           projectId: note.projectId ?? '', goalId: note.goalId ?? '', taskId: note.taskId ?? '',
-          habitId: note.habitDefinitionId ?? '', isPinned: note.isPinned, isArchived: note.isArchived,
+          habitId: note.habitDefinitionId ?? '',
+          areaId: (note as NoteX).areaId ?? '', areaName: (note as NoteX).area?.name ?? '',
+          inInbox: Boolean((note as NoteX).inboxAt),
+          isPinned: note.isPinned, isArchived: note.isArchived,
         };
         noteId.current = note.id;
+        setSavedNoteId(note.id);
         setHasSavedNote(true);
         latest.current = initial;
         setDraft(initial);
@@ -113,6 +126,7 @@ export default function NoteEditorPage() {
           title: snapshot.title.trim(), content: snapshot.content, tags,
           projectId: snapshot.projectId || null, goalId: snapshot.goalId || null,
           taskId: snapshot.taskId || null, habitDefinitionId: snapshot.habitId || null,
+          areaId: snapshot.areaId || null, inInbox: snapshot.inInbox,
           isPinned: snapshot.isPinned, isArchived: snapshot.isArchived,
         };
         const saved = noteId.current
@@ -120,9 +134,11 @@ export default function NoteEditorPage() {
           : await apiClient.notes.create({
               title: payload.title, content: payload.content, tags: payload.tags,
               projectId: payload.projectId, goalId: payload.goalId, taskId: payload.taskId,
-              habitDefinitionId: payload.habitDefinitionId, isPinned: payload.isPinned,
+              habitDefinitionId: payload.habitDefinitionId, areaId: payload.areaId,
+              inInbox: payload.inInbox, isPinned: payload.isPinned,
             });
         noteId.current = saved.id;
+        setSavedNoteId(saved.id);
         setHasSavedNote(true);
         setCreatedAt(saved.createdAt);
         setUpdatedAt(saved.updatedAt);
@@ -306,6 +322,24 @@ export default function NoteEditorPage() {
             <option value="">{t('notes.taskNone')}</option>{tasks.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}
           </select>
         </label>
+        <div className="grid gap-1 text-xs">
+          <span>{t('connected.area.label')}</span>
+          <EntityPicker
+            type="area"
+            value={draft.areaId || null}
+            valueLabel={draft.areaName || null}
+            label={t('connected.area.label')}
+            onChange={(id, option) => updateDraft({ areaId: id ?? '', areaName: option?.title ?? '' })}
+          />
+        </div>
+        <label className="cx-check-row">
+          <input
+            type="checkbox"
+            checked={draft.inInbox}
+            onChange={(event) => updateDraft({ inInbox: event.target.checked })}
+          />
+          <span>{t('connected.form.saveToInbox')}</span>
+        </label>
         <label className="grid gap-1 text-xs sm:col-span-2">{t('notes.linkHabit')}
           <select value={draft.habitId} onChange={(event) => updateDraft({ habitId: event.target.value, ...(event.target.value ? { projectId: '', goalId: '', taskId: '' } : {}) })} className="min-h-10 rounded-lg border bg-transparent px-3 text-sm">
             <option value="">{t('notes.habitNone')}</option>{habits.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)}
@@ -345,6 +379,14 @@ export default function NoteEditorPage() {
       )}
       {error ? <p role="alert" className="rounded-lg border border-red-500/30 px-3 py-2 text-sm text-red-500">{error}</p> : null}
       <p className="text-xs opacity-60">{t('notes.saveHint')}</p>
+      {draft.areaId ? (
+        <p>
+          <AreaBadge area={{ id: draft.areaId, name: draft.areaName, colorTag: null, iconTag: null }} />
+        </p>
+      ) : null}
+      {hasSavedNote && savedNoteId ? (
+        <RelatedItems entityType="note" entityId={savedNoteId} />
+      ) : null}
     </main>
   );
 }

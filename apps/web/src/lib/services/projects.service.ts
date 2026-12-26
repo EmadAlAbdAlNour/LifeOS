@@ -14,6 +14,8 @@ import {
 } from '@lifeos/contracts';
 import { db, Prisma, type Project, type ProjectMilestone as DbProjectMilestone } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
+import { areaSelect, areaWhere, assertOwnedLink, decimalString, searchWhere, serializeArea, subtractDecimalStrings } from './connected.shared';
+import type { CurrencyTotalsDto } from '@lifeos/contracts';
 
 function serializeMilestone(m: DbProjectMilestone): ProjectMilestone {
   return {
@@ -28,7 +30,9 @@ function serializeMilestone(m: DbProjectMilestone): ProjectMilestone {
   };
 }
 
-function serializeProject(p: Project & { milestones?: DbProjectMilestone[]; tasks?: { id: string; status: string }[] }): ProjectDto {
+type ProjectRelations = { milestones?: DbProjectMilestone[]; tasks?: { id: string; status: string }[]; area?: { id: string; name: string; colorTag: string | null; iconTag: string | null } | null; goal?: { id: string; title: string } | null };
+const projectInclude = { milestones: { orderBy: { order: 'asc' as const } }, tasks: { select: { id: true, status: true } }, area: areaSelect, goal: { select: { id: true, title: true } } };
+function serializeProject(p: Project & ProjectRelations, spendByCurrency?: CurrencyTotalsDto[]): ProjectDto {
   const milestones: ProjectMilestone[] = (p.milestones ?? []).map(serializeMilestone);
   const totalTasks = p.tasks?.length ?? 0;
   const completedTasks = (p.tasks ?? []).filter((t) => t.status === 'DONE').length;
@@ -44,6 +48,10 @@ function serializeProject(p: Project & { milestones?: DbProjectMilestone[]; task
     colorTag: p.colorTag ?? null,
     iconTag: p.iconTag ?? null,
     goalId: p.goalId ?? null,
+    areaId: p.areaId ?? null,
+    area: serializeArea(p.area),
+    goal: p.goal ?? null,
+    spendByCurrency,
     droppedAt: p.droppedAt ? p.droppedAt.toISOString() : null,
     milestones,
     progressPercentage,
@@ -73,15 +81,14 @@ export class ProjectsService {
         ? {}
         : { status: { notIn: ['ARCHIVED', 'DROPPED'] } }),
       ...(filter?.goalId ? { goalId: filter.goalId } : {}),
+      ...areaWhere(filter?.areaId),
+      ...searchWhere(['name', 'description'], filter?.search),
     };
 
     const [items, total] = await Promise.all([
       db.project.findMany({
         where,
-        include: {
-          milestones: { orderBy: { order: 'asc' } },
-          tasks: { select: { id: true, status: true } },
-        },
+        include: projectInclude,
         orderBy: [{ targetDate: 'asc' }, { createdAt: 'desc' }],
         skip,
         take,
@@ -90,7 +97,7 @@ export class ProjectsService {
     ]);
 
     return {
-      items: items.map(serializeProject),
+      items: items.map((p) => serializeProject(p)),
       total,
       page,
       limit,
@@ -101,15 +108,35 @@ export class ProjectsService {
   static async getProject(userId: string, id: string): Promise<ProjectDto> {
     const project = await db.project.findFirst({
       where: { id, userId },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-      },
+      include: projectInclude,
     });
     if (!project) {
       throw ServiceError.notFound('Project not found');
     }
-    return serializeProject(project);
+    return serializeProject(project, await ProjectsService.spendByCurrency(userId, id));
+  }
+
+  /** Per-currency project finance totals. Currencies are never combined and
+   * amounts stay exact decimal strings end to end. */
+  static async spendByCurrency(userId: string, projectId: string): Promise<CurrencyTotalsDto[]> {
+    const grouped = await db.transaction.groupBy({
+      by: ['currency', 'type'],
+      where: { userId, projectId },
+      _sum: { amount: true },
+    });
+    const byCurrency = new Map<string, { income: string; expense: string }>();
+    for (const row of grouped) {
+      const entry = byCurrency.get(row.currency) ?? { income: '0.00', expense: '0.00' };
+      if (row.type === 'INCOME') entry.income = decimalString(row._sum.amount);
+      else entry.expense = decimalString(row._sum.amount);
+      byCurrency.set(row.currency, entry);
+    }
+    return [...byCurrency.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([currency, t]) => ({
+      currency,
+      incomeTotal: t.income,
+      expenseTotal: t.expense,
+      netTotal: subtractDecimalStrings(t.income, t.expense),
+    }));
   }
 
   static async createProject(userId: string, input: CreateProjectInput): Promise<ProjectDto> {
@@ -123,6 +150,8 @@ export class ProjectsService {
       }
     }
 
+    await assertOwnedLink(userId, 'area', input.areaId);
+
     const created = await db.project.create({
       data: {
         userId,
@@ -133,6 +162,7 @@ export class ProjectsService {
         colorTag: input.colorTag ?? null,
         iconTag: input.iconTag ?? null,
         goalId: input.goalId ?? null,
+        areaId: input.areaId ?? null,
         milestones: input.milestones && input.milestones.length > 0
           ? {
               create: input.milestones.map((m, index) => ({
@@ -144,10 +174,7 @@ export class ProjectsService {
             }
           : undefined,
       },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-      },
+      include: projectInclude,
     });
 
     return serializeProject(created);
@@ -170,6 +197,8 @@ export class ProjectsService {
       }
     }
 
+    if (input.areaId && input.areaId !== existing.areaId) await assertOwnedLink(userId, 'area', input.areaId);
+
     const updated = await db.project.update({
       where: { id },
       data: {
@@ -186,11 +215,9 @@ export class ProjectsService {
         colorTag: input.colorTag !== undefined ? input.colorTag : existing.colorTag,
         iconTag: input.iconTag !== undefined ? input.iconTag : existing.iconTag,
         goalId: input.goalId !== undefined ? input.goalId : existing.goalId,
+        areaId: input.areaId !== undefined ? input.areaId : existing.areaId,
       },
-      include: {
-        milestones: { orderBy: { order: 'asc' } },
-        tasks: { select: { id: true, status: true } },
-      },
+      include: projectInclude,
     });
 
     return serializeProject(updated);

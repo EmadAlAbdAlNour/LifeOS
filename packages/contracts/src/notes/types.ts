@@ -17,6 +17,10 @@ export interface Note {
   readonly projectId?: UUID | null;
   readonly goalId?: UUID | null;
   readonly habitDefinitionId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly area?: import('../connected/types').AreaSummary | null;
+  readonly parent?: { readonly type: NoteParentType; readonly id: UUID; readonly title: string } | null;
+  readonly inboxAt?: ISODateTimeString | null;
   /** Historical detachment audit context (FR-NOTE-002) prevents silent orphaning on parent deletion */
   readonly detachedParentTitle?: string | null;
   readonly detachedAt?: ISODateTimeString | null;

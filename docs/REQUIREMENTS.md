@@ -342,4 +342,15 @@ Following the project owner's authoritative product and architectural decision:
 | **Finances** | Manual transaction entry in `USD`/`EGP`/`SYP`, hierarchical categories, monthly budgets, savings targets, CSV export/import. | Automated bank feeds (Plaid, Open Banking APIs) — excluded to maintain privacy and zero cost. |
 | **Tasks & Projects** | Hierarchical tasks, schedule-anchored recurrence rules, milestones, project progress tracking. | Multi-user team collaboration, Kanban boards with real-time multiplayer sockets. |
 | **Notes** | Markdown notes, explicit relational foreign keys (`taskId`, `projectId`, `goalId`, `habitDefinitionId`), full-text search, export. | Collaborative rich-text CRDTs, audio transcription. |
-| **AI / Machine Learning** | Strictly **NONE**. All calculations are deterministic. | Out of scope indefinitely unless explicit scope change approved by owner. |
+| **AI / Machine Learning** | **Smart Capture only** (ADR-0002): deterministic parser + AI interpretation fallback with user confirmation. All other calculations are deterministic; no AI elsewhere. | Owner-approved scope change 2026-12-26. |
+
+### 4.1 Connected System Requirements (owner-approved 2026-12-26, ADR-0002)
+
+| ID | Requirement | Verification |
+| :--- | :--- | :--- |
+| FR-CONN-001 | Optional direct links Habit→Goal, SavingsTarget→Goal, Transaction→Project, and one Life Area per task/project/goal/habit/note; unlink/delete never deletes the other record; cross-account linking fails. | DB integration tests (`connected.integration.test.ts`) |
+| FR-CONN-002 | HABIT_CONSISTENCY uses eligible scheduled opportunities in a rolling 30-day timezone-aware window; paused/archived/no-opportunity habits are not measurable (null, not 0/100). | Contract unit tests |
+| FR-CONN-003 | Inbox membership is explicit and user-controlled; unlinked ≠ inbox; items leave only via documented process actions. | DB integration tests |
+| FR-CONN-004 | Related Items, detail pages, EntityPicker, Life Areas, Inbox, Search, Dashboard, Organize, Calendar, and Goal Roadmap have web+mobile parity before any row is called complete. | Parity matrix in PR/report |
+| FR-CONN-005 | Search/organize/dashboard/calendar are deterministic; AI is confined to Smart Capture; organize suggestions state reasons, are dismissible, and never auto-modify. | Code review + integration tests |
+| FR-CONN-006 | Finance aggregation is exact and per-currency (USD/EGP/new SYP), never combined or converted; invalid filters return 400 rather than unfiltered data; export is complete beyond one page. | DB integration tests |

@@ -30,7 +30,8 @@ import {
   Row,
   RowAction,
 } from '@/components/design';
-import { ArrowLeft, ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Percent, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, Percent, RotateCcw, Sparkles } from 'lucide-react';
+import { connectedApi } from '@/lib/connected';
 
 const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -50,6 +51,19 @@ export default function WeeklyReviewPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
+  const [organizeCount, setOrganizeCount] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    connectedApi.organize
+      .suggestions()
+      .then((res) => {
+        if (active) setOrganizeCount(res.total ?? 0);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -355,6 +369,19 @@ export default function WeeklyReviewPage() {
       {stalledProjects.length === 0 && review.projects.length > 0 ? (
         <p className="ui-page-sub">{t('review.noStalled')}</p>
       ) : null}
+
+      <Card label={t('connected.organize.sectionTitle')}>
+        <CardHead>
+          <CardTitle icon={<Sparkles size={17} strokeWidth={1.9} aria-hidden="true" />} tone="purple">
+            {t('connected.organize.sectionTitle')}
+            {organizeCount !== null ? ` · ${organizeCount}` : ''}
+          </CardTitle>
+        </CardHead>
+        <p className="ui-empty-desc">{t('connected.organize.sectionBody')}</p>
+        <Button variant="ghost" href="/organize">
+          {t('connected.organize.view')}
+        </Button>
+      </Card>
     </Page>
   );
 }

@@ -32,6 +32,9 @@ vi.mock('@lifeos/database', () => {
       note: {
         updateMany: vi.fn(),
       },
+      transaction: {
+        groupBy: vi.fn(),
+      },
     },
   };
 });
@@ -146,6 +149,7 @@ describe('Projects API Routes & Dynamic Progress', () => {
         tasks: [],
       };
       vi.mocked(db.project.findFirst).mockResolvedValueOnce(projectWithoutTasks as any);
+      vi.mocked(db.transaction.groupBy).mockResolvedValueOnce([] as any);
 
       const req = await createAuthenticatedRequest(`http://localhost:3000/api/projects/${projectId}`, USER_A);
       const res = await getProject(req, { params: Promise.resolve({ id: projectId }) });

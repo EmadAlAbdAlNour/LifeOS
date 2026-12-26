@@ -14,6 +14,8 @@ export interface CreateNoteInput {
   readonly projectId?: UUID | null;
   readonly goalId?: UUID | null;
   readonly habitDefinitionId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly inInbox?: boolean;
   readonly isPinned?: boolean;
 }
 
@@ -26,6 +28,8 @@ export interface UpdateNoteInput {
   readonly projectId?: UUID | null;
   readonly goalId?: UUID | null;
   readonly habitDefinitionId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly inInbox?: boolean;
   readonly isPinned?: boolean;
   readonly isArchived?: boolean;
 }
@@ -40,6 +44,8 @@ export interface NoteQueryFilter extends PaginationParams {
   readonly isPinned?: boolean;
   readonly isArchived?: boolean;
   readonly unlinkedOnly?: boolean;
+  readonly areaId?: UUID | 'none';
+  readonly inInbox?: boolean;
 }
 
 export type NoteDto = Note;

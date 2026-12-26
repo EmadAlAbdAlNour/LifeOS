@@ -3,7 +3,7 @@
 
 import { RECURRENCE_FREQUENCIES, TASK_PRIORITIES, TASK_STATUSES } from '@lifeos/contracts';
 import { z } from 'zod';
-import { booleanQuerySchema, isoDateSchema, isoDateTimeSchema, paginationParamsSchema, uuidSchema } from '../common/primitives';
+import { booleanQuerySchema, isoDateSchema, isoDateTimeSchema, paginationParamsSchema, uuidSchema, areaIdFilterSchema, searchQuerySchema } from '../common/primitives';
 
 export const taskPrioritySchema = z.enum(TASK_PRIORITIES, {
   errorMap: () => ({ message: 'VALIDATION_INVALID_TASK_PRIORITY' }),
@@ -63,6 +63,8 @@ export const createTaskSchema = z
     timezone: z.string().max(100).nullable().optional(),
     projectId: uuidSchema.nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
+    inInbox: z.boolean().optional(),
     parentTaskId: uuidSchema.nullable().optional(),
     recurrenceRule: taskRecurrenceRuleSchema.nullable().optional(),
     checklist: z.array(checklistItemInputSchema).default([]),
@@ -86,6 +88,8 @@ export const updateTaskSchema = z
     timezone: z.string().max(100).nullable().optional(),
     projectId: uuidSchema.nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
+    inInbox: z.boolean().optional(),
     recurrenceRule: taskRecurrenceRuleSchema.nullable().optional(),
     checklist: z.array(checklistItemInputSchema).optional(),
     estimatedMinutes: z.coerce.number().int().min(1).max(1440).nullable().optional(),
@@ -110,6 +114,9 @@ export const taskQueryFilterSchema = paginationParamsSchema
     dueAfter: isoDateSchema.optional(),
     projectId: uuidSchema.optional(),
     goalId: uuidSchema.optional(),
+    areaId: areaIdFilterSchema,
+    search: searchQuerySchema,
+    inInbox: booleanQuerySchema,
     isPinnedForToday: booleanQuerySchema,
     isOverdue: booleanQuerySchema,
   })

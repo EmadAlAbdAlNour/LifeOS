@@ -17,7 +17,11 @@ import {
   Wallet,
   FileText,
   BarChart3,
+  CalendarDays,
+  Inbox,
+  Layers,
   Settings,
+  Sparkles,
   LogOut,
   Languages,
   Moon,
@@ -39,6 +43,10 @@ const NAV_ITEMS: NavEntry[] = [
   { href: '/finances', translationKey: 'nav.finances', icon: Wallet },
   { href: '/notes', translationKey: 'nav.notes', icon: FileText },
   { href: '/review', translationKey: 'nav.review', icon: BarChart3 },
+  { href: '/inbox', translationKey: 'connected.nav.inbox', icon: Inbox },
+  { href: '/areas', translationKey: 'connected.nav.areas', icon: Layers },
+  { href: '/calendar', translationKey: 'connected.nav.calendar', icon: CalendarDays },
+  { href: '/organize', translationKey: 'connected.nav.organize', icon: Sparkles },
 ];
 
 const SETTINGS_ITEM: NavEntry = { href: '/settings', translationKey: 'nav.settings', icon: Settings };
@@ -90,6 +98,20 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
     };
   }, [pathname]);
 
+  const [inboxCount, setInboxCount] = useState(0);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/inbox', { credentials: 'include', cache: 'no-store' })
+      .then((response) => response.json())
+      .then((body) => {
+        if (active && body?.success) setInboxCount(body.data.count ?? 0);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
   useEffect(() => {
     onClose?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -127,16 +149,23 @@ export function Sidebar({ isOpen, onClose }: { isOpen?: boolean; onClose?: () =>
         <nav className="app-sidebar-nav">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
+            const badge = item.href === '/inbox' && inboxCount > 0 ? inboxCount : null;
             return (
-              <NavItem
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                active={isActive(item.href)}
-                icon={<Icon size={18} strokeWidth={1.8} aria-hidden="true" />}
-              >
-                {t(item.translationKey)}
-              </NavItem>
+              <span key={item.href} className="cx-nav-item-wrap">
+                <NavItem
+                  href={item.href}
+                  onClick={onClose}
+                  active={isActive(item.href)}
+                  icon={<Icon size={18} strokeWidth={1.8} aria-hidden="true" />}
+                >
+                  {t(item.translationKey)}
+                </NavItem>
+                {badge !== null ? (
+                  <span className="cx-nav-badge" aria-label={t('connected.inbox.count', { count: badge })}>
+                    {badge}
+                  </span>
+                ) : null}
+              </span>
             );
           })}
         </nav>

@@ -3,7 +3,7 @@
 
 import { HABIT_FREQUENCIES, HABIT_RECORD_TYPES, HABIT_TYPES, TIMES_OF_DAY } from '@lifeos/contracts';
 import { z } from 'zod';
-import { booleanQuerySchema, isoDateTimeSchema, paginationParamsSchema, uuidSchema } from '../common/primitives';
+import { booleanQuerySchema, isoDateTimeSchema, paginationParamsSchema, uuidSchema, areaIdFilterSchema, searchQuerySchema } from '../common/primitives';
 
 export const habitTypeSchema = z.enum(HABIT_TYPES, {
   errorMap: () => ({ message: 'VALIDATION_INVALID_HABIT_TYPE' }),
@@ -66,6 +66,8 @@ export const createHabitDefinitionSchema = z
     cues: z.string().trim().max(2000).nullable().optional(),
     consequences: z.string().trim().max(2000).nullable().optional(),
     replacementHabitId: uuidSchema.nullable().optional(),
+    goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
     schedule: setHabitScheduleSchema.optional(),
   })
   .strip();
@@ -77,6 +79,8 @@ export const updateHabitDefinitionSchema = z
     cues: z.string().trim().max(2000).nullable().optional(),
     consequences: z.string().trim().max(2000).nullable().optional(),
     replacementHabitId: uuidSchema.nullable().optional(),
+    goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
     isArchived: z.boolean().optional(),
     isPaused: z.boolean().optional(),
     schedule: setHabitScheduleSchema.optional(),
@@ -97,6 +101,9 @@ export const createHabitRecordSchema = z
 export const habitQueryFilterSchema = paginationParamsSchema
   .extend({
     type: habitTypeSchema.optional(),
+    goalId: uuidSchema.optional(),
+    areaId: areaIdFilterSchema,
+    search: searchQuerySchema,
     isArchived: booleanQuerySchema,
     isPaused: booleanQuerySchema,
   })

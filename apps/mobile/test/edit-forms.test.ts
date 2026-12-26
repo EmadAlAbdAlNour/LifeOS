@@ -52,6 +52,10 @@ describe('task edit drafts', () => {
       priority: 'P2_HIGH',
       recurrence: 'WEEKLY',
       dueDate: '2026-12-20',
+      project: { id: null, title: null },
+      goal: { id: null, title: null },
+      area: { id: null, title: null },
+      inInbox: false,
     });
   });
 
@@ -62,6 +66,10 @@ describe('task edit drafts', () => {
       priority: 'P3_MEDIUM',
       recurrence: '',
       dueDate: '',
+      project: { id: 'p-1', title: 'LifeOS' },
+      goal: { id: null, title: null },
+      area: { id: 'a-1', title: 'Work' },
+      inInbox: true,
     });
 
     expect(patch).toEqual({
@@ -70,11 +78,16 @@ describe('task edit drafts', () => {
       priority: 'P3_MEDIUM',
       dueDate: null,
       recurrenceRule: null,
+      projectId: 'p-1',
+      goalId: null,
+      areaId: 'a-1',
+      inInbox: true,
     });
   });
 
   it('keeps a typed date and a chosen repeat', () => {
     const patch = taskUpdateFrom({
+      ...taskDraftFrom(task()),
       title: 'Ship',
       description: 'detail',
       priority: 'P1_URGENT',
@@ -114,7 +127,7 @@ describe('note edit drafts', () => {
   });
 
   it('keeps note content exactly as typed', () => {
-    const patch = noteUpdateFrom({ title: ' Idea ', content: '  indented line\n\nnext', tags: 'a' });
+    const patch = noteUpdateFrom({ ...noteDraftFrom(note()), title: ' Idea ', content: '  indented line\n\nnext', tags: 'a' });
     expect(patch.title).toBe('Idea');
     expect(patch.content).toBe('  indented line\n\nnext');
     expect(patch.tags).toEqual(['a']);
@@ -140,11 +153,14 @@ describe('project edit drafts', () => {
       description: '',
       targetDate: '',
       status: 'ACTIVE',
+      goal: { id: null, title: null },
+      area: { id: null, title: null },
     });
   });
 
   it('sends a cleared target date as null', () => {
     const patch = projectUpdateFrom({
+      ...projectDraftFrom(project()),
       name: 'LifeOS',
       description: '',
       targetDate: '',
@@ -219,6 +235,7 @@ describe('habit edit drafts', () => {
   it('reads a habit and sends empty notes as null', () => {
     expect(habitDraftFrom(habit()).desiredOutcome).toBe('clear head');
     const patch = habitUpdateFrom({
+      ...habitDraftFrom(habit()),
       title: 'Walk after dinner',
       desiredOutcome: 'clear head',
       cues: '',
@@ -229,6 +246,9 @@ describe('habit edit drafts', () => {
       desiredOutcome: 'clear head',
       cues: null,
       consequences: null,
+      goalId: null,
+      areaId: null,
+      replacementHabitId: null,
     });
   });
 });
@@ -254,6 +274,7 @@ describe('transaction edit drafts', () => {
       categoryId: 'c-1',
       date: '2026-12-02',
       currency: 'EGP',
+      project: { id: null, title: null },
     });
   });
 
@@ -277,6 +298,7 @@ describe('transaction edit drafts', () => {
       description: null,
       categoryId: 'c-1',
       date: '2026-12-02',
+      projectId: null,
     });
   });
 });

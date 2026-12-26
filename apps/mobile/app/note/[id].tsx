@@ -40,6 +40,14 @@ import {
   type NoteBlock,
 } from '../../src/lib/note-blocks';
 import { formatDate } from '../../src/lib/receipt-format';
+import { connectedOf } from '../../src/lib/connected';
+import { emptyLink, noteParentOf, type LinkDraft } from '../../src/lib/edit-forms';
+import { EntityPicker } from '../../src/components/connected/EntityPicker';
+import { RelatedItems } from '../../src/components/connected/RelatedItems';
+import { ToggleRow } from '../../src/components/connected/bits';
+import { FilterRow, Pill } from '../../src/components/design';
+import { ScrollView } from 'react-native';
+import type { NoteParentType } from '@lifeos/contracts';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -67,6 +75,12 @@ export default function NoteScreen() {
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   const [sheetVisible, setSheetVisible] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
+  const [area, setArea] = useState<LinkDraft>(emptyLink);
+  const [parentType, setParentType] = useState<NoteParentType | null>(null);
+  const [parent, setParent] = useState<LinkDraft>(emptyLink);
+  const [inInbox, setInInbox] = useState(false);
+  const [savedNoteId, setSavedNoteId] = useState<string | null>(isNew ? null : routeId);
   const [tagsVisible, setTagsVisible] = useState(false);
   const [tagsDraft, setTagsDraft] = useState('');
   // The keyboard's height, not just whether it is up: on Android the page makes
@@ -76,7 +90,15 @@ export default function NoteScreen() {
   const titleRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
 
   const noteIdRef = useRef<string | null>(isNew ? null : routeId);
-  const latest = useRef({ title: '', content: '', tags: [] as readonly string[] });
+  const latest = useRef({
+    title: '',
+    content: '',
+    tags: [] as readonly string[],
+    areaId: null as string | null,
+    parentType: null as NoteParentType | null,
+    parentId: null as string | null,
+    inInbox: false,
+  });
   const dirty = useRef(false);
   const saving = useRef(false);
   const queued = useRef(false);
@@ -97,12 +119,22 @@ export default function NoteScreen() {
     saving.current = true;
     if (alive.current) setSaveState('saving');
     try {
+      const linkFields = {
+        areaId: snapshot.areaId,
+        inInbox: snapshot.inInbox,
+        parentType: snapshot.parentId ? snapshot.parentType : null,
+        taskId: snapshot.parentType === 'TASK' ? snapshot.parentId : null,
+        projectId: snapshot.parentType === 'PROJECT' ? snapshot.parentId : null,
+        goalId: snapshot.parentType === 'GOAL' ? snapshot.parentId : null,
+        habitDefinitionId: snapshot.parentType === 'HABIT' ? snapshot.parentId : null,
+      };
       if (noteIdRef.current) {
         const saved = await apiClient.notes.update(noteIdRef.current, {
           title: trimmedTitle,
           content: snapshot.content,
           tags: snapshot.tags,
-        });
+          ...linkFields,
+        } as never);
         if (alive.current) {
           setCreatedAt(saved.createdAt);
           setUpdatedAt(saved.updatedAt);
@@ -112,8 +144,10 @@ export default function NoteScreen() {
           title: trimmedTitle,
           content: snapshot.content,
           tags: snapshot.tags,
-        });
+          ...linkFields,
+        } as never);
         noteIdRef.current = created.id;
+        if (alive.current) setSavedNoteId(created.id);
         if (alive.current) {
           setCreatedAt(created.createdAt);
           setUpdatedAt(created.updatedAt);
@@ -168,7 +202,21 @@ export default function NoteScreen() {
         setIsPinned(note.isPinned);
         setCreatedAt(note.createdAt);
         setUpdatedAt(note.updatedAt);
-        latest.current = { title: note.title, content: note.content, tags: note.tags ?? [] };
+        const linked = connectedOf(note);
+        const parentOf = noteParentOf(note);
+        setArea({ id: linked.areaId ?? linked.area?.id ?? null, title: linked.area?.name ?? null });
+        setParentType(parentOf.parentType);
+        setParent({ id: parentOf.parentId, title: null });
+        setInInbox(!!linked.inboxAt);
+        latest.current = {
+          title: note.title,
+          content: note.content,
+          tags: note.tags ?? [],
+          areaId: linked.areaId ?? linked.area?.id ?? null,
+          parentType: parentOf.parentType,
+          parentId: parentOf.parentId,
+          inInbox: !!linked.inboxAt,
+        };
         noteIdRef.current = note.id;
       } catch {
         if (!cancelled) setSaveState('error');
@@ -219,6 +267,11 @@ export default function NoteScreen() {
     },
     [scheduleSave]
   );
+
+  const applyLinks = (patch: Partial<typeof latest.current>) => {
+    latest.current = { ...latest.current, ...patch };
+    scheduleSave();
+  };
 
   const handleBack = async () => {
     await flush();
@@ -445,6 +498,70 @@ export default function NoteScreen() {
               ) : null}
             </View>
           ) : null}
+
+          <View style={{ paddingHorizontal: spacing[4], paddingTop: spacing[2] }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: linksOpen }}
+              accessibilityLabel={t('connected.related.title')}
+              onPress={() => setLinksOpen((open) => !open)}
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <Text style={{ color: colors.action.primary, fontSize: 13, fontWeight: '600' }}>
+                {t('connected.related.title')}
+                {area.id || parent.id || inInbox ? ' · ●' : ''}
+              </Text>
+            </Pressable>
+            {linksOpen ? (
+              <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 10, paddingBottom: 12 }}>
+                <FilterRow>
+                  {(['TASK', 'PROJECT', 'GOAL', 'HABIT'] as const).map((value) => (
+                    <Pill
+                      key={value}
+                      label={t(`connected.entity.${value.toLowerCase()}`)}
+                      active={parentType === value}
+                      onPress={() => {
+                        setParentType(value);
+                        setParent(emptyLink);
+                        applyLinks({ parentType: value, parentId: null });
+                      }}
+                    />
+                  ))}
+                </FilterRow>
+                {parentType ? (
+                  <EntityPicker
+                    label={t('connected.link.parent')}
+                    type={parentType.toLowerCase() as 'task' | 'project' | 'goal' | 'habit'}
+                    value={parent}
+                    onChange={(next) => {
+                      setParent(next);
+                      applyLinks({ parentId: next.id });
+                    }}
+                  />
+                ) : null}
+                <EntityPicker
+                  label={t('connected.link.area')}
+                  type="area"
+                  value={area}
+                  onChange={(next) => {
+                    setArea(next);
+                    applyLinks({ areaId: next.id });
+                  }}
+                />
+                <ToggleRow
+                  label={t('connected.inbox.saveToInbox')}
+                  value={inInbox}
+                  onChange={(next) => {
+                    setInInbox(next);
+                    applyLinks({ inInbox: next });
+                  }}
+                />
+                {savedNoteId && !savedNoteId.startsWith('pending-') ? (
+                  <RelatedItems entityType="note" entityId={savedNoteId} />
+                ) : null}
+              </ScrollView>
+            ) : null}
+          </View>
 
           <NoteBodyEditor
             blocks={blocks}

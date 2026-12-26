@@ -544,7 +544,11 @@ export function FocusCard({
   onOpen?: () => void;
   children?: React.ReactNode;
 }) {
-  const main = (
+  // Only the label/title/meta block is the open control. Children stay
+  // outside the button: they can hold their own controls (the focused
+  // project's milestone checkboxes), and interactive content nested inside
+  // a button is neither valid nor reachable as itself.
+  const heading = (
     <span className="ui-focus-text">
       <span className="ui-focus-label">{label}</span>
       <span className="ui-focus-record">
@@ -553,21 +557,25 @@ export function FocusCard({
         </span>
         {meta ? <span className="ui-row-meta">{meta}</span> : null}
       </span>
-      {children}
     </span>
   );
 
   return (
     <Card label={label}>
       <div className="ui-focus">
-        {onOpen ? (
-          <button type="button" className="ui-focus-main ui-focus-open" onClick={onOpen}>
-            {main}
-            <ChevronRight className="ui-arrow ui-row-chevron" size={16} aria-hidden="true" />
-          </button>
-        ) : (
-          <div className="ui-focus-main">{main}</div>
-        )}
+        <div className="ui-focus-main">
+          <span className="ui-focus-text">
+            {onOpen ? (
+              <button type="button" className="ui-focus-open" onClick={onOpen}>
+                {heading}
+                <ChevronRight className="ui-arrow ui-row-chevron" size={16} aria-hidden="true" />
+              </button>
+            ) : (
+              heading
+            )}
+            {children}
+          </span>
+        </div>
         {actions ? <div className="ui-focus-actions">{actions}</div> : null}
       </div>
     </Card>
