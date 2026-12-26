@@ -63,6 +63,12 @@ vi.mock('@lifeos/database', () => {
         findMany: vi.fn(),
         count: vi.fn(),
       },
+      lifeArea: { findMany: vi.fn() },
+      habitSchedule: { findMany: vi.fn() },
+      checklistItem: { findMany: vi.fn() },
+      dayReceipt: { findMany: vi.fn() },
+      taskDueDateChange: { findMany: vi.fn() },
+      organizeDismissal: { findMany: vi.fn() },
     },
   };
 });
@@ -105,9 +111,9 @@ describe('Data Export & Account Erasure API', () => {
       vi.mocked(db.goal.findMany).mockResolvedValueOnce([]);
       vi.mocked(db.goal.count).mockResolvedValueOnce(0);
 
-      // Habits & Records
-      vi.mocked(db.habitDefinition.findMany).mockResolvedValueOnce([]);
-      vi.mocked(db.habitDefinition.count).mockResolvedValueOnce(0);
+      // Habits & Records (active + archived pages)
+      vi.mocked(db.habitDefinition.findMany).mockResolvedValue([]);
+      vi.mocked(db.habitDefinition.count).mockResolvedValue(0);
       vi.mocked(db.habitRecord.findMany).mockResolvedValueOnce([]);
       vi.mocked(db.habitRecord.count).mockResolvedValueOnce(0);
 
@@ -118,9 +124,15 @@ describe('Data Export & Account Erasure API', () => {
       vi.mocked(db.budget.findMany).mockResolvedValueOnce([]);
       vi.mocked(db.savingsTarget.findMany).mockResolvedValueOnce([]);
 
-      // Notes
-      vi.mocked(db.note.findMany).mockResolvedValueOnce([]);
-      vi.mocked(db.note.count).mockResolvedValueOnce(0);
+      // Notes (active + archived pages) and connected collections
+      vi.mocked(db.note.findMany).mockResolvedValue([]);
+      vi.mocked(db.note.count).mockResolvedValue(0);
+      vi.mocked(db.lifeArea.findMany).mockResolvedValueOnce([]);
+      vi.mocked(db.habitSchedule.findMany).mockResolvedValueOnce([]);
+      vi.mocked(db.checklistItem.findMany).mockResolvedValueOnce([]);
+      vi.mocked(db.dayReceipt.findMany).mockResolvedValueOnce([]);
+      vi.mocked(db.taskDueDateChange.findMany).mockResolvedValueOnce([]);
+      vi.mocked(db.organizeDismissal.findMany).mockResolvedValueOnce([]);
 
       const req = await createAuthenticatedRequest('http://localhost:3000/api/data/export', USER_A);
       const res = await exportData(req);
@@ -147,6 +159,8 @@ describe('Data Export & Account Erasure API', () => {
       expect(Array.isArray(json.data.budgets)).toBe(true);
       expect(Array.isArray(json.data.savingsTargets)).toBe(true);
       expect(Array.isArray(json.data.notes)).toBe(true);
+      expect(Array.isArray(json.data.lifeAreas)).toBe(true);
+      expect(json.data.completeness.complete).toBe(true);
     });
   });
 
