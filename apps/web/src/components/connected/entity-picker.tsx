@@ -124,7 +124,7 @@ export function EntityPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={label}
+        aria-label={`${label}: ${shownLabel ?? t('connected.picker.none')}`}
         onClick={() => setOpen((v) => !v)}
       >
         <span dir="auto" className={`cx-picker-value${shownLabel ? '' : ' cx-picker-value--empty'}`}>

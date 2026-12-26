@@ -11,7 +11,9 @@
 }
 .cx-picker-button:disabled { opacity: 0.55; cursor: not-allowed; }
 .cx-picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cx-picker-value--empty { color: var(--color-input-placeholder); }
+/* The empty value ("None") is real text, not a placeholder: secondary text
+   token, which meets AA on the input background in both themes. */
+.cx-picker-value--empty { color: var(--color-text-secondary); }
 .cx-picker-panel {
   position: absolute; inset-inline: 0; top: calc(100% + 6px); z-index: var(--z-dropdown);
   border: 1px solid var(--color-border-default); border-radius: var(--radius-xl);

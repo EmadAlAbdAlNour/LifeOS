@@ -874,12 +874,14 @@
   color: var(--home-text-primary);
 }
 
-/* A focus card the reader opens the same way as a row: the text block is the
-   control, with the one chevron at its inline end. */
+/* A focus card the reader opens the same way as a row: the heading block is
+   the control, with the one chevron at its inline end. Children (which may
+   hold their own controls) render below it, outside the button. */
 .ui-focus-open {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
+  align-self: stretch;
   flex: 1;
   min-width: 0;
   gap: 10px;
