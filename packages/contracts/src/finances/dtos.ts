@@ -27,6 +27,7 @@ export interface CreateTransactionInput {
   readonly currency: SupportedCurrency; // 'USD' | 'EGP' | 'SYP'
   readonly type: TransactionType;
   readonly categoryId: UUID;
+  readonly projectId?: UUID | null;
   readonly accountId?: UUID | null;
   readonly paymentMethod?: string | null;
   readonly description?: string | null;
@@ -38,6 +39,7 @@ export interface UpdateTransactionInput {
   readonly currency?: SupportedCurrency;
   readonly type?: TransactionType;
   readonly categoryId?: UUID;
+  readonly projectId?: UUID | null;
   readonly accountId?: UUID | null;
   readonly paymentMethod?: string | null;
   readonly description?: string | null;
@@ -53,6 +55,7 @@ export interface SetBudgetInput {
 }
 
 export interface CreateSavingsTargetInput {
+  readonly goalId?: UUID | null;
   readonly title: string;
   readonly currency: SupportedCurrency;
   readonly targetAmount: string;
@@ -61,6 +64,7 @@ export interface CreateSavingsTargetInput {
 }
 
 export interface UpdateSavingsTargetInput {
+  readonly goalId?: UUID | null;
   readonly title?: string;
   readonly targetAmount?: string;
   readonly currentAmount?: string;
@@ -71,6 +75,7 @@ export interface TransactionQueryFilter extends PaginationParams {
   readonly currency?: SupportedCurrency;
   readonly type?: TransactionType;
   readonly categoryId?: UUID;
+  readonly projectId?: UUID;
   readonly startDate?: ISODateString;
   readonly endDate?: ISODateString;
 }

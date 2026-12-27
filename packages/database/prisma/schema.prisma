@@ -32,6 +32,8 @@ model User {
   savingsTargets    SavingsTarget[]
   notes             Note[]
   dayReceipts       DayReceipt[]
+  lifeAreas         LifeArea[]
+  organizeDismissals OrganizeDismissal[]
 
   @@map("users")
 }
@@ -44,6 +46,7 @@ model UserPreferences {
   defaultCurrency String   @default("USD") @map("default_currency")
   weekStartsOn    Int      @default(6) @map("week_starts_on")
   timezone        String   @default("UTC")
+  homeBlocks      Json?    @map("home_blocks")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -91,6 +94,8 @@ model Task {
   timezone         String?
   projectId        String?   @map("project_id")
   goalId           String?   @map("goal_id")
+  areaId           String?   @map("area_id")
+  inboxAt          DateTime? @map("inbox_at")
   parentTaskId     String?   @map("parent_task_id")
   recurrenceRule   Json?     @map("recurrence_rule")
   isPinnedForToday Boolean   @default(false) @map("is_pinned_for_today")
@@ -102,6 +107,7 @@ model Task {
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   project    Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
   goal       Goal?           @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  area       LifeArea?       @relation(fields: [areaId], references: [id], onDelete: SetNull)
   parentTask Task?           @relation("RecurringTaskInstances", fields: [parentTaskId], references: [id], onDelete: Cascade)
   instances  Task[]          @relation("RecurringTaskInstances")
   checklist  ChecklistItem[]
@@ -111,6 +117,10 @@ model Task {
   @@unique([parentTaskId, dueDate])
   @@index([userId, status])
   @@index([userId, dueDate])
+  @@index([projectId])
+  @@index([goalId])
+  @@index([areaId])
+  @@index([userId, inboxAt])
   @@map("tasks")
 }
 
@@ -139,17 +149,22 @@ model Project {
   colorTag    String?   @map("color_tag")
   iconTag     String?   @map("icon_tag")
   goalId      String?   @map("goal_id")
+  areaId      String?   @map("area_id")
   droppedAt   DateTime? @map("dropped_at")
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
   user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   goal       Goal?              @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  area       LifeArea?          @relation(fields: [areaId], references: [id], onDelete: SetNull)
   tasks      Task[]
   milestones ProjectMilestone[]
   notes      Note[]
+  transactions Transaction[]
 
   @@index([userId, status])
+  @@index([goalId])
+  @@index([areaId])
   @@map("projects")
 }
 
@@ -182,16 +197,21 @@ model Goal {
   targetValue  Decimal?  @map("target_value") @db.Decimal(14, 2)
   unit         String?
   status       String    @default("ACTIVE")
+  areaId       String?   @map("area_id")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
   user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  area       LifeArea?       @relation(fields: [areaId], references: [id], onDelete: SetNull)
   tasks      Task[]
   projects   Project[]
   milestones GoalMilestone[]
   notes      Note[]
+  habitDefinitions HabitDefinition[]
+  savingsTargets SavingsTarget[]
 
   @@index([userId, status])
+  @@index([areaId])
   @@map("goals")
 }
 
@@ -221,6 +241,8 @@ model HabitDefinition {
   cues               String?
   consequences       String?
   replacementHabitId String?  @map("replacement_habit_id")
+  goalId             String?  @map("goal_id")
+  areaId             String?  @map("area_id")
   isArchived         Boolean  @default(false) @map("is_archived")
   isPaused           Boolean  @default(false) @map("is_paused")
   createdAt          DateTime @default(now()) @map("created_at")
@@ -228,12 +250,17 @@ model HabitDefinition {
 
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   replacementHabit HabitDefinition?  @relation("ReplacementHabits", fields: [replacementHabitId], references: [id], onDelete: SetNull)
+  goal             Goal?             @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  area             LifeArea?         @relation(fields: [areaId], references: [id], onDelete: SetNull)
   replacesFor      HabitDefinition[] @relation("ReplacementHabits")
   schedule         HabitSchedule?
   records          HabitRecord[]
   notes            Note[]
 
   @@index([userId, isArchived])
+  @@index([replacementHabitId])
+  @@index([goalId])
+  @@index([areaId])
   @@map("habit_definitions")
 }
 
@@ -289,9 +316,11 @@ model FinanceCategory {
   budgets        Budget[]
 
   @@index([userId, type])
+  @@index([parentCategoryId])
   @@map("finance_categories")
 }
 
+/// SQL-only CHECK constraints: check_transaction_currency (USD/EGP/SYP), check_transaction_amount_positive.
 model Transaction {
   id            String   @id @default(uuid())
   userId        String   @map("user_id")
@@ -300,6 +329,9 @@ model Transaction {
   currency      String
   type          String
   categoryId    String   @map("category_id")
+  projectId     String?  @map("project_id")
+  /// Deprecated: no Account model exists and none is planned (ADR-0002). Kept for
+  /// backward compatibility with existing rows/clients; never populated by new code.
   accountId     String?  @map("account_id")
   paymentMethod String?  @map("payment_method")
   description   String?
@@ -308,10 +340,12 @@ model Transaction {
 
   user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   category FinanceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  project  Project?        @relation(fields: [projectId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
   @@index([userId, currency])
   @@index([categoryId])
+  @@index([projectId, currency])
   @@map("transactions")
 }
 
@@ -343,15 +377,20 @@ model SavingsTarget {
   targetAmount  Decimal   @map("target_amount") @db.Decimal(14, 2)
   currentAmount Decimal   @default(0) @map("current_amount") @db.Decimal(14, 2)
   targetDate    DateTime? @map("target_date") @db.Date
+  goalId        String?   @map("goal_id")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal Goal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
 
   @@index([userId, currency])
+  @@index([goalId])
   @@map("savings_targets")
 }
 
+/// SQL-only CHECK constraints (see migrations, protected by integration tests):
+/// check_note_single_parent — at most one of task/project/goal/habit parent set.
 model Note {
   id                  String    @id @default(uuid())
   userId              String    @map("user_id")
@@ -362,6 +401,8 @@ model Note {
   projectId           String?   @map("project_id")
   goalId              String?   @map("goal_id")
   habitDefinitionId   String?   @map("habit_definition_id")
+  areaId              String?   @map("area_id")
+  inboxAt             DateTime? @map("inbox_at")
   detachedParentTitle String?   @map("detached_parent_title")
   detachedParentType  String?   @map("detached_parent_type")
   detachedAt          DateTime? @map("detached_at")
@@ -375,6 +416,7 @@ model Note {
   project         Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
   goal            Goal?            @relation(fields: [goalId], references: [id], onDelete: SetNull)
   habitDefinition HabitDefinition? @relation(fields: [habitDefinitionId], references: [id], onDelete: SetNull)
+  area            LifeArea?        @relation(fields: [areaId], references: [id], onDelete: SetNull)
 
   @@index([userId, isPinned])
   @@index([userId, isArchived])
@@ -382,6 +424,8 @@ model Note {
   @@index([projectId])
   @@index([goalId])
   @@index([habitDefinitionId])
+  @@index([areaId])
+  @@index([userId, inboxAt])
   @@map("notes")
 }
 
@@ -476,4 +520,47 @@ model CaptureLearningTemplateVote {
   @@unique([templateId, contributorHash])
   @@index([createdAt])
   @@map("capture_learning_template_votes")
+}
+
+/// A user-defined Life Area: one optional organizing lens above modules.
+/// Archiving never deletes or unlinks records; hard delete SetNulls assignments.
+model LifeArea {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  name       String
+  colorTag   String?   @map("color_tag")
+  iconTag    String?   @map("icon_tag")
+  sortOrder  Int       @default(0) @map("sort_order")
+  archivedAt DateTime? @map("archived_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks            Task[]
+  projects         Project[]
+  goals            Goal[]
+  habitDefinitions HabitDefinition[]
+  notes            Note[]
+
+  @@index([userId, archivedAt, sortOrder])
+  @@map("life_areas")
+}
+
+/// Dismissal of a deterministic organize suggestion. Deliberately no FK to the
+/// suggested entity: this is a dismissal record, not a domain link, and an
+/// orphaned dismissal (entity deleted) is harmless. Re-surfaces if the entity
+/// is materially updated after dismissal (checked in the organize service).
+model OrganizeDismissal {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  ruleId     String   @map("rule_id")
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  dismissedAt DateTime @default(now()) @map("dismissed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, ruleId, entityType, entityId])
+  @@index([userId, ruleId])
+  @@map("organize_dismissals")
 }

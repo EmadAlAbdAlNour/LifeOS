@@ -45,10 +45,15 @@ import {
   nextSelectedCategoryId,
 } from '../../../src/lib/finances';
 import {
+  emptyLink,
+  savingsTargetDraftFrom,
   transactionDraftFrom,
   transactionUpdateFrom,
+  type LinkDraft,
   type TransactionDraft,
 } from '../../../src/lib/edit-forms';
+import { contextMeta } from '../../../src/lib/connected';
+import { EntityPicker } from '../../../src/components/connected/EntityPicker';
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { pendingWrites } from '../../../src/services/offline';
 import { FailedWrites } from '../../../src/components/ui/FailedWrites';
@@ -121,6 +126,7 @@ export default function FinancesScreen() {
   const [targetAmount, setTargetAmount] = useState('');
   const [targetCurrentAmount, setTargetCurrentAmount] = useState('0');
   const [targetDate, setTargetDate] = useState('');
+  const [targetGoal, setTargetGoal] = useState<LinkDraft>(emptyLink);
   const [targetError, setTargetError] = useState('');
   const [isSavingTarget, setIsSavingTarget] = useState(false);
 
@@ -130,6 +136,7 @@ export default function FinancesScreen() {
   const [txAmount, setTxAmount] = useState('');
   const [txDescription, setTxDescription] = useState('');
   const [txCategoryId, setTxCategoryId] = useState('');
+  const [txProject, setTxProject] = useState<LinkDraft>(emptyLink);
   const [formError, setFormError] = useState('');
 
   // The record's one editor, and the only place a transaction is deleted
@@ -314,6 +321,7 @@ export default function FinancesScreen() {
     setTargetAmount(target?.targetAmount ?? '');
     setTargetCurrentAmount(target?.currentAmount ?? '0');
     setTargetDate(target?.targetDate ?? '');
+    setTargetGoal(target ? savingsTargetDraftFrom(target).goal : emptyLink);
     setTargetError('');
     setTargetOpen(true);
   };
@@ -344,7 +352,8 @@ export default function FinancesScreen() {
           targetAmount: amount,
           currentAmount: current,
           targetDate: date || null,
-        });
+          goalId: targetGoal.id,
+        } as never);
       } else {
         await apiClient.finances.savingsTargets.create({
           title,
@@ -352,7 +361,8 @@ export default function FinancesScreen() {
           targetAmount: amount,
           currentAmount: current,
           targetDate: date || undefined,
-        });
+          goalId: targetGoal.id,
+        } as never);
       }
       setTargetOpen(false);
       setEditingTarget(null);
@@ -429,10 +439,12 @@ export default function FinancesScreen() {
         categoryId: txCategoryId,
         description: txDescription.trim() || undefined,
         date: localTodayString(),
-      });
+        projectId: txProject.id,
+      } as never);
       setTxAmount('');
       setTxDescription('');
       setTxCategoryId('');
+      setTxProject(emptyLink);
       setCreateOpen(false);
       loadFinancialData();
     } catch (err: unknown) {
@@ -707,6 +719,7 @@ export default function FinancesScreen() {
                       meta={[
                         `${formatMoney(target.currentAmount)} / ${formatMoney(target.targetAmount)} · ${formatPercent(pct, locale)}`,
                         dateLabel,
+                        contextMeta(target),
                       ].filter(Boolean).join(' · ')}
                       progress={pct}
                       progressTone="purple"
@@ -748,6 +761,7 @@ export default function FinancesScreen() {
                       meta={[
                         formatDate(tx.date, locale),
                         categoryNameFor(categoryNames, tx.categoryId, t('finances.category')),
+                        contextMeta(tx),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -863,6 +877,7 @@ export default function FinancesScreen() {
             onPress={() => setIsAddingCategory(true)}
           />
         )}
+        <EntityPicker label={t('connected.link.project')} type="project" value={txProject} onChange={setTxProject} />
         {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
       </Sheet>
 
@@ -933,6 +948,7 @@ export default function FinancesScreen() {
                 setEditError('');
               })}
             </Field>
+            <EntityPicker label={t('connected.link.project')} type="project" value={editDraft.project} onChange={(project) => setEditDraft({ ...editDraft, project })} />
             {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
           </>
         ) : null}
@@ -1010,6 +1026,7 @@ export default function FinancesScreen() {
         <Field label={t('finances.targetDate')}>
           <TextField value={targetDate} onChangeText={setTargetDate} placeholder="YYYY-MM-DD" />
         </Field>
+        <EntityPicker label={t('connected.link.goal')} type="goal" value={targetGoal} onChange={setTargetGoal} />
         {targetError ? <Text style={{ color: home.danger, fontSize: 12 }}>{targetError}</Text> : null}
       </Sheet>
 

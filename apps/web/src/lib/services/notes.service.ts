@@ -10,8 +10,28 @@ import {
 } from '@lifeos/contracts';
 import { db, Prisma, type Note } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
+import { areaSelect, areaWhere, assertOwnedLink, serializeArea } from './connected.shared';
 
-function serializeNote(n: Note): NoteDto {
+type NoteRelations = {
+  area?: { id: string; name: string; colorTag: string | null; iconTag: string | null } | null;
+  task?: { id: string; title: string } | null;
+  project?: { id: string; name: string } | null;
+  goal?: { id: string; title: string } | null;
+  habitDefinition?: { id: string; title: string } | null;
+};
+const noteInclude = {
+  area: areaSelect,
+  task: { select: { id: true, title: true } },
+  project: { select: { id: true, name: true } },
+  goal: { select: { id: true, title: true } },
+  habitDefinition: { select: { id: true, title: true } },
+};
+function serializeNote(n: Note & NoteRelations): NoteDto {
+  const parent = n.task ? { type: 'TASK' as const, id: n.task.id, title: n.task.title }
+    : n.project ? { type: 'PROJECT' as const, id: n.project.id, title: n.project.name }
+    : n.goal ? { type: 'GOAL' as const, id: n.goal.id, title: n.goal.title }
+    : n.habitDefinition ? { type: 'HABIT' as const, id: n.habitDefinition.id, title: n.habitDefinition.title }
+    : null;
   return {
     id: n.id,
     userId: n.userId,
@@ -22,6 +42,10 @@ function serializeNote(n: Note): NoteDto {
     projectId: n.projectId ?? null,
     goalId: n.goalId ?? null,
     habitDefinitionId: n.habitDefinitionId ?? null,
+    areaId: n.areaId ?? null,
+    area: serializeArea(n.area),
+    parent,
+    inboxAt: n.inboxAt ? n.inboxAt.toISOString() : null,
     detachedParentTitle: n.detachedParentTitle ?? null,
     detachedAt: n.detachedAt ? n.detachedAt.toISOString() : null,
     detachedParentType: (n.detachedParentType as NoteParentType) ?? null,
@@ -73,6 +97,8 @@ export class NotesService {
       ...(filter?.goalId ? { goalId: filter.goalId } : {}),
       ...(filter?.habitDefinitionId ? { habitDefinitionId: filter.habitDefinitionId } : {}),
       ...(filter?.tag ? { tags: { has: filter.tag } } : {}),
+      ...areaWhere(filter?.areaId),
+      ...(filter?.inInbox !== undefined ? { inboxAt: filter.inInbox ? { not: null } : null } : {}),
       ...(filter?.unlinkedOnly
         ? {
             taskId: null,
@@ -94,6 +120,7 @@ export class NotesService {
     const [items, total] = await Promise.all([
       db.note.findMany({
         where,
+        include: noteInclude,
         orderBy: [{ isPinned: 'desc' }, { updatedAt: 'desc' }],
         skip,
         take,
@@ -111,9 +138,7 @@ export class NotesService {
   }
 
   static async getNote(userId: string, id: string): Promise<NoteDto> {
-    const note = await db.note.findFirst({
-      where: { id, userId },
-    });
+    const note = await db.note.findFirst({ where: { id, userId }, include: noteInclude });
     if (!note) {
       throw ServiceError.notFound('Note not found');
     }
@@ -155,6 +180,14 @@ export class NotesService {
       }
     }
 
+    const parentCount = [input.taskId, input.projectId, input.goalId, input.habitDefinitionId].filter(Boolean).length;
+    if (parentCount > 1) {
+      throw ServiceError.badRequest('A note can have only one parent', [
+        { field: 'parentType', code: 'VALIDATION_NOTE_PARENT_TYPE_MISMATCH', messageKey: 'VALIDATION_NOTE_PARENT_TYPE_MISMATCH' },
+      ]);
+    }
+    await assertOwnedLink(userId, 'area', input.areaId);
+
     const created = await db.note.create({
       data: {
         userId,
@@ -165,8 +198,11 @@ export class NotesService {
         projectId: input.projectId ?? null,
         goalId: input.goalId ?? null,
         habitDefinitionId: input.habitDefinitionId ?? null,
+        areaId: input.areaId ?? null,
+        inboxAt: input.inInbox ? new Date() : null,
         isPinned: input.isPinned ?? false,
       },
+      include: noteInclude,
     });
 
     return serializeNote(created);
@@ -213,6 +249,19 @@ export class NotesService {
       }
     }
 
+    const mergedParents = [
+      input.taskId !== undefined ? input.taskId : existing.taskId,
+      input.projectId !== undefined ? input.projectId : existing.projectId,
+      input.goalId !== undefined ? input.goalId : existing.goalId,
+      input.habitDefinitionId !== undefined ? input.habitDefinitionId : existing.habitDefinitionId,
+    ].filter(Boolean).length;
+    if (mergedParents > 1) {
+      throw ServiceError.badRequest('A note can have only one parent', [
+        { field: 'parentType', code: 'VALIDATION_NOTE_PARENT_TYPE_MISMATCH', messageKey: 'VALIDATION_NOTE_PARENT_TYPE_MISMATCH' },
+      ]);
+    }
+    if (input.areaId && input.areaId !== existing.areaId) await assertOwnedLink(userId, 'area', input.areaId);
+
     const updated = await db.note.update({
       where: { id },
       data: {
@@ -223,9 +272,12 @@ export class NotesService {
         projectId: input.projectId !== undefined ? input.projectId : existing.projectId,
         goalId: input.goalId !== undefined ? input.goalId : existing.goalId,
         habitDefinitionId: input.habitDefinitionId !== undefined ? input.habitDefinitionId : existing.habitDefinitionId,
+        areaId: input.areaId !== undefined ? input.areaId : existing.areaId,
+        inboxAt: input.inInbox !== undefined ? (input.inInbox ? (existing.inboxAt ?? new Date()) : null) : existing.inboxAt,
         isPinned: input.isPinned !== undefined ? input.isPinned : existing.isPinned,
         isArchived: input.isArchived !== undefined ? input.isArchived : existing.isArchived,
       },
+      include: noteInclude,
     });
 
     return serializeNote(updated);
@@ -250,7 +302,12 @@ export class NotesService {
   }
 
   static async exportBatchNotes(userId: string, filter?: NoteQueryFilter): Promise<{ notes: Array<{ id: string; title: string; filename: string; markdown: string }> }> {
-    const { items } = await this.listNotes(userId, { ...filter, limit: 1000 });
+    const items: NoteDto[] = [];
+    for (let page = 1; ; page++) {
+      const batch = await this.listNotes(userId, { ...filter, page, limit: 100 });
+      items.push(...batch.items);
+      if (!batch.hasMore) break;
+    }
     return {
       notes: items.map((note) => {
         const sanitizedTitle = note.title.replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g, '_').slice(0, 50);

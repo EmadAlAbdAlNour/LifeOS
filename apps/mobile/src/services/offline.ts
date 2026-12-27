@@ -22,7 +22,9 @@
 
 import { storage } from './storage';
 
-const CACHE_PREFIX = 'lifeos_cache:';
+// v2: the dashboard DTO gained per-currency finance strings and connected
+// counts, so a v1 cached dashboard must not paint as if it were current.
+const CACHE_PREFIX = 'lifeos_cache:v2:';
 const AT_SUFFIX = ':at';
 const QUEUE_KEY = 'lifeos_write_queue';
 const FAILED_KEY = 'lifeos_failed_writes';
@@ -70,6 +72,29 @@ const READ_METHODS: ReadonlySet<string> = new Set([
   'exportMarkdown',
   'exportBatch',
   'export',
+  // Connected LifeOS reads (local connected namespace, and the names the
+  // shared client may use for the same GETs).
+  'listAreas',
+  'getArea',
+  'areaOverview',
+  'getAreaOverview',
+  'overview',
+  'getRelated',
+  'related',
+  'listInbox',
+  'getInbox',
+  'searchGrouped',
+  'searchRecent',
+  'getSearchRecent',
+  'recent',
+  'organizeSuggestions',
+  'getOrganizeSuggestions',
+  'suggestions',
+  'getCalendar',
+  'calendar',
+  'entityOptions',
+  'getOptions',
+  'options',
 ]);
 
 /** True for a `namespace.method` path that only reads. */

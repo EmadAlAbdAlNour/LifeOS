@@ -70,7 +70,13 @@ export const ModelName = {
   SavingsTarget: 'SavingsTarget',
   Note: 'Note',
   TaskDueDateChange: 'TaskDueDateChange',
-  DayReceipt: 'DayReceipt'
+  DayReceipt: 'DayReceipt',
+  CaptureLearningPattern: 'CaptureLearningPattern',
+  CaptureLearningVote: 'CaptureLearningVote',
+  CaptureLearningTemplate: 'CaptureLearningTemplate',
+  CaptureLearningTemplateVote: 'CaptureLearningTemplateVote',
+  LifeArea: 'LifeArea',
+  OrganizeDismissal: 'OrganizeDismissal'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -109,6 +115,7 @@ export const UserPreferencesScalarFieldEnum = {
   defaultCurrency: 'defaultCurrency',
   weekStartsOn: 'weekStartsOn',
   timezone: 'timezone',
+  homeBlocks: 'homeBlocks',
   updatedAt: 'updatedAt'
 } as const
 
@@ -152,6 +159,8 @@ export const TaskScalarFieldEnum = {
   timezone: 'timezone',
   projectId: 'projectId',
   goalId: 'goalId',
+  areaId: 'areaId',
+  inboxAt: 'inboxAt',
   parentTaskId: 'parentTaskId',
   recurrenceRule: 'recurrenceRule',
   isPinnedForToday: 'isPinnedForToday',
@@ -187,6 +196,7 @@ export const ProjectScalarFieldEnum = {
   colorTag: 'colorTag',
   iconTag: 'iconTag',
   goalId: 'goalId',
+  areaId: 'areaId',
   droppedAt: 'droppedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -222,6 +232,7 @@ export const GoalScalarFieldEnum = {
   targetValue: 'targetValue',
   unit: 'unit',
   status: 'status',
+  areaId: 'areaId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -253,6 +264,8 @@ export const HabitDefinitionScalarFieldEnum = {
   cues: 'cues',
   consequences: 'consequences',
   replacementHabitId: 'replacementHabitId',
+  goalId: 'goalId',
+  areaId: 'areaId',
   isArchived: 'isArchived',
   isPaused: 'isPaused',
   createdAt: 'createdAt',
@@ -314,6 +327,7 @@ export const TransactionScalarFieldEnum = {
   currency: 'currency',
   type: 'type',
   categoryId: 'categoryId',
+  projectId: 'projectId',
   accountId: 'accountId',
   paymentMethod: 'paymentMethod',
   description: 'description',
@@ -348,6 +362,7 @@ export const SavingsTargetScalarFieldEnum = {
   targetAmount: 'targetAmount',
   currentAmount: 'currentAmount',
   targetDate: 'targetDate',
+  goalId: 'goalId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -365,6 +380,8 @@ export const NoteScalarFieldEnum = {
   projectId: 'projectId',
   goalId: 'goalId',
   habitDefinitionId: 'habitDefinitionId',
+  areaId: 'areaId',
+  inboxAt: 'inboxAt',
   detachedParentTitle: 'detachedParentTitle',
   detachedParentType: 'detachedParentType',
   detachedAt: 'detachedAt',
@@ -400,6 +417,83 @@ export const DayReceiptScalarFieldEnum = {
 export type DayReceiptScalarFieldEnum = (typeof DayReceiptScalarFieldEnum)[keyof typeof DayReceiptScalarFieldEnum]
 
 
+export const CaptureLearningPatternScalarFieldEnum = {
+  id: 'id',
+  keyHash: 'keyHash',
+  locale: 'locale',
+  actionKinds: 'actionKinds',
+  confirmations: 'confirmations',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureLearningPatternScalarFieldEnum = (typeof CaptureLearningPatternScalarFieldEnum)[keyof typeof CaptureLearningPatternScalarFieldEnum]
+
+
+export const CaptureLearningVoteScalarFieldEnum = {
+  id: 'id',
+  patternId: 'patternId',
+  contributorHash: 'contributorHash',
+  actionKind: 'actionKind',
+  createdAt: 'createdAt'
+} as const
+
+export type CaptureLearningVoteScalarFieldEnum = (typeof CaptureLearningVoteScalarFieldEnum)[keyof typeof CaptureLearningVoteScalarFieldEnum]
+
+
+export const CaptureLearningTemplateScalarFieldEnum = {
+  id: 'id',
+  featureHash: 'featureHash',
+  locale: 'locale',
+  actionKinds: 'actionKinds',
+  confirmations: 'confirmations',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureLearningTemplateScalarFieldEnum = (typeof CaptureLearningTemplateScalarFieldEnum)[keyof typeof CaptureLearningTemplateScalarFieldEnum]
+
+
+export const CaptureLearningTemplateVoteScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  contributorHash: 'contributorHash',
+  actionKind: 'actionKind',
+  createdAt: 'createdAt'
+} as const
+
+export type CaptureLearningTemplateVoteScalarFieldEnum = (typeof CaptureLearningTemplateVoteScalarFieldEnum)[keyof typeof CaptureLearningTemplateVoteScalarFieldEnum]
+
+
+export const LifeAreaScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  colorTag: 'colorTag',
+  iconTag: 'iconTag',
+  sortOrder: 'sortOrder',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeAreaScalarFieldEnum = (typeof LifeAreaScalarFieldEnum)[keyof typeof LifeAreaScalarFieldEnum]
+
+
+export const OrganizeDismissalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  ruleId: 'ruleId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  dismissedAt: 'dismissedAt'
+} as const
+
+export type OrganizeDismissalScalarFieldEnum = (typeof OrganizeDismissalScalarFieldEnum)[keyof typeof OrganizeDismissalScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -414,6 +508,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

@@ -4,7 +4,8 @@ import React from 'react';
 import { useTranslation } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { useAuth } from '@/lib/auth/auth-context';
-import { Menu, Sun, Moon, Monitor } from 'lucide-react';
+import { Menu, Sun, Moon, Monitor, Sparkles } from 'lucide-react';
+import Link from 'next/link';
 import { Avatar, IconButton } from '@/components/design';
 import { GlobalSearch } from './global-search';
 
@@ -70,6 +71,9 @@ export function Topbar({ onToggleSidebar, userEmail, userName, hideSearch = fals
       )}
 
       <div className="app-topbar-actions">
+        <Link href="/#smart-capture" className="ui-icon-button" aria-label={t('connected.capture.openCapture')} title={t('connected.capture.openCapture')}>
+          <Sparkles size={18} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
         <IconButton label={t('theme.light')} onClick={cycleTheme}>
           <ThemeIcon size={18} strokeWidth={1.8} aria-hidden="true" />
         </IconButton>

@@ -34,7 +34,10 @@ import {
 } from '../../../src/components/design';
 import { FolderKanban } from 'lucide-react-native';
 import { enumLabel, PROJECT_STATUS_KEYS } from '../../../src/lib/enums';
-import { projectDraftFrom, projectUpdateFrom, type ProjectDraft } from '../../../src/lib/edit-forms';
+import { emptyLink, projectDraftFrom, projectUpdateFrom, type LinkDraft, type ProjectDraft } from '../../../src/lib/edit-forms';
+import { contextMeta } from '../../../src/lib/connected';
+import { EntityPicker } from '../../../src/components/connected/EntityPicker';
+import { AreaFilter, matchesArea, useAreas, type AreaFilterValue } from '../../../src/components/connected/bits';
 import { useCacheStamp } from '../../../src/lib/use-cache-stamp';
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
@@ -54,6 +57,8 @@ export default function ProjectsScreen() {
   const cachedAt = useCacheStamp('projects.list', projects);
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const { areas } = useAreas();
+  const [areaFilter, setAreaFilter] = useState<AreaFilterValue>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // A load that failed is not a list with nothing in it.
@@ -65,6 +70,8 @@ export default function ProjectsScreen() {
   const [newDescription, setNewDescription] = useState('');
   const [newTargetDate, setNewTargetDate] = useState('');
   const [newStatus, setNewStatus] = useState<ProjectStatus>('PLANNING');
+  const [newGoal, setNewGoal] = useState<LinkDraft>(emptyLink);
+  const [newArea, setNewArea] = useState<LinkDraft>(emptyLink);
   const [formError, setFormError] = useState('');
 
   // The record's one editor: the milestones it owns, its fields, its status,
@@ -142,10 +149,14 @@ export default function ProjectsScreen() {
         description: newDescription.trim() || undefined,
         targetDate: newTargetDate.trim() || undefined,
         status: newStatus,
-      });
+        goalId: newGoal.id,
+        areaId: newArea.id,
+      } as never);
       setNewName('');
       setNewDescription('');
       setNewTargetDate('');
+      setNewGoal(emptyLink);
+      setNewArea(emptyLink);
       setCreateOpen(false);
       loadData();
     } catch (err: unknown) {
@@ -273,6 +284,7 @@ export default function ProjectsScreen() {
       enumLabel(t, shownStatus(project), PROJECT_STATUS_KEYS),
       unmeasured(project) ? t('projects.noTasksYet') : t('projects.tasksDone', { done, total }),
       project.targetDate ? formatDate(project.targetDate, locale) : null,
+      contextMeta(project),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -288,8 +300,10 @@ export default function ProjectsScreen() {
       ? 'COMPLETED'
       : project.status;
 
-  const filteredProjects = projects.filter((project) =>
-    statusFilter === 'ALL' ? project.status !== 'ARCHIVED' : project.status === statusFilter
+  const filteredProjects = projects.filter(
+    (project) =>
+      matchesArea(project, areaFilter) &&
+      (statusFilter === 'ALL' ? project.status !== 'ARCHIVED' : project.status === statusFilter)
   );
 
   // A focus card is a call to act, so it only takes a project with something to
@@ -342,6 +356,8 @@ export default function ProjectsScreen() {
           ))}
         </FilterRow>
 
+        <AreaFilter value={areaFilter} onChange={setAreaFilter} areas={areas} />
+
         {isLoading ? (
           <Loading />
         ) : loadFailed && projects.length === 0 ? (
@@ -373,7 +389,7 @@ export default function ProjectsScreen() {
                   meta={metaForProject(focusProject)}
                   progress={unmeasured(focusProject) ? undefined : progressOfProject(focusProject)}
                   progressTone="warning"
-                  onOpen={() => openProject(focusProject)}
+                  onOpen={() => router.push(`/project/${focusProject.id}` as never)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <View style={{ flex: 1 }}>
@@ -409,7 +425,7 @@ export default function ProjectsScreen() {
                     meta={metaForProject(project)}
                     progress={unmeasured(project) ? undefined : progressOfProject(project)}
                     progressTone="warning"
-                    onOpen={() => openProject(project)}
+                    onOpen={() => router.push(`/project/${project.id}` as never)}
                   />
                 ))}
               </Card>
@@ -470,6 +486,8 @@ export default function ProjectsScreen() {
             ))}
           </View>
         </Field>
+        <EntityPicker label={t('connected.link.goal')} type="goal" value={newGoal} onChange={setNewGoal} />
+        <EntityPicker label={t('connected.link.area')} type="area" value={newArea} onChange={setNewArea} />
         {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
       </Sheet>
 
@@ -619,6 +637,8 @@ export default function ProjectsScreen() {
                     ))}
                   </View>
                 </Field>
+                <EntityPicker label={t('connected.link.goal')} type="goal" value={editDraft.goal} onChange={(goal) => setEditDraft({ ...editDraft, goal })} />
+                <EntityPicker label={t('connected.link.area')} type="area" value={editDraft.area} onChange={(area) => setEditDraft({ ...editDraft, area })} />
                 {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
               </>
             ) : null}

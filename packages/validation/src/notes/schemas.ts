@@ -3,7 +3,7 @@
 
 import { NOTE_PARENT_TYPES } from '@lifeos/contracts';
 import { z } from 'zod';
-import { booleanQuerySchema, paginationParamsSchema, uuidSchema } from '../common/primitives';
+import { booleanQuerySchema, paginationParamsSchema, uuidSchema, areaIdFilterSchema } from '../common/primitives';
 
 export const noteParentTypeSchema = z.enum(NOTE_PARENT_TYPES, {
   errorMap: () => ({ message: 'VALIDATION_INVALID_NOTE_PARENT_TYPE' }),
@@ -72,6 +72,8 @@ export const createNoteSchema = z
     projectId: uuidSchema.nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
     habitDefinitionId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
+    inInbox: z.boolean().optional(),
     isPinned: z.boolean().default(false),
   })
   .strip()
@@ -87,6 +89,8 @@ export const updateNoteSchema = z
     projectId: uuidSchema.nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
     habitDefinitionId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
+    inInbox: z.boolean().optional(),
     isPinned: z.boolean().optional(),
     isArchived: z.boolean().optional(),
   })
@@ -104,5 +108,7 @@ export const noteQueryFilterSchema = paginationParamsSchema
     isPinned: booleanQuerySchema,
     isArchived: booleanQuerySchema,
     unlinkedOnly: booleanQuerySchema,
+    areaId: areaIdFilterSchema,
+    inInbox: booleanQuerySchema,
   })
   .strip();

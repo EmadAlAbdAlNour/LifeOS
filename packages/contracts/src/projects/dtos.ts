@@ -27,6 +27,7 @@ export interface CreateProjectInput {
   readonly colorTag?: string | null;
   readonly iconTag?: string | null;
   readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
   readonly milestones?: readonly CreateMilestoneInput[];
 }
 
@@ -38,16 +39,20 @@ export interface UpdateProjectInput {
   readonly colorTag?: string | null;
   readonly iconTag?: string | null;
   readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
 }
 
 export interface ProjectQueryFilter extends PaginationParams {
   readonly status?: ProjectStatus | readonly ProjectStatus[];
   readonly goalId?: UUID;
+  readonly areaId?: UUID | 'none';
+  readonly search?: string;
   readonly includeArchived?: boolean;
 }
 
 export interface ProjectDto extends Project {
   readonly progressPercentage: number;
+  readonly spendByCurrency?: readonly import('../connected/types').CurrencyTotalsDto[];
   readonly taskCounts?: {
     readonly total: number;
     readonly completed: number;

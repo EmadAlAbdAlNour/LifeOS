@@ -29,8 +29,8 @@ const RECEIPT = {
 const LABELS = {
   // The column's order, which is the product's: the work of the day first,
   // then the things it feeds, then the review.
-  ar: ['الرئيسية', 'المهام', 'الأهداف', 'العادات', 'المشاريع', 'المالية', 'الملاحظات', 'المراجعة الأسبوعية', 'الإعدادات'],
-  en: ['Home', 'Tasks', 'Goals', 'Habits', 'Projects', 'Finances', 'Notes', 'Weekly review', 'Settings'],
+  ar: ['الرئيسية', 'المهام', 'الأهداف', 'العادات', 'المشاريع', 'المالية', 'الملاحظات', 'المراجعة الأسبوعية', 'الوارد', 'مجالات الحياة', 'التقويم', 'التنظيم', 'الإعدادات'],
+  en: ['Home', 'Tasks', 'Goals', 'Habits', 'Projects', 'Finances', 'Notes', 'Weekly review', 'Inbox', 'Life areas', 'Calendar', 'Organize', 'Settings'],
 } as const;
 
 async function mock(page: import('@playwright/test').Page, locale: 'ar' | 'en') {

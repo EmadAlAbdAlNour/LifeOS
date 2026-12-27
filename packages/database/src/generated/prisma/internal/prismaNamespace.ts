@@ -416,7 +416,13 @@ export const ModelName = {
   SavingsTarget: 'SavingsTarget',
   Note: 'Note',
   TaskDueDateChange: 'TaskDueDateChange',
-  DayReceipt: 'DayReceipt'
+  DayReceipt: 'DayReceipt',
+  CaptureLearningPattern: 'CaptureLearningPattern',
+  CaptureLearningVote: 'CaptureLearningVote',
+  CaptureLearningTemplate: 'CaptureLearningTemplate',
+  CaptureLearningTemplateVote: 'CaptureLearningTemplateVote',
+  LifeArea: 'LifeArea',
+  OrganizeDismissal: 'OrganizeDismissal'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userPreferences" | "refreshToken" | "rateLimit" | "task" | "checklistItem" | "project" | "projectMilestone" | "goal" | "goalMilestone" | "habitDefinition" | "habitSchedule" | "habitRecord" | "financeCategory" | "transaction" | "budget" | "savingsTarget" | "note" | "taskDueDateChange" | "dayReceipt"
+    modelProps: "user" | "userPreferences" | "refreshToken" | "rateLimit" | "task" | "checklistItem" | "project" | "projectMilestone" | "goal" | "goalMilestone" | "habitDefinition" | "habitSchedule" | "habitRecord" | "financeCategory" | "transaction" | "budget" | "savingsTarget" | "note" | "taskDueDateChange" | "dayReceipt" | "captureLearningPattern" | "captureLearningVote" | "captureLearningTemplate" | "captureLearningTemplateVote" | "lifeArea" | "organizeDismissal"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1922,450 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CaptureLearningPattern: {
+      payload: Prisma.$CaptureLearningPatternPayload<ExtArgs>
+      fields: Prisma.CaptureLearningPatternFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureLearningPatternFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureLearningPatternFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureLearningPatternFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureLearningPatternFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        findMany: {
+          args: Prisma.CaptureLearningPatternFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>[]
+        }
+        create: {
+          args: Prisma.CaptureLearningPatternCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        createMany: {
+          args: Prisma.CaptureLearningPatternCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureLearningPatternCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureLearningPatternDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        update: {
+          args: Prisma.CaptureLearningPatternUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureLearningPatternDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureLearningPatternUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureLearningPatternUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureLearningPatternUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningPatternPayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureLearningPatternAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureLearningPattern>
+        }
+        groupBy: {
+          args: Prisma.CaptureLearningPatternGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningPatternGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureLearningPatternCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningPatternCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaptureLearningVote: {
+      payload: Prisma.$CaptureLearningVotePayload<ExtArgs>
+      fields: Prisma.CaptureLearningVoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureLearningVoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureLearningVoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureLearningVoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureLearningVoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        findMany: {
+          args: Prisma.CaptureLearningVoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>[]
+        }
+        create: {
+          args: Prisma.CaptureLearningVoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        createMany: {
+          args: Prisma.CaptureLearningVoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureLearningVoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureLearningVoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        update: {
+          args: Prisma.CaptureLearningVoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureLearningVoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureLearningVoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureLearningVoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureLearningVoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningVotePayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureLearningVoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureLearningVote>
+        }
+        groupBy: {
+          args: Prisma.CaptureLearningVoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningVoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureLearningVoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningVoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaptureLearningTemplate: {
+      payload: Prisma.$CaptureLearningTemplatePayload<ExtArgs>
+      fields: Prisma.CaptureLearningTemplateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureLearningTemplateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureLearningTemplateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureLearningTemplateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureLearningTemplateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        findMany: {
+          args: Prisma.CaptureLearningTemplateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>[]
+        }
+        create: {
+          args: Prisma.CaptureLearningTemplateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        createMany: {
+          args: Prisma.CaptureLearningTemplateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureLearningTemplateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureLearningTemplateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        update: {
+          args: Prisma.CaptureLearningTemplateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureLearningTemplateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureLearningTemplateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureLearningTemplateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureLearningTemplateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplatePayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureLearningTemplateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureLearningTemplate>
+        }
+        groupBy: {
+          args: Prisma.CaptureLearningTemplateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningTemplateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureLearningTemplateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningTemplateCountAggregateOutputType> | number
+        }
+      }
+    }
+    CaptureLearningTemplateVote: {
+      payload: Prisma.$CaptureLearningTemplateVotePayload<ExtArgs>
+      fields: Prisma.CaptureLearningTemplateVoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CaptureLearningTemplateVoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CaptureLearningTemplateVoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        findFirst: {
+          args: Prisma.CaptureLearningTemplateVoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CaptureLearningTemplateVoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        findMany: {
+          args: Prisma.CaptureLearningTemplateVoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>[]
+        }
+        create: {
+          args: Prisma.CaptureLearningTemplateVoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        createMany: {
+          args: Prisma.CaptureLearningTemplateVoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CaptureLearningTemplateVoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>[]
+        }
+        delete: {
+          args: Prisma.CaptureLearningTemplateVoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        update: {
+          args: Prisma.CaptureLearningTemplateVoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        deleteMany: {
+          args: Prisma.CaptureLearningTemplateVoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CaptureLearningTemplateVoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CaptureLearningTemplateVoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>[]
+        }
+        upsert: {
+          args: Prisma.CaptureLearningTemplateVoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CaptureLearningTemplateVotePayload>
+        }
+        aggregate: {
+          args: Prisma.CaptureLearningTemplateVoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCaptureLearningTemplateVote>
+        }
+        groupBy: {
+          args: Prisma.CaptureLearningTemplateVoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningTemplateVoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CaptureLearningTemplateVoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CaptureLearningTemplateVoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    LifeArea: {
+      payload: Prisma.$LifeAreaPayload<ExtArgs>
+      fields: Prisma.LifeAreaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LifeAreaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LifeAreaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        findFirst: {
+          args: Prisma.LifeAreaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LifeAreaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        findMany: {
+          args: Prisma.LifeAreaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        create: {
+          args: Prisma.LifeAreaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        createMany: {
+          args: Prisma.LifeAreaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LifeAreaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        delete: {
+          args: Prisma.LifeAreaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        update: {
+          args: Prisma.LifeAreaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        deleteMany: {
+          args: Prisma.LifeAreaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LifeAreaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LifeAreaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>[]
+        }
+        upsert: {
+          args: Prisma.LifeAreaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LifeAreaPayload>
+        }
+        aggregate: {
+          args: Prisma.LifeAreaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLifeArea>
+        }
+        groupBy: {
+          args: Prisma.LifeAreaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeAreaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LifeAreaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LifeAreaCountAggregateOutputType> | number
+        }
+      }
+    }
+    OrganizeDismissal: {
+      payload: Prisma.$OrganizeDismissalPayload<ExtArgs>
+      fields: Prisma.OrganizeDismissalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OrganizeDismissalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OrganizeDismissalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        findFirst: {
+          args: Prisma.OrganizeDismissalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OrganizeDismissalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        findMany: {
+          args: Prisma.OrganizeDismissalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>[]
+        }
+        create: {
+          args: Prisma.OrganizeDismissalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        createMany: {
+          args: Prisma.OrganizeDismissalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OrganizeDismissalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>[]
+        }
+        delete: {
+          args: Prisma.OrganizeDismissalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        update: {
+          args: Prisma.OrganizeDismissalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        deleteMany: {
+          args: Prisma.OrganizeDismissalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OrganizeDismissalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizeDismissalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>[]
+        }
+        upsert: {
+          args: Prisma.OrganizeDismissalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizeDismissalPayload>
+        }
+        aggregate: {
+          args: Prisma.OrganizeDismissalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOrganizeDismissal>
+        }
+        groupBy: {
+          args: Prisma.OrganizeDismissalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizeDismissalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OrganizeDismissalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OrganizeDismissalCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1975,6 +2425,7 @@ export const UserPreferencesScalarFieldEnum = {
   defaultCurrency: 'defaultCurrency',
   weekStartsOn: 'weekStartsOn',
   timezone: 'timezone',
+  homeBlocks: 'homeBlocks',
   updatedAt: 'updatedAt'
 } as const
 
@@ -2018,6 +2469,8 @@ export const TaskScalarFieldEnum = {
   timezone: 'timezone',
   projectId: 'projectId',
   goalId: 'goalId',
+  areaId: 'areaId',
+  inboxAt: 'inboxAt',
   parentTaskId: 'parentTaskId',
   recurrenceRule: 'recurrenceRule',
   isPinnedForToday: 'isPinnedForToday',
@@ -2053,6 +2506,7 @@ export const ProjectScalarFieldEnum = {
   colorTag: 'colorTag',
   iconTag: 'iconTag',
   goalId: 'goalId',
+  areaId: 'areaId',
   droppedAt: 'droppedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2088,6 +2542,7 @@ export const GoalScalarFieldEnum = {
   targetValue: 'targetValue',
   unit: 'unit',
   status: 'status',
+  areaId: 'areaId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2119,6 +2574,8 @@ export const HabitDefinitionScalarFieldEnum = {
   cues: 'cues',
   consequences: 'consequences',
   replacementHabitId: 'replacementHabitId',
+  goalId: 'goalId',
+  areaId: 'areaId',
   isArchived: 'isArchived',
   isPaused: 'isPaused',
   createdAt: 'createdAt',
@@ -2180,6 +2637,7 @@ export const TransactionScalarFieldEnum = {
   currency: 'currency',
   type: 'type',
   categoryId: 'categoryId',
+  projectId: 'projectId',
   accountId: 'accountId',
   paymentMethod: 'paymentMethod',
   description: 'description',
@@ -2214,6 +2672,7 @@ export const SavingsTargetScalarFieldEnum = {
   targetAmount: 'targetAmount',
   currentAmount: 'currentAmount',
   targetDate: 'targetDate',
+  goalId: 'goalId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2231,6 +2690,8 @@ export const NoteScalarFieldEnum = {
   projectId: 'projectId',
   goalId: 'goalId',
   habitDefinitionId: 'habitDefinitionId',
+  areaId: 'areaId',
+  inboxAt: 'inboxAt',
   detachedParentTitle: 'detachedParentTitle',
   detachedParentType: 'detachedParentType',
   detachedAt: 'detachedAt',
@@ -2266,6 +2727,83 @@ export const DayReceiptScalarFieldEnum = {
 export type DayReceiptScalarFieldEnum = (typeof DayReceiptScalarFieldEnum)[keyof typeof DayReceiptScalarFieldEnum]
 
 
+export const CaptureLearningPatternScalarFieldEnum = {
+  id: 'id',
+  keyHash: 'keyHash',
+  locale: 'locale',
+  actionKinds: 'actionKinds',
+  confirmations: 'confirmations',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureLearningPatternScalarFieldEnum = (typeof CaptureLearningPatternScalarFieldEnum)[keyof typeof CaptureLearningPatternScalarFieldEnum]
+
+
+export const CaptureLearningVoteScalarFieldEnum = {
+  id: 'id',
+  patternId: 'patternId',
+  contributorHash: 'contributorHash',
+  actionKind: 'actionKind',
+  createdAt: 'createdAt'
+} as const
+
+export type CaptureLearningVoteScalarFieldEnum = (typeof CaptureLearningVoteScalarFieldEnum)[keyof typeof CaptureLearningVoteScalarFieldEnum]
+
+
+export const CaptureLearningTemplateScalarFieldEnum = {
+  id: 'id',
+  featureHash: 'featureHash',
+  locale: 'locale',
+  actionKinds: 'actionKinds',
+  confirmations: 'confirmations',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CaptureLearningTemplateScalarFieldEnum = (typeof CaptureLearningTemplateScalarFieldEnum)[keyof typeof CaptureLearningTemplateScalarFieldEnum]
+
+
+export const CaptureLearningTemplateVoteScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  contributorHash: 'contributorHash',
+  actionKind: 'actionKind',
+  createdAt: 'createdAt'
+} as const
+
+export type CaptureLearningTemplateVoteScalarFieldEnum = (typeof CaptureLearningTemplateVoteScalarFieldEnum)[keyof typeof CaptureLearningTemplateVoteScalarFieldEnum]
+
+
+export const LifeAreaScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  colorTag: 'colorTag',
+  iconTag: 'iconTag',
+  sortOrder: 'sortOrder',
+  archivedAt: 'archivedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LifeAreaScalarFieldEnum = (typeof LifeAreaScalarFieldEnum)[keyof typeof LifeAreaScalarFieldEnum]
+
+
+export const OrganizeDismissalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  ruleId: 'ruleId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  dismissedAt: 'dismissedAt'
+} as const
+
+export type OrganizeDismissalScalarFieldEnum = (typeof OrganizeDismissalScalarFieldEnum)[keyof typeof OrganizeDismissalScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2280,6 +2818,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2574,6 +3119,12 @@ export type GlobalOmitConfig = {
   note?: Prisma.NoteOmit
   taskDueDateChange?: Prisma.TaskDueDateChangeOmit
   dayReceipt?: Prisma.DayReceiptOmit
+  captureLearningPattern?: Prisma.CaptureLearningPatternOmit
+  captureLearningVote?: Prisma.CaptureLearningVoteOmit
+  captureLearningTemplate?: Prisma.CaptureLearningTemplateOmit
+  captureLearningTemplateVote?: Prisma.CaptureLearningTemplateVoteOmit
+  lifeArea?: Prisma.LifeAreaOmit
+  organizeDismissal?: Prisma.OrganizeDismissalOmit
 }
 
 /* Types for Logging */

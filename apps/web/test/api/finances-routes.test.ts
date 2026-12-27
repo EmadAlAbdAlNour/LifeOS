@@ -174,6 +174,7 @@ describe('Personal Finances API & Security (FR-FIN-001..012)', () => {
       vi.mocked(db.financeCategory.findFirst).mockResolvedValueOnce({
         id: validCatId,
         userId: USER_A.id,
+        type: 'EXPENSE',
       } as any);
 
       vi.mocked(db.transaction.create).mockResolvedValueOnce({
@@ -265,6 +266,7 @@ describe('Personal Finances API & Security (FR-FIN-001..012)', () => {
       vi.mocked(db.financeCategory.findFirst).mockResolvedValueOnce({
         id: validCatId,
         userId: USER_A.id,
+        type: 'EXPENSE',
       } as any);
 
       vi.mocked(db.budget.upsert).mockResolvedValueOnce({

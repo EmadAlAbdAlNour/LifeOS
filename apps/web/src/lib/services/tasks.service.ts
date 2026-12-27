@@ -14,8 +14,11 @@ import {
 import { db, Prisma, type Task, type ChecklistItem } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
 import { calculateNextOccurrence } from './recurrence.service';
+import { areaSelect, areaWhere, assertOwnedLink, searchWhere, serializeArea } from './connected.shared';
 
-function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
+type TaskRelations = { checklist?: ChecklistItem[]; area?: { id: string; name: string; colorTag: string | null; iconTag: string | null } | null; project?: { id: string; name: string } | null; goal?: { id: string; title: string } | null };
+const taskInclude = { checklist: { orderBy: { order: 'asc' as const } }, area: areaSelect, project: { select: { id: true, name: true } }, goal: { select: { id: true, title: true } } };
+function serializeTask(t: Task & TaskRelations): TaskDto {
   return {
     id: t.id,
     userId: t.userId,
@@ -28,6 +31,11 @@ function serializeTask(t: Task & { checklist?: ChecklistItem[] }): TaskDto {
     timezone: t.timezone ?? null,
     projectId: t.projectId ?? null,
     goalId: t.goalId ?? null,
+    areaId: t.areaId ?? null,
+    area: serializeArea(t.area),
+    project: t.project ?? null,
+    goal: t.goal ?? null,
+    inboxAt: t.inboxAt ? t.inboxAt.toISOString() : null,
     parentTaskId: t.parentTaskId ?? null,
     recurrenceRule: (t.recurrenceRule as unknown as TaskRecurrenceRule) ?? null,
     checklist: (t.checklist ?? []).map((c: ChecklistItem) => ({
@@ -67,6 +75,9 @@ export class TasksService {
         : {}),
       ...(filter?.projectId ? { projectId: filter.projectId } : {}),
       ...(filter?.goalId ? { goalId: filter.goalId } : {}),
+      ...areaWhere(filter?.areaId),
+      ...(filter?.inInbox !== undefined ? { inboxAt: filter.inInbox ? { not: null } : null } : {}),
+      ...searchWhere(['title', 'description'], filter?.search),
       ...(filter?.isPinnedForToday !== undefined ? { isPinnedForToday: filter.isPinnedForToday } : {}),
       ...(filter?.dueDate ? { dueDate: new Date(filter.dueDate) } : {}),
       ...(filter?.dueBefore || filter?.dueAfter
@@ -88,9 +99,7 @@ export class TasksService {
     const [items, total] = await Promise.all([
       db.task.findMany({
         where,
-        include: {
-          checklist: { orderBy: { order: 'asc' } },
-        },
+        include: taskInclude,
         orderBy: [{ isPinnedForToday: 'desc' }, { dueDate: 'asc' }, { priority: 'asc' }, { createdAt: 'desc' }],
         skip,
         take,
@@ -110,9 +119,7 @@ export class TasksService {
   static async getTask(userId: string, id: string): Promise<TaskDto> {
     const task = await db.task.findFirst({
       where: { id, userId },
-      include: {
-        checklist: { orderBy: { order: 'asc' } },
-      },
+      include: taskInclude,
     });
     if (!task) {
       throw ServiceError.notFound('Task not found');
@@ -151,6 +158,8 @@ export class TasksService {
       }
     }
 
+    await assertOwnedLink(userId, 'area', input.areaId);
+
     const created = await db.task.create({
       data: {
         userId,
@@ -163,6 +172,8 @@ export class TasksService {
         timezone: input.timezone ?? null,
         projectId: input.projectId ?? null,
         goalId: input.goalId ?? null,
+        areaId: input.areaId ?? null,
+        inboxAt: input.inInbox ? new Date() : null,
         parentTaskId: input.parentTaskId ?? null,
         recurrenceRule: input.recurrenceRule ? (input.recurrenceRule as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
         isPinnedForToday: input.isPinnedForToday ?? false,
@@ -177,9 +188,7 @@ export class TasksService {
             }
           : undefined,
       },
-      include: {
-        checklist: { orderBy: { order: 'asc' } },
-      },
+      include: taskInclude,
     });
 
     return serializeTask(created);
@@ -212,6 +221,8 @@ export class TasksService {
       }
     }
 
+    if (input.areaId && input.areaId !== existing.areaId) await assertOwnedLink(userId, 'area', input.areaId);
+
     const taskData = {
         ...(input.title !== undefined && { title: input.title }),
         ...(input.description !== undefined && { description: input.description }),
@@ -222,6 +233,8 @@ export class TasksService {
         ...(input.timezone !== undefined && { timezone: input.timezone }),
         ...(input.projectId !== undefined && { projectId: input.projectId }),
         ...(input.goalId !== undefined && { goalId: input.goalId }),
+        ...(input.areaId !== undefined && { areaId: input.areaId }),
+        ...(input.inInbox !== undefined && { inboxAt: input.inInbox ? (existing.inboxAt ?? new Date()) : null }),
         ...(input.recurrenceRule !== undefined && {
           recurrenceRule: input.recurrenceRule
             ? (input.recurrenceRule as unknown as Prisma.InputJsonValue)
@@ -291,10 +304,7 @@ export class TasksService {
         }
       }
 
-      return tx.task.findUniqueOrThrow({
-        where: { id },
-        include: { checklist: { orderBy: { order: 'asc' } } },
-      });
+      return tx.task.findUniqueOrThrow({ where: { id }, include: taskInclude });
     });
 
     return serializeTask(updated);
@@ -375,7 +385,7 @@ export class TasksService {
         status: 'DONE',
         completedAt: now,
       },
-      include: { checklist: { orderBy: { order: 'asc' } } },
+      include: taskInclude,
     });
 
     let nextTaskDto: TaskDto | null = null;
@@ -385,7 +395,7 @@ export class TasksService {
     let rule: TaskRecurrenceRule | null = task.recurrenceRule as TaskRecurrenceRule | null;
 
     if (!rule && task.parentTaskId) {
-      const parent = await db.task.findUnique({ where: { id: task.parentTaskId } });
+      const parent = await db.task.findFirst({ where: { id: task.parentTaskId, userId } });
       if (parent?.recurrenceRule) {
         rule = parent.recurrenceRule as unknown as TaskRecurrenceRule;
       }
@@ -416,6 +426,7 @@ export class TasksService {
               timezone: task.timezone,
               projectId: task.projectId,
               goalId: task.goalId,
+              areaId: task.areaId,
               parentTaskId: templateId,
               isPinnedForToday: false,
               checklist: task.checklist.length > 0
@@ -428,7 +439,7 @@ export class TasksService {
                   }
                 : undefined,
             },
-            include: { checklist: { orderBy: { order: 'asc' } } },
+            include: taskInclude,
           });
 
           nextTaskDto = serializeTask(nextTaskRecord);

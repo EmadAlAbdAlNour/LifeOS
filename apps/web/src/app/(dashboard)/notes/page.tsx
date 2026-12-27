@@ -23,7 +23,6 @@ import {
   Row,
   RowAction,
   SearchField,
-  SelectInput,
   Sheet,
   TextInput,
 } from '@/components/design';
@@ -33,6 +32,9 @@ import { SafeMarkdown } from '@/lib/markdown/safe-markdown';
 import { sanitizeDownloadFilename } from '@/lib/export/filename';
 import { DataText } from '@/components/ui/data-text';
 import { formatNoteSelection, type NoteFormatAction } from '@/lib/markdown/editor-format';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { AreaFilterChips, ContextMeta } from '@/components/connected/shared';
+import type { NoteX } from '@/lib/connected';
 
 export default function NotesPage() {
   const { t, locale } = useTranslation();
@@ -51,6 +53,7 @@ export default function NotesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string>('ALL');
   const [showArchived, setShowArchived] = useState(false);
+  const [areaFilter, setAreaFilter] = useState('');
 
   // Modals
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
@@ -67,6 +70,8 @@ export default function NotesPage() {
   const [editorTaskId, setEditorTaskId] = useState('');
   const [editorHabitId, setEditorHabitId] = useState('');
   const [editorIsPinned, setEditorIsPinned] = useState(false);
+  const [editorAreaId, setEditorAreaId] = useState('');
+  const [editorInInbox, setEditorInInbox] = useState(false);
   const [editorTab, setEditorTab] = useState<'write' | 'preview'>('write');
   const editorRef = useRef<HTMLTextAreaElement>(null);
 
@@ -88,6 +93,8 @@ export default function NotesPage() {
       };
       if (searchQuery.trim()) filter.search = searchQuery.trim();
       if (selectedTag !== 'ALL') filter.tag = selectedTag;
+    if (areaFilter) filter.areaId = areaFilter;
+      if (areaFilter) filter.areaId = areaFilter;
 
       const [notesData, projs, gls, tsks, hbts] = await Promise.all([
         apiClient.notes.list(filter),
@@ -105,7 +112,7 @@ export default function NotesPage() {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'));
     }
-  }, [searchQuery, selectedTag, showArchived, t]);
+  }, [searchQuery, selectedTag, showArchived, areaFilter, t]);
 
   useEffect(() => {
     let active = true;
@@ -114,6 +121,7 @@ export default function NotesPage() {
     };
     if (searchQuery.trim()) filter.search = searchQuery.trim();
     if (selectedTag !== 'ALL') filter.tag = selectedTag;
+    if (areaFilter) filter.areaId = areaFilter;
 
     Promise.all([
       apiClient.notes.list(filter),
@@ -140,7 +148,7 @@ export default function NotesPage() {
     return () => {
       active = false;
     };
-  }, [searchQuery, selectedTag, showArchived, t]);
+  }, [searchQuery, selectedTag, showArchived, areaFilter, t]);
 
   const openCreateNoteModal = () => {
     router.push('/notes/new');
@@ -170,6 +178,8 @@ export default function NotesPage() {
           goalId: editorGoalId || null,
           taskId: editorTaskId || null,
           habitDefinitionId: editorHabitId || null,
+          areaId: editorAreaId || null,
+          inInbox: editorInInbox,
           isPinned: editorIsPinned,
         });
         showToast({ type: 'success', title: t('notes.updateSuccess') });
@@ -182,6 +192,8 @@ export default function NotesPage() {
           goalId: editorGoalId || null,
           taskId: editorTaskId || null,
           habitDefinitionId: editorHabitId || null,
+          areaId: editorAreaId || null,
+          inInbox: editorInInbox,
           isPinned: editorIsPinned,
         });
         showToast({ type: 'success', title: t('notes.createSuccess') });
@@ -342,6 +354,8 @@ export default function NotesPage() {
         </FilterChip>
       </div>
 
+      <AreaFilterChips value={areaFilter} onChange={setAreaFilter} />
+
       {allTags.length > 0 ? (
         <div className="ui-chip-strip">
           <FilterChip active={selectedTag === 'ALL'} onClick={() => setSelectedTag('ALL')}>
@@ -379,6 +393,7 @@ export default function NotesPage() {
               ) : null}
             </>
           }
+          onOpen={() => openEditNoteModal(focusNote)}
           actions={
             <>
               <Button tone="accent" onClick={() => openEditNoteModal(focusNote)}>{t('notes.open')}</Button>
@@ -424,6 +439,12 @@ export default function NotesPage() {
                   <>
                     {note.isPinned ? <Chip tone="soon">{t('notes.isPinned')}</Chip> : null}
                     {note.isArchived ? <Chip tone="done">{t('notes.archive')}</Chip> : null}
+                    <ContextMeta
+                      projectName={projects.find((row) => row.id === note.projectId)?.name ?? null}
+                      goalName={goals.find((row) => row.id === note.goalId)?.title ?? null}
+                      area={(note as NoteX).area}
+                      inInbox={Boolean((note as NoteX).inboxAt)}
+                    />
                     <span>{formatDate(note.updatedAt, locale)}</span>
                     {note.tags && note.tags.length > 0 ? (
                       <span>
@@ -553,52 +574,32 @@ export default function NotesPage() {
           </Field>
 
           <div className="ui-form-grid">
-            <Field label={t('notes.linkProject')} htmlFor="note-project-select">
-              <SelectInput
-                id="note-project-select"
-                value={editorProjectId}
-                onChange={(e) => setEditorProjectId(e.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...projects.map((p) => ({ value: p.id, label: p.name })),
-                ]}
-              />
+            <Field label={t('notes.linkProject')}>
+              <EntityPicker type="project" value={editorProjectId || null} valueLabel={projects.find((row) => row.id === editorProjectId)?.name ?? null} label={t('notes.linkProject')} onChange={(id) => setEditorProjectId(id ?? '')} />
             </Field>
-            <Field label={t('notes.linkGoal')} htmlFor="note-goal-select">
-              <SelectInput
-                id="note-goal-select"
-                value={editorGoalId}
-                onChange={(e) => setEditorGoalId(e.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...goals.map((g) => ({ value: g.id, label: g.title })),
-                ]}
-              />
+            <Field label={t('notes.linkGoal')}>
+              <EntityPicker type="goal" value={editorGoalId || null} valueLabel={goals.find((row) => row.id === editorGoalId)?.title ?? null} label={t('notes.linkGoal')} onChange={(id) => setEditorGoalId(id ?? '')} />
             </Field>
           </div>
 
           <div className="ui-form-grid">
-            <Field label={t('notes.linkTask')} htmlFor="note-task-select">
-              <SelectInput
-                id="note-task-select"
-                value={editorTaskId}
-                onChange={(e) => setEditorTaskId(e.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...tasks.map((task) => ({ value: task.id, label: task.title })),
-                ]}
-              />
+            <Field label={t('notes.linkTask')}>
+              <EntityPicker type="task" value={editorTaskId || null} valueLabel={tasks.find((row) => row.id === editorTaskId)?.title ?? null} label={t('notes.linkTask')} onChange={(id) => setEditorTaskId(id ?? '')} />
             </Field>
-            <Field label={t('notes.linkHabit')} htmlFor="note-habit-select">
-              <SelectInput
-                id="note-habit-select"
-                value={editorHabitId}
-                onChange={(e) => setEditorHabitId(e.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...habits.map((habit) => ({ value: habit.id, label: habit.title })),
-                ]}
-              />
+            <Field label={t('notes.linkHabit')}>
+              <EntityPicker type="habit" value={editorHabitId || null} valueLabel={habits.find((row) => row.id === editorHabitId)?.title ?? null} label={t('notes.linkHabit')} onChange={(id) => setEditorHabitId(id ?? '')} />
+            </Field>
+          </div>
+
+          <div className="ui-form-grid">
+            <Field label={t('connected.area.label')}>
+              <EntityPicker type="area" value={editorAreaId || null} label={t('connected.area.label')} onChange={(id) => setEditorAreaId(id ?? '')} />
+            </Field>
+            <Field label={t('connected.inbox.title')}>
+              <label className="cx-check-row">
+                <input type="checkbox" checked={editorInInbox} onChange={(e) => setEditorInInbox(e.target.checked)} />
+                <span>{t('connected.form.saveToInbox')}</span>
+              </label>
             </Field>
           </div>
 

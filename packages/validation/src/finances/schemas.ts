@@ -45,6 +45,7 @@ export const createTransactionSchema = z
     currency: supportedCurrencySchema,
     type: transactionTypeSchema,
     categoryId: uuidSchema,
+    projectId: uuidSchema.nullable().optional(),
     accountId: uuidSchema.nullable().optional(),
     paymentMethod: z.string().trim().max(50).nullable().optional(),
     description: z.string().trim().max(1000).nullable().optional(),
@@ -58,6 +59,7 @@ export const updateTransactionSchema = z
     currency: supportedCurrencySchema.optional(),
     type: transactionTypeSchema.optional(),
     categoryId: uuidSchema.optional(),
+    projectId: uuidSchema.nullable().optional(),
     accountId: uuidSchema.nullable().optional(),
     paymentMethod: z.string().trim().max(50).nullable().optional(),
     description: z.string().trim().max(1000).nullable().optional(),
@@ -86,6 +88,7 @@ export const createSavingsTargetSchema = z
     targetAmount: positiveDecimalAmountSchema,
     currentAmount: nonNegativeDecimalAmountSchema.default('0.00'),
     targetDate: isoDateSchema.nullable().optional(),
+    goalId: uuidSchema.nullable().optional(),
   })
   .strip();
 
@@ -95,6 +98,7 @@ export const updateSavingsTargetSchema = z
     targetAmount: positiveDecimalAmountSchema.optional(),
     currentAmount: nonNegativeDecimalAmountSchema.optional(),
     targetDate: isoDateSchema.nullable().optional(),
+    goalId: uuidSchema.nullable().optional(),
   })
   .strip();
 
@@ -103,6 +107,7 @@ export const transactionQueryFilterSchema = paginationParamsSchema
     currency: supportedCurrencySchema.optional(),
     type: transactionTypeSchema.optional(),
     categoryId: uuidSchema.optional(),
+    projectId: uuidSchema.optional(),
     startDate: isoDateSchema.optional(),
     endDate: isoDateSchema.optional(),
   })

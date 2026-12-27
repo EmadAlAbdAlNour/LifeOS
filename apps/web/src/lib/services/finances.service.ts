@@ -28,6 +28,7 @@ import {
   type SavingsTarget,
 } from '@lifeos/database';
 import { parsePagination, ServiceError } from './base.service';
+import { assertOwnedLink } from './connected.shared';
 
 function serializeCategory(cat: FinanceCategory): FinanceCategoryDto {
   return {
@@ -43,7 +44,7 @@ function serializeCategory(cat: FinanceCategory): FinanceCategoryDto {
   };
 }
 
-function serializeTransaction(tx: Transaction): TransactionDto {
+function serializeTransaction(tx: Transaction & { project?: { id: string; name: string } | null }): TransactionDto {
   return {
     id: tx.id,
     userId: tx.userId,
@@ -52,6 +53,8 @@ function serializeTransaction(tx: Transaction): TransactionDto {
     currency: tx.currency as SupportedCurrency,
     type: tx.type as 'INCOME' | 'EXPENSE',
     categoryId: tx.categoryId,
+    projectId: tx.projectId ?? null,
+    project: tx.project ?? null,
     accountId: tx.accountId ?? null,
     paymentMethod: tx.paymentMethod ?? null,
     description: tx.description ?? null,
@@ -75,7 +78,7 @@ function serializeBudget(b: Budget & { warningThreshold?: number; criticalThresh
   };
 }
 
-function serializeSavingsTarget(st: SavingsTarget): SavingsTargetDto {
+function serializeSavingsTarget(st: SavingsTarget & { goal?: { id: string; title: string } | null }): SavingsTargetDto {
   return {
     id: st.id,
     userId: st.userId,
@@ -84,6 +87,8 @@ function serializeSavingsTarget(st: SavingsTarget): SavingsTargetDto {
     targetAmount: st.targetAmount instanceof Prisma.Decimal ? st.targetAmount.toFixed(2) : String(st.targetAmount),
     currentAmount: st.currentAmount instanceof Prisma.Decimal ? st.currentAmount.toFixed(2) : String(st.currentAmount),
     targetDate: st.targetDate ? (st.targetDate instanceof Date ? st.targetDate.toISOString().slice(0, 10) : String(st.targetDate).slice(0, 10)) : null,
+    goalId: st.goalId ?? null,
+    goal: st.goal ?? null,
     createdAt: st.createdAt.toISOString(),
     updatedAt: st.updatedAt.toISOString(),
   };
@@ -162,6 +167,28 @@ export class FinancesService {
       }
     }
 
+    if (input.parentCategoryId) {
+      if (input.parentCategoryId === id) {
+        throw ServiceError.badRequest('A category cannot be its own parent', [
+          { field: 'parentCategoryId', code: 'INVALID_RELATIONSHIP', messageKey: 'VALIDATION_CATEGORY_NOT_FOUND' },
+        ]);
+      }
+      // Walk ancestors of the proposed parent; reaching `id` means a cycle.
+      let cursor: string | null = input.parentCategoryId;
+      for (let depth = 0; cursor && depth < 50; depth++) {
+        const node: { parentCategoryId: string | null } | null = await db.financeCategory.findFirst({
+          where: { id: cursor, userId }, select: { parentCategoryId: true },
+        });
+        if (!node) break;
+        if (node.parentCategoryId === id) {
+          throw ServiceError.badRequest('Category parent would create a cycle', [
+            { field: 'parentCategoryId', code: 'INVALID_RELATIONSHIP', messageKey: 'VALIDATION_CATEGORY_NOT_FOUND' },
+          ]);
+        }
+        cursor = node.parentCategoryId;
+      }
+    }
+
     const updated = await db.financeCategory.update({
       where: { id },
       data: {
@@ -214,6 +241,7 @@ export class FinancesService {
       ...(filter?.currency ? { currency: filter.currency } : {}),
       ...(filter?.type ? { type: filter.type } : {}),
       ...(filter?.categoryId ? { categoryId: filter.categoryId } : {}),
+      ...(filter?.projectId ? { projectId: filter.projectId } : {}),
       ...(filter?.startDate || filter?.endDate
         ? {
             date: {
@@ -227,6 +255,7 @@ export class FinancesService {
     const [items, total] = await Promise.all([
       db.transaction.findMany({
         where,
+        include: { project: { select: { id: true, name: true } } },
         orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
         skip,
         take,
@@ -244,9 +273,7 @@ export class FinancesService {
   }
 
   static async getTransaction(userId: string, id: string): Promise<TransactionDto> {
-    const tx = await db.transaction.findFirst({
-      where: { id, userId },
-    });
+    const tx = await db.transaction.findFirst({ where: { id, userId }, include: { project: { select: { id: true, name: true } } } });
     if (!tx) {
       throw ServiceError.notFound('Transaction not found');
     }
@@ -264,6 +291,13 @@ export class FinancesService {
       ]);
     }
 
+    if (category.type !== input.type) {
+      throw ServiceError.badRequest('Category type does not match transaction type', [
+        { field: 'categoryId', code: 'VALIDATION_CATEGORY_TYPE_MISMATCH', messageKey: 'VALIDATION_CATEGORY_TYPE_MISMATCH' },
+      ]);
+    }
+    await assertOwnedLink(userId, 'project', input.projectId);
+
     // Exact decimal representation
     const amountDecimal = new Prisma.Decimal(input.amount);
 
@@ -275,10 +309,12 @@ export class FinancesService {
         currency: input.currency,
         type: input.type,
         categoryId: input.categoryId,
+        projectId: input.projectId ?? null,
         accountId: input.accountId ?? null,
         paymentMethod: input.paymentMethod ?? null,
         description: input.description ?? null,
       },
+      include: { project: { select: { id: true, name: true } } },
     });
 
     return serializeTransaction(tx);
@@ -303,6 +339,18 @@ export class FinancesService {
       }
     }
 
+    if (input.projectId && input.projectId !== existing.projectId) await assertOwnedLink(userId, 'project', input.projectId);
+    {
+      const effectiveCategoryId = input.categoryId ?? existing.categoryId;
+      const effectiveType = input.type ?? existing.type;
+      const cat = await db.financeCategory.findFirst({ where: { id: effectiveCategoryId, userId }, select: { type: true } });
+      if (cat && cat.type !== effectiveType) {
+        throw ServiceError.badRequest('Category type does not match transaction type', [
+          { field: 'categoryId', code: 'VALIDATION_CATEGORY_TYPE_MISMATCH', messageKey: 'VALIDATION_CATEGORY_TYPE_MISMATCH' },
+        ]);
+      }
+    }
+
     const updated = await db.transaction.update({
       where: { id },
       data: {
@@ -311,10 +359,12 @@ export class FinancesService {
         currency: input.currency ?? existing.currency,
         type: input.type ?? existing.type,
         categoryId: input.categoryId ?? existing.categoryId,
+        projectId: input.projectId !== undefined ? input.projectId : existing.projectId,
         accountId: input.accountId !== undefined ? input.accountId : existing.accountId,
         paymentMethod: input.paymentMethod !== undefined ? input.paymentMethod : existing.paymentMethod,
         description: input.description !== undefined ? input.description : existing.description,
       },
+      include: { project: { select: { id: true, name: true } } },
     });
 
     return serializeTransaction(updated);
@@ -401,6 +451,12 @@ export class FinancesService {
       ]);
     }
 
+    if (category.type !== 'EXPENSE') {
+      throw ServiceError.badRequest('Budgets require an expense category', [
+        { field: 'categoryId', code: 'VALIDATION_CATEGORY_TYPE_MISMATCH', messageKey: 'VALIDATION_CATEGORY_TYPE_MISMATCH' },
+      ]);
+    }
+
     const budget = await db.budget.upsert({
       where: {
         userId_categoryId_month_currency: {
@@ -445,13 +501,16 @@ export class FinancesService {
 
   static async listSavingsTargets(
     userId: string,
-    currency?: SupportedCurrency
+    currency?: SupportedCurrency,
+    goalId?: string
   ): Promise<Array<SavingsTargetDto & { progressPercentage: number }>> {
     const targets = await db.savingsTarget.findMany({
       where: {
         userId,
         ...(currency ? { currency } : {}),
+        ...(goalId ? { goalId } : {}),
       },
+      include: { goal: { select: { id: true, title: true } } },
       orderBy: { createdAt: 'asc' },
     });
 
@@ -469,9 +528,7 @@ export class FinancesService {
   }
 
   static async getSavingsTarget(userId: string, id: string): Promise<SavingsTargetDto & { progressPercentage: number }> {
-    const t = await db.savingsTarget.findFirst({
-      where: { id, userId },
-    });
+    const t = await db.savingsTarget.findFirst({ where: { id, userId }, include: { goal: { select: { id: true, title: true } } } });
     if (!t) {
       throw ServiceError.notFound('Savings target not found');
     }
@@ -487,6 +544,7 @@ export class FinancesService {
   }
 
   static async createSavingsTarget(userId: string, input: CreateSavingsTargetInput): Promise<SavingsTargetDto> {
+    await assertOwnedLink(userId, 'goal', input.goalId);
     const target = await db.savingsTarget.create({
       data: {
         userId,
@@ -495,7 +553,9 @@ export class FinancesService {
         targetAmount: new Prisma.Decimal(input.targetAmount),
         currentAmount: input.currentAmount ? new Prisma.Decimal(input.currentAmount) : new Prisma.Decimal('0.00'),
         targetDate: input.targetDate ? new Date(input.targetDate) : null,
+        goalId: input.goalId ?? null,
       },
+      include: { goal: { select: { id: true, title: true } } },
     });
 
     return serializeSavingsTarget(target);
@@ -513,6 +573,8 @@ export class FinancesService {
       throw ServiceError.notFound('Savings target not found');
     }
 
+    if (input.goalId && input.goalId !== existing.goalId) await assertOwnedLink(userId, 'goal', input.goalId);
+
     const updated = await db.savingsTarget.update({
       where: { id },
       data: {
@@ -520,7 +582,9 @@ export class FinancesService {
         targetAmount: input.targetAmount ? new Prisma.Decimal(input.targetAmount) : existing.targetAmount,
         currentAmount: input.currentAmount ? new Prisma.Decimal(input.currentAmount) : existing.currentAmount,
         targetDate: input.targetDate !== undefined ? (input.targetDate ? new Date(input.targetDate) : null) : existing.targetDate,
+        goalId: input.goalId !== undefined ? input.goalId : existing.goalId,
       },
+      include: { goal: { select: { id: true, title: true } } },
     });
 
     return serializeSavingsTarget(updated);

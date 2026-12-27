@@ -3,7 +3,7 @@
 
 import { createTransactionSchema, transactionQueryFilterSchema } from '@lifeos/validation';
 import { successResponse } from '../../../../lib/api/response';
-import { validateJson } from '../../../../lib/api/validate';
+import { validateJson, validateQuery } from '../../../../lib/api/validate';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
 import { FinancesService } from '../../../../lib/services/finances.service';
@@ -12,14 +12,13 @@ export async function GET(request: Request) {
   const auth = await requireAuthenticatedUser(request);
   if (!auth.authenticated) return auth.response;
 
-  const url = new URL(request.url);
-  const queryParams = Object.fromEntries(url.searchParams.entries());
-  const parsedFilter = transactionQueryFilterSchema.safeParse(queryParams);
+  const parsedFilter = validateQuery(request, transactionQueryFilterSchema);
+  if (!parsedFilter.success) return parsedFilter.response;
 
   try {
     const result = await FinancesService.listTransactions(
       auth.user.id,
-      parsedFilter.success ? parsedFilter.data : undefined
+      parsedFilter.data
     );
     return successResponse(result.items, 200, {
       page: result.page,

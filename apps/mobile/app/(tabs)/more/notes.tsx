@@ -28,6 +28,8 @@ import {
 } from '../../../src/components/design';
 import { StickyNote } from 'lucide-react-native';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
+import { connectedOf, contextMeta } from '../../../src/lib/connected';
+import { AreaFilter, matchesArea, useAreas, type AreaFilterValue } from '../../../src/components/connected/bits';
 
 export default function NotesScreen() {
   const { home } = useTheme();
@@ -48,6 +50,8 @@ export default function NotesScreen() {
   // Archiving a note has to leave a way back to it, or the note is gone from
   // the phone for good. The web has the same two-way switch.
   const [showArchived, setShowArchived] = useState(false);
+  const { areas } = useAreas();
+  const [areaFilter, setAreaFilter] = useState<AreaFilterValue>(null);
 
   const loadNotes = useCallback(async () => {
     try {
@@ -93,6 +97,7 @@ export default function NotesScreen() {
   const allTags = Array.from(new Set(notes.flatMap((note) => note.tags || [])));
 
   const filteredNotes = notes.filter((note) => {
+    if (!matchesArea(note, areaFilter)) return false;
     if (selectedTag && !note.tags?.includes(selectedTag)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -142,6 +147,8 @@ export default function NotesScreen() {
             onPress={() => setShowArchived(true)}
           />
         </FilterRow>
+
+        <AreaFilter value={areaFilter} onChange={setAreaFilter} areas={areas} />
 
         {allTags.length > 0 ? (
           <View style={{ gap: 6 }}>
@@ -205,12 +212,19 @@ export default function NotesScreen() {
                 key={note.id}
                 first={index === 0}
                 title={note.title}
-                chip={note.isPinned ? <Pill label={t('notes.isPinned')} active /> : undefined}
+                chip={
+                  note.isPinned ? (
+                    <Pill label={t('notes.isPinned')} active />
+                  ) : connectedOf(note).inboxAt ? (
+                    <Pill label={t('connected.inbox.inInbox')} active />
+                  ) : undefined
+                }
                 meta={[
                   formatDate(note.updatedAt, locale),
                   note.tags && note.tags.length > 0
                     ? note.tags.map((tag) => formatHashtag(tag)).join('  ')
                     : null,
+                  contextMeta(note),
                 ]
                   .filter(Boolean)
                   .join('  ·  ')}

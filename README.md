@@ -13,7 +13,7 @@
 - **Dual Client Parity**: A responsive desktop/tablet web dashboard and an Android-first mobile application offering near-identical functional capabilities and a unified design language.
 - **Integrated API on Vercel Hobby**: A single unified Next.js application in `apps/web` hosting both the responsive web frontend and the serverless backend API route handlers (`/api/*`), deployable to the **Vercel Hobby** free plan.
 - **Separate Managed PostgreSQL with Local Fallback**: PostgreSQL is hosted on a separate managed provider (Neon PostgreSQL) with mandatory connection pooling. A local Docker Compose PostgreSQL configuration provides a zero-cost, permanent self-hosted fallback.
-- **Zero AI & Paid APIs**: Strictly deterministic and private. No third-party AI models, LLM calls, or paid SaaS API subscriptions.
+- **AI Only in Smart Capture**: Deterministic everywhere else. Smart Capture may use an AI fallback for interpretation with user confirmation (ADR-0002); no other AI/LLM features, no paid SaaS API subscriptions.
 - **Target Zero Recurring Infrastructure Cost**: Architected to operate within free-tier boundaries (Vercel Hobby + verified managed PostgreSQL free tier). Does not assume cloud providers will remain free indefinitely.
 - **Three Supported Currencies**: Full day-one financial management in US Dollars (`USD`), Egyptian Pounds (`EGP`), and New Syrian Pounds (`SYP`) using exact `DECIMAL(14, 2)` precision and strict currency isolation (no cross-currency mixing, synthetic exchange rates, or old-denomination logic).
 - **Habit Modification Core**: Evidence-based habit replacement architecture that pairs the cessation of unwanted habits with positive replacement behaviors—free from punitive streak resets or shame-based mechanics.
@@ -125,6 +125,7 @@ graph TD
 >   - Phase 0 to Phase 6: **Complete & Verified**.
 >   - Phase 7: **Implemented & Build-Verified** (React Native app complete, native modules integrated, unit tests passing, Hermes export verified, debug build verified on device; official signed release verification pending owner secrets configuration).
 >   - Phase 8: Strictly **NOT STARTED**.
+>   - Connected System evolution: implemented on branch `feat/connected-system`, pending verification/CI/PR and owner merge (ADR-0002); not production.
 
 ---
 
@@ -186,4 +187,4 @@ Because Android enforces signature continuity across updates:
 
 ## 7. License and Data Privacy
 
-Life OS is personal, private software. All user data remains entirely under the owner's control. Third-party data telemetry, external AI tracking, and cloud vendor lock-in are strictly excluded by design (**FR-DATA-002**).
+Life OS is personal, private software. All user data remains entirely under the owner's control. Third-party data telemetry and cloud vendor lock-in are strictly excluded by design (**FR-DATA-002**); AI use is confined to Smart Capture interpretation (ADR-0002).

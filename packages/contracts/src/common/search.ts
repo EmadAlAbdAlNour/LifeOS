@@ -5,7 +5,7 @@
 // notes and projects. The route caps each type, so a results list is something
 // a dropdown or a phone list can render without paging.
 
-export type SearchResultType = 'task' | 'note' | 'project';
+export type SearchResultType = 'task' | 'note' | 'project' | 'goal' | 'habit' | 'savingsTarget' | 'category';
 
 export interface SearchResultDto {
   readonly type: SearchResultType;
@@ -17,6 +17,7 @@ export interface SearchResultDto {
    * client translates these through its own enum maps.
    */
   readonly meta: string;
+  readonly context?: string | null;
 }
 
 export interface SearchResponseDto {

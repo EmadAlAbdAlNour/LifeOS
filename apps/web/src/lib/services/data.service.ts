@@ -38,35 +38,51 @@ export class DataService {
       throw ServiceError.notFound('User not found');
     }
 
-    const [
-      preferences,
-      tasksRes,
-      projectsRes,
-      goalsRes,
-      habitsRes,
-      recordsRes,
-      categories,
-      transactionsRes,
-      budgets,
-      savingsTargets,
-      notesRes,
-    ] = await Promise.all([
-      db.userPreferences.findUnique({ where: { userId } }),
-      TasksService.listTasks(userId, { limit: 10000 }),
-      ProjectsService.listProjects(userId, { limit: 10000, includeArchived: true }),
-      GoalsService.listGoals(userId, { limit: 10000, includeArchived: true }),
-      HabitsService.listHabits(userId, { limit: 10000 }),
-      HabitsService.listRecords(userId, { limit: 10000 }),
-      FinancesService.listCategories(userId),
-      FinancesService.listTransactions(userId, { limit: 10000 }),
-      db.budget.findMany({ where: { userId } }),
-      FinancesService.listSavingsTargets(userId),
-      NotesService.listNotes(userId, { limit: 10000 }),
-    ]);
+    // Page through every collection until exhausted — export must never
+    // silently truncate (parsePagination caps a single page at 100).
+    async function allPages<T>(fetchPage: (page: number) => Promise<{ items: T[]; hasMore: boolean }>): Promise<T[]> {
+      const out: T[] = [];
+      for (let page = 1; ; page++) {
+        const batch = await fetchPage(page);
+        out.push(...batch.items);
+        if (!batch.hasMore) return out;
+      }
+    }
+    const [preferences, tasks, projects, goals, habitsActive, habitsArchived, records, categories, transactions, budgets, savingsTargets, notesActive, notesArchived, lifeAreas, habitSchedules, checklistItems, dayReceipts, taskDueDateChanges, organizeDismissals] =
+      await Promise.all([
+        db.userPreferences.findUnique({ where: { userId } }),
+        allPages((page) => TasksService.listTasks(userId, { page, limit: 100 })),
+        allPages((page) => ProjectsService.listProjects(userId, { page, limit: 100, includeArchived: true })),
+        allPages((page) => GoalsService.listGoals(userId, { page, limit: 100, includeArchived: true })),
+        allPages((page) => HabitsService.listHabits(userId, { page, limit: 100, isArchived: false })),
+        allPages((page) => HabitsService.listHabits(userId, { page, limit: 100, isArchived: true })),
+        allPages((page) => HabitsService.listRecords(userId, { page, limit: 100 })),
+        FinancesService.listCategories(userId),
+        allPages((page) => FinancesService.listTransactions(userId, { page, limit: 100 })),
+        db.budget.findMany({ where: { userId } }),
+        FinancesService.listSavingsTargets(userId),
+        allPages((page) => NotesService.listNotes(userId, { page, limit: 100, isArchived: false })),
+        allPages((page) => NotesService.listNotes(userId, { page, limit: 100, isArchived: true })),
+        db.lifeArea.findMany({ where: { userId }, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
+        db.habitSchedule.findMany({ where: { habitDefinition: { userId } } }),
+        db.checklistItem.findMany({ where: { task: { userId } } }),
+        db.dayReceipt.findMany({ where: { userId } }),
+        db.taskDueDateChange.findMany({ where: { userId } }),
+        db.organizeDismissal.findMany({ where: { userId } }),
+      ]);
+    const habits = [...habitsActive, ...habitsArchived];
+    const notes = [...notesActive, ...notesArchived];
+    const counts = {
+      tasks: tasks.length, projects: projects.length, goals: goals.length,
+      habits: habits.length, habitRecords: records.length,
+      financeCategories: categories.length, transactions: transactions.length,
+      budgets: budgets.length, savingsTargets: savingsTargets.length,
+      notes: notes.length, lifeAreas: lifeAreas.length,
+    };
 
     return {
       exportedAt: new Date().toISOString(),
-      schemaVersion: '1.0.0',
+      schemaVersion: '1.1.0',
       user: {
         id: userRecord.id,
         email: userRecord.email,
@@ -81,26 +97,39 @@ export class DataService {
             theme: preferences.theme as ThemeMode,
             defaultCurrency: preferences.defaultCurrency as SupportedCurrency,
             weekStartsOn: preferences.weekStartsOn as 0 | 1 | 6,
+            homeBlocks: (preferences.homeBlocks as Record<string, boolean> | null) ?? null,
             updatedAt: preferences.updatedAt.toISOString(),
           }
         : null,
-      tasks: tasksRes.items,
-      projects: projectsRes.items,
-      goals: goalsRes.items,
-      habits: habitsRes.items,
-      habitRecords: recordsRes.items,
+      tasks,
+      projects,
+      goals,
+      habits,
+      habitRecords: records,
       financeCategories: categories,
-      transactions: transactionsRes.items,
+      transactions,
       budgets: budgets.map((b) => ({
         id: b.id,
         userId: b.userId,
         categoryId: b.categoryId,
         currency: b.currency,
         month: b.month,
-        amount: b.amount.toString(),
+        amount: b.amount.toFixed(2),
       })),
       savingsTargets,
-      notes: notesRes.items,
+      notes,
+      lifeAreas: lifeAreas.map((a) => ({
+        id: a.id, name: a.name, colorTag: a.colorTag, iconTag: a.iconTag,
+        sortOrder: a.sortOrder,
+        archivedAt: a.archivedAt ? a.archivedAt.toISOString() : null,
+        createdAt: a.createdAt.toISOString(), updatedAt: a.updatedAt.toISOString(),
+      })),
+      habitSchedules,
+      checklistItems,
+      dayReceipts,
+      taskDueDateChanges,
+      organizeDismissals,
+      completeness: { complete: true, counts },
     };
   }
 

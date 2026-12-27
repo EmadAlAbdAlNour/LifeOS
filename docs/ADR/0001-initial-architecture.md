@@ -229,6 +229,7 @@ All domain business logic, service layers, and CRUD route handlers for Habits, F
 ## 9. Exclusion of Inappropriate Architectures
 
 ### 9.1 Exclusion of AI Services and External LLMs
+- **Superseded by ADR-0002 (2026-12-26)**: AI is permitted only inside Smart Capture; the exclusion below applies everywhere else.
 - **Decision**: Zero AI services, machine learning models, or external LLM APIs will be included.
 - **Justification**:
   1. *Cost*: External AI APIs incur unpredictable recurring usage fees, violating the zero-recurring-cost target.

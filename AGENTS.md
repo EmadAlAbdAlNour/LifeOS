@@ -15,9 +15,9 @@ This document establishes the mandatory operational guardrails, development rule
 
 ## 2. Persistent Architectural and Technical Rules
 
-### 2.1 No AI and No Paid API Dependencies
-- **Prohibition**: Never introduce artificial intelligence services, machine learning models, external LLM APIs (e.g., OpenAI, Anthropic, Gemini API), or third-party paid services into any part of Life OS.
-- **Rationale**: Life OS is designed as a private, deterministic, zero-recurring-cost personal management system. All calculations, progress metrics, and scheduling must use explicit, deterministic algorithms.
+### 2.1 AI Only Inside Smart Capture (ADR-0002)
+- **Rule**: AI is permitted ONLY inside Smart Capture (deterministic parser first, AI fallback for interpretation, user-confirmed creation). Everywhere else — insights, planning, recommendations, scheduling, relationship discovery, search, dashboards, organization — AI/LLM calls, embeddings, and external AI services are prohibited. Do not expand Smart Capture's prompt scope or send it additional user data for new features; relationship/area pickers are deterministic UI.
+- **Rationale**: Life OS is a private, deterministic personal management system. All calculations, progress metrics, and scheduling outside Smart Capture use explicit, deterministic algorithms.
 
 ### 2.2 Client-to-Database Isolation
 - **Prohibition**: Web clients, mobile applications, or any client-side scripts must **NEVER** connect directly to the PostgreSQL database.
@@ -168,7 +168,7 @@ Before implementing code in any future phase, an agent must verify:
 - [ ] Have I thoroughly read `docs/PROJECT.md` and `docs/REQUIREMENTS.md`?
 - [ ] Does this task belong to the currently approved Phase according to `docs/PHASES/ROADMAP.md`?
 - [ ] Are all dependencies of this phase satisfied?
-- [ ] Does my implementation avoid AI services, paid APIs, telemetry, and microservices?
+- [ ] Does my implementation keep AI confined to Smart Capture and avoid paid APIs, telemetry, and microservices?
 - [ ] Are API routes structured to execute within Vercel Hobby execution limits (stateless, sub-200ms target)?
 - [ ] Are all monetary operations using `Prisma.Decimal` and tagged with `USD`, `EGP`, or `SYP` (New Syrian Pound only, no old denomination logic) without cross-currency mixing?
 - [ ] Does this UI work support both English (LTR) and Arabic (RTL)?

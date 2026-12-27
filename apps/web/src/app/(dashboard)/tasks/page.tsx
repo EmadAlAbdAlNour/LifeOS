@@ -21,9 +21,15 @@ import { Button, Card, CardHead, CardTitle, Check, Chip, EmptyLine, FilterChip, 
 import { AlertCircle, CalendarDays, CalendarRange, CheckCircle2, Clock, ListChecks } from 'lucide-react';
 import { displayText } from '@/lib/text';
 import { useToast } from '@/components/ui/toast';
+import { useRouter } from 'next/navigation';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { AreaFilterChips, ContextMeta } from '@/components/connected/shared';
+import type { TaskX } from '@/lib/connected';
 
 export default function TasksPage() {
+  const router = useRouter();
   const quickAddHandled = useRef(false);
+  const editHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
   // Due times are wall-clock in the device's own timezone, so the task carries
@@ -46,6 +52,7 @@ export default function TasksPage() {
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [priorityFilter, setPriorityFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const [areaFilter, setAreaFilter] = useState('');
 
   // Dialog State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,6 +68,8 @@ export default function TasksPage() {
   const [formDueTime, setFormDueTime] = useState('');
   const [formProjectId, setFormProjectId] = useState<string>('');
   const [formGoalId, setFormGoalId] = useState<string>('');
+  const [formAreaId, setFormAreaId] = useState<string>('');
+  const [formInInbox, setFormInInbox] = useState(false);
   const [formChecklist, setFormChecklist] = useState<ChecklistItemInput[]>([]);
   const [newChecklistText, setNewChecklistText] = useState('');
   const [hasRecurrence, setHasRecurrence] = useState(false);
@@ -75,6 +84,8 @@ export default function TasksPage() {
       const filter: Record<string, string | number | boolean | undefined> = { limit: 100 };
       if (statusFilter !== 'ALL') filter.status = statusFilter;
       if (priorityFilter !== 'ALL') filter.priority = priorityFilter;
+    if (areaFilter) filter.areaId = areaFilter;
+      if (areaFilter) filter.areaId = areaFilter;
 
       const [taskData, projectData, goalData] = await Promise.all([
         apiClient.tasks.list(filter),
@@ -88,13 +99,14 @@ export default function TasksPage() {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'));
     }
-  }, [statusFilter, priorityFilter, t]);
+  }, [statusFilter, priorityFilter, areaFilter, t]);
 
   useEffect(() => {
     let active = true;
     const filter: Record<string, string | number | boolean | undefined> = { limit: 100 };
     if (statusFilter !== 'ALL') filter.status = statusFilter;
     if (priorityFilter !== 'ALL') filter.priority = priorityFilter;
+    if (areaFilter) filter.areaId = areaFilter;
 
     Promise.all([
       apiClient.tasks.list(filter),
@@ -118,7 +130,7 @@ export default function TasksPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter, priorityFilter, t]);
+  }, [statusFilter, priorityFilter, areaFilter, t]);
 
   const openCreateModal = useCallback(() => {
     setActiveTask(null);
@@ -129,6 +141,8 @@ export default function TasksPage() {
     setFormDueTime('');
     setFormProjectId('');
     setFormGoalId('');
+    setFormAreaId('');
+    setFormInInbox(false);
     setFormChecklist([]);
     setNewChecklistText('');
     setHasRecurrence(false);
@@ -159,6 +173,8 @@ export default function TasksPage() {
     setFormDueTime(task.dueTime ?? '');
     setFormProjectId(task.projectId || '');
     setFormGoalId(task.goalId || '');
+    setFormAreaId((task as TaskX).areaId || '');
+    setFormInInbox(Boolean((task as TaskX).inboxAt));
     setFormChecklist(
       task.checklist ? task.checklist.map((item) => ({ id: item.id, title: item.title, isCompleted: item.isCompleted })) : []
     );
@@ -174,6 +190,23 @@ export default function TasksPage() {
     }
     setIsModalOpen(true);
   };
+
+  // Opening the sheet named by ?edit= is this effect's job: one open per
+  // deep link, guarded by editHandled.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading || editHandled.current) return;
+    const url = new URL(window.location.href);
+    const editId = url.searchParams.get('edit');
+    if (!editId) return;
+    const found = tasks.find((row) => row.id === editId);
+    if (!found) return;
+    editHandled.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link sheet open, guarded above
+    openEditModal(found);
+    url.searchParams.delete('edit');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, tasks]);
+
 
   const handleSaveTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -199,6 +232,8 @@ export default function TasksPage() {
           timezone: userTimezone,
           projectId: formProjectId || null,
           goalId: formGoalId || null,
+          areaId: formAreaId || null,
+          inInbox: formInInbox,
           checklist: formChecklist,
           recurrenceRule: recurrence,
         });
@@ -214,6 +249,8 @@ export default function TasksPage() {
           timezone: userTimezone,
           projectId: formProjectId || null,
           goalId: formGoalId || null,
+          areaId: formAreaId || null,
+          inInbox: formInInbox,
           checklist: formChecklist,
           recurrenceRule: recurrence,
         });
@@ -340,7 +377,11 @@ export default function TasksPage() {
       return urgency(a) - urgency(b);
     });
   const projectNameOf = (task: TaskDto): string | null =>
-    projects.find((project) => project.id === task.projectId)?.name ?? null;
+    (task as TaskX).project?.name ??
+    projects.find((project) => project.id === task.projectId)?.name ??
+    null;
+  const goalNameOf = (task: TaskDto): string | null =>
+    (task as TaskX).goal?.title ?? goals.find((goal) => goal.id === task.goalId)?.title ?? null;
 
   // The list is read by when the work falls due, not as one column of
   // everything: overdue first, then today, then the rest of the week, then
@@ -425,6 +466,8 @@ export default function TasksPage() {
         ))}
       </div>
 
+      <AreaFilterChips value={areaFilter} onChange={setAreaFilter} />
+
       {focusTask ? (
         <FocusCard
           label={t('home.nextUp')}
@@ -451,7 +494,7 @@ export default function TasksPage() {
               )}
             </>
           }
-          onOpen={() => openEditModal(focusTask)}
+          onOpen={() => router.push(`/tasks/${focusTask.id}`)}
           actions={<Button onClick={() => handleCompleteTask(focusTask)}>{t('home.markDone')}</Button>}
         />
       ) : null}
@@ -514,7 +557,7 @@ export default function TasksPage() {
                       {/* The project is context, not the row's job: it is in
                           the task's own sheet, and on a phone it is what pushes
                           the meta line onto a second row. */}
-                      {projectName ? <span className="ui-meta-wide">{projectName}</span> : null}
+                      <ContextMeta projectName={projectName} goalName={goalNameOf(task)} area={(task as TaskX).area} inInbox={Boolean((task as TaskX).inboxAt)} />
                       {/* A late row keeps the date, because how late it is
                           decides what he does about it, and the pill takes the
                           slot the priority held. */}
@@ -548,7 +591,7 @@ export default function TasksPage() {
                       ) : null}
                     </>
                   }
-                  onOpen={() => openEditModal(task)}
+                  onOpen={() => router.push(`/tasks/${task.id}`)}
                 />
               );
             })}
@@ -655,28 +698,44 @@ export default function TasksPage() {
           </div>
 
           <div className="ui-form-grid">
-            <Field label={t('tasks.project')} htmlFor="task-form-project">
-              <SelectInput
-                id="task-form-project"
-                value={formProjectId}
-                onChange={(event) => setFormProjectId(event.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...projects.map((project) => ({ value: project.id, label: project.name })),
-                ]}
+            <Field label={t('tasks.project')}>
+              <EntityPicker
+                type="project"
+                value={formProjectId || null}
+                valueLabel={projects.find((project) => project.id === formProjectId)?.name ?? null}
+                label={t('tasks.project')}
+                onChange={(id) => setFormProjectId(id ?? '')}
               />
             </Field>
 
-            <Field label={t('tasks.goal')} htmlFor="task-form-goal">
-              <SelectInput
-                id="task-form-goal"
-                value={formGoalId}
-                onChange={(event) => setFormGoalId(event.target.value)}
-                options={[
-                  { value: '', label: t('tasks.none') },
-                  ...goals.map((goal) => ({ value: goal.id, label: goal.title })),
-                ]}
+            <Field label={t('tasks.goal')}>
+              <EntityPicker
+                type="goal"
+                value={formGoalId || null}
+                valueLabel={goals.find((goal) => goal.id === formGoalId)?.title ?? null}
+                label={t('tasks.goal')}
+                onChange={(id) => setFormGoalId(id ?? '')}
               />
+            </Field>
+
+            <Field label={t('connected.area.label')}>
+              <EntityPicker
+                type="area"
+                value={formAreaId || null}
+                label={t('connected.area.label')}
+                onChange={(id) => setFormAreaId(id ?? '')}
+              />
+            </Field>
+
+            <Field label={t('connected.inbox.title')}>
+              <label className="cx-check-row">
+                <input
+                  type="checkbox"
+                  checked={formInInbox}
+                  onChange={(event) => setFormInInbox(event.target.checked)}
+                />
+                <span>{t('connected.form.saveToInbox')}</span>
+              </label>
             </Field>
           </div>
 

@@ -12,6 +12,7 @@ import { calculateNumericGoalProgress } from '@lifeos/contracts';
 import {
   Button,
   Card,
+  Check,
   EmptyLine,
   EmptyState,
   Field,
@@ -29,9 +30,15 @@ import {
 } from '@/components/design';
 import { Target } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
+import { useRouter } from 'next/navigation';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { AreaFilterChips, ContextMeta } from '@/components/connected/shared';
+import { connectedApi, type GoalX } from '@/lib/connected';
 
 export default function GoalsPage() {
+  const router = useRouter();
   const quickAddHandled = useRef(false);
+  const editHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
@@ -42,6 +49,7 @@ export default function GoalsPage() {
   // Filters
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [metricFilter, setMetricFilter] = useState<string>('ALL');
+  const [areaFilter, setAreaFilter] = useState('');
 
   // Modals
   const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
@@ -61,6 +69,7 @@ export default function GoalsPage() {
   const [goalTargetValue, setGoalTargetValue] = useState('100');
   const [goalUnit, setGoalUnit] = useState('');
   const [goalStatus, setGoalStatus] = useState<GoalStatus>('ACTIVE');
+  const [goalAreaId, setGoalAreaId] = useState('');
 
   // Milestone Form
   const [milestoneTitle, setMilestoneTitle] = useState('');
@@ -72,19 +81,22 @@ export default function GoalsPage() {
       const filter: Record<string, string | number | boolean | undefined> = {};
       if (statusFilter !== 'ALL') filter.status = statusFilter;
       if (metricFilter !== 'ALL') filter.metricType = metricFilter;
+    if (areaFilter) filter.areaId = areaFilter;
+      if (areaFilter) filter.areaId = areaFilter;
 
       const data = await apiClient.goals.list(filter);
       setGoals(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'));
     }
-  }, [statusFilter, metricFilter, t]);
+  }, [statusFilter, metricFilter, areaFilter, t]);
 
   useEffect(() => {
     let active = true;
     const filter: Record<string, string | number | boolean | undefined> = {};
     if (statusFilter !== 'ALL') filter.status = statusFilter;
     if (metricFilter !== 'ALL') filter.metricType = metricFilter;
+    if (areaFilter) filter.areaId = areaFilter;
 
     apiClient.goals
       .list(filter)
@@ -102,7 +114,7 @@ export default function GoalsPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter, metricFilter, t]);
+  }, [statusFilter, metricFilter, areaFilter, t]);
 
   const openCreateGoalModal = useCallback(() => {
     setActiveGoal(null);
@@ -116,6 +128,7 @@ export default function GoalsPage() {
     setGoalTargetValue('100');
     setGoalUnit('');
     setGoalStatus('ACTIVE');
+    setGoalAreaId('');
     setIsGoalModalOpen(true);
   }, []);
   useEffect(() => {
@@ -144,8 +157,26 @@ export default function GoalsPage() {
     setGoalTargetValue(String(goal.targetValue ?? 100));
     setGoalUnit(goal.unit || '');
     setGoalStatus(goal.status);
+    setGoalAreaId((goal as GoalX).areaId || '');
     setIsGoalModalOpen(true);
   };
+
+  // Opening the sheet named by ?edit= is this effect's job: one open per
+  // deep link, guarded by editHandled.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading || editHandled.current) return;
+    const url = new URL(window.location.href);
+    const editId = url.searchParams.get('edit');
+    if (!editId) return;
+    const found = goals.find((row) => row.id === editId);
+    if (!found) return;
+    editHandled.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link sheet open, guarded above
+    openEditGoalModal(found);
+    url.searchParams.delete('edit');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, goals]);
+
 
   const openAddMilestoneModal = (goal: GoalDto) => {
     setActiveGoal(goal);
@@ -186,6 +217,7 @@ export default function GoalsPage() {
           targetValue: goalMetricType === 'NUMERIC' ? targVal : null,
           unit: goalMetricType === 'NUMERIC' ? goalUnit.trim() || null : null,
           status: goalStatus,
+          areaId: goalAreaId || null,
         });
         showToast({ type: 'success', title: t('goals.updateSuccess') });
       } else {
@@ -200,6 +232,7 @@ export default function GoalsPage() {
           targetValue: goalMetricType === 'NUMERIC' ? targVal : null,
           unit: goalMetricType === 'NUMERIC' ? goalUnit.trim() || null : null,
           status: goalStatus,
+          areaId: goalAreaId || null,
         });
         showToast({ type: 'success', title: t('goals.createSuccess') });
       }
@@ -329,6 +362,8 @@ export default function GoalsPage() {
         ))}
       </div>
 
+      <AreaFilterChips value={areaFilter} onChange={setAreaFilter} />
+
       {focusGoal ? (
         <FocusCard
           label={t('goals.focusLabel')}
@@ -343,6 +378,7 @@ export default function GoalsPage() {
               {focusGoal.targetDate ? <span>{formatDate(focusGoal.targetDate, locale)}</span> : null}
             </>
           }
+          onOpen={() => router.push(`/goals/${focusGoal.id}`)}
           actions={
             <>
               <Button tone="purple" onClick={() => openEditGoalModal(focusGoal)}>{t('goals.updateProgress')}</Button>
@@ -399,6 +435,7 @@ export default function GoalsPage() {
                   title={keepWordHyphens(goal.title)}
                   meta={
                     <>
+                      <ContextMeta area={(goal as GoalX).area} />
                       <span>{enumLabel(t, goal.status, GOAL_STATUS_KEYS)}</span>
                       {goal.velocityStatus ? (
                         <span>{enumLabel(t, goal.velocityStatus, GOAL_VELOCITY_KEYS)}</span>
@@ -412,7 +449,16 @@ export default function GoalsPage() {
                         <span className="ui-checklist">
                           {milestones.map((milestone) => (
                             <span key={milestone.id} className="ui-checklist-item">
-                              {milestone.isCompleted ? <span aria-hidden="true">✓</span> : null}
+                              <Check
+                                checked={milestone.isCompleted}
+                                label={milestone.title}
+                                onChange={() =>
+                                  void connectedApi.goalMilestone
+                                    .update(goal.id, milestone.id, { isCompleted: !milestone.isCompleted })
+                                    .then(fetchGoals)
+                                    .catch(() => undefined)
+                                }
+                              />
                               <span dir="auto" className={milestone.isCompleted ? 'ui-row-title--done' : undefined}>
                                 {milestone.title}
                               </span>
@@ -434,7 +480,7 @@ export default function GoalsPage() {
                       </span>
                     </Ring>
                   }
-                  onOpen={() => openEditGoalModal(goal)}
+                  onOpen={() => router.push(`/goals/${goal.id}`)}
                 />
               );
             })}
@@ -524,6 +570,15 @@ export default function GoalsPage() {
               />
             </Field>
           </div>
+
+          <Field label={t('connected.area.label')}>
+            <EntityPicker
+              type="area"
+              value={goalAreaId || null}
+              label={t('connected.area.label')}
+              onChange={(id) => setGoalAreaId(id ?? '')}
+            />
+          </Field>
 
           <div className="ui-form-grid">
             <Field label={t('goals.metricType')} htmlFor="goal-metric-type">

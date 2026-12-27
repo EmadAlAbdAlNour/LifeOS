@@ -396,3 +396,10 @@ graph TD
   - Life OS is fully operational on web and mobile.
   - Database backup and recovery procedures are verified.
   - Total recurring infrastructure cost is confirmed at zero.
+
+---
+
+### Connected System Evolution (owner-commissioned 2026-12-26)
+- **Status**: **Implemented on branch `feat/connected-system`; pending full verification, CI, PR review, and owner merge.** Not production and not merged.
+- **Scope**: Phase 0 correctness/docs, Habit→Goal + Savings→Goal, detail/related/picker/mobile parity, Transaction→Project, Life Areas + explicit Inbox, deterministic Arabic-aware search, unified dashboard, rule-based organize, calendar/roadmap/timeline/finance overview. See ADR-0002 and `docs/architecture/`.
+- **Exit criteria**: web+mobile parity matrix complete, typecheck/lint/unit/route/DB-integration/web build/Expo bundle and actual GitHub CI reported, PR opened against `main`, owner explicitly authorizes merge. Production migrations/data remain untouched by this work.

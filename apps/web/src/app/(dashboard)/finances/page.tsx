@@ -41,6 +41,9 @@ import {
 import { ArrowLeftRight, PiggyBank, Target, Wallet } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import { DataText } from '@/components/ui/data-text';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { ContextMeta } from '@/components/connected/shared';
+import type { SavingsX, TransactionX } from '@/lib/connected';
 
 function localDateInputValue(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -90,6 +93,8 @@ export default function FinancesPage() {
   const [txCategoryId, setTxCategoryId] = useState('');
   const [txDate, setTxDate] = useState(() => localDateInputValue());
   const [txDescription, setTxDescription] = useState('');
+  const [txProjectId, setTxProjectId] = useState('');
+  const [txProjectName, setTxProjectName] = useState('');
 
   // Category Creation Form State
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -103,6 +108,8 @@ export default function FinancesPage() {
   const [savingsTargetAmount, setSavingsTargetAmount] = useState('');
   const [savingsCurrentAmount, setSavingsCurrentAmount] = useState('0');
   const [savingsTargetDate, setSavingsTargetDate] = useState('');
+  const [savingsGoalId, setSavingsGoalId] = useState('');
+  const [savingsGoalName, setSavingsGoalName] = useState('');
 
   // CSV Import State
   const [csvContent, setCsvContent] = useState('');
@@ -123,7 +130,7 @@ export default function FinancesPage() {
       setBudgets(budgetData);
       setSavingsTargets(savingsData);
       setCashFlow(flowData);
-    } catch (err: unknown) {
+    } catch {
       // The server's own words are not a sentence for the person reading it:
       setError(t('common.unexpectedError'));
     }
@@ -167,6 +174,8 @@ export default function FinancesPage() {
     setTxCategoryId(categories.find((c) => c.type === 'EXPENSE')?.id || '');
     setTxDate(localDateInputValue());
     setTxDescription('');
+    setTxProjectId('');
+    setTxProjectName('');
     setIsTxModalOpen(true);
   }, [categories]);
 
@@ -193,6 +202,8 @@ export default function FinancesPage() {
     setTxCategoryId(tx.categoryId);
     setTxDate(tx.date);
     setTxDescription(tx.description || '');
+    setTxProjectId((tx as TransactionX).projectId || '');
+    setTxProjectName((tx as TransactionX).project?.name || '');
     setIsTxModalOpen(true);
   };
 
@@ -263,6 +274,7 @@ export default function FinancesPage() {
           categoryId: effectiveTxCategoryId,
           date: txDate,
           description: txDescription.trim() || null,
+          projectId: txProjectId || null,
         });
         showToast({ type: 'success', title: t('finances.updateSuccess') });
       } else {
@@ -273,6 +285,7 @@ export default function FinancesPage() {
           categoryId: effectiveTxCategoryId,
           date: txDate,
           description: txDescription.trim() || null,
+          projectId: txProjectId || null,
         });
         showToast({ type: 'success', title: t('finances.createSuccess') });
       }
@@ -324,6 +337,8 @@ export default function FinancesPage() {
     setSavingsTargetAmount(target?.targetAmount ?? '');
     setSavingsCurrentAmount(target?.currentAmount ?? '0');
     setSavingsTargetDate(target?.targetDate ?? '');
+    setSavingsGoalId((target as SavingsX | undefined)?.goalId ?? '');
+    setSavingsGoalName((target as SavingsX | undefined)?.goal?.title ?? '');
     setIsSavingsModalOpen(true);
   };
 
@@ -369,6 +384,7 @@ export default function FinancesPage() {
           targetAmount: Number(savingsTargetAmount).toFixed(2),
           currentAmount: Number(savingsCurrentAmount || '0').toFixed(2),
           targetDate: savingsTargetDate || null,
+          goalId: savingsGoalId || null,
         });
       } else {
         await apiClient.finances.savingsTargets.create({
@@ -377,6 +393,7 @@ export default function FinancesPage() {
           targetAmount: Number(savingsTargetAmount).toFixed(2),
           currentAmount: Number(savingsCurrentAmount || '0').toFixed(2),
           targetDate: savingsTargetDate || null,
+          goalId: savingsGoalId || null,
         });
       }
       showToast({ type: 'success', title: t('finances.savingsCreated') });
@@ -703,6 +720,9 @@ export default function FinancesPage() {
                   title={<DataText>{target.title}</DataText>}
                   meta={
                     <span>
+                      {(target as SavingsX).goal?.title ? (
+                        <span className="ui-meta-wide"><bdi>{(target as SavingsX).goal!.title}</bdi></span>
+                      ) : null}
                       <bdi>{formatMoneyDisplay({ amount: String(current), currency: selectedCurrency }, locale)}</bdi>
                       {' / '}
                       <bdi>{formatMoneyDisplay({ amount: target.targetAmount, currency: selectedCurrency }, locale)}</bdi>
@@ -776,6 +796,7 @@ export default function FinancesPage() {
                       <span>{formatDate(tx.date, locale)}</span>
                       <Chip tone={isExpense ? 'late' : 'done'}>{typeLabel}</Chip>
                       {showCategory ? <span>{categoryName}</span> : null}
+                      <ContextMeta projectName={(tx as TransactionX).project?.name ?? null} />
                     </>
                   }
                   side={
@@ -901,6 +922,15 @@ export default function FinancesPage() {
               id="tx-desc-input"
               value={txDescription}
               onChange={(event) => setTxDescription(event.target.value)}
+            />
+          </Field>
+          <Field label={t('connected.form.project')}>
+            <EntityPicker
+              type="project"
+              value={txProjectId || null}
+              valueLabel={txProjectName || null}
+              label={t('connected.form.project')}
+              onChange={(id, option) => { setTxProjectId(id ?? ''); setTxProjectName(option?.title ?? ''); }}
             />
           </Field>
 
@@ -1031,6 +1061,15 @@ export default function FinancesPage() {
               type="date"
               value={savingsTargetDate}
               onChange={(event) => setSavingsTargetDate(event.target.value)}
+            />
+          </Field>
+          <Field label={t('connected.form.goal')}>
+            <EntityPicker
+              type="goal"
+              value={savingsGoalId || null}
+              valueLabel={savingsGoalName || null}
+              label={t('connected.form.goal')}
+              onChange={(id, option) => { setSavingsGoalId(id ?? ''); setSavingsGoalName(option?.title ?? ''); }}
             />
           </Field>
         </form>

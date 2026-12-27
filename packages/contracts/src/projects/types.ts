@@ -27,6 +27,9 @@ export interface Project {
   readonly colorTag?: string | null;
   readonly iconTag?: string | null;
   readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly area?: import('../connected/types').AreaSummary | null;
+  readonly goal?: { readonly id: UUID; readonly title: string } | null;
   /** Set when the project was dropped; null otherwise. */
   readonly droppedAt?: ISODateTimeString | null;
   readonly milestones: readonly ProjectMilestone[];

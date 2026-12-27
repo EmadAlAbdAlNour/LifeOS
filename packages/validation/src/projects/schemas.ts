@@ -3,7 +3,7 @@
 
 import { PROJECT_STATUSES } from '@lifeos/contracts';
 import { z } from 'zod';
-import { booleanQuerySchema, isoDateSchema, paginationParamsSchema, uuidSchema } from '../common/primitives';
+import { booleanQuerySchema, isoDateSchema, paginationParamsSchema, uuidSchema, areaIdFilterSchema, searchQuerySchema } from '../common/primitives';
 
 export const projectStatusSchema = z.enum(PROJECT_STATUSES, {
   errorMap: () => ({ message: 'VALIDATION_INVALID_PROJECT_STATUS' }),
@@ -44,6 +44,7 @@ export const createProjectSchema = z
     colorTag: z.string().trim().max(50).nullable().optional(),
     iconTag: z.string().trim().max(50).nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
     milestones: z.array(createMilestoneSchema).default([]),
   })
   .strip();
@@ -57,6 +58,7 @@ export const updateProjectSchema = z
     colorTag: z.string().trim().max(50).nullable().optional(),
     iconTag: z.string().trim().max(50).nullable().optional(),
     goalId: uuidSchema.nullable().optional(),
+    areaId: uuidSchema.nullable().optional(),
   })
   .strip();
 
@@ -64,6 +66,8 @@ export const projectQueryFilterSchema = paginationParamsSchema
   .extend({
     status: z.union([projectStatusSchema, z.array(projectStatusSchema)]).optional(),
     goalId: uuidSchema.optional(),
+    areaId: areaIdFilterSchema,
+    search: searchQuerySchema,
     includeArchived: booleanQuerySchema,
   })
   .strip();

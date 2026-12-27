@@ -44,6 +44,7 @@ export type SavingsTargetMinAggregateOutputType = {
   targetAmount: runtime.Decimal | null
   currentAmount: runtime.Decimal | null
   targetDate: Date | null
+  goalId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type SavingsTargetMaxAggregateOutputType = {
   targetAmount: runtime.Decimal | null
   currentAmount: runtime.Decimal | null
   targetDate: Date | null
+  goalId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +70,7 @@ export type SavingsTargetCountAggregateOutputType = {
   targetAmount: number
   currentAmount: number
   targetDate: number
+  goalId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type SavingsTargetMinAggregateInputType = {
   targetAmount?: true
   currentAmount?: true
   targetDate?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,6 +108,7 @@ export type SavingsTargetMaxAggregateInputType = {
   targetAmount?: true
   currentAmount?: true
   targetDate?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -116,6 +121,7 @@ export type SavingsTargetCountAggregateInputType = {
   targetAmount?: true
   currentAmount?: true
   targetDate?: true
+  goalId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -215,6 +221,7 @@ export type SavingsTargetGroupByOutputType = {
   targetAmount: runtime.Decimal
   currentAmount: runtime.Decimal
   targetDate: Date | null
+  goalId: string | null
   createdAt: Date
   updatedAt: Date
   _count: SavingsTargetCountAggregateOutputType | null
@@ -250,9 +257,11 @@ export type SavingsTargetWhereInput = {
   targetAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.DateTimeNullableFilter<"SavingsTarget"> | Date | string | null
+  goalId?: Prisma.StringNullableFilter<"SavingsTarget"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
 }
 
 export type SavingsTargetOrderByWithRelationInput = {
@@ -263,9 +272,11 @@ export type SavingsTargetOrderByWithRelationInput = {
   targetAmount?: Prisma.SortOrder
   currentAmount?: Prisma.SortOrder
   targetDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  goal?: Prisma.GoalOrderByWithRelationInput
 }
 
 export type SavingsTargetWhereUniqueInput = Prisma.AtLeast<{
@@ -279,9 +290,11 @@ export type SavingsTargetWhereUniqueInput = Prisma.AtLeast<{
   targetAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.DateTimeNullableFilter<"SavingsTarget"> | Date | string | null
+  goalId?: Prisma.StringNullableFilter<"SavingsTarget"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  goal?: Prisma.XOR<Prisma.GoalNullableScalarRelationFilter, Prisma.GoalWhereInput> | null
 }, "id">
 
 export type SavingsTargetOrderByWithAggregationInput = {
@@ -292,6 +305,7 @@ export type SavingsTargetOrderByWithAggregationInput = {
   targetAmount?: Prisma.SortOrder
   currentAmount?: Prisma.SortOrder
   targetDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  goalId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SavingsTargetCountOrderByAggregateInput
@@ -312,6 +326,7 @@ export type SavingsTargetScalarWhereWithAggregatesInput = {
   targetAmount?: Prisma.DecimalWithAggregatesFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalWithAggregatesFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.DateTimeNullableWithAggregatesFilter<"SavingsTarget"> | Date | string | null
+  goalId?: Prisma.StringNullableWithAggregatesFilter<"SavingsTarget"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SavingsTarget"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SavingsTarget"> | Date | string
 }
@@ -326,6 +341,7 @@ export type SavingsTargetCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSavingsTargetsInput
+  goal?: Prisma.GoalCreateNestedOneWithoutSavingsTargetsInput
 }
 
 export type SavingsTargetUncheckedCreateInput = {
@@ -336,6 +352,7 @@ export type SavingsTargetUncheckedCreateInput = {
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Date | string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -350,6 +367,7 @@ export type SavingsTargetUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSavingsTargetsNestedInput
+  goal?: Prisma.GoalUpdateOneWithoutSavingsTargetsNestedInput
 }
 
 export type SavingsTargetUncheckedUpdateInput = {
@@ -360,6 +378,7 @@ export type SavingsTargetUncheckedUpdateInput = {
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -372,6 +391,7 @@ export type SavingsTargetCreateManyInput = {
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Date | string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -395,6 +415,7 @@ export type SavingsTargetUncheckedUpdateManyInput = {
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -417,6 +438,7 @@ export type SavingsTargetCountOrderByAggregateInput = {
   targetAmount?: Prisma.SortOrder
   currentAmount?: Prisma.SortOrder
   targetDate?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -434,6 +456,7 @@ export type SavingsTargetMaxOrderByAggregateInput = {
   targetAmount?: Prisma.SortOrder
   currentAmount?: Prisma.SortOrder
   targetDate?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -446,6 +469,7 @@ export type SavingsTargetMinOrderByAggregateInput = {
   targetAmount?: Prisma.SortOrder
   currentAmount?: Prisma.SortOrder
   targetDate?: Prisma.SortOrder
+  goalId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -497,6 +521,48 @@ export type SavingsTargetUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.SavingsTargetScalarWhereInput | Prisma.SavingsTargetScalarWhereInput[]
 }
 
+export type SavingsTargetCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput> | Prisma.SavingsTargetCreateWithoutGoalInput[] | Prisma.SavingsTargetUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.SavingsTargetCreateOrConnectWithoutGoalInput | Prisma.SavingsTargetCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.SavingsTargetCreateManyGoalInputEnvelope
+  connect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+}
+
+export type SavingsTargetUncheckedCreateNestedManyWithoutGoalInput = {
+  create?: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput> | Prisma.SavingsTargetCreateWithoutGoalInput[] | Prisma.SavingsTargetUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.SavingsTargetCreateOrConnectWithoutGoalInput | Prisma.SavingsTargetCreateOrConnectWithoutGoalInput[]
+  createMany?: Prisma.SavingsTargetCreateManyGoalInputEnvelope
+  connect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+}
+
+export type SavingsTargetUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput> | Prisma.SavingsTargetCreateWithoutGoalInput[] | Prisma.SavingsTargetUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.SavingsTargetCreateOrConnectWithoutGoalInput | Prisma.SavingsTargetCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.SavingsTargetUpsertWithWhereUniqueWithoutGoalInput | Prisma.SavingsTargetUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.SavingsTargetCreateManyGoalInputEnvelope
+  set?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  disconnect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  delete?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  connect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  update?: Prisma.SavingsTargetUpdateWithWhereUniqueWithoutGoalInput | Prisma.SavingsTargetUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.SavingsTargetUpdateManyWithWhereWithoutGoalInput | Prisma.SavingsTargetUpdateManyWithWhereWithoutGoalInput[]
+  deleteMany?: Prisma.SavingsTargetScalarWhereInput | Prisma.SavingsTargetScalarWhereInput[]
+}
+
+export type SavingsTargetUncheckedUpdateManyWithoutGoalNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput> | Prisma.SavingsTargetCreateWithoutGoalInput[] | Prisma.SavingsTargetUncheckedCreateWithoutGoalInput[]
+  connectOrCreate?: Prisma.SavingsTargetCreateOrConnectWithoutGoalInput | Prisma.SavingsTargetCreateOrConnectWithoutGoalInput[]
+  upsert?: Prisma.SavingsTargetUpsertWithWhereUniqueWithoutGoalInput | Prisma.SavingsTargetUpsertWithWhereUniqueWithoutGoalInput[]
+  createMany?: Prisma.SavingsTargetCreateManyGoalInputEnvelope
+  set?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  disconnect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  delete?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  connect?: Prisma.SavingsTargetWhereUniqueInput | Prisma.SavingsTargetWhereUniqueInput[]
+  update?: Prisma.SavingsTargetUpdateWithWhereUniqueWithoutGoalInput | Prisma.SavingsTargetUpdateWithWhereUniqueWithoutGoalInput[]
+  updateMany?: Prisma.SavingsTargetUpdateManyWithWhereWithoutGoalInput | Prisma.SavingsTargetUpdateManyWithWhereWithoutGoalInput[]
+  deleteMany?: Prisma.SavingsTargetScalarWhereInput | Prisma.SavingsTargetScalarWhereInput[]
+}
+
 export type SavingsTargetCreateWithoutUserInput = {
   id?: string
   title: string
@@ -506,6 +572,7 @@ export type SavingsTargetCreateWithoutUserInput = {
   targetDate?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  goal?: Prisma.GoalCreateNestedOneWithoutSavingsTargetsInput
 }
 
 export type SavingsTargetUncheckedCreateWithoutUserInput = {
@@ -515,6 +582,7 @@ export type SavingsTargetUncheckedCreateWithoutUserInput = {
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Date | string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -556,8 +624,59 @@ export type SavingsTargetScalarWhereInput = {
   targetAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFilter<"SavingsTarget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.DateTimeNullableFilter<"SavingsTarget"> | Date | string | null
+  goalId?: Prisma.StringNullableFilter<"SavingsTarget"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SavingsTarget"> | Date | string
+}
+
+export type SavingsTargetCreateWithoutGoalInput = {
+  id?: string
+  title: string
+  currency: string
+  targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSavingsTargetsInput
+}
+
+export type SavingsTargetUncheckedCreateWithoutGoalInput = {
+  id?: string
+  userId: string
+  title: string
+  currency: string
+  targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SavingsTargetCreateOrConnectWithoutGoalInput = {
+  where: Prisma.SavingsTargetWhereUniqueInput
+  create: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput>
+}
+
+export type SavingsTargetCreateManyGoalInputEnvelope = {
+  data: Prisma.SavingsTargetCreateManyGoalInput | Prisma.SavingsTargetCreateManyGoalInput[]
+  skipDuplicates?: boolean
+}
+
+export type SavingsTargetUpsertWithWhereUniqueWithoutGoalInput = {
+  where: Prisma.SavingsTargetWhereUniqueInput
+  update: Prisma.XOR<Prisma.SavingsTargetUpdateWithoutGoalInput, Prisma.SavingsTargetUncheckedUpdateWithoutGoalInput>
+  create: Prisma.XOR<Prisma.SavingsTargetCreateWithoutGoalInput, Prisma.SavingsTargetUncheckedCreateWithoutGoalInput>
+}
+
+export type SavingsTargetUpdateWithWhereUniqueWithoutGoalInput = {
+  where: Prisma.SavingsTargetWhereUniqueInput
+  data: Prisma.XOR<Prisma.SavingsTargetUpdateWithoutGoalInput, Prisma.SavingsTargetUncheckedUpdateWithoutGoalInput>
+}
+
+export type SavingsTargetUpdateManyWithWhereWithoutGoalInput = {
+  where: Prisma.SavingsTargetScalarWhereInput
+  data: Prisma.XOR<Prisma.SavingsTargetUpdateManyMutationInput, Prisma.SavingsTargetUncheckedUpdateManyWithoutGoalInput>
 }
 
 export type SavingsTargetCreateManyUserInput = {
@@ -567,6 +686,7 @@ export type SavingsTargetCreateManyUserInput = {
   targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Date | string | null
+  goalId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -580,6 +700,7 @@ export type SavingsTargetUpdateWithoutUserInput = {
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  goal?: Prisma.GoalUpdateOneWithoutSavingsTargetsNestedInput
 }
 
 export type SavingsTargetUncheckedUpdateWithoutUserInput = {
@@ -589,12 +710,62 @@ export type SavingsTargetUncheckedUpdateWithoutUserInput = {
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SavingsTargetUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  goalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SavingsTargetCreateManyGoalInput = {
+  id?: string
+  userId: string
+  title: string
+  currency: string
+  targetAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SavingsTargetUpdateWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSavingsTargetsNestedInput
+}
+
+export type SavingsTargetUncheckedUpdateWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  targetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SavingsTargetUncheckedUpdateManyWithoutGoalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   targetAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -614,9 +785,11 @@ export type SavingsTargetSelect<ExtArgs extends runtime.Types.Extensions.Interna
   targetAmount?: boolean
   currentAmount?: boolean
   targetDate?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }, ExtArgs["result"]["savingsTarget"]>
 
 export type SavingsTargetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -627,9 +800,11 @@ export type SavingsTargetSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   targetAmount?: boolean
   currentAmount?: boolean
   targetDate?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }, ExtArgs["result"]["savingsTarget"]>
 
 export type SavingsTargetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -640,9 +815,11 @@ export type SavingsTargetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   targetAmount?: boolean
   currentAmount?: boolean
   targetDate?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }, ExtArgs["result"]["savingsTarget"]>
 
 export type SavingsTargetSelectScalar = {
@@ -653,25 +830,30 @@ export type SavingsTargetSelectScalar = {
   targetAmount?: boolean
   currentAmount?: boolean
   targetDate?: boolean
+  goalId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SavingsTargetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "currency" | "targetAmount" | "currentAmount" | "targetDate" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsTarget"]>
+export type SavingsTargetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "currency" | "targetAmount" | "currentAmount" | "targetDate" | "goalId" | "createdAt" | "updatedAt", ExtArgs["result"]["savingsTarget"]>
 export type SavingsTargetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }
 export type SavingsTargetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }
 export type SavingsTargetIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  goal?: boolean | Prisma.SavingsTarget$goalArgs<ExtArgs>
 }
 
 export type $SavingsTargetPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SavingsTarget"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    goal: Prisma.$GoalPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -681,6 +863,7 @@ export type $SavingsTargetPayload<ExtArgs extends runtime.Types.Extensions.Inter
     targetAmount: runtime.Decimal
     currentAmount: runtime.Decimal
     targetDate: Date | null
+    goalId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["savingsTarget"]>
@@ -1078,6 +1261,7 @@ readonly fields: SavingsTargetFieldRefs;
 export interface Prisma__SavingsTargetClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  goal<T extends Prisma.SavingsTarget$goalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SavingsTarget$goalArgs<ExtArgs>>): Prisma.Prisma__GoalClient<runtime.Types.Result.GetResult<Prisma.$GoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1114,6 +1298,7 @@ export interface SavingsTargetFieldRefs {
   readonly targetAmount: Prisma.FieldRef<"SavingsTarget", 'Decimal'>
   readonly currentAmount: Prisma.FieldRef<"SavingsTarget", 'Decimal'>
   readonly targetDate: Prisma.FieldRef<"SavingsTarget", 'DateTime'>
+  readonly goalId: Prisma.FieldRef<"SavingsTarget", 'String'>
   readonly createdAt: Prisma.FieldRef<"SavingsTarget", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SavingsTarget", 'DateTime'>
 }
@@ -1514,6 +1699,25 @@ export type SavingsTargetDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many SavingsTargets to delete.
    */
   limit?: number
+}
+
+/**
+ * SavingsTarget.goal
+ */
+export type SavingsTarget$goalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Goal
+   */
+  select?: Prisma.GoalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Goal
+   */
+  omit?: Prisma.GoalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GoalInclude<ExtArgs> | null
+  where?: Prisma.GoalWhereInput
 }
 
 /**

@@ -23,3 +23,7 @@ export const paginationParamsSchema = z.object({
 export const booleanQuerySchema = z
   .union([z.boolean(), z.enum(['true', 'false']).transform((val) => val === 'true')])
   .optional();
+
+/** Life Area filter: a UUID, or 'none' for records without an area. */
+export const areaIdFilterSchema = z.union([uuidSchema, z.literal('none')]).optional();
+export const searchQuerySchema = z.string().trim().max(120).optional();

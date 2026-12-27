@@ -113,7 +113,7 @@ export type HabitRecord = Prisma.HabitRecordModel
 export type FinanceCategory = Prisma.FinanceCategoryModel
 /**
  * Model Transaction
- * 
+ * SQL-only CHECK constraints: check_transaction_currency (USD/EGP/SYP), check_transaction_amount_positive.
  */
 export type Transaction = Prisma.TransactionModel
 /**
@@ -128,7 +128,8 @@ export type Budget = Prisma.BudgetModel
 export type SavingsTarget = Prisma.SavingsTargetModel
 /**
  * Model Note
- * 
+ * SQL-only CHECK constraints (see migrations, protected by integration tests):
+ * check_note_single_parent — at most one of task/project/goal/habit parent set.
  */
 export type Note = Prisma.NoteModel
 /**
@@ -145,3 +146,38 @@ export type TaskDueDateChange = Prisma.TaskDueDateChangeModel
  * moment the day was marked done.
  */
 export type DayReceipt = Prisma.DayReceiptModel
+/**
+ * Model CaptureLearningPattern
+ * Shared, privacy-preserving Smart Capture patterns. Raw user text and interpreted
+ * titles/amounts are never persisted; only keyed hashes and action-kind hints are stored.
+ */
+export type CaptureLearningPattern = Prisma.CaptureLearningPatternModel
+/**
+ * Model CaptureLearningVote
+ * 
+ */
+export type CaptureLearningVote = Prisma.CaptureLearningVoteModel
+/**
+ * Model CaptureLearningTemplate
+ * Generalized shared intent templates contain allow-listed feature classes only.
+ */
+export type CaptureLearningTemplate = Prisma.CaptureLearningTemplateModel
+/**
+ * Model CaptureLearningTemplateVote
+ * 
+ */
+export type CaptureLearningTemplateVote = Prisma.CaptureLearningTemplateVoteModel
+/**
+ * Model LifeArea
+ * A user-defined Life Area: one optional organizing lens above modules.
+ * Archiving never deletes or unlinks records; hard delete SetNulls assignments.
+ */
+export type LifeArea = Prisma.LifeAreaModel
+/**
+ * Model OrganizeDismissal
+ * Dismissal of a deterministic organize suggestion. Deliberately no FK to the
+ * suggested entity: this is a dismissal record, not a domain link, and an
+ * orphaned dismissal (entity deleted) is harmless. Re-surfaces if the entity
+ * is materially updated after dismissal (checked in the organize service).
+ */
+export type OrganizeDismissal = Prisma.OrganizeDismissalModel

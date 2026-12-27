@@ -51,6 +51,9 @@ export interface Transaction {
   readonly currency: SupportedCurrency;
   readonly type: TransactionType;
   readonly categoryId: UUID;
+  readonly projectId?: UUID | null;
+  readonly project?: { readonly id: UUID; readonly name: string } | null;
+  /** Deprecated, see ADR-0002; never populated by new code. */
   readonly accountId?: UUID | null;
   readonly paymentMethod?: string | null;
   readonly description?: string | null;
@@ -81,6 +84,8 @@ export interface SavingsTarget {
   readonly targetAmount: string;
   readonly currentAmount: string;
   readonly targetDate?: ISODateString | null;
+  readonly goalId?: UUID | null;
+  readonly goal?: { readonly id: UUID; readonly title: string } | null;
   readonly createdAt: ISODateTimeString;
   readonly updatedAt: ISODateTimeString;
 }

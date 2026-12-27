@@ -17,7 +17,7 @@ import { readCached, readCacheAt, cacheKeyFor, wasServedFromCache } from '../../
 import { CachedAt } from '../../../src/components/ui/CachedAt';
 import { formatDate, formatRatio, formatSlipCount, weekdayKey, formatPercent } from '../../../src/lib/receipt-format';
 import { Button, Card, CardHead, EmptyState, Figure, Loading, PageHead, Pill, Progress, Ring, Row, Screen } from '../../../src/components/design';
-import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react-native';
+import { ArrowLeftRight, CalendarCheck, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, RotateCcw, Sparkles } from 'lucide-react-native';
 import { ScreenHeader } from '../../../src/components/ui/ScreenHeader';
 import { useRouter } from 'expo-router';
 
@@ -39,6 +39,20 @@ export default function WeeklyReviewScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [cachedAt, setCachedAt] = useState<string | null>(null);
   const [busyProjectId, setBusyProjectId] = useState<string | null>(null);
+  const [organizeCount, setOrganizeCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    apiClient.connected
+      .organizeSuggestions()
+      .then((result) => {
+        if (alive) setOrganizeCount(result.total);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -409,6 +423,20 @@ export default function WeeklyReviewScreen() {
               {rate === null ? t('review.weekRateNone') : t('review.weekRate', { rate: String(rate) })}
             </Text>
           </View>
+        </Card>
+        <Card label={t('connected.organize.title')}>
+          <CardHead title={t('connected.organize.title')} icon={<Sparkles size={16} />} tone="purple" />
+          <Row
+            first
+            title={
+              organizeCount === null
+                ? t('connected.organize.subtitle')
+                : organizeCount === 0
+                  ? t('connected.organize.emptyTitle')
+                  : t('connected.organize.count', { count: organizeCount })
+            }
+            onOpen={() => router.push('/more/organize' as never)}
+          />
         </Card>
       </ScrollView>
     </Screen>

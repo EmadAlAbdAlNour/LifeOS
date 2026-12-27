@@ -290,6 +290,24 @@ async function setupMockRoutes(page: any, theme: 'LIGHT' | 'DARK' = 'LIGHT', loc
       body: JSON.stringify({ success: true, data: { exportedAt: '2026-10-29T12:00:00Z' } }),
     });
   });
+
+  // Connected-system surface (life areas, inbox badge, organize count, entity
+  // picker options): these mount alongside the list/review screens, so they
+  // are mocked like every other API call — unmocked, they would reach the
+  // real server with the mock token, answer 401, and the client's auth
+  // handler would redirect the page to /login mid-test.
+  await page.route('**/api/life-areas**', (route: any) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) })
+  );
+  await page.route('**/api/inbox**', (route: any) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { count: 0, items: [] } }) })
+  );
+  await page.route('**/api/organize/**', (route: any) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { total: 0, groups: [] } }) })
+  );
+  await page.route('**/api/entities/options**', (route: any) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { items: [], total: 0, page: 1, limit: 20, hasMore: false } }) })
+  );
 }
 
 test.describe('Comprehensive Accessibility & Keyboard Verification (M6.1 - M6.9)', () => {

@@ -14,6 +14,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -33,6 +34,9 @@ import {
 import type { HomeDashboardDto } from '@lifeos/contracts';
 import { apiClient } from '@/lib/api';
 import { SmartCapture } from '@/components/home/smart-capture';
+import { useAuth } from '@/lib/auth/auth-context';
+import { formatDate } from '@/lib/i18n/format-date';
+import { entityHref, type DashboardX } from '@/lib/connected';
 import { cacheKeyFor, readCacheAt, wasServedFromCache } from '@/lib/offline';
 import { useTranslation } from '@/lib/i18n';
 import { displayText } from '@/lib/text';
@@ -46,7 +50,9 @@ import {
   CardTitle,
   EmptyLine,
   HeroMedia,
+  List,
   ProgressBar,
+  Row,
   Ring,
   Sparkline,
 } from '@/components/design';
@@ -100,6 +106,8 @@ function relativeTime(iso: string, locale: string, now: Date): string {
 
 export default function HomePage() {
   const { t, locale } = useTranslation();
+  const { user } = useAuth();
+  const router = useRouter();
   const { dashboard, error, isLoading, cachedAt, reload } = useDashboard();
 
   const now = useMemo(() => new Date(), []);
@@ -131,6 +139,15 @@ export default function HomePage() {
   }
 
   const { receipt, overview, finance, projects, openTasks, notes, streak } = dashboard;
+  const connected = dashboard as DashboardX;
+  const homeBlocks = user?.preferences?.homeBlocks ?? null;
+  const blockVisible = (key: string) => homeBlocks?.[key] !== false;
+  const financeByCurrency = (connected.financeByCurrency ?? []).map((row) => ({
+    currency: row.currency,
+    income: (row as { income?: string; incomeTotal?: string }).income ?? (row as { incomeTotal?: string }).incomeTotal ?? '0',
+    expense: (row as { expense?: string; expenseTotal?: string }).expense ?? (row as { expenseTotal?: string }).expenseTotal ?? '0',
+    net: (row as { net?: string; netTotal?: string }).net ?? (row as { netTotal?: string }).netTotal ?? '0',
+  }));
   // Something has to have happened for a verdict to be about anything: a
   // streak day, a closed task, a measured habit rate, or a goal that moved.
   const hasStreakOrHabits = streak.days > 0 || (overview.habitsCheckIns ?? 0) > 0;
@@ -179,8 +196,9 @@ export default function HomePage() {
     .reduce((sum, line) => sum + line.durationMinutes, 0);
   const lateCount = dashboard.overdueCount;
 
-  const money = (value: number | null, currency: string) =>
-    value === null ? DASH : `${formatNumber(value, locale, { grouping: true })} ${currency}`;
+  // Money arrives as exact decimal strings; display them as-is, never float.
+  const money = (value: string | null, currency: string) =>
+    value === null ? DASH : `${value} ${currency}`;
 
   const deltaUp = finance.changePercentage !== null && finance.changePercentage >= 0;
 
@@ -222,6 +240,17 @@ export default function HomePage() {
       </section>
 
       <SmartCapture />
+
+      {blockVisible('counts') && ((connected.inboxCount ?? 0) > 0 || (connected.organizeCount ?? 0) > 0) ? (
+        <p className="cx-home-line">
+          {(connected.inboxCount ?? 0) > 0 ? (
+            <Link href="/inbox">{t('connected.home.inboxLine', { count: connected.inboxCount ?? 0 })}</Link>
+          ) : null}
+          {(connected.organizeCount ?? 0) > 0 ? (
+            <Link href="/organize">{t('connected.home.organizeLine', { count: connected.organizeCount ?? 0 })}</Link>
+          ) : null}
+        </p>
+      ) : null}
 
       <div className="home-grid">
         {/* ------------------------------------------------------ receipt */}
@@ -392,7 +421,7 @@ export default function HomePage() {
                   DASH
                 ) : (
                   <>
-                    {formatNumber(overview.balance, locale, { grouping: true })}
+                    {overview.balance}
                     <span className="home-ring-unit"> {overview.balanceCurrency}</span>
                   </>
                 )}
@@ -418,7 +447,7 @@ export default function HomePage() {
                 <li key={task.id} className="home-task-row">
                   <span className="home-task-box" aria-hidden="true" />
                   <span className="home-task-main">
-                    <span className="home-task-title">{displayText(task.title)}</span>
+                    <Link className="home-task-title" href={`/tasks/${task.id}`}>{displayText(task.title)}</Link>
                     <span
                       className={`home-task-meta ${
                         task.isOverdue
@@ -492,7 +521,7 @@ export default function HomePage() {
                     <Folder size={18} strokeWidth={1.9} aria-hidden="true" />
                   </span>
                   <div className="home-project-main">
-                    <span className="home-project-name">{displayText(project.name)}</span>
+                    <Link className="home-project-name" href={`/projects/${project.id}`}>{displayText(project.name)}</Link>
                     {project.progressPercentage === null ? null : (
                     <ProgressBar
                       value={project.progressPercentage}
@@ -532,7 +561,7 @@ export default function HomePage() {
           <div className="home-finance-top">
             <div>
               <span className="ui-figure">
-                {finance.net === null ? DASH : formatNumber(finance.net, locale, { grouping: true })}
+                {finance.net === null ? DASH : finance.net}
               </span>
               {/* A dash is not an amount, so it carries no currency. */}
               {finance.net === null ? null : (
@@ -606,7 +635,7 @@ export default function HomePage() {
                     <StickyNote size={17} strokeWidth={1.9} aria-hidden="true" />
                   </span>
                   <span className="home-note-main">
-                    <span className="home-note-title">{displayText(note.title)}</span>
+                    <Link className="home-note-title" href={`/notes/${note.id}`}>{displayText(note.title)}</Link>
                     <span className="home-note-meta">
                       {note.tag ? `${note.tag} · ${note.snippet}` : note.snippet}
                     </span>
@@ -617,6 +646,102 @@ export default function HomePage() {
             </ul>
           )}
         </Card>
+
+        {/* ------------------------------------------- connected: upcoming */}
+        {blockVisible('upcoming') ? (
+          <Card label={t('connected.home.upcoming')}>
+            <CardHead>
+              <CardTitle icon={<CalendarDays size={17} strokeWidth={1.9} aria-hidden="true" />}>
+                {t('connected.home.upcoming')}
+              </CardTitle>
+              <CardLink href="/calendar">{t('homeDash.viewAll')}</CardLink>
+            </CardHead>
+            {(dashboard.upcoming ?? []).length === 0 ? (
+              <EmptyLine>{t('connected.home.noUpcoming')}</EmptyLine>
+            ) : (
+              <List>
+                {(dashboard.upcoming ?? []).slice(0, 5).map((item) => (
+                  <Row
+                    key={`${item.kind}-${item.id}`}
+                    title={displayText(item.title)}
+                    meta={
+                      <>
+                        <span>{t(`connected.entity.${item.kind.toLowerCase()}`)}</span>
+                        <span>{formatDate(item.dueDate, locale)}</span>
+                        {item.dueTime ? <span>{item.dueTime}</span> : null}
+                      </>
+                    }
+                    onOpen={() => {
+                      router.push(entityHref(item.kind.toLowerCase(), item.id));
+                    }}
+                  />
+                ))}
+              </List>
+            )}
+          </Card>
+        ) : null}
+
+        {/* ------------------------------------- connected: money by currency */}
+        {blockVisible('financeByCurrency') ? (
+          <Card label={t('connected.home.financeByCurrency')}>
+            <CardHead>
+              <CardTitle icon={<Wallet size={17} strokeWidth={1.9} aria-hidden="true" />}>
+                {t('connected.home.financeByCurrency')}
+              </CardTitle>
+              <CardLink href="/finances">{t('homeDash.viewAll')}</CardLink>
+            </CardHead>
+            {financeByCurrency.length === 0 ? (
+              <EmptyLine>{t('connected.home.noFinance')}</EmptyLine>
+            ) : (
+              financeByCurrency.map((row) => (
+                <div key={row.currency} className="cx-spend-row">
+                  <strong>{row.currency}</strong>
+                  <span>
+                    {t('connected.detail.income')}: <bdi className="cx-money cx-money--income">{row.income}</bdi>
+                  </span>
+                  <span>
+                    {t('connected.detail.expense')}: <bdi className="cx-money cx-money--expense">{row.expense}</bdi>
+                  </span>
+                  <span>
+                    {t('connected.detail.net')}: <bdi className="cx-money">{row.net}</bdi>
+                  </span>
+                </div>
+              ))
+            )}
+          </Card>
+        ) : null}
+
+        {/* --------------------------------------- connected: recent activity */}
+        {blockVisible('recentActivity') ? (
+          <Card label={t('connected.home.recentActivity')}>
+            <CardHead>
+              <CardTitle icon={<CheckCircle2 size={17} strokeWidth={1.9} aria-hidden="true" />}>
+                {t('connected.home.recentActivity')}
+              </CardTitle>
+            </CardHead>
+            {(connected.recentActivity ?? []).length === 0 ? (
+              <EmptyLine>{t('connected.home.noActivity')}</EmptyLine>
+            ) : (
+              <List>
+                {(connected.recentActivity ?? []).slice(0, 5).map((item) => (
+                  <Row
+                    key={`${item.type}-${item.id}`}
+                    title={displayText(item.title)}
+                    meta={
+                      <>
+                        <span>{t(`connected.entity.${item.type}`) === `connected.entity.${item.type}` ? item.type : t(`connected.entity.${item.type}`)}</span>
+                        <span>{relativeTime(item.updatedAt, locale, now)}</span>
+                      </>
+                    }
+                    onOpen={() => {
+                      router.push(entityHref(item.type, item.id));
+                    }}
+                  />
+                ))}
+              </List>
+            )}
+          </Card>
+        ) : null}
 
         {/* ------------------------------------------------- quick actions */}
         <Card label={t('homeDash.quickActions')}>

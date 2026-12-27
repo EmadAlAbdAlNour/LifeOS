@@ -41,6 +41,10 @@ export interface HabitDefinition {
   readonly consequences?: string | null;
   /** Explicit link from an UNWANTED habit to a POSITIVE replacement habit */
   readonly replacementHabitId?: UUID | null;
+  readonly goalId?: UUID | null;
+  readonly goal?: { readonly id: UUID; readonly title: string } | null;
+  readonly areaId?: UUID | null;
+  readonly area?: import('../connected/types').AreaSummary | null;
   readonly isArchived: boolean;
   /** Allows pausing during illness/travel without metric penalties */
   readonly isPaused: boolean;

@@ -2,8 +2,8 @@
 // Standards: FR-FIN-007, FR-FIN-011, NFR-SEC-003
 
 import { type SupportedCurrency } from '@lifeos/contracts';
-import { createSavingsTargetSchema } from '@lifeos/validation';
-import { successResponse } from '../../../../lib/api/response';
+import { createSavingsTargetSchema, supportedCurrencySchema, uuidSchema } from '@lifeos/validation';
+import { errorResponse, successResponse } from '../../../../lib/api/response';
 import { validateJson } from '../../../../lib/api/validate';
 import { requireAuthenticatedUser } from '../../../../lib/auth/session';
 import { handleServiceError } from '../../../../lib/services/base.service';
@@ -15,9 +15,16 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const currency = url.searchParams.get('currency') as SupportedCurrency | null;
+  const goalId = url.searchParams.get('goalId');
+  if (currency && !supportedCurrencySchema.safeParse(currency).success) {
+    return errorResponse({ code: 'VALIDATION_ERROR', message: 'Invalid currency code. Supported currencies: USD, EGP, SYP.', status: 400 });
+  }
+  if (goalId && !uuidSchema.safeParse(goalId).success) {
+    return errorResponse({ code: 'VALIDATION_ERROR', message: 'Invalid goalId.', status: 400 });
+  }
 
   try {
-    const targets = await FinancesService.listSavingsTargets(auth.user.id, currency ?? undefined);
+    const targets = await FinancesService.listSavingsTargets(auth.user.id, currency ?? undefined, goalId ?? undefined);
     return successResponse(targets, 200);
   } catch (error) {
     return handleServiceError(error);

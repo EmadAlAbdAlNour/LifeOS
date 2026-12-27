@@ -43,7 +43,10 @@ import { AlertCircle, CalendarDays, CalendarRange, CheckCircle2, Clock, Flag, Li
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { enumLabel, RECURRENCE_KEYS, TASK_PRIORITY_KEYS } from '../../src/lib/enums';
 import { checklistProgress, setChecklistItemCompletion } from '../../src/lib/checklist';
-import { taskDraftFrom, taskUpdateFrom, type TaskDraft } from '../../src/lib/edit-forms';
+import { emptyLink, taskDraftFrom, taskUpdateFrom, type LinkDraft, type TaskDraft } from '../../src/lib/edit-forms';
+import { connectedOf, contextMeta } from '../../src/lib/connected';
+import { EntityPicker } from '../../src/components/connected/EntityPicker';
+import { AreaFilter, ToggleRow, matchesArea, useAreas, type AreaFilterValue } from '../../src/components/connected/bits';
 import { useCacheStamp } from '../../src/lib/use-cache-stamp';
 import { FailedWrites } from '../../src/components/ui/FailedWrites';
 import { CachedAt } from '../../src/components/ui/CachedAt';
@@ -61,6 +64,8 @@ export default function TasksScreen() {
   const insets = useSafeAreaInsets();
   const { t, locale, textAlign, rowDirection } = useTranslation();
   const [search, setSearch] = useState('');
+  const { areas } = useAreas();
+  const [areaFilter, setAreaFilter] = useState<AreaFilterValue>(null);
 
   const [tasks, setTasks] = useState<TaskDto[]>([]);
   const cachedAt = useCacheStamp('tasks.list', tasks);
@@ -102,6 +107,10 @@ export default function TasksScreen() {
   const [newPriority, setNewPriority] = useState<TaskPriority>('P2_HIGH');
   const [newRecurrence, setNewRecurrence] = useState<RecurrenceFrequency | ''>('');
   const [newDueDate, setNewDueDate] = useState('');
+  const [newProject, setNewProject] = useState<LinkDraft>(emptyLink);
+  const [newGoal, setNewGoal] = useState<LinkDraft>(emptyLink);
+  const [newArea, setNewArea] = useState<LinkDraft>(emptyLink);
+  const [newInInbox, setNewInInbox] = useState(false);
   const [formError, setFormError] = useState('');
 
   const loadTasks = useCallback(async () => {
@@ -184,11 +193,19 @@ export default function TasksScreen() {
         priority: newPriority,
         recurrenceRule: newRecurrence ? { frequency: newRecurrence, interval: 1 } : undefined,
         dueDate: newDueDate || undefined,
-      });
+        projectId: newProject.id,
+        goalId: newGoal.id,
+        areaId: newArea.id,
+        inInbox: newInInbox,
+      } as never);
       setNewTitle('');
       setNewDescription('');
       setNewDueDate('');
       setNewRecurrence('');
+      setNewProject(emptyLink);
+      setNewGoal(emptyLink);
+      setNewArea(emptyLink);
+      setNewInInbox(false);
       setCreateModalVisible(false);
       loadTasks();
     } catch (err: unknown) {
@@ -248,6 +265,7 @@ export default function TasksScreen() {
 
   const searchTerm = search.trim().toLowerCase();
   const filteredTasks = tasks.filter((task) => {
+    if (!matchesArea(task, areaFilter)) return false;
     if (searchTerm && !task.title.toLowerCase().includes(searchTerm)) return false;
     if (statusFilter !== 'ALL' && task.status !== statusFilter) return false;
     if (priorityFilter !== 'ALL' && !task.priority.startsWith(priorityFilter)) return false;
@@ -375,6 +393,8 @@ export default function TasksScreen() {
           ))}
         </FilterRow>
 
+        <AreaFilter value={areaFilter} onChange={setAreaFilter} areas={areas} />
+
         {isLoading ? (
           <Loading />
         ) : loadFailed ? (
@@ -404,7 +424,7 @@ export default function TasksScreen() {
                       <Pill label={t('home.chipLate')} />
                     ) : undefined
                   }
-                  onOpen={() => openTaskEdit(focusTask)}
+                  onOpen={() => router.push(`/task/${focusTask.id}` as never)}
                 />
                 <View style={{ flexDirection: rowDirection, gap: 8, marginTop: 10 }}>
                   <Button label={t('home.markDone')} onPress={() => void toggleTaskStatus(focusTask)} />
@@ -431,7 +451,7 @@ export default function TasksScreen() {
                     key={task.id}
                     first={index === 0}
                     title={task.title}
-                    meta={[task.dueDate ? formatDate(task.dueDate, locale) : null, enumLabel(t, task.priority, TASK_PRIORITY_KEYS)]
+                    meta={[task.dueDate ? formatDate(task.dueDate, locale) : null, enumLabel(t, task.priority, TASK_PRIORITY_KEYS), contextMeta(task), connectedOf(task).inboxAt ? t('connected.inbox.inInbox') : null]
                       .filter(Boolean)
                       .join(' · ')}
                     chip={
@@ -462,7 +482,7 @@ export default function TasksScreen() {
                         {task.status === 'DONE' ? <Text style={{ color: home.accentText, fontSize: 11 }}>✓</Text> : null}
                       </Pressable>
                     }
-                        onOpen={() => openTaskEdit(task)}
+                        onOpen={() => router.push(`/task/${task.id}` as never)}
                       />
                     ))}
                   </Card>
@@ -502,6 +522,10 @@ export default function TasksScreen() {
         <Field label={t('tasks.fieldDueDate')}>
           <TextField value={newDueDate} onChangeText={setNewDueDate} placeholder="YYYY-MM-DD" />
         </Field>
+        <EntityPicker label={t('connected.link.project')} type="project" value={newProject} onChange={setNewProject} />
+        <EntityPicker label={t('connected.link.goal')} type="goal" value={newGoal} onChange={setNewGoal} />
+        <EntityPicker label={t('connected.link.area')} type="area" value={newArea} onChange={setNewArea} />
+        <ToggleRow label={t('connected.inbox.saveToInbox')} value={newInInbox} onChange={setNewInInbox} />
         {formError ? <Text style={{ color: home.danger, fontSize: 12 }}>{formError}</Text> : null}
       </Sheet>
 
@@ -551,6 +575,10 @@ export default function TasksScreen() {
                 placeholder="YYYY-MM-DD"
               />
             </Field>
+            <EntityPicker label={t('connected.link.project')} type="project" value={editDraft.project} onChange={(project) => setEditDraft({ ...editDraft, project })} />
+            <EntityPicker label={t('connected.link.goal')} type="goal" value={editDraft.goal} onChange={(goal) => setEditDraft({ ...editDraft, goal })} />
+            <EntityPicker label={t('connected.link.area')} type="area" value={editDraft.area} onChange={(area) => setEditDraft({ ...editDraft, area })} />
+            <ToggleRow label={t('connected.inbox.saveToInbox')} value={editDraft.inInbox} onChange={(inInbox) => setEditDraft({ ...editDraft, inInbox })} />
             {editError ? <Text style={{ color: home.danger, fontSize: 12 }}>{editError}</Text> : null}
           </>
         ) : null}

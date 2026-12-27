@@ -28,6 +28,8 @@ export interface CreateHabitDefinitionInput {
   readonly cues?: string | null;
   readonly consequences?: string | null;
   readonly replacementHabitId?: UUID | null;
+  readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
   readonly schedule?: SetHabitScheduleInput;
 }
 
@@ -37,6 +39,8 @@ export interface UpdateHabitDefinitionInput {
   readonly cues?: string | null;
   readonly consequences?: string | null;
   readonly replacementHabitId?: UUID | null;
+  readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
   readonly isArchived?: boolean;
   readonly isPaused?: boolean;
   readonly schedule?: SetHabitScheduleInput;
@@ -53,6 +57,9 @@ export interface CreateHabitRecordInput {
 
 export interface HabitQueryFilter extends PaginationParams {
   readonly type?: HabitType;
+  readonly goalId?: UUID;
+  readonly areaId?: UUID | 'none';
+  readonly search?: string;
   readonly isArchived?: boolean;
   readonly isPaused?: boolean;
 }

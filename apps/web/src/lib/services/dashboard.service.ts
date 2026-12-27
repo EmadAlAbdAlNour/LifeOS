@@ -18,7 +18,7 @@ import type {
   HomeUpcomingItemDto,
   HomeWeekDto,
 } from '@lifeos/contracts';
-import { calculateProjectProgress } from '@lifeos/contracts';
+import { calculateProjectProgress, formatCentsToDecimal, parseToCents } from '@lifeos/contracts';
 import { db } from '@lifeos/database';
 import {
   addCalendarDays,
@@ -31,17 +31,12 @@ import {
 import { ReceiptService } from './receipt.service';
 import { computeGoalProgress } from './goals.service';
 import { weekWindowFor } from './review.logic';
+import { ConnectedService } from './connected.service';
 
 const TASK_OPEN_STATUSES = ['TODO', 'IN_PROGRESS'] as const;
 
 function round(value: number): number {
   return Math.round(value * 10) / 10;
-}
-
-function toNumber(value: unknown): number | null {
-  if (value === null || value === undefined) return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
 }
 
 /** A `@db.Date` column holds a calendar day, so a bound on it is that day. */
@@ -289,6 +284,15 @@ export class HomeDashboardService {
         doneLastWeek > 0 ? Math.round(((receipt.week.doneThisWeek - doneLastWeek) / doneLastWeek) * 100) : null,
     };
 
+    const [financeByCurrency, inboxCount, organize, recent] = await Promise.all([
+      ConnectedService.currencyTotals(userId, {
+        date: { gte: dateOnly(`${today.slice(0, 7)}-01`), lte: dateOnly(today) },
+      }),
+      ConnectedService.inboxCount(userId),
+      ConnectedService.organizeSuggestions(userId).catch(() => ({ total: 0, groups: [] })),
+      ConnectedService.recent(userId, 6),
+    ]);
+
     return {
       greetingName: user?.name ?? null,
       date: today,
@@ -304,6 +308,12 @@ export class HomeDashboardService {
       week,
       notes,
       streak: HomeDashboardService.getStreak(habitRows, today, timeZone),
+      financeByCurrency,
+      inboxCount,
+      organizeCount: organize.total,
+      recentActivity: recent.items.map((i) => ({
+        type: i.type, id: i.id, title: i.title, updatedAt: i.updatedAt ?? now.toISOString(),
+      })),
     };
   }
 
@@ -439,12 +449,13 @@ export class HomeDashboardService {
       }),
     ]);
 
+    // Exact money: BigInt cents throughout; floats only for chart points
+    // and the change percentage (display ratios, never stored amounts).
     const daysInMonthSoFar = Number(today.slice(8, 10));
     const series: number[] = [];
-    let running = 0;
-    let runningSpend = 0;
-    let income = 0;
-    let expense = 0;
+    let runningSpendCents = 0n;
+    let incomeCents = 0n;
+    let expenseCents = 0n;
 
     for (let day = 1; day <= daysInMonthSoFar; day += 1) {
       const date = `${today.slice(0, 7)}-${String(day).padStart(2, '0')}`;
@@ -454,47 +465,30 @@ export class HomeDashboardService {
             ? transaction.date.toISOString().slice(0, 10)
             : String(transaction.date).slice(0, 10);
         if (transactionDate !== date) continue;
-        const amount = toNumber(transaction.amount) ?? 0;
-        if (transaction.type === 'INCOME') {
-          income += amount;
-          running += amount;
-        } else {
-          expense += amount;
-          running -= amount;
-          runningSpend += amount;
-        }
+        const cents = parseToCents(transaction.amount.toFixed(2));
+        if (transaction.type === 'INCOME') incomeCents += cents;
+        else { expenseCents += cents; runningSpendCents += cents; }
       }
-      // The sparkline draws the month's cumulative spending: it rises as the
-      // month is spent, and it is the same figure the card prints beside it.
-      series.push(round(runningSpend));
+      series.push(Number(runningSpendCents) / 100);
     }
 
-    const budgetCeiling = budgets.length > 0 ? round(budgets.reduce((sum, b) => sum + (toNumber(b.amount) ?? 0), 0)) : null;
-
-    const previousNet =
-      previousTransactions.length > 0
-        ? round(
-            previousTransactions.reduce(
-              (sum, transaction) =>
-                sum + (transaction.type === 'INCOME' ? 1 : -1) * (toNumber(transaction.amount) ?? 0),
-              0
-            )
-          )
-        : null;
-    const net = transactions.length > 0 ? round(income - expense) : null;
+    const budgetCeilingCents = budgets.reduce((sum, b) => sum + parseToCents(b.amount.toFixed(2)), 0n);
+    const previousNetCents = previousTransactions.reduce(
+      (sum, t) => sum + (t.type === 'INCOME' ? 1n : -1n) * parseToCents(t.amount.toFixed(2)), 0n);
+    const netCents = incomeCents - expenseCents;
     const changePercentage =
-      previousNet !== null && previousNet !== 0 && net !== null
-        ? Math.round(((net - previousNet) / Math.abs(previousNet)) * 100)
+      previousTransactions.length > 0 && previousNetCents !== 0n && transactions.length > 0
+        ? Math.round((Number(netCents - previousNetCents) / Math.abs(Number(previousNetCents))) * 100)
         : null;
 
     return {
       currency,
-      income: transactions.some((t) => t.type === 'INCOME') ? round(income) : null,
-      expense: transactions.some((t) => t.type !== 'INCOME') ? round(expense) : null,
-      net,
+      income: transactions.some((t) => t.type === 'INCOME') ? formatCentsToDecimal(incomeCents) : null,
+      expense: transactions.some((t) => t.type !== 'INCOME') ? formatCentsToDecimal(expenseCents) : null,
+      net: transactions.length > 0 ? formatCentsToDecimal(netCents) : null,
       series: transactions.length > 0 ? series : [],
-      budgetCeiling,
-      withinBudget: budgetCeiling !== null ? expense <= budgetCeiling : null,
+      budgetCeiling: budgets.length > 0 ? formatCentsToDecimal(budgetCeilingCents) : null,
+      withinBudget: budgets.length > 0 ? expenseCents <= budgetCeilingCents : null,
       changePercentage,
     };
   }

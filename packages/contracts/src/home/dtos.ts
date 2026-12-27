@@ -197,20 +197,22 @@ export interface HomeOverviewDto {
    * overview ring, so it is null (and the ring prints «—») when the month has
    * no transactions to add up.
    */
-  readonly balance: number | null;
+  /** Exact decimal string. */
+  readonly balance: string | null;
   readonly balanceCurrency: string;
 }
 
 export interface HomeFinanceDto {
   readonly currency: string;
-  readonly income: number | null;
-  readonly expense: number | null;
-  /** income − expense for the month. */
-  readonly net: number | null;
-  /** Cumulative spend, one point per day of the month so far. */
+  /** Exact decimal strings (Phase 0): money never travels as a float. */
+  readonly income: string | null;
+  readonly expense: string | null;
+  /** income − expense for the month, exact decimal string. */
+  readonly net: string | null;
+  /** Cumulative spend chart points (display-only approximations of exact sums). */
   readonly series: readonly number[];
-  /** Sum of this month's budgets, when any exist. */
-  readonly budgetCeiling: number | null;
+  /** Sum of this month's budgets, exact decimal string, when any exist. */
+  readonly budgetCeiling: string | null;
   /** True when the month's spending is at or under the ceiling. */
   readonly withinBudget: boolean | null;
   /**
@@ -270,4 +272,9 @@ export interface HomeDashboardDto {
   readonly week: HomeWeekDto;
   readonly notes: readonly HomeNoteItemDto[];
   readonly streak: HomeStreakDto;
+  /** Per-currency month totals, exact decimal strings, never combined. */
+  readonly financeByCurrency?: readonly import('../connected/types').CurrencyTotalsDto[];
+  readonly inboxCount?: number;
+  readonly organizeCount?: number;
+  readonly recentActivity?: readonly { readonly type: string; readonly id: string; readonly title: string; readonly updatedAt: ISODateTimeString }[];
 }

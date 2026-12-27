@@ -31,9 +31,15 @@ import {
 } from '@/components/design';
 import { FolderKanban } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
+import { useRouter } from 'next/navigation';
+import { EntityPicker } from '@/components/connected/entity-picker';
+import { AreaFilterChips, ContextMeta } from '@/components/connected/shared';
+import type { ProjectX } from '@/lib/connected';
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const quickAddHandled = useRef(false);
+  const editHandled = useRef(false);
   const { t, locale } = useTranslation();
   const { showToast } = useToast();
 
@@ -44,6 +50,7 @@ export default function ProjectsPage() {
 
   // Filter
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [areaFilter, setAreaFilter] = useState('');
 
   // Modals
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -58,6 +65,7 @@ export default function ProjectsPage() {
   const [projectStatus, setProjectStatus] = useState<ProjectStatus>('ACTIVE');
   const [projectTargetDate, setProjectTargetDate] = useState('');
   const [projectGoalId, setProjectGoalId] = useState('');
+  const [projectAreaId, setProjectAreaId] = useState('');
 
   // Milestone Form
   const [milestoneTitle, setMilestoneTitle] = useState('');
@@ -67,6 +75,8 @@ export default function ProjectsPage() {
     try {
       const filter: Record<string, string | number | boolean | undefined> = {};
       if (statusFilter !== 'ALL') filter.status = statusFilter;
+    if (areaFilter) filter.areaId = areaFilter;
+      if (areaFilter) filter.areaId = areaFilter;
 
       const [projData, goalData] = await Promise.all([
         apiClient.projects.list(filter),
@@ -78,12 +88,13 @@ export default function ProjectsPage() {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('common.error'));
     }
-  }, [statusFilter, t]);
+  }, [statusFilter, areaFilter, t]);
 
   useEffect(() => {
     let active = true;
     const filter: Record<string, string | number | boolean | undefined> = {};
     if (statusFilter !== 'ALL') filter.status = statusFilter;
+    if (areaFilter) filter.areaId = areaFilter;
 
     Promise.all([
       apiClient.projects.list(filter),
@@ -104,7 +115,7 @@ export default function ProjectsPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter, t]);
+  }, [statusFilter, areaFilter, t]);
 
   const openCreateProjectModal = useCallback(() => {
     setActiveProject(null);
@@ -113,6 +124,7 @@ export default function ProjectsPage() {
     setProjectStatus('ACTIVE');
     setProjectTargetDate('');
     setProjectGoalId('');
+    setProjectAreaId('');
     setIsProjectModalOpen(true);
   }, []);
   useEffect(() => {
@@ -136,8 +148,26 @@ export default function ProjectsPage() {
     setProjectStatus(project.status);
     setProjectTargetDate(project.targetDate ? project.targetDate.split('T')[0] : '');
     setProjectGoalId(project.goalId || '');
+    setProjectAreaId((project as ProjectX).areaId || '');
     setIsProjectModalOpen(true);
   };
+
+  // Opening the sheet named by ?edit= is this effect's job: one open per
+  // deep link, guarded by editHandled.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isLoading || editHandled.current) return;
+    const url = new URL(window.location.href);
+    const editId = url.searchParams.get('edit');
+    if (!editId) return;
+    const found = projects.find((row) => row.id === editId);
+    if (!found) return;
+    editHandled.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- deep-link sheet open, guarded above
+    openEditProjectModal(found);
+    url.searchParams.delete('edit');
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [isLoading, projects]);
+
 
   const openAddMilestoneModal = (project: ProjectDto) => {
     setActiveProject(project);
@@ -165,6 +195,7 @@ export default function ProjectsPage() {
           status: projectStatus,
           targetDate: projectTargetDate || null,
           goalId: projectGoalId || null,
+          areaId: projectAreaId || null,
         });
         showToast({ type: 'success', title: t('projects.updateSuccess') });
       } else {
@@ -174,6 +205,7 @@ export default function ProjectsPage() {
           status: projectStatus,
           targetDate: projectTargetDate || null,
           goalId: projectGoalId || null,
+          areaId: projectAreaId || null,
         });
         showToast({ type: 'success', title: t('projects.createSuccess') });
       }
@@ -307,6 +339,8 @@ export default function ProjectsPage() {
         ))}
       </div>
 
+      <AreaFilterChips value={areaFilter} onChange={setAreaFilter} />
+
       {focusProject ? (
         <FocusCard
           // The card sorts by nearest deadline when any project has one, and by
@@ -327,6 +361,7 @@ export default function ProjectsPage() {
               {focusProject.targetDate ? <span>{formatDate(focusProject.targetDate, locale)}</span> : null}
             </>
           }
+          onOpen={() => router.push(`/projects/${focusProject.id}`)}
           actions={
             <>
               <Button tone="warning" onClick={() => openAddMilestoneModal(focusProject)}>
@@ -403,6 +438,10 @@ export default function ProjectsPage() {
                   meta={
                     <>
                       <span>{enumLabel(t, shownStatus(project), PROJECT_STATUS_KEYS)}</span>
+                      <ContextMeta
+                        goalName={(project as ProjectX).goal?.title ?? goals.find((goal) => goal.id === project.goalId)?.title ?? null}
+                        area={(project as ProjectX).area}
+                      />
                       <span>
                         {unmeasured(project)
                           ? t('projects.noTasksYet')
@@ -441,7 +480,7 @@ export default function ProjectsPage() {
                       </span>
                     </Ring>
                   }
-                  onOpen={() => openEditProjectModal(project)}
+                  onOpen={() => router.push(`/projects/${project.id}`)}
                 />
               );
             })}
@@ -536,17 +575,25 @@ export default function ProjectsPage() {
             </Field>
           </div>
 
-          <Field label={t('projects.linkedGoal')} htmlFor="project-goal-select">
-            <SelectInput
-              id="project-goal-select"
-              value={projectGoalId}
-              onChange={(event) => setProjectGoalId(event.target.value)}
-              options={[
-                { value: '', label: t('tasks.none') },
-                ...goals.map((goal) => ({ value: goal.id, label: goal.title })),
-              ]}
-            />
-          </Field>
+          <div className="ui-form-grid">
+            <Field label={t('projects.linkedGoal')}>
+              <EntityPicker
+                type="goal"
+                value={projectGoalId || null}
+                valueLabel={goals.find((goal) => goal.id === projectGoalId)?.title ?? null}
+                label={t('projects.linkedGoal')}
+                onChange={(id) => setProjectGoalId(id ?? '')}
+              />
+            </Field>
+            <Field label={t('connected.area.label')}>
+              <EntityPicker
+                type="area"
+                value={projectAreaId || null}
+                label={t('connected.area.label')}
+                onChange={(id) => setProjectAreaId(id ?? '')}
+              />
+            </Field>
+          </div>
 
         </form>
       </Sheet>

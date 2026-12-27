@@ -38,6 +38,8 @@ export interface CreateTaskInput {
   readonly timezone?: string | null;
   readonly projectId?: UUID | null;
   readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly inInbox?: boolean;
   readonly parentTaskId?: UUID | null;
   readonly recurrenceRule?: TaskRecurrenceRuleInput | null;
   readonly checklist?: readonly ChecklistItemInput[];
@@ -55,6 +57,8 @@ export interface UpdateTaskInput {
   readonly timezone?: string | null;
   readonly projectId?: UUID | null;
   readonly goalId?: UUID | null;
+  readonly areaId?: UUID | null;
+  readonly inInbox?: boolean;
   readonly recurrenceRule?: TaskRecurrenceRuleInput | null;
   readonly checklist?: readonly ChecklistItemInput[];
   readonly estimatedMinutes?: number | null;
@@ -69,6 +73,9 @@ export interface TaskQueryFilter extends PaginationParams {
   readonly dueAfter?: ISODateString;
   readonly projectId?: UUID;
   readonly goalId?: UUID;
+  readonly areaId?: UUID | 'none';
+  readonly search?: string;
+  readonly inInbox?: boolean;
   readonly isPinnedForToday?: boolean;
   readonly isOverdue?: boolean;
 }

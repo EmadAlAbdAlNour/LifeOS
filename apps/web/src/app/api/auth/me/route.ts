@@ -45,6 +45,7 @@ export async function GET(request: Request): Promise<NextResponse> {
             theme: user.preferences.theme as 'LIGHT' | 'DARK' | 'SYSTEM',
             defaultCurrency: user.preferences.defaultCurrency as 'USD' | 'EGP' | 'SYP',
             weekStartsOn: user.preferences.weekStartsOn as 0 | 1 | 6,
+            homeBlocks: (user.preferences.homeBlocks as Record<string, boolean> | null) ?? null,
             updatedAt: user.preferences.updatedAt.toISOString(),
           }
         : undefined,
@@ -87,8 +88,14 @@ export async function PATCH(request: Request): Promise<NextResponse> {
         theme: preferencesData.theme ?? 'SYSTEM',
         defaultCurrency: preferencesData.defaultCurrency ?? 'USD',
         weekStartsOn: preferencesData.weekStartsOn ?? 6,
+        homeBlocks: preferencesData.homeBlocks ?? undefined,
       },
-      update: preferencesData,
+      update: {
+        ...preferencesData,
+        homeBlocks: preferencesData.homeBlocks === null
+          ? undefined
+          : preferencesData.homeBlocks,
+      },
     });
 
     const user = await db.user.findUnique({
@@ -117,6 +124,7 @@ export async function PATCH(request: Request): Promise<NextResponse> {
             theme: user.preferences.theme as 'LIGHT' | 'DARK' | 'SYSTEM',
             defaultCurrency: user.preferences.defaultCurrency as 'USD' | 'EGP' | 'SYP',
             weekStartsOn: user.preferences.weekStartsOn as 0 | 1 | 6,
+            homeBlocks: (user.preferences.homeBlocks as Record<string, boolean> | null) ?? null,
             updatedAt: user.preferences.updatedAt.toISOString(),
           }
         : undefined,

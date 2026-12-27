@@ -36,6 +36,9 @@ export default function SettingsPage() {
   const [prefCurrency, setPrefCurrency] = useState<SupportedCurrency>(user?.preferences?.defaultCurrency ?? 'USD');
   const [prefWeekStart, setPrefWeekStart] = useState<WeekStartsOn>(user?.preferences?.weekStartsOn ?? 6);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
+  const [homeBlocks, setHomeBlocks] = useState<Record<string, boolean>>(
+    () => ({ ...(user?.preferences?.homeBlocks ?? {}) })
+  );
 
   // Data Export State
   const [isExporting, setIsExporting] = useState(false);
@@ -54,6 +57,7 @@ export default function SettingsPage() {
         theme: prefTheme,
         defaultCurrency: prefCurrency,
         weekStartsOn: prefWeekStart,
+        homeBlocks,
       });
       // Synchronize immediate UI state
       setLocale(prefLocale);
@@ -210,6 +214,21 @@ export default function SettingsPage() {
                 />
               </Field>
             </div>
+
+            <Field label={t('connected.settings.title')}>
+              <div className="ui-form">
+                {(['counts', 'upcoming', 'financeByCurrency', 'recentActivity'] as const).map((key) => (
+                  <label key={key} className="cx-check-row">
+                    <input
+                      type="checkbox"
+                      checked={homeBlocks[key] !== false}
+                      onChange={(e) => setHomeBlocks((prev) => ({ ...prev, [key]: e.target.checked }))}
+                    />
+                    <span>{t(`connected.settings.${key}`)}</span>
+                  </label>
+                ))}
+              </div>
+            </Field>
 
             <div className="ui-sheet-actions">
               <Button type="submit" disabled={isSavingPrefs}>
